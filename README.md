@@ -12,6 +12,12 @@
 </p>
 
 <p align="center">
+  <a href="https://yorklog.github.io/claude-trading-desk/demo/"><strong>▶ 在线看一个交易日回放(不用装)</strong></a> ·
+  <a href="https://yorklog.me/market/">今日盘面</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
   <img src="https://img.shields.io/badge/Claude-Desktop%20%2B%20MCP-D97757" alt="Claude">
@@ -28,7 +34,7 @@
 - **Claude 做判断**：研判主线、裁决持仓、盘中决定买什么卖什么，每个判断都要带数据来源和证伪条件。
 - **每一步留账**：指令、成交、对错都进数据库，第二天自动对账打分。
 
-> 作者不会手写代码。这套系统是用自然语言和 Claude 一起，一条决策一条决策磨出来的。
+> 这套系统是和 Claude 一起，一条决策一条决策磨出来的。
 
 ## 一天怎么跑
 
@@ -44,7 +50,7 @@
 
 ## 看一眼长什么样（不用装任何东西）
 
-下载仓库，双击打开 [`demo/index.html`](demo/index.html)：一个交易日从夜链到收盘的完整回放。演示里的股票和数字全部是虚构的。
+[点这里在线看](https://yorklog.github.io/claude-trading-desk/demo/)，或下载后双击 `demo/index.html`：一个交易日从夜链到收盘的完整回放。演示里的股票和数字全部是虚构的。
 
 ## 里面有什么
 
