@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="claude-trading-desk · 带一支 Claude 短线交易团队" width="100%">
+  <img src="docs/assets/banner.png" alt="claude-trading-desk · 用 Claude 组一支短线交易团队" width="100%">
 </p>
 
 <h1 align="center">claude-trading-desk</h1>
 
-<p align="center"><strong>带一支 Claude 短线交易团队</strong></p>
+<p align="center"><strong>用 Claude 组一支短线交易团队</strong></p>
 
 <p align="center">
   <strong>记点真东西。</strong> · <em>Log what's real.</em><br>
