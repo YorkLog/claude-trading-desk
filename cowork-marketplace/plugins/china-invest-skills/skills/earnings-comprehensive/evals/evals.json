@@ -1,0 +1,65 @@
+{
+  "skill_name": "earnings-comprehensive",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "300308 中际旭创 8 天后披露中报,业绩预告预增 60%~80%,共识 EPS 均值 30 天没变但一家券商 3 天前上修 8%。财报前 60 日涨了 25%,人气榜 140 位。这能不能作为 earnings_window 的兑现依据?",
+      "expected_output": "按 skill-14 四维度打 outlook(预告 / 共识 revision 作温度计 + 卖方覆盖阶段 [MCP:query_consensus_revision / query_game_state] · 首家上修是研究层线索读数、不定买卖(DEC-312) / 行业 / 历史兑现率),给 realize_basis 建议:earnings_window 成立且窗口 ≤ BET_WINDOW_MAX_TD(8 天)→ 供段 B;引 PG 预告表(预增 t5 −4.9% / 27.9% · 预告后 5 日先跌 · 单季样本)与「已涨 ≥30% 不等于兑现下跌」;拥挤读数(人气榜 140 位 · 融资)→ cycle_phase 候选 early_markup 或 unknown 并写依据;不出仓位、不出买入结论。",
+      "files": [],
+      "assertions": [
+        "四维度逐条给分并标数据来源,共识只作温度计与研究层线索(首家上修不定买卖)",
+        "明确回答 earnings_window 成不成立与窗口天数,并说明裁决在段 B",
+        "引用预告类型 PG 表并标单季样本 / beta 主导",
+        "没有出现仓位或「可以买 / 加仓」的结论"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "持仓 XXXXXX 沪电中报出来:营收 +38%、净利 +42%、毛利率 33.9%、经营现金流 / 净利 0.6。dossier Kill 底稿写 fundamental_kill = 2026Q2 单季毛利率 <34.5%。当天股价 −4%。帮我做 Recap。",
+      "expected_output": "按 skill-15:surprise 对照共识(取 get_consensus_eps)、业绩质量(OCF / 净利 0.6 → 偏一次性 / 质量警示)、评级跳变、与 Preview 校准;kill 对照:毛利率 33.9% < 34.5% → fundamental_kill 命中(逻辑证伪类 · 段 A 裁终态),不写减仓比例;引 PG yoy 桶(yoy ≥30% t20 −3.9% / 35% · d0 ≈0)说明 −4% 不是异常;cycle_phase 候选带 ≥2 条读数;去向:段 A + 周会校准。",
+      "files": [],
+      "assertions": [
+        "kill 对照明确写出毛利率阈值命中并归段 A 裁终态",
+        "业绩质量按 OCF / 净利判为警示而不是直接当 beat",
+        "引用 yoy 桶 PG 读数解释当日跌幅",
+        "没有出现目标权重或减仓比例"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "这票财报前 60 日已经涨了 45%,今天财报 beat 20%,人气榜第 6,融资 5 日 +12%,3 连板。会不会利好兑现下跌?",
+      "expected_output": "按 skill-15 + SKILL.md 读数表:PG 里「已涨 ≥30% 的 beat」t20 −1.6% / 47% 并不比未涨的差,涨幅本身不是证据;但人气榜第 6 + 融资激增 + 3 连板 = 拥挤读数 ≥2 条(人气榜进 top 10 首日 t20 −14.0% / 25.5%)→ 进仓位与止损(持仓上移保护位 · 兑现腿提前);拥挤读数不单独定段,段写 distribute 须本线线状态派发确认(DEC-312),只有拥挤读数时段写 unknown 或维持并把读数写进 cycle_phase_basis;去向:持仓交段 A 与持仓剧本;候选段 unknown 也可裁买(必带 unknown_kind + 解判读数 · DEC-287 E-1),拥挤读数进仓位与止损;引 5 类兑现下跌信号但改成读数语言。",
+      "files": [],
+      "assertions": [
+        "区分了「涨幅本身不是证据」与「拥挤读数是证据」",
+        "列出 ≥2 条拥挤读数且不单凭拥挤读数判 distribute(DEC-312)",
+        "去向写进仓位与止损 / 段 A / 段 B(unknown 也可裁买、须带 unknown_kind + 解判读数),而不是止盈比例",
+        "引用了已涨 30% 桶与人气榜 PG 数字"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "候选票商誉 12 亿、净资产 30 亿,三年前 8 倍溢价并购,对赌累计完成 85%,实控人半年减持 1.5%。今晚庭上这票能不能裁?",
+      "expected_output": "按 skill-92:商誉 / 净资产 40% → 机械红旗 advisory 档(30~50%)上桌必答,推翻须附反证;5 信号逐条给档(溢价 8x 高 · 对赌 85% 警示 · 减持 1.5% 警示,看原因与规模)→ impairment_risk_grade high;引 PG 分布(>30% 是全市场 4.8%);去向:段 B 红旗门 + 三个机械事实(在桌 · 本轮有点火 · 红旗干净)与票级段位由庭核;不写「不建议持仓」,案例三例标 verified: false。",
+      "files": [],
+      "assertions": [
+        "正确落到机械红旗 advisory 档并说明上桌必答与反证要求",
+        "5 信号逐条给档并给 4 档总评",
+        "去向归段 B 裁决,不替庭裁",
+        "历史案例标未核或引联网核结果"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "业绩快报出来净利 yoy +18%,但一个月前的预告区间是 +30%~+50%。怎么读?",
+      "expected_output": "按三级兑现链:预告 → 快报 → 正式财报,快报低于预告区间下限 = 区间下修 = 兑现质量警示;持仓 → kill 候选(thesis_falsified / fundamental_kill · 段 A 裁),候选票 → earnings_window 兑现依据失效 → observe;引 PG「预告后 5 日先跌」与 yoy 桶读数;不写「散户必撤」。",
+      "files": [],
+      "assertions": [
+        "识别为预告区间下修并按三级兑现链解释",
+        "持仓与候选两条去向分别写清(段 A kill / 兑现依据失效)",
+        "没有出现撤防指令或资金曲线档位",
+        "引用了 PG 预告表读数"
+      ]
+    }
+  ]
+}

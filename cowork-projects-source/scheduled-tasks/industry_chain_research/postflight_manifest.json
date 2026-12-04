@@ -1,0 +1,38 @@
+{
+  "task": "industry_chain_research",
+  "_comment": "postflight_check.py 清单 · AGENT_IDENTITY §6(2026-06-11 治本 · 起因当日真跑 4 漏洞)· required_mcp_calls 只列主编排层 Phase 0/5 必调(sub-agent 层工具不在此核 · 由 §7.5 body_read_verified 门管)· ⭐ 2026-08-29 加 query_t1_qualifier(Phase 0a② 点火题材聚类 · DEC-201 收口 · pending_work#248):原条目写「跑两档(08-23 周日 + 08-27 周四)稳定后再 enforce」,而**周中档已随 v6 退役,08-27 那一档结构上不会再发生** ⇒ 那是一条永远等不到的判据。改按实物核:08-23 周日真跑的自报清单(var/cowork_outputs/industry_chain_research_calls_20260823.json)**含 query_t1_qualifier 且该轮 postflight 通过** ⇒ 可达性已证,直接 enforce,不再等第二档。⚠️ query_sentiment_phase 两轮都被调但 spec 未强制 ⇒ **刻意不加**(必调清单只列 spec 硬要求的,把 LLM 自发调的写进必调 = 拿一次自发行为当契约) · ⭐ 2026-08-30 加 record_scout_eval(R6 跨档台账写口 · v6 遗留补件):**这一条刻意直接 enforce,不等「跑两档稳定」** —— 理由与 query_t1_qualifier 同类但更硬:该写口 2026-08-27 建表建函数后归 C 组、只登记在 INTERFACES.md(非任何检查器扫描面、未进 pending_work)⇒ 三天里表 0 行/零调用方/零测试,而 spec 已在教 LLM 调它。**「LLM 记得做」在这一条上已经失败过一次** ⇒ 不再靠记性。可达性已证:tests/integration/test_record_scout_eval_mcp.py 8 例走 server.call_tool 真实 MCP 路径全绿,且与已在册的 record_active_direction 同 server 同权限面。 · ⭐ 2026-09-17 加 websearch_fetch_marker_required(`#592` · 检查 13):报告里 `[WebSearch…]` 引用缺 `fetch✓` 标记即 FAIL,只核格式不核真伪(AGENT_IDENTITY §4「被引句逐字命中」的机器面那一半)。 · ⭐ 2026-09-17 加 negative_existence_receipt_required(`#596` · 检查 14):「X 未上市 / A 股无上市载体」类否定存在句同一行没有 `resolve_security` / `company_profile` / 名称检索 / `[WebSearch` 回执即 FAIL(只核有无回执不核真伪 · 引号内转述与讲规则的元句不算)。",
+  "required_mcp_calls": [
+    "query_active_directions",
+    "query_regime_context",
+    "query_early_footprint",
+    "query_t1_qualifier",
+    "query_industry_flow",
+    "query_concept_flow",
+    "query_research_reports",
+    "query_institution_survey",
+    "get_realtime_quote_extended",
+    "record_active_direction",
+    "record_scout_eval",
+    "record_intraday_analysis"
+  ],
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "kb_probe_subdir": "industry-supply-chain",
+  "required_output_globs": [
+    "var/cowork_outputs/_work/industry_chain_research-{YYYYMMDD}-depth.md",
+    "var/cowork_outputs/chain_drafts/*.md"
+  ],
+  "extra_scan_globs": [
+    "var/cowork_outputs/chain_drafts/*.md"
+  ],
+  "deviation_provenance_required": true,
+  "pe_static_anchor_guard": true,
+  "fresh_within_hours": 24,
+  "websearch_fetch_marker_required": true,
+  "negative_existence_receipt_required": true
+}

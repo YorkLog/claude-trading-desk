@@ -1,0 +1,27 @@
+{
+  "task": "overnight_sentinel",
+  "_comment": "2026-09-18 建(同批四份):哨兵常规核对是事实核对非判断(spec §5),不核置信度;核 15 四类里 ≥1 类真标签(DEC-287 E-2 · 原四类齐)· 17 血缘八行 · 20 必含「## 首屏」节(DEC-287 L-5 · 2026-10-14 取代「仪表盘」段:今日行动面 Artifact 停产,终稿三槽是作战面卡的判断源)。",
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "pe_static_anchor_guard": true,
+  "websearch_fetch_marker_required": true,
+  "negative_existence_receipt_required": true,
+  "citation_classes_required": [
+    "MCP",
+    "WebSearch",
+    "KB",
+    "HIST"
+  ],
+  "lineage_selfcheck_required": true,
+  "required_report_markers": [
+    "## 首屏",
+    "首屏①",
+    "首屏②",
+    "首屏③"
+  ]
+}

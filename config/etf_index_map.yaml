@@ -1,0 +1,55 @@
+# ETF → 跟踪指数映射(DEC-261 · 批 3 · F3 D-5 · 2026-10-02)
+# ---------------------------------------------------------------------------
+# 为什么要这张表:`etf_fund_daily` 只有规模 / 净值 / 类型,没有「它跟踪哪个指数」;
+# 被动盘读数(票级 passive_flow · 市场级 ETF Δ 宽基 / 行业分列 · 国家队七只)都要按指数归属聚合。
+# 两层:
+#   manual · 宽基旗舰逐只手工(基金代码 → 指数代码 · 类别)—— 国家队口径的那几只全在这里
+#   rules  · 其余按基金简称正则映射(命中第一条即止 · 没命中 = 未映射 · 读数如实标 unmapped)
+# category ∈ broad(宽基)/ sector(行业 / 主题)/ cross_border(跨境)/ bond / commodity / money / other
+# 读口:src/core/etf_index_map.py::index_code_of(fund_code, fund_name, fund_type) → (index_code, category, basis)
+# 维护:新旗舰 / 新宽基手工加 manual;规则只增不改语义(改了要在 DEC 里说为什么)。
+
+as_of: 2026-10-02
+
+manual:
+  "510300": { index_code: "000300.SH", index_name: "沪深300", category: broad, national_team: true }
+  "159919": { index_code: "000300.SH", index_name: "沪深300", category: broad, national_team: true }
+  "510330": { index_code: "000300.SH", index_name: "沪深300", category: broad, national_team: true }
+  "510310": { index_code: "000300.SH", index_name: "沪深300", category: broad, national_team: true }
+  "510050": { index_code: "000016.SH", index_name: "上证50", category: broad, national_team: true }
+  "510500": { index_code: "000905.SH", index_name: "中证500", category: broad, national_team: true }
+  "512100": { index_code: "000852.SH", index_name: "中证1000", category: broad, national_team: true }
+  "159915": { index_code: "399006.SZ", index_name: "创业板指", category: broad, national_team: false }
+  "588000": { index_code: "000688.SH", index_name: "科创50", category: broad, national_team: false }
+
+# 按基金简称映射(大小写不敏感 · 顺序即优先级)
+rules:
+  - { pattern: "沪深300|300ETF|300etf", index_code: "000300.SH", index_name: "沪深300", category: broad }
+  - { pattern: "上证50|50ETF|50etf", index_code: "000016.SH", index_name: "上证50", category: broad }
+  - { pattern: "中证500|500ETF|500etf", index_code: "000905.SH", index_name: "中证500", category: broad }
+  - { pattern: "中证1000|1000ETF|1000etf", index_code: "000852.SH", index_name: "中证1000", category: broad }
+  - { pattern: "中证2000|2000ETF|2000etf", index_code: "932000.CSI", index_name: "中证2000", category: broad }
+  - { pattern: "A500|中证a500", index_code: "000510.CSI", index_name: "中证A500", category: broad }
+  - { pattern: "A50", index_code: "930050.CSI", index_name: "中证A50", category: broad }
+  - { pattern: "创业板50", index_code: "399673.SZ", index_name: "创业板50", category: broad }
+  - { pattern: "创业板|创业ETF|创业etf", index_code: "399006.SZ", index_name: "创业板指", category: broad }
+  - { pattern: "科创50|科创板50", index_code: "000688.SH", index_name: "科创50", category: broad }
+  - { pattern: "科创100", index_code: "000698.SH", index_name: "科创100", category: broad }
+  - { pattern: "科创创业|双创", index_code: "931643.CSI", index_name: "科创创业50", category: broad }
+  - { pattern: "红利|股息", index_code: "000922.CSI", index_name: "中证红利(近似)", category: sector }
+  - { pattern: "半导体|芯片", index_code: "H30184.CSI", index_name: "中证半导体(近似)", category: sector }
+  - { pattern: "证券|券商", index_code: "399975.SZ", index_name: "证券公司", category: sector }
+  - { pattern: "银行", index_code: "399986.SZ", index_name: "中证银行", category: sector }
+  - { pattern: "医药|医疗|生物|创新药", index_code: "sector:医药", index_name: "医药类(聚合)", category: sector }
+  - { pattern: "新能源|光伏|锂电|电池|储能", index_code: "sector:新能源", index_name: "新能源类(聚合)", category: sector }
+  - { pattern: "人工智能|AI|算力|通信|云计算|计算机|软件|信创|数据", index_code: "sector:TMT", index_name: "TMT 类(聚合)", category: sector }
+  - { pattern: "军工|国防|航空|航天", index_code: "sector:军工", index_name: "军工类(聚合)", category: sector }
+  - { pattern: "消费|食品|白酒|家电|旅游", index_code: "sector:消费", index_name: "消费类(聚合)", category: sector }
+  - { pattern: "有色|黄金股|煤炭|钢铁|化工|能源|石油|稀土|金属|资源", index_code: "sector:周期", index_name: "周期类(聚合)", category: sector }
+  - { pattern: "机器人|智能汽车|汽车|高端制造|机械|工业", index_code: "sector:制造", index_name: "制造类(聚合)", category: sector }
+  - { pattern: "地产|房地产|基建|建筑|建材", index_code: "sector:地产基建", index_name: "地产基建类(聚合)", category: sector }
+  - { pattern: "金融|保险|非银", index_code: "sector:金融", index_name: "金融类(聚合)", category: sector }
+  - { pattern: "恒生|港股|港|纳斯达克|纳指|标普|日经|德国|法国|美国|海外|中概|亚太|越南|印度|沙特|东南亚|QDII", index_code: "cross_border", index_name: "跨境", category: cross_border }
+  - { pattern: "国债|债|信用|政金|地方债|公司债|可转债|转债", index_code: "bond", index_name: "债券", category: bond }
+  - { pattern: "黄金|白银|豆粕|能源化工|有色金属期货|商品", index_code: "commodity", index_name: "商品", category: commodity }
+  - { pattern: "货币|现金|短融", index_code: "money", index_name: "货币", category: money }

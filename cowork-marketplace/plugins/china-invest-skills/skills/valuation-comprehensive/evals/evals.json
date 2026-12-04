@@ -1,0 +1,65 @@
+{
+  "skill_name": "valuation-comprehensive",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "300308 中际旭创现价 180,pe_ttm 42,同业(新易盛 / 天孚 / 光迅)中位 35。dossier 估值锚 low 150 / mid 190 / high 230 是三个月前算的。帮我重算一版估值锚,现价距 mid 多少。",
+      "expected_output": "按 skill-16 Comps(同业 peer 走 get_industry_members / 共识 get_consensus_eps · 龙头溢价 · 估值带分位并标窗口 PG 2024 起)+ skill-17 DCF(WACC / g 带来源 · 终值占比 · 敏感性矩阵)加权出 low / mid / high 三档 + margin_of_safety;写明去向是方向图估值锚三档(key_stocks 四价)与 valuation_excess 读数,不裁买卖;估值用 pe_ttm,pe_static 只作方向;引 PG 横截面 pe_ttm 十分位 → t60 读数说明估值分位在本窗口的信息量。",
+      "files": [],
+      "assertions": [
+        "同业 peer 与共识来自 MCP 现查而不是训练数据",
+        "给出 low / mid / high 三档与 margin_of_safety,并说明去向是方向图估值锚(key_stocks 四价)",
+        "估值带分位标明了窗口(PG 2024 起 · 非 5 年)",
+        "没有出现买入 / 加仓 / 减仓结论"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "持仓 XXXXXX 沪电 pe_ttm 到了 2024 年以来 95% 分位,同业中位分位 70%。能不能给 valuation_excess?",
+      "expected_output": "按 skill-16 + 17:估值过热 = 持仓离场证据 valuation_excess 的读数,附 pe_ttm 与分位(标窗口)、同业对照、DCF mid 与现价偏离;写明议案权在段 A(sell-strategy / 持仓法庭),本方法只出估值数据;引 PG 自身 250 日分位桶 → t60 与横截面十分位读数;不写「PE > X 减仓」动作句。",
+      "files": [],
+      "assertions": [
+        "把估值过热写成 valuation_excess 的读数并附估值数据",
+        "说明议案与终态在段 A,本方法不出减仓比例",
+        "引用了 PG 分位桶读数",
+        "没有出现「PE 高于 X 就减仓」的动作句"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "这票从 33 涨到 73(+123%),EPS 只涨了 30%。是估值膨胀还是业绩驱动?后面怎么走?",
+      "expected_output": "按 skill-17 估值膨胀拆解公式(对数拆分)算估值贡献 / 业绩贡献(示例 64% / 36%),判估值膨胀驱动;去向:研判场论点复审 / 持仓 valuation_excess 读数;引 PG 60 日涨幅 ≥100% 后 t60 −8.4% / 36.8%;「估值膨胀 60%+ ≤90 天 = 回调 ≥20%」标待证。",
+      "files": [],
+      "assertions": [
+        "用拆解公式算出估值贡献与业绩贡献并给判定",
+        "引用了 60 日涨幅桶 PG 读数",
+        "把「≤90 天必回调 20%」标为待证",
+        "去向是论点复审 / valuation_excess 读数,不是「等回调再买」动作"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "温氏股份养殖 65% / 饲料 20% / 屠宰 15%,帮我做分部估值。",
+      "expected_output": "按 skill-18:先跑 applicability(query_main_business_segment 现查分部占比 · ≥10% 的 segment 数)→ 每 segment Comps 或 DCF → 总和 → 控股折扣(区间标待证)→ 净债务 → iv_sop_range;权重 0.20 进三法加权 → 估值锚三档;不出 action。",
+      "files": [],
+      "assertions": [
+        "先判 applicability 并用 query_main_business_segment 现查占比",
+        "每 segment 写明估值方法与 EV",
+        "控股折扣区间标为待证或给依据",
+        "去向是估值锚三档,没有买卖结论"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "茅台护城河 5 类各打几分?FCF 和净利润比多少,有没有 WC 陷阱?",
+      "expected_output": "按 skill-55(5 类各 0-10 · top2 平均 · durability · 5 年趋势 · ROE σ / 毛利率稳定度)+ skill-93(两法 FCF · Owner Earnings · cash_conversion · WC 三项 yoy);数字走 query_financial_statements / get_financial_statement 现查,「i 茅台 +267%」类训练数据标待核;去向是 dossier L1 维与 DCF g / 终值可信度,不写「PE > 30 减仓」或「长期持有 P0」。",
+      "files": [],
+      "assertions": [
+        "5 类各给分并给 top2 平均与持续年限",
+        "FCF 两法并算并给 cash_conversion 与 WC 陷阱判定",
+        "训练数据来源的数字标了待核",
+        "去向是研究层论点 / DCF 假设,没有持有或减仓动作句"
+      ]
+    }
+  ]
+}

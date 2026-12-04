@@ -1,0 +1,7759 @@
+{
+ "schema_ver": 2,
+ "chain": "dec218",
+ "collected_at": "2026-10-14T02:32:30+11:00",
+ "window": {
+  "start": "2026-09-21",
+  "end": "2026-10-12"
+ },
+ "trading_days_in_window": [
+  "2026-09-21",
+  "2026-09-22",
+  "2026-09-23",
+  "2026-09-24",
+  "2026-09-28",
+  "2026-09-29",
+  "2026-09-30",
+  "2026-10-08",
+  "2026-10-09",
+  "2026-10-12"
+ ],
+ "bucket_rule": "SET TIME ZONE 'Asia/Shanghai'; (time_col)::date — 对账 job 必须用同一套",
+ "note": "近窗交易日逐日产出集合 · 08:50 夜链状态卡期望集合对账基线(出现率判据见 night_chain_status)· 纯 PG 面(文件/卡外产物走 handoff_registry)",
+ "row_classes": [
+  {
+   "table": "account_equity_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 2,
+   "active_days": 2
+  },
+  {
+   "table": "actions",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 323,
+    "2026-09-22": 330,
+    "2026-09-23": 363,
+    "2026-09-24": 290,
+    "2026-09-28": 262,
+    "2026-09-29": 341,
+    "2026-09-30": 345,
+    "2026-10-08": 334,
+    "2026-10-09": 342,
+    "2026-10-12": 313
+   },
+   "total": 3243,
+   "active_days": 10
+  },
+  {
+   "table": "active_directions",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5,
+    "2026-09-22": 2,
+    "2026-09-27": 2,
+    "2026-10-07": 1,
+    "2026-10-09": 2,
+    "2026-10-11": 2
+   },
+   "total": 14,
+   "active_days": 6
+  },
+  {
+   "table": "actual_controller_snapshot",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-01": 5223
+   },
+   "total": 5223,
+   "active_days": 1
+  },
+  {
+   "table": "ah_premium_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 205,
+    "2026-09-22": 205,
+    "2026-09-23": 205,
+    "2026-09-24": 205,
+    "2026-09-28": 205,
+    "2026-09-29": 208,
+    "2026-10-08": 418,
+    "2026-10-09": 209,
+    "2026-10-12": 209
+   },
+   "total": 2069,
+   "active_days": 9
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "A",
+   "daily": {
+    "2026-09-21": 88,
+    "2026-09-22": 77,
+    "2026-09-23": 65,
+    "2026-09-24": 64,
+    "2026-09-25": 16,
+    "2026-09-26": 5,
+    "2026-09-27": 10,
+    "2026-09-28": 40,
+    "2026-09-29": 37,
+    "2026-09-30": 43,
+    "2026-10-08": 50,
+    "2026-10-09": 28,
+    "2026-10-12": 27
+   },
+   "total": 550,
+   "active_days": 13
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "B",
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-22": 1,
+    "2026-09-23": 2,
+    "2026-09-24": 2,
+    "2026-09-28": 3,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-07": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 3,
+    "2026-10-11": 1,
+    "2026-10-12": 2
+   },
+   "total": 20,
+   "active_days": 12
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "C",
+   "daily": {
+    "2026-09-21": 10,
+    "2026-09-22": 17,
+    "2026-09-23": 9,
+    "2026-09-24": 5,
+    "2026-09-27": 2,
+    "2026-09-28": 8,
+    "2026-09-29": 9,
+    "2026-09-30": 10,
+    "2026-10-07": 1,
+    "2026-10-08": 21,
+    "2026-10-09": 15,
+    "2026-10-11": 1,
+    "2026-10-12": 13
+   },
+   "total": 121,
+   "active_days": 13
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "D",
+   "daily": {
+    "2026-09-21": 22,
+    "2026-09-22": 25,
+    "2026-09-23": 32,
+    "2026-09-24": 21,
+    "2026-09-25": 6,
+    "2026-09-27": 19,
+    "2026-09-28": 12,
+    "2026-09-29": 10,
+    "2026-09-30": 12,
+    "2026-10-01": 1,
+    "2026-10-02": 1,
+    "2026-10-03": 8,
+    "2026-10-07": 1,
+    "2026-10-08": 14,
+    "2026-10-09": 10,
+    "2026-10-10": 3,
+    "2026-10-11": 1,
+    "2026-10-12": 10
+   },
+   "total": 208,
+   "active_days": 18
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "E",
+   "daily": {
+    "2026-10-04": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "F",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 3,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 2,
+    "2026-09-29": 1,
+    "2026-09-30": 2,
+    "2026-10-08": 3,
+    "2026-10-09": 7,
+    "2026-10-12": 1
+   },
+   "total": 22,
+   "active_days": 10
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "H",
+   "daily": {
+    "2026-09-21": 4,
+    "2026-09-22": 6,
+    "2026-09-23": 5,
+    "2026-09-24": 2,
+    "2026-09-28": 2,
+    "2026-09-29": 2,
+    "2026-09-30": 4,
+    "2026-10-08": 4,
+    "2026-10-09": 14,
+    "2026-10-12": 12
+   },
+   "total": 55,
+   "active_days": 10
+  },
+  {
+   "table": "alert_history",
+   "time_col": "created_at",
+   "class_col": "template",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 127,
+    "2026-09-22": 129,
+    "2026-09-23": 114,
+    "2026-09-24": 95,
+    "2026-09-25": 22,
+    "2026-09-26": 5,
+    "2026-09-27": 31,
+    "2026-09-28": 67,
+    "2026-09-29": 60,
+    "2026-09-30": 72,
+    "2026-10-01": 1,
+    "2026-10-02": 1,
+    "2026-10-03": 8,
+    "2026-10-04": 1,
+    "2026-10-07": 3,
+    "2026-10-08": 93,
+    "2026-10-09": 77,
+    "2026-10-10": 3,
+    "2026-10-11": 3,
+    "2026-10-12": 65
+   },
+   "total": 977,
+   "active_days": 20
+  },
+  {
+   "table": "auction_snapshot_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 324,
+    "2026-09-22": 324,
+    "2026-09-23": 324,
+    "2026-09-24": 324,
+    "2026-09-28": 324,
+    "2026-09-29": 324,
+    "2026-09-30": 324,
+    "2026-10-08": 324,
+    "2026-10-09": 324,
+    "2026-10-12": 324
+   },
+   "total": 3240,
+   "active_days": 10
+  },
+  {
+   "table": "baseline_picks_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 200,
+    "2026-09-22": 200,
+    "2026-09-23": 200,
+    "2026-09-24": 200,
+    "2026-09-28": 200,
+    "2026-09-29": 200,
+    "2026-09-30": 200,
+    "2026-10-08": 200,
+    "2026-10-09": 200,
+    "2026-10-12": 200
+   },
+   "total": 2000,
+   "active_days": 10
+  },
+  {
+   "table": "battle_plan_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-12": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "benchmark_quotes",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 11,
+    "2026-09-22": 11,
+    "2026-09-23": 11,
+    "2026-09-24": 11,
+    "2026-09-25": 3,
+    "2026-09-28": 11,
+    "2026-09-29": 11,
+    "2026-09-30": 11,
+    "2026-10-01": 2,
+    "2026-10-02": 3,
+    "2026-10-05": 3,
+    "2026-10-06": 3,
+    "2026-10-07": 3,
+    "2026-10-08": 11,
+    "2026-10-09": 11,
+    "2026-10-12": 11
+   },
+   "total": 127,
+   "active_days": 16
+  },
+  {
+   "table": "block_trade_daily_summary",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 1,
+    "2026-09-25": 2,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 12,
+   "active_days": 9
+  },
+  {
+   "table": "block_trade_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 179,
+    "2026-09-22": 122,
+    "2026-09-28": 104,
+    "2026-09-29": 354,
+    "2026-10-08": 106,
+    "2026-10-09": 75,
+    "2026-10-12": 105
+   },
+   "total": 1045,
+   "active_days": 7
+  },
+  {
+   "table": "capital_flow_dc_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-25": 36116,
+    "2026-09-28": 6020,
+    "2026-09-29": 6022,
+    "2026-09-30": 6024,
+    "2026-10-08": 6024,
+    "2026-10-09": 6025,
+    "2026-10-12": 6024
+   },
+   "total": 72255,
+   "active_days": 7
+  },
+  {
+   "table": "capital_flows",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-09": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "cash_ledger",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-29": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 2,
+    "2026-10-12": 1
+   },
+   "total": 7,
+   "active_days": 6
+  },
+  {
+   "table": "china_macro_monthly",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-07": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "chip_cost_tushare_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 979541,
+    "2026-09-28": 5557,
+    "2026-09-29": 5559,
+    "2026-09-30": 5561,
+    "2026-10-08": 5557,
+    "2026-10-09": 5559,
+    "2026-10-12": 5561
+   },
+   "total": 1012895,
+   "active_days": 7
+  },
+  {
+   "table": "chip_dist_tushare_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 30519,
+    "2026-09-28": 31095,
+    "2026-09-29": 32381,
+    "2026-09-30": 33775,
+    "2026-10-03": 292315,
+    "2026-10-08": 177558,
+    "2026-10-09": 185610,
+    "2026-10-12": 185622
+   },
+   "total": 968875,
+   "active_days": 8
+  },
+  {
+   "table": "chip_distribution_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5553,
+    "2026-09-22": 5554,
+    "2026-09-23": 5556,
+    "2026-09-24": 5557,
+    "2026-09-28": 5557,
+    "2026-09-29": 5559,
+    "2026-09-30": 5561,
+    "2026-10-08": 5557,
+    "2026-10-09": 5559,
+    "2026-10-12": 5561
+   },
+   "total": 55574,
+   "active_days": 10
+  },
+  {
+   "table": "chip_persona_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 320,
+    "2026-09-22": 320,
+    "2026-09-23": 320,
+    "2026-09-24": 89,
+    "2026-09-27": 39,
+    "2026-09-28": 640,
+    "2026-09-29": 320,
+    "2026-09-30": 320,
+    "2026-10-08": 320,
+    "2026-10-09": 588,
+    "2026-10-12": 483
+   },
+   "total": 3759,
+   "active_days": 11
+  },
+  {
+   "table": "cls_telegraph",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 3822,
+    "2026-09-22": 4700,
+    "2026-09-23": 4463,
+    "2026-09-24": 4343,
+    "2026-09-25": 1508,
+    "2026-09-26": 206,
+    "2026-09-27": 682,
+    "2026-09-28": 4396,
+    "2026-09-29": 4523,
+    "2026-09-30": 4634,
+    "2026-10-01": 1526,
+    "2026-10-02": 2007,
+    "2026-10-03": 1311,
+    "2026-10-04": 387,
+    "2026-10-05": 712,
+    "2026-10-07": 2246,
+    "2026-10-08": 4716,
+    "2026-10-09": 4350,
+    "2026-10-10": 2132,
+    "2026-10-11": 1186,
+    "2026-10-12": 3844
+   },
+   "total": 57694,
+   "active_days": 21
+  },
+  {
+   "table": "cluster_phase_override",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-28": 2,
+    "2026-09-29": 4,
+    "2026-09-30": 2,
+    "2026-10-08": 2,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 12,
+   "active_days": 6
+  },
+  {
+   "table": "company_announcement",
+   "time_col": "ann_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 41,
+    "2026-09-22": 102,
+    "2026-09-23": 143,
+    "2026-09-24": 114,
+    "2026-09-25": 69,
+    "2026-09-28": 47,
+    "2026-09-29": 356,
+    "2026-09-30": 336,
+    "2026-10-01": 121,
+    "2026-10-02": 1,
+    "2026-10-08": 229,
+    "2026-10-09": 346,
+    "2026-10-10": 225,
+    "2026-10-11": 1,
+    "2026-10-12": 66
+   },
+   "total": 2197,
+   "active_days": 15
+  },
+  {
+   "table": "company_profile",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-01": 21
+   },
+   "total": 21,
+   "active_days": 1
+  },
+  {
+   "table": "concept_flow_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 10529,
+    "2026-09-22": 389,
+    "2026-09-27": 778,
+    "2026-09-28": 389,
+    "2026-09-29": 389,
+    "2026-09-30": 389,
+    "2026-10-08": 389,
+    "2026-10-09": 389,
+    "2026-10-12": 389
+   },
+   "total": 14030,
+   "active_days": 9
+  },
+  {
+   "table": "consensus_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 173,
+    "2026-09-22": 184,
+    "2026-09-23": 195,
+    "2026-09-24": 202,
+    "2026-09-28": 212,
+    "2026-09-29": 218,
+    "2026-09-30": 228,
+    "2026-10-08": 236,
+    "2026-10-09": 245,
+    "2026-10-12": 258
+   },
+   "total": 2151,
+   "active_days": 10
+  },
+  {
+   "table": "consensus_report_rc",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 308,
+    "2026-09-22": 231,
+    "2026-09-23": 197,
+    "2026-09-24": 355,
+    "2026-09-27": 177,
+    "2026-09-28": 213,
+    "2026-09-29": 176,
+    "2026-09-30": 354,
+    "2026-10-03": 119,
+    "2026-10-08": 94,
+    "2026-10-09": 170,
+    "2026-10-12": 605
+   },
+   "total": 2999,
+   "active_days": 12
+  },
+  {
+   "table": "daily_basic_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5641,
+    "2026-09-22": 5567,
+    "2026-09-23": 5556,
+    "2026-09-24": 5557,
+    "2026-09-28": 5593,
+    "2026-09-29": 5571,
+    "2026-09-30": 5572,
+    "2026-10-08": 5572,
+    "2026-10-09": 5573,
+    "2026-10-12": 5573
+   },
+   "total": 55775,
+   "active_days": 10
+  },
+  {
+   "table": "daily_quotes",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5565,
+    "2026-09-22": 5567,
+    "2026-09-23": 5568,
+    "2026-09-24": 5569,
+    "2026-09-28": 5569,
+    "2026-09-29": 5571,
+    "2026-09-30": 5572,
+    "2026-10-08": 5572,
+    "2026-10-09": 5573,
+    "2026-10-12": 5573
+   },
+   "total": 55699,
+   "active_days": 10
+  },
+  {
+   "table": "daily_regime",
+   "time_col": "date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": null,
+   "daily": {
+    "2026-10-09": 1,
+    "2026-10-11": 2
+   },
+   "total": 3,
+   "active_days": 2
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "court_prerank",
+   "daily": {
+    "2026-09-25": 234,
+    "2026-09-27": 169,
+    "2026-09-28": 90,
+    "2026-09-29": 197,
+    "2026-09-30": 2,
+    "2026-10-07": 176,
+    "2026-10-08": 163,
+    "2026-10-09": 13,
+    "2026-10-11": 215,
+    "2026-10-12": 173
+   },
+   "total": 1432,
+   "active_days": 10
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "daily_council",
+   "daily": {
+    "2026-09-21": 18,
+    "2026-09-22": 14,
+    "2026-09-23": 22,
+    "2026-09-24": 9,
+    "2026-09-28": 19,
+    "2026-09-29": 13,
+    "2026-09-30": 14,
+    "2026-10-08": 32,
+    "2026-10-09": 44,
+    "2026-10-12": 42
+   },
+   "total": 227,
+   "active_days": 10
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "endgame_plan",
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-23": 1,
+    "2026-09-24": 2,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 2
+   },
+   "total": 9,
+   "active_days": 6
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "endgame_plan_am",
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-22": 1,
+    "2026-09-23": 2
+   },
+   "total": 5,
+   "active_days": 3
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "user_dialogue",
+   "daily": {
+    "2026-09-22": 3,
+    "2026-09-23": 1,
+    "2026-09-29": 1,
+    "2026-10-08": 2,
+    "2026-10-09": 1,
+    "2026-10-11": 2,
+    "2026-10-12": 1
+   },
+   "total": 11,
+   "active_days": 7
+  },
+  {
+   "table": "decisions",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 22,
+    "2026-09-22": 18,
+    "2026-09-23": 26,
+    "2026-09-24": 11,
+    "2026-09-25": 234,
+    "2026-09-27": 169,
+    "2026-09-28": 109,
+    "2026-09-29": 211,
+    "2026-09-30": 16,
+    "2026-10-07": 176,
+    "2026-10-08": 198,
+    "2026-10-09": 60,
+    "2026-10-11": 219,
+    "2026-10-12": 218
+   },
+   "total": 1687,
+   "active_days": 14
+  },
+  {
+   "table": "desk_arrival_pending",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-12": 3
+   },
+   "total": 3,
+   "active_days": 1
+  },
+  {
+   "table": "desk_directives",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-12": 2
+   },
+   "total": 2,
+   "active_days": 1
+  },
+  {
+   "table": "direction_stage_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 14,
+    "2026-09-22": 18,
+    "2026-09-23": 16,
+    "2026-09-24": 15,
+    "2026-09-25": 15,
+    "2026-09-27": 28,
+    "2026-09-28": 10,
+    "2026-09-29": 10,
+    "2026-09-30": 10,
+    "2026-10-02": 10,
+    "2026-10-03": 10,
+    "2026-10-04": 10,
+    "2026-10-07": 16,
+    "2026-10-08": 11,
+    "2026-10-09": 12,
+    "2026-10-10": 11,
+    "2026-10-11": 14,
+    "2026-10-12": 11
+   },
+   "total": 241,
+   "active_days": 18
+  },
+  {
+   "table": "disclosure_date",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-22": 1,
+    "2026-09-24": 2320,
+    "2026-09-30": 321,
+    "2026-10-02": 2928,
+    "2026-10-07": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 4,
+    "2026-10-10": 1
+   },
+   "total": 5577,
+   "active_days": 8
+  },
+  {
+   "table": "dividend_events",
+   "time_col": "ann_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 12,
+    "2026-09-23": 3,
+    "2026-09-24": 13,
+    "2026-09-25": 5,
+    "2026-09-28": 4,
+    "2026-09-29": 2,
+    "2026-09-30": 9,
+    "2026-10-01": 1,
+    "2026-10-08": 2,
+    "2026-10-09": 2,
+    "2026-10-10": 2
+   },
+   "total": 58,
+   "active_days": 12
+  },
+  {
+   "table": "earnings_express",
+   "time_col": "ann_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-09": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "earnings_forecast",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 2,
+    "2026-10-09": 9,
+    "2026-10-12": 105
+   },
+   "total": 119,
+   "active_days": 6
+  },
+  {
+   "table": "env_intraday_state",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-12": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "eps_shadow_ledger",
+   "time_col": "as_of",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-22": 4,
+    "2026-09-23": 4,
+    "2026-09-27": 23,
+    "2026-10-07": 42,
+    "2026-10-11": 32,
+    "2026-10-12": 11
+   },
+   "total": 116,
+   "active_days": 6
+  },
+  {
+   "table": "etf_basket_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 2151,
+    "2026-09-28": 2151,
+    "2026-09-29": 2151,
+    "2026-09-30": 2151,
+    "2026-10-08": 2151,
+    "2026-10-09": 2151,
+    "2026-10-12": 2151
+   },
+   "total": 15057,
+   "active_days": 7
+  },
+  {
+   "table": "etf_fund_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1694,
+    "2026-09-22": 1696,
+    "2026-09-23": 1699,
+    "2026-09-24": 1705,
+    "2026-09-28": 1707,
+    "2026-09-29": 1708,
+    "2026-09-30": 1713,
+    "2026-10-08": 1713,
+    "2026-10-09": 1714,
+    "2026-10-12": 1715
+   },
+   "total": 17064,
+   "active_days": 10
+  },
+  {
+   "table": "etf_quote_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 10,
+    "2026-09-22": 5,
+    "2026-09-23": 5,
+    "2026-09-24": 5,
+    "2026-09-28": 5,
+    "2026-09-29": 5,
+    "2026-09-30": 5,
+    "2026-10-08": 5,
+    "2026-10-09": 5,
+    "2026-10-12": 5
+   },
+   "total": 55,
+   "active_days": 10
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "cls_urgent",
+   "daily": {
+    "2026-10-08": 2,
+    "2026-10-12": 2
+   },
+   "total": 4,
+   "active_days": 2
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "plan_move",
+   "daily": {
+    "2026-09-23": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 7,
+    "2026-10-09": 8,
+    "2026-10-12": 7
+   },
+   "total": 24,
+   "active_days": 5
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "plan_review",
+   "daily": {
+    "2026-09-23": 1,
+    "2026-10-08": 1
+   },
+   "total": 2,
+   "active_days": 2
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "policy_urgent",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-24": 1,
+    "2026-09-29": 1,
+    "2026-10-09": 1
+   },
+   "total": 4,
+   "active_days": 4
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "position_move",
+   "daily": {
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 2,
+    "2026-09-30": 1,
+    "2026-10-09": 2,
+    "2026-10-12": 2
+   },
+   "total": 10,
+   "active_days": 7
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "sector_spike",
+   "daily": {
+    "2026-09-21": 23,
+    "2026-09-22": 24,
+    "2026-09-23": 13,
+    "2026-09-24": 14,
+    "2026-09-28": 9,
+    "2026-09-29": 11,
+    "2026-09-30": 15,
+    "2026-10-08": 15,
+    "2026-10-09": 15,
+    "2026-10-12": 22
+   },
+   "total": 161,
+   "active_days": 10
+  },
+  {
+   "table": "event_inbox",
+   "time_col": "detected_at",
+   "class_col": "event_type",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 24,
+    "2026-09-22": 25,
+    "2026-09-23": 16,
+    "2026-09-24": 16,
+    "2026-09-28": 11,
+    "2026-09-29": 12,
+    "2026-09-30": 17,
+    "2026-10-08": 25,
+    "2026-10-09": 26,
+    "2026-10-12": 33
+   },
+   "total": 205,
+   "active_days": 10
+  },
+  {
+   "table": "evidence_pack_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "total": 5270,
+   "active_days": 10
+  },
+  {
+   "table": "evidence_pack_manifest",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-27": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-07": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-11": 1,
+    "2026-10-12": 1
+   },
+   "total": 13,
+   "active_days": 13
+  },
+  {
+   "table": "exchange_alert_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 3429,
+    "2026-09-28": 12,
+    "2026-09-29": 14,
+    "2026-09-30": 23,
+    "2026-10-08": 14,
+    "2026-10-09": 21,
+    "2026-10-12": 25
+   },
+   "total": 3538,
+   "active_days": 7
+  },
+  {
+   "table": "exit_quality_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 7,
+    "2026-09-22": 7,
+    "2026-09-23": 7,
+    "2026-09-24": 7,
+    "2026-09-28": 6,
+    "2026-09-29": 6,
+    "2026-09-30": 6,
+    "2026-10-08": 4,
+    "2026-10-09": 5,
+    "2026-10-12": 5
+   },
+   "total": 60,
+   "active_days": 10
+  },
+  {
+   "table": "financial_statements",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-22": 2,
+    "2026-09-23": 15,
+    "2026-09-24": 1,
+    "2026-09-25": 44227,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-09": 2,
+    "2026-10-12": 1
+   },
+   "total": 44250,
+   "active_days": 8
+  },
+  {
+   "table": "futures_basis_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 54,
+    "2026-09-22": 54,
+    "2026-09-23": 54,
+    "2026-09-24": 54,
+    "2026-09-28": 54,
+    "2026-09-29": 54,
+    "2026-09-30": 54,
+    "2026-10-08": 54,
+    "2026-10-09": 54,
+    "2026-10-12": 54
+   },
+   "total": 540,
+   "active_days": 10
+  },
+  {
+   "table": "futures_daily_archive",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 45,
+    "2026-09-22": 41,
+    "2026-09-23": 50,
+    "2026-09-24": 40,
+    "2026-09-28": 46,
+    "2026-09-29": 45,
+    "2026-09-30": 45,
+    "2026-10-08": 44,
+    "2026-10-09": 46,
+    "2026-10-12": 45
+   },
+   "total": 447,
+   "active_days": 10
+  },
+  {
+   "table": "handoff_registry",
+   "time_col": "updated_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-04": 22
+   },
+   "total": 22,
+   "active_days": 1
+  },
+  {
+   "table": "holder_trade",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 39,
+    "2026-09-22": 41,
+    "2026-09-23": 42,
+    "2026-09-24": 37,
+    "2026-09-28": 52,
+    "2026-09-29": 44,
+    "2026-09-30": 33,
+    "2026-10-08": 18,
+    "2026-10-09": 57,
+    "2026-10-12": 45
+   },
+   "total": 408,
+   "active_days": 10
+  },
+  {
+   "table": "holder_transfer_events",
+   "time_col": "ann_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 6,
+    "2026-09-23": 2,
+    "2026-09-24": 5,
+    "2026-09-25": 6,
+    "2026-09-28": 1,
+    "2026-09-29": 7,
+    "2026-09-30": 4,
+    "2026-10-01": 1,
+    "2026-10-08": 2,
+    "2026-10-09": 5,
+    "2026-10-10": 7,
+    "2026-10-12": 2
+   },
+   "total": 49,
+   "active_days": 13
+  },
+  {
+   "table": "holding_cycles",
+   "time_col": "archived_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 2,
+   "active_days": 2
+  },
+  {
+   "table": "holding_thesis",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-09": 2
+   },
+   "total": 2,
+   "active_days": 1
+  },
+  {
+   "table": "holdings_eod_snapshot",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "hot_keywords_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-02": 617,
+    "2026-10-03": 5,
+    "2026-10-07": 12,
+    "2026-10-08": 79,
+    "2026-10-09": 125,
+    "2026-10-10": 510,
+    "2026-10-11": 4,
+    "2026-10-12": 81
+   },
+   "total": 1433,
+   "active_days": 8
+  },
+  {
+   "table": "hot_money_detail",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 29,
+    "2026-09-22": 25,
+    "2026-09-23": 40,
+    "2026-09-24": 28,
+    "2026-09-28": 24,
+    "2026-09-29": 29,
+    "2026-09-30": 29,
+    "2026-10-08": 29,
+    "2026-10-09": 34,
+    "2026-10-12": 30
+   },
+   "total": 297,
+   "active_days": 10
+  },
+  {
+   "table": "hot_money_detail_ts",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 219741,
+    "2026-09-28": 220,
+    "2026-09-29": 254,
+    "2026-09-30": 279,
+    "2026-10-08": 266,
+    "2026-10-09": 298,
+    "2026-10-12": 270
+   },
+   "total": 221328,
+   "active_days": 7
+  },
+  {
+   "table": "hot_rank_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5000,
+    "2026-09-22": 5000,
+    "2026-09-23": 5121,
+    "2026-09-24": 5112,
+    "2026-09-28": 5105,
+    "2026-09-29": 5110,
+    "2026-09-30": 5098,
+    "2026-10-08": 4999,
+    "2026-10-09": 5000,
+    "2026-10-12": 5000
+   },
+   "total": 50545,
+   "active_days": 10
+  },
+  {
+   "table": "ifind_individual_capital_flow_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 140135,
+    "2026-09-22": 5209,
+    "2026-09-28": 15630,
+    "2026-09-29": 5211,
+    "2026-09-30": 5213,
+    "2026-10-08": 5209,
+    "2026-10-09": 5210,
+    "2026-10-12": 5212
+   },
+   "total": 187029,
+   "active_days": 8
+  },
+  {
+   "table": "ifind_small_cap_ranking_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5565,
+    "2026-09-22": 5567,
+    "2026-09-28": 5569,
+    "2026-09-29": 5571,
+    "2026-09-30": 5572,
+    "2026-10-08": 5572,
+    "2026-10-09": 5573,
+    "2026-10-12": 5573
+   },
+   "total": 44562,
+   "active_days": 8
+  },
+  {
+   "table": "ignition_cluster_leads",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 490,
+    "2026-09-22": 346,
+    "2026-09-23": 320,
+    "2026-09-24": 532,
+    "2026-09-28": 182,
+    "2026-09-29": 256,
+    "2026-09-30": 632,
+    "2026-10-08": 167,
+    "2026-10-09": 604,
+    "2026-10-12": 202
+   },
+   "total": 3731,
+   "active_days": 10
+  },
+  {
+   "table": "ignition_evidence_ledger",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-07": 193,
+    "2026-10-08": 188,
+    "2026-10-09": 167,
+    "2026-10-11": 33,
+    "2026-10-12": 148
+   },
+   "total": 729,
+   "active_days": 5
+  },
+  {
+   "table": "index_futures_basis_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-22": 4,
+    "2026-09-23": 6,
+    "2026-09-24": 2,
+    "2026-09-28": 4,
+    "2026-09-29": 5,
+    "2026-09-30": 3,
+    "2026-10-09": 5,
+    "2026-10-12": 3
+   },
+   "total": 32,
+   "active_days": 8
+  },
+  {
+   "table": "index_valuation_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 730,
+    "2026-09-22": 11,
+    "2026-09-25": 22,
+    "2026-09-28": 11,
+    "2026-09-29": 11,
+    "2026-09-30": 11,
+    "2026-10-08": 11,
+    "2026-10-09": 11,
+    "2026-10-12": 11
+   },
+   "total": 829,
+   "active_days": 9
+  },
+  {
+   "table": "industry_flow_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 9369,
+    "2026-09-22": 347,
+    "2026-09-27": 694,
+    "2026-09-28": 347,
+    "2026-09-29": 347,
+    "2026-09-30": 347,
+    "2026-10-08": 347,
+    "2026-10-09": 347,
+    "2026-10-12": 347
+   },
+   "total": 12492,
+   "active_days": 9
+  },
+  {
+   "table": "insider_trades_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 62,
+    "2026-09-22": 50,
+    "2026-09-23": 60,
+    "2026-09-24": 189,
+    "2026-09-28": 61,
+    "2026-09-29": 74,
+    "2026-09-30": 53,
+    "2026-10-08": 90,
+    "2026-10-09": 89,
+    "2026-10-12": 59
+   },
+   "total": 787,
+   "active_days": 10
+  },
+  {
+   "table": "institution_survey",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 404,
+    "2026-09-22": 307,
+    "2026-09-23": 657,
+    "2026-09-24": 513,
+    "2026-09-28": 19,
+    "2026-09-29": 145,
+    "2026-09-30": 180,
+    "2026-10-08": 14759,
+    "2026-10-09": 1009,
+    "2026-10-12": 839
+   },
+   "total": 18832,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "auction_panorama",
+   "daily": {
+    "2026-10-12": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "board_ratio_calc",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1
+   },
+   "total": 4,
+   "active_days": 4
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "council_vs_research",
+   "daily": {
+    "2026-10-07": 1,
+    "2026-10-11": 1
+   },
+   "total": 2,
+   "active_days": 2
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "daily_fetch_health_report",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "direction_flow_5min",
+   "daily": {
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 3,
+   "active_days": 3
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "direction_phase_leg_guard",
+   "daily": {
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 6,
+   "active_days": 6
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "eod_sweep_recon",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_anomaly_5min",
+   "daily": {
+    "2026-09-21": 47,
+    "2026-09-22": 47,
+    "2026-09-23": 47,
+    "2026-09-24": 47,
+    "2026-09-28": 47,
+    "2026-09-29": 47,
+    "2026-09-30": 47,
+    "2026-10-08": 47,
+    "2026-10-09": 47,
+    "2026-10-12": 47
+   },
+   "total": 470,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_daily_quotes_eod",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_endgame_5min",
+   "daily": {
+    "2026-09-21": 13,
+    "2026-09-22": 13,
+    "2026-09-23": 13,
+    "2026-09-24": 13
+   },
+   "total": 52,
+   "active_days": 4
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_endgame_post_close",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1
+   },
+   "total": 4,
+   "active_days": 4
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_large_orders_eod",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_lhb_dilution_eod",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1
+   },
+   "total": 4,
+   "active_days": 4
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "fetch_limit_up_15min",
+   "daily": {
+    "2026-09-21": 23,
+    "2026-09-22": 23,
+    "2026-09-23": 23,
+    "2026-09-24": 23,
+    "2026-09-28": 23,
+    "2026-09-29": 23,
+    "2026-09-30": 23,
+    "2026-10-08": 23,
+    "2026-10-09": 23,
+    "2026-10-12": 23
+   },
+   "total": 230,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "industry_chain_research",
+   "daily": {
+    "2026-09-27": 2,
+    "2026-10-07": 1,
+    "2026-10-11": 1
+   },
+   "total": 4,
+   "active_days": 3
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "intraday_catalyst_feed",
+   "daily": {
+    "2026-09-21": 48,
+    "2026-09-22": 48,
+    "2026-09-23": 48,
+    "2026-09-24": 48,
+    "2026-09-28": 46,
+    "2026-09-29": 48,
+    "2026-09-30": 46,
+    "2026-10-08": 47,
+    "2026-10-09": 48,
+    "2026-10-12": 48
+   },
+   "total": 475,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "intraday_limit_watch",
+   "daily": {
+    "2026-09-21": 64,
+    "2026-09-22": 64,
+    "2026-09-23": 62,
+    "2026-09-24": 64,
+    "2026-09-28": 64,
+    "2026-09-29": 63,
+    "2026-09-30": 64,
+    "2026-10-08": 64,
+    "2026-10-09": 64,
+    "2026-10-12": 64
+   },
+   "total": 637,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "intraday_readings_job",
+   "daily": {
+    "2026-09-21": 46,
+    "2026-09-22": 46,
+    "2026-09-23": 46,
+    "2026-09-24": 46,
+    "2026-09-28": 46,
+    "2026-09-29": 46,
+    "2026-09-30": 46,
+    "2026-10-08": 46,
+    "2026-10-09": 46,
+    "2026-10-12": 46
+   },
+   "total": 460,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "mainline_entry_score",
+   "daily": {
+    "2026-09-27": 1,
+    "2026-10-07": 1,
+    "2026-10-11": 1
+   },
+   "total": 3,
+   "active_days": 3
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "market_mainline_daily",
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-22": 2,
+    "2026-09-23": 3,
+    "2026-09-24": 2,
+    "2026-09-25": 1,
+    "2026-09-27": 1,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 2,
+    "2026-10-07": 2,
+    "2026-10-08": 2,
+    "2026-10-09": 2,
+    "2026-10-12": 2
+   },
+   "total": 27,
+   "active_days": 13
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "market_panorama_daily",
+   "daily": {
+    "2026-10-04": 634,
+    "2026-10-11": 3,
+    "2026-10-12": 1
+   },
+   "total": 638,
+   "active_days": 3
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "missed_opportunity_watch",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 2,
+    "2026-10-12": 1
+   },
+   "total": 11,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "opportunity_audit",
+   "daily": {
+    "2026-09-21": 20,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-25": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-10-03": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 2
+   },
+   "total": 29,
+   "active_days": 9
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "overnight_opportunity_scan",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "position_risk_watch",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "restructuring_scan",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-25": 1,
+    "2026-09-27": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-02": 1,
+    "2026-10-03": 1,
+    "2026-10-07": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-10": 1,
+    "2026-10-11": 1,
+    "2026-10-12": 1
+   },
+   "total": 17,
+   "active_days": 17
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "revisit_watch",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "s0_readings_5min",
+   "daily": {
+    "2026-10-12": 46
+   },
+   "total": 46,
+   "active_days": 1
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "tactic_events",
+   "daily": {
+    "2026-10-12": 56
+   },
+   "total": 56,
+   "active_days": 1
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "trigger_scan",
+   "daily": {
+    "2026-09-21": 5,
+    "2026-09-22": 8,
+    "2026-09-23": 4,
+    "2026-09-24": 3,
+    "2026-09-28": 5,
+    "2026-09-29": 5,
+    "2026-09-30": 6,
+    "2026-10-08": 7,
+    "2026-10-09": 13,
+    "2026-10-12": 11
+   },
+   "total": 67,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "volume_surge_watch",
+   "daily": {
+    "2026-09-21": 64,
+    "2026-09-22": 64,
+    "2026-09-23": 64,
+    "2026-09-24": 64,
+    "2026-09-28": 64,
+    "2026-09-29": 64,
+    "2026-09-30": 64,
+    "2026-10-08": 64,
+    "2026-10-09": 64,
+    "2026-10-12": 64
+   },
+   "total": 640,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "weekly_review",
+   "daily": {
+    "2026-09-27": 1,
+    "2026-10-07": 1,
+    "2026-10-11": 1
+   },
+   "total": 3,
+   "active_days": 3
+  },
+  {
+   "table": "intraday_analysis",
+   "time_col": "created_at",
+   "class_col": "task_id",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 344,
+    "2026-09-22": 328,
+    "2026-09-23": 323,
+    "2026-09-24": 322,
+    "2026-09-25": 3,
+    "2026-09-27": 6,
+    "2026-09-28": 309,
+    "2026-09-29": 310,
+    "2026-09-30": 308,
+    "2026-10-02": 1,
+    "2026-10-03": 2,
+    "2026-10-04": 634,
+    "2026-10-07": 7,
+    "2026-10-08": 311,
+    "2026-10-09": 320,
+    "2026-10-10": 1,
+    "2026-10-11": 8,
+    "2026-10-12": 422
+   },
+   "total": 3959,
+   "active_days": 18
+  },
+  {
+   "table": "intraday_bars_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 554059,
+    "2026-09-22": 662750,
+    "2026-09-23": 558879,
+    "2026-09-24": 665402,
+    "2026-09-28": 565627,
+    "2026-09-29": 568037,
+    "2026-09-30": 620816,
+    "2026-10-08": 459346,
+    "2026-10-09": 621780,
+    "2026-10-12": 677692
+   },
+   "total": 5954388,
+   "active_days": 10
+  },
+  {
+   "table": "intraday_readings_5min",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 706,
+    "2026-09-22": 959,
+    "2026-09-23": 581,
+    "2026-09-24": 469,
+    "2026-09-28": 219,
+    "2026-09-29": 351,
+    "2026-09-30": 424,
+    "2026-10-08": 759,
+    "2026-10-09": 973,
+    "2026-10-12": 1260
+   },
+   "total": 6701,
+   "active_days": 10
+  },
+  {
+   "table": "investor_qa",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 432,
+    "2026-09-22": 108,
+    "2026-09-23": 255,
+    "2026-09-24": 178,
+    "2026-09-27": 780,
+    "2026-09-28": 280,
+    "2026-09-29": 279,
+    "2026-09-30": 304,
+    "2026-10-08": 305,
+    "2026-10-09": 335,
+    "2026-10-12": 362
+   },
+   "total": 3618,
+   "active_days": 11
+  },
+  {
+   "table": "large_order_flow_5m",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-12": 16078
+   },
+   "total": 16078,
+   "active_days": 1
+  },
+  {
+   "table": "lhb_inst",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 660,
+    "2026-09-22": 730,
+    "2026-09-23": 680,
+    "2026-09-24": 720,
+    "2026-09-28": 610,
+    "2026-09-29": 690,
+    "2026-10-08": 1498,
+    "2026-10-09": 750,
+    "2026-10-12": 760
+   },
+   "total": 7098,
+   "active_days": 9
+  },
+  {
+   "table": "lhb_list",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 66,
+    "2026-09-22": 73,
+    "2026-09-23": 68,
+    "2026-09-24": 72,
+    "2026-09-28": 61,
+    "2026-09-29": 69,
+    "2026-10-08": 150,
+    "2026-10-09": 75,
+    "2026-10-12": 76
+   },
+   "total": 710,
+   "active_days": 9
+  },
+  {
+   "table": "limit_cpt_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 20,
+    "2026-09-22": 20,
+    "2026-09-23": 20,
+    "2026-09-25": 20,
+    "2026-09-28": 20,
+    "2026-09-29": 20,
+    "2026-10-08": 40,
+    "2026-10-09": 20,
+    "2026-10-12": 20
+   },
+   "total": 200,
+   "active_days": 9
+  },
+  {
+   "table": "limit_list_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 133,
+    "2026-09-22": 90,
+    "2026-09-23": 93,
+    "2026-09-25": 78,
+    "2026-09-28": 103,
+    "2026-09-29": 76,
+    "2026-10-08": 174,
+    "2026-10-09": 96,
+    "2026-10-12": 96
+   },
+   "total": 939,
+   "active_days": 9
+  },
+  {
+   "table": "limit_list_ths_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 51,
+    "2026-09-28": 35,
+    "2026-09-29": 56,
+    "2026-09-30": 56,
+    "2026-10-08": 44,
+    "2026-10-09": 72,
+    "2026-10-12": 48
+   },
+   "total": 362,
+   "active_days": 7
+  },
+  {
+   "table": "main_business_segment",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 18,
+    "2026-09-23": 7,
+    "2026-09-24": 6,
+    "2026-09-28": 4,
+    "2026-09-29": 41,
+    "2026-09-30": 37,
+    "2026-10-09": 1,
+    "2026-10-12": 2
+   },
+   "total": 117,
+   "active_days": 9
+  },
+  {
+   "table": "mainline_member_ledger",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 79,
+    "2026-09-22": 89,
+    "2026-09-23": 89,
+    "2026-09-24": 89,
+    "2026-09-28": 70,
+    "2026-09-29": 73,
+    "2026-09-30": 74,
+    "2026-10-08": 77,
+    "2026-10-09": 69,
+    "2026-10-12": 63
+   },
+   "total": 772,
+   "active_days": 10
+  },
+  {
+   "table": "mainline_scout_ledger",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 1,
+    "2026-09-27": 36,
+    "2026-09-28": 4,
+    "2026-09-29": 1,
+    "2026-09-30": 2,
+    "2026-10-07": 56,
+    "2026-10-08": 3,
+    "2026-10-09": 4,
+    "2026-10-11": 58,
+    "2026-10-12": 17
+   },
+   "total": 189,
+   "active_days": 13
+  },
+  {
+   "table": "margin_detail_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 4195,
+    "2026-09-22": 4450,
+    "2026-09-23": 4198,
+    "2026-09-24": 4199,
+    "2026-09-28": 4199,
+    "2026-09-29": 4201,
+    "2026-09-30": 4200,
+    "2026-10-08": 4454,
+    "2026-10-09": 4202,
+    "2026-10-12": 4202
+   },
+   "total": 42500,
+   "active_days": 10
+  },
+  {
+   "table": "margin_summary_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 3,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 3,
+    "2026-10-08": 3,
+    "2026-10-09": 3,
+    "2026-10-12": 3
+   },
+   "total": 30,
+   "active_days": 10
+  },
+  {
+   "table": "market_capital_flow_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 27,
+    "2026-09-22": 1,
+    "2026-09-27": 2,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 36,
+   "active_days": 9
+  },
+  {
+   "table": "market_flow_dc_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-25": 6,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 12,
+   "active_days": 7
+  },
+  {
+   "table": "market_fuse_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-22": 2,
+    "2026-09-23": 2,
+    "2026-09-24": 2,
+    "2026-09-28": 2,
+    "2026-09-29": 2,
+    "2026-09-30": 2,
+    "2026-10-08": 2,
+    "2026-10-09": 2,
+    "2026-10-12": 2
+   },
+   "total": 20,
+   "active_days": 10
+  },
+  {
+   "table": "market_game_state_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "market_mainline_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 84,
+    "2026-09-22": 36,
+    "2026-09-24": 28,
+    "2026-09-28": 31,
+    "2026-09-29": 44,
+    "2026-10-07": 35,
+    "2026-10-08": 22,
+    "2026-10-09": 29,
+    "2026-10-12": 21
+   },
+   "total": 330,
+   "active_days": 9
+  },
+  {
+   "table": "mechanical_precheck_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 86,
+    "2026-09-22": 97,
+    "2026-09-23": 88,
+    "2026-09-24": 78,
+    "2026-09-27": 18,
+    "2026-09-28": 92,
+    "2026-09-29": 98,
+    "2026-09-30": 89,
+    "2026-10-07": 20,
+    "2026-10-08": 156,
+    "2026-10-09": 145,
+    "2026-10-12": 266
+   },
+   "total": 1233,
+   "active_days": 12
+  },
+  {
+   "table": "micro_proxy_snapshot",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-08": 400
+   },
+   "total": 400,
+   "active_days": 1
+  },
+  {
+   "table": "moneyflow_l2_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 937010,
+    "2026-09-28": 5569,
+    "2026-09-29": 5571,
+    "2026-09-30": 5572,
+    "2026-10-08": 5572,
+    "2026-10-09": 5573,
+    "2026-10-12": 5573
+   },
+   "total": 970440,
+   "active_days": 7
+  },
+  {
+   "table": "nav_eod_snapshot",
+   "time_col": "snapshot_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "night_chain_runs",
+   "time_col": "recorded_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 9,
+    "2026-09-22": 9,
+    "2026-09-23": 9,
+    "2026-09-24": 9,
+    "2026-09-25": 10,
+    "2026-09-27": 7,
+    "2026-09-28": 9,
+    "2026-09-29": 9,
+    "2026-09-30": 9,
+    "2026-10-01": 8,
+    "2026-10-02": 6,
+    "2026-10-03": 12,
+    "2026-10-04": 3,
+    "2026-10-05": 5,
+    "2026-10-07": 3,
+    "2026-10-08": 6,
+    "2026-10-09": 6,
+    "2026-10-10": 4,
+    "2026-10-12": 11
+   },
+   "total": 144,
+   "active_days": 19
+  },
+  {
+   "table": "opportunity_audit_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 20,
+    "2026-09-22": 20,
+    "2026-09-23": 20,
+    "2026-09-24": 20,
+    "2026-09-28": 20,
+    "2026-09-29": 20,
+    "2026-09-30": 321,
+    "2026-10-08": 268,
+    "2026-10-09": 240,
+    "2026-10-12": 148
+   },
+   "total": 1097,
+   "active_days": 10
+  },
+  {
+   "table": "pending_work",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 16,
+    "2026-09-22": 13,
+    "2026-09-23": 6,
+    "2026-09-24": 8,
+    "2026-09-25": 1,
+    "2026-09-27": 15,
+    "2026-09-28": 6,
+    "2026-09-29": 5,
+    "2026-09-30": 1,
+    "2026-10-02": 1,
+    "2026-10-03": 8,
+    "2026-10-04": 11,
+    "2026-10-05": 2,
+    "2026-10-07": 20,
+    "2026-10-08": 10,
+    "2026-10-09": 7,
+    "2026-10-11": 29,
+    "2026-10-12": 8
+   },
+   "total": 167,
+   "active_days": 18
+  },
+  {
+   "table": "playbook_outcomes",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 7,
+    "2026-09-22": 18,
+    "2026-09-23": 11,
+    "2026-09-24": 6,
+    "2026-09-28": 9,
+    "2026-09-29": 8,
+    "2026-09-30": 9,
+    "2026-10-08": 23,
+    "2026-10-09": 23,
+    "2026-10-12": 28
+   },
+   "total": 142,
+   "active_days": 10
+  },
+  {
+   "table": "pledge_holder_latest",
+   "time_col": "ann_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-22": 6,
+    "2026-09-23": 15,
+    "2026-09-24": 4,
+    "2026-09-25": 5,
+    "2026-09-28": 1,
+    "2026-09-29": 8,
+    "2026-09-30": 9,
+    "2026-10-01": 1,
+    "2026-10-10": 3
+   },
+   "total": 52,
+   "active_days": 9
+  },
+  {
+   "table": "pledge_stat_weekly",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 2213,
+    "2026-09-28": 2211,
+    "2026-10-08": 2212,
+    "2026-10-12": 2214
+   },
+   "total": 8850,
+   "active_days": 4
+  },
+  {
+   "table": "recommendation_outcomes",
+   "time_col": "date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 3,
+    "2026-09-23": 2,
+    "2026-09-30": 1,
+    "2026-10-08": 6,
+    "2026-10-09": 9
+   },
+   "total": 22,
+   "active_days": 6
+  },
+  {
+   "table": "redflag_daily",
+   "time_col": "as_of",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 89328,
+    "2026-09-22": 89360,
+    "2026-09-23": 89360,
+    "2026-09-24": 89376,
+    "2026-09-28": 100566,
+    "2026-09-29": 100602,
+    "2026-09-30": 100620,
+    "2026-10-08": 100620,
+    "2026-10-09": 100638,
+    "2026-10-12": 100638
+   },
+   "total": 961108,
+   "active_days": 10
+  },
+  {
+   "table": "reflections",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 4,
+    "2026-09-23": 1,
+    "2026-09-24": 3,
+    "2026-09-27": 3,
+    "2026-09-28": 1,
+    "2026-09-29": 10,
+    "2026-09-30": 1,
+    "2026-10-07": 7,
+    "2026-10-08": 9,
+    "2026-10-09": 7,
+    "2026-10-11": 5,
+    "2026-10-12": 2
+   },
+   "total": 56,
+   "active_days": 13
+  },
+  {
+   "table": "regime_context",
+   "time_col": "date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "repurchase_announcements",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 24,
+    "2026-09-22": 24,
+    "2026-09-23": 19,
+    "2026-09-24": 18,
+    "2026-09-28": 17,
+    "2026-09-29": 41,
+    "2026-09-30": 21,
+    "2026-10-08": 8,
+    "2026-10-09": 144,
+    "2026-10-12": 71
+   },
+   "total": 387,
+   "active_days": 10
+  },
+  {
+   "table": "research_reports",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 202,
+    "2026-09-22": 103,
+    "2026-09-23": 82,
+    "2026-09-24": 80,
+    "2026-09-28": 303,
+    "2026-09-29": 93,
+    "2026-09-30": 91,
+    "2026-10-08": 142,
+    "2026-10-09": 154,
+    "2026-10-12": 202
+   },
+   "total": 1452,
+   "active_days": 10
+  },
+  {
+   "table": "seasoned_offering",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 1085,
+    "2026-09-28": 5,
+    "2026-09-29": 10,
+    "2026-09-30": 12,
+    "2026-10-08": 2,
+    "2026-10-09": 2,
+    "2026-10-12": 2
+   },
+   "total": 1118,
+   "active_days": 7
+  },
+  {
+   "table": "sector_state_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 736,
+    "2026-09-22": 736,
+    "2026-09-23": 736,
+    "2026-09-24": 736,
+    "2026-09-28": 736,
+    "2026-09-29": 736,
+    "2026-09-30": 736,
+    "2026-10-08": 736,
+    "2026-10-09": 736,
+    "2026-10-12": 735
+   },
+   "total": 7359,
+   "active_days": 10
+  },
+  {
+   "table": "sentiment_phase_daily",
+   "time_col": "date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 4,
+    "2026-09-22": 4,
+    "2026-09-23": 4,
+    "2026-09-24": 3,
+    "2026-09-28": 4,
+    "2026-09-29": 4,
+    "2026-09-30": 4,
+    "2026-10-08": 4,
+    "2026-10-09": 4,
+    "2026-10-12": 4
+   },
+   "total": 39,
+   "active_days": 10
+  },
+  {
+   "table": "shadow_t_regime_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 6,
+   "active_days": 6
+  },
+  {
+   "table": "shadow_t_signals",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-22": 7,
+    "2026-10-09": 2,
+    "2026-10-12": 6
+   },
+   "total": 17,
+   "active_days": 4
+  },
+  {
+   "table": "share_float_unlock",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 74,
+    "2026-09-22": 41449,
+    "2026-09-23": 87,
+    "2026-09-24": 152,
+    "2026-09-28": 3918,
+    "2026-09-29": 14363,
+    "2026-09-30": 15307,
+    "2026-10-08": 31,
+    "2026-10-09": 79,
+    "2026-10-12": 7762
+   },
+   "total": 83222,
+   "active_days": 10
+  },
+  {
+   "table": "share_pledge_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-28": 126825,
+    "2026-10-03": 126872,
+    "2026-10-10": 126910
+   },
+   "total": 380607,
+   "active_days": 3
+  },
+  {
+   "table": "shareholders_history",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 210,
+    "2026-09-22": 246,
+    "2026-09-23": 116,
+    "2026-09-24": 162,
+    "2026-09-28": 89,
+    "2026-09-29": 42,
+    "2026-09-30": 42,
+    "2026-10-03": 1,
+    "2026-10-08": 164,
+    "2026-10-09": 176,
+    "2026-10-10": 45,
+    "2026-10-12": 295
+   },
+   "total": 1588,
+   "active_days": 12
+  },
+  {
+   "table": "shortlist_daily",
+   "time_col": "trade_date",
+   "class_col": "t_max_state",
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 442,
+    "2026-09-22": 318,
+    "2026-09-23": 293,
+    "2026-09-24": 269,
+    "2026-09-27": 161,
+    "2026-09-28": 223,
+    "2026-09-29": 293,
+    "2026-09-30": 339,
+    "2026-10-07": 167,
+    "2026-10-08": 288,
+    "2026-10-09": 330,
+    "2026-10-11": 229,
+    "2026-10-12": 312
+   },
+   "total": 3664,
+   "active_days": 13
+  },
+  {
+   "table": "shortlist_daily",
+   "time_col": "trade_date",
+   "class_col": "t_max_state",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 442,
+    "2026-09-22": 318,
+    "2026-09-23": 293,
+    "2026-09-24": 269,
+    "2026-09-27": 161,
+    "2026-09-28": 223,
+    "2026-09-29": 293,
+    "2026-09-30": 339,
+    "2026-10-07": 167,
+    "2026-10-08": 288,
+    "2026-10-09": 330,
+    "2026-10-11": 229,
+    "2026-10-12": 312
+   },
+   "total": 3664,
+   "active_days": 13
+  },
+  {
+   "table": "southbound_flow_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "stk_limit_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5563,
+    "2026-09-22": 5563,
+    "2026-09-23": 5647,
+    "2026-09-24": 5648,
+    "2026-09-28": 5568,
+    "2026-09-29": 5568,
+    "2026-09-30": 5569,
+    "2026-10-08": 5570,
+    "2026-10-09": 5570,
+    "2026-10-12": 5571
+   },
+   "total": 55837,
+   "active_days": 10
+  },
+  {
+   "table": "stock_game_state_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-29": 293,
+    "2026-09-30": 353,
+    "2026-10-08": 300,
+    "2026-10-09": 854,
+    "2026-10-12": 1362
+   },
+   "total": 3162,
+   "active_days": 5
+  },
+  {
+   "table": "stocks",
+   "time_col": "updated_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 2,
+    "2026-09-24": 1,
+    "2026-09-25": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 4,
+    "2026-09-30": 4,
+    "2026-10-09": 1
+   },
+   "total": 17,
+   "active_days": 8
+  },
+  {
+   "table": "sw_industry_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 56413,
+    "2026-09-22": 498,
+    "2026-09-23": 498,
+    "2026-09-24": 498,
+    "2026-09-28": 498,
+    "2026-09-29": 498,
+    "2026-09-30": 498,
+    "2026-10-08": 498,
+    "2026-10-09": 498,
+    "2026-10-12": 498
+   },
+   "total": 60895,
+   "active_days": 10
+  },
+  {
+   "table": "t1_gene_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5565,
+    "2026-09-22": 5567,
+    "2026-09-23": 5556,
+    "2026-09-24": 5557,
+    "2026-09-28": 5569,
+    "2026-09-29": 5571,
+    "2026-09-30": 5572,
+    "2026-10-08": 5572,
+    "2026-10-09": 5573,
+    "2026-10-12": 5573
+   },
+   "total": 55675,
+   "active_days": 10
+  },
+  {
+   "table": "t1_qualifier_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 4709,
+    "2026-09-22": 4570,
+    "2026-09-23": 4251,
+    "2026-09-24": 4135,
+    "2026-09-28": 3638,
+    "2026-09-29": 4454,
+    "2026-09-30": 4397,
+    "2026-10-08": 4324,
+    "2026-10-09": 4255,
+    "2026-10-12": 4460
+   },
+   "total": 43193,
+   "active_days": 10
+  },
+  {
+   "table": "tdx_board_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 114205,
+    "2026-09-28": 616,
+    "2026-09-29": 616,
+    "2026-09-30": 616,
+    "2026-10-08": 616,
+    "2026-10-09": 616,
+    "2026-10-12": 616
+   },
+   "total": 117901,
+   "active_days": 7
+  },
+  {
+   "table": "tdx_board_index",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 613,
+    "2026-10-09": 1
+   },
+   "total": 614,
+   "active_days": 2
+  },
+  {
+   "table": "tdx_stock_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 982676,
+    "2026-09-28": 5578,
+    "2026-09-29": 5578,
+    "2026-09-30": 5577,
+    "2026-10-08": 5578,
+    "2026-10-09": 5578,
+    "2026-10-12": 5579
+   },
+   "total": 1016144,
+   "active_days": 7
+  },
+  {
+   "table": "tech_factor_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-26": 979546,
+    "2026-09-28": 5557,
+    "2026-09-29": 5557,
+    "2026-09-30": 5560,
+    "2026-10-08": 5557,
+    "2026-10-09": 5528,
+    "2026-10-12": 5561
+   },
+   "total": 1012866,
+   "active_days": 7
+  },
+  {
+   "table": "ths_concept_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 736,
+    "2026-09-22": 736,
+    "2026-09-23": 736,
+    "2026-09-24": 736,
+    "2026-09-28": 736,
+    "2026-09-29": 736,
+    "2026-09-30": 736,
+    "2026-10-08": 736,
+    "2026-10-09": 736,
+    "2026-10-12": 736
+   },
+   "total": 7360,
+   "active_days": 10
+  },
+  {
+   "table": "trade_calendar",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 1,
+    "2026-09-30": 1,
+    "2026-10-08": 1,
+    "2026-10-09": 1,
+    "2026-10-12": 1
+   },
+   "total": 10,
+   "active_days": 10
+  },
+  {
+   "table": "trade_plans",
+   "time_col": "created_at",
+   "class_col": "origin",
+   "class_val": "endgame_plan",
+   "daily": {
+    "2026-10-08": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "trade_plans",
+   "time_col": "created_at",
+   "class_col": "origin",
+   "class_val": "opportunity_court",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 3,
+    "2026-09-23": 2,
+    "2026-09-30": 1,
+    "2026-10-08": 6,
+    "2026-10-09": 10,
+    "2026-10-12": 13
+   },
+   "total": 36,
+   "active_days": 7
+  },
+  {
+   "table": "trade_plans",
+   "time_col": "created_at",
+   "class_col": "origin",
+   "class_val": "position_court",
+   "daily": {
+    "2026-09-23": 1,
+    "2026-09-24": 1,
+    "2026-09-29": 2,
+    "2026-09-30": 4,
+    "2026-10-08": 3,
+    "2026-10-09": 2
+   },
+   "total": 13,
+   "active_days": 6
+  },
+  {
+   "table": "trade_plans",
+   "time_col": "created_at",
+   "class_col": "origin",
+   "class_val": "user_adhoc",
+   "daily": {
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-10-11": 4
+   },
+   "total": 6,
+   "active_days": 3
+  },
+  {
+   "table": "trade_plans",
+   "time_col": "created_at",
+   "class_col": "origin",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 1,
+    "2026-09-22": 4,
+    "2026-09-23": 4,
+    "2026-09-24": 1,
+    "2026-09-29": 2,
+    "2026-09-30": 5,
+    "2026-10-08": 10,
+    "2026-10-09": 12,
+    "2026-10-11": 4,
+    "2026-10-12": 13
+   },
+   "total": 56,
+   "active_days": 10
+  },
+  {
+   "table": "trader_stats_weekly",
+   "time_col": "week_start",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 44,
+    "2026-09-28": 45,
+    "2026-10-05": 76
+   },
+   "total": 165,
+   "active_days": 3
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "challenge_watch_materialize",
+   "daily": {
+    "2026-09-29": 1,
+    "2026-09-30": 3,
+    "2026-10-08": 3,
+    "2026-10-09": 4
+   },
+   "total": 11,
+   "active_days": 4
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "ignition_watch_materialize",
+   "daily": {
+    "2026-09-21": 11,
+    "2026-09-22": 13,
+    "2026-09-23": 7,
+    "2026-09-24": 2,
+    "2026-09-28": 20,
+    "2026-09-29": 7,
+    "2026-09-30": 2,
+    "2026-10-08": 27,
+    "2026-10-09": 19,
+    "2026-10-12": 13
+   },
+   "total": 121,
+   "active_days": 10
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "position_guard",
+   "daily": {
+    "2026-09-22": 2,
+    "2026-09-23": 2,
+    "2026-09-24": 2,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 2,
+    "2026-10-08": 3,
+    "2026-10-09": 1
+   },
+   "total": 18,
+   "active_days": 8
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "profit_guard",
+   "daily": {
+    "2026-10-09": 2,
+    "2026-10-12": 1
+   },
+   "total": 3,
+   "active_days": 2
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "research_court",
+   "daily": {
+    "2026-09-21": 2,
+    "2026-09-22": 7,
+    "2026-09-23": 10,
+    "2026-09-28": 2,
+    "2026-09-29": 3,
+    "2026-09-30": 5,
+    "2026-10-08": 9,
+    "2026-10-09": 27,
+    "2026-10-12": 17
+   },
+   "total": 82,
+   "active_days": 9
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "tail_planner",
+   "daily": {
+    "2026-10-08": 1
+   },
+   "total": 1,
+   "active_days": 1
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "unknown_pullback_watch",
+   "daily": {
+    "2026-09-30": 1,
+    "2026-10-08": 3,
+    "2026-10-09": 2,
+    "2026-10-12": 6
+   },
+   "total": 12,
+   "active_days": 4
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "user_adhoc",
+   "daily": {
+    "2026-09-22": 1,
+    "2026-09-23": 1,
+    "2026-10-09": 2,
+    "2026-10-11": 9
+   },
+   "total": 13,
+   "active_days": 4
+  },
+  {
+   "table": "trigger_ledger",
+   "time_col": "armed_at",
+   "class_col": "armed_by",
+   "class_val": "__ALL__",
+   "daily": {
+    "2026-09-21": 13,
+    "2026-09-22": 23,
+    "2026-09-23": 20,
+    "2026-09-24": 4,
+    "2026-09-28": 25,
+    "2026-09-29": 14,
+    "2026-09-30": 13,
+    "2026-10-08": 46,
+    "2026-10-09": 57,
+    "2026-10-11": 9,
+    "2026-10-12": 37
+   },
+   "total": 261,
+   "active_days": 11
+  },
+  {
+   "table": "tushare_backup_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-23": 4,
+    "2026-09-24": 4,
+    "2026-09-28": 4,
+    "2026-09-29": 4,
+    "2026-09-30": 4,
+    "2026-10-08": 4,
+    "2026-10-09": 4,
+    "2026-10-12": 4
+   },
+   "total": 32,
+   "active_days": 8
+  },
+  {
+   "table": "valuation_local_daily",
+   "time_col": "trade_date",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-21": 5565,
+    "2026-09-22": 5567,
+    "2026-09-23": 5556,
+    "2026-09-24": 5557,
+    "2026-09-28": 5569,
+    "2026-09-29": 5571,
+    "2026-09-30": 5572,
+    "2026-10-08": 5572,
+    "2026-10-09": 5573,
+    "2026-10-12": 5573
+   },
+   "total": 55675,
+   "active_days": 10
+  },
+  {
+   "table": "volume_surge_daily",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-09-28": 8,
+    "2026-09-29": 10,
+    "2026-09-30": 20,
+    "2026-10-08": 22,
+    "2026-10-09": 24,
+    "2026-10-12": 22
+   },
+   "total": 106,
+   "active_days": 6
+  },
+  {
+   "table": "wiring_registry",
+   "time_col": "created_at",
+   "class_col": null,
+   "class_val": null,
+   "daily": {
+    "2026-10-12": 2
+   },
+   "total": 2,
+   "active_days": 1
+  }
+ ],
+ "evidence_pack_sections": [
+  {
+   "section": "exit_quality.as_of",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.capture_ratio",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 8,
+    "2026-10-12": 4
+   },
+   "present_total": 44,
+   "nonnull_total": 42
+  },
+  {
+   "section": "exit_quality.days_mfe_to_exit",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.giveback_pct",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.measurable",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.mfe_close",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.mfe_high",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.realize_target",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.target_touched",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "present_total": 44,
+   "nonnull_total": 44
+  },
+  {
+   "section": "exit_quality.unmeasurable_reason",
+   "present_daily": {
+    "2026-09-21": 3,
+    "2026-09-22": 3,
+    "2026-09-23": 3,
+    "2026-09-24": 6,
+    "2026-09-28": 3,
+    "2026-09-29": 3,
+    "2026-09-30": 6,
+    "2026-10-08": 3,
+    "2026-10-09": 9,
+    "2026-10-12": 5
+   },
+   "nonnull_daily": {
+    "2026-09-21": 0,
+    "2026-09-22": 0,
+    "2026-09-23": 0,
+    "2026-09-24": 0,
+    "2026-09-28": 0,
+    "2026-09-29": 0,
+    "2026-09-30": 0,
+    "2026-10-08": 0,
+    "2026-10-09": 0,
+    "2026-10-12": 0
+   },
+   "present_total": 44,
+   "nonnull_total": 0
+  },
+  {
+   "section": "game_state.accumulate_sig",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.below_chip_pct_5",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 191,
+    "2026-10-09": 411,
+    "2026-10-12": 260
+   },
+   "present_total": 1002,
+   "nonnull_total": 862
+  },
+  {
+   "section": "game_state.buyer_20d",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.distribute_sig",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.eff_float_basis",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.eff_turnover_pct",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.margin_liq_price",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 141,
+    "2026-10-09": 397,
+    "2026-10-12": 210
+   },
+   "present_total": 1002,
+   "nonnull_total": 748
+  },
+  {
+   "section": "game_state.overhead_chip_pct_10",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 191,
+    "2026-10-09": 411,
+    "2026-10-12": 260
+   },
+   "present_total": 1002,
+   "nonnull_total": 862
+  },
+  {
+   "section": "game_state.overhead_chip_pct_5",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 191,
+    "2026-10-09": 411,
+    "2026-10-12": 260
+   },
+   "present_total": 1002,
+   "nonnull_total": 862
+  },
+  {
+   "section": "game_state.pullback_support",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 518,
+    "2026-10-12": 285
+   },
+   "present_total": 1002,
+   "nonnull_total": 996
+  },
+  {
+   "section": "game_state.pullback_support_kind",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 518,
+    "2026-10-12": 285
+   },
+   "present_total": 1002,
+   "nonnull_total": 996
+  },
+  {
+   "section": "game_state.px_vs_strong_cost_pct",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.quant_participation",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 102,
+    "2026-10-09": 224,
+    "2026-10-12": 148
+   },
+   "present_total": 1002,
+   "nonnull_total": 474
+  },
+  {
+   "section": "game_state.quant_parts",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.retail_absorb_score",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.seller_20d",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.supply_calendar_30d_pct",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "game_state.trade_date",
+   "present_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 523,
+    "2026-10-12": 286
+   },
+   "present_total": 1002,
+   "nonnull_total": 1002
+  },
+  {
+   "section": "header.code",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.data_date",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.data_lag_t1",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.fuse_state",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.name",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.phase",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.regime",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "header.trade_date",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.atr14_pct",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841
+   },
+   "present_total": 4853,
+   "nonnull_total": 4853
+  },
+  {
+   "section": "seg1_price.atr20_pct",
+   "present_daily": {
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-10-12": 417
+   },
+   "present_total": 417,
+   "nonnull_total": 417
+  },
+  {
+   "section": "seg1_price.auction",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 165,
+    "2026-09-22": 162,
+    "2026-09-23": 195,
+    "2026-09-24": 524,
+    "2026-09-28": 232,
+    "2026-09-29": 284,
+    "2026-09-30": 510,
+    "2026-10-08": 219,
+    "2026-10-09": 487,
+    "2026-10-12": 207
+   },
+   "present_total": 5270,
+   "nonnull_total": 2985
+  },
+  {
+   "section": "seg1_price.bias_ma20",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.close",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.close_qfq",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.exch_alert",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 29,
+    "2026-09-29": 29,
+    "2026-09-30": 62,
+    "2026-10-08": 30,
+    "2026-10-09": 54,
+    "2026-10-12": 29
+   },
+   "present_total": 3215,
+   "nonnull_total": 233
+  },
+  {
+   "section": "seg1_price.intraday_rhythm",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 203,
+    "2026-09-22": 188,
+    "2026-09-23": 263,
+    "2026-09-24": 474,
+    "2026-09-28": 284,
+    "2026-09-29": 312,
+    "2026-09-30": 534,
+    "2026-10-08": 314,
+    "2026-10-09": 548,
+    "2026-10-12": 293
+   },
+   "present_total": 5270,
+   "nonnull_total": 3413
+  },
+  {
+   "section": "seg1_price.limit_status",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.low_conf",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.pct_chg",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.pos_250d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.pos_60d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.price_basis",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.qfq_days",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.quote_date",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.ret_20d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 510,
+    "2026-09-23": 466,
+    "2026-09-24": 734,
+    "2026-09-28": 356,
+    "2026-09-29": 427,
+    "2026-09-30": 779,
+    "2026-10-08": 390,
+    "2026-10-09": 838,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5255
+  },
+  {
+   "section": "seg1_price.ret_5d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg1_price.ret_60d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 333,
+    "2026-09-22": 508,
+    "2026-09-23": 463,
+    "2026-09-24": 727,
+    "2026-09-28": 352,
+    "2026-09-29": 423,
+    "2026-09-30": 776,
+    "2026-10-08": 387,
+    "2026-10-09": 833,
+    "2026-10-12": 414
+   },
+   "present_total": 5270,
+   "nonnull_total": 5216
+  },
+  {
+   "section": "seg1_price.seasoned",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 12,
+    "2026-09-29": 14,
+    "2026-09-30": 24,
+    "2026-10-08": 14,
+    "2026-10-09": 36,
+    "2026-10-12": 13
+   },
+   "present_total": 3215,
+   "nonnull_total": 113
+  },
+  {
+   "section": "seg1_price.stage",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 39,
+    "2026-09-22": 30,
+    "2026-09-23": 40,
+    "2026-09-24": 65,
+    "2026-09-28": 43,
+    "2026-09-29": 45,
+    "2026-09-30": 80,
+    "2026-10-08": 48,
+    "2026-10-09": 75,
+    "2026-10-12": 37
+   },
+   "present_total": 5270,
+   "nonnull_total": 502
+  },
+  {
+   "section": "seg1_price.tdx",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 3215,
+   "nonnull_total": 3215
+  },
+  {
+   "section": "seg1_price.tech",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 354,
+    "2026-09-29": 425,
+    "2026-09-30": 636,
+    "2026-10-08": 388,
+    "2026-10-09": 832,
+    "2026-10-12": 412
+   },
+   "present_total": 3215,
+   "nonnull_total": 3047
+  },
+  {
+   "section": "seg1_price.turnover",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 510,
+    "2026-09-23": 468,
+    "2026-09-24": 737,
+    "2026-09-28": 358,
+    "2026-09-29": 427,
+    "2026-09-30": 780,
+    "2026-10-08": 389,
+    "2026-10-09": 839,
+    "2026-10-12": 416
+   },
+   "present_total": 5270,
+   "nonnull_total": 5262
+  },
+  {
+   "section": "seg1_price.turnover_f",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 429,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 4136
+  },
+  {
+   "section": "seg1_price.turnover_f_pctile_60",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 429,
+    "2026-09-24": 1,
+    "2026-09-28": 1,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 4136
+  },
+  {
+   "section": "seg1_price.volume_ratio",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.accumulation_90d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 491,
+    "2026-09-23": 446,
+    "2026-09-24": 712,
+    "2026-09-28": 344,
+    "2026-09-29": 411,
+    "2026-09-30": 749,
+    "2026-10-08": 375,
+    "2026-10-09": 807,
+    "2026-10-12": 402
+   },
+   "present_total": 5270,
+   "nonnull_total": 5069
+  },
+  {
+   "section": "seg2_capital.as_of_inlined",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.block_30d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.concept_flow_top",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 509,
+    "2026-09-23": 466,
+    "2026-09-24": 735,
+    "2026-09-28": 358,
+    "2026-09-29": 425,
+    "2026-09-30": 776,
+    "2026-10-08": 387,
+    "2026-10-09": 838,
+    "2026-10-12": 415
+   },
+   "present_total": 5270,
+   "nonnull_total": 5247
+  },
+  {
+   "section": "seg2_capital.consensus_rev",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 233,
+    "2026-09-22": 294,
+    "2026-09-23": 310,
+    "2026-09-24": 493,
+    "2026-09-28": 233,
+    "2026-09-29": 279,
+    "2026-09-30": 507,
+    "2026-10-08": 263,
+    "2026-10-09": 527,
+    "2026-10-12": 262
+   },
+   "present_total": 5270,
+   "nonnull_total": 3401
+  },
+  {
+   "section": "seg2_capital.dc",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 3215,
+   "nonnull_total": 3215
+  },
+  {
+   "section": "seg2_capital.dc_fill_days_5d",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 3215,
+   "nonnull_total": 3215
+  },
+  {
+   "section": "seg2_capital.dc_fill_days_60d",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 3215,
+   "nonnull_total": 3215
+  },
+  {
+   "section": "seg2_capital.disposal_90d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.l2",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 3215,
+   "nonnull_total": 3215
+  },
+  {
+   "section": "seg2_capital.lhb_30d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.main_missing",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.main_net_1d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 490,
+    "2026-09-23": 409,
+    "2026-09-24": 0,
+    "2026-09-28": 342,
+    "2026-09-29": 410,
+    "2026-09-30": 749,
+    "2026-10-08": 374,
+    "2026-10-09": 805,
+    "2026-10-12": 401
+   },
+   "present_total": 5270,
+   "nonnull_total": 4312
+  },
+  {
+   "section": "seg2_capital.main_net_1d_src",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 491,
+    "2026-09-23": 446,
+    "2026-09-24": 712,
+    "2026-09-28": 344,
+    "2026-09-29": 411,
+    "2026-09-30": 749,
+    "2026-10-08": 375,
+    "2026-10-09": 807,
+    "2026-10-12": 402
+   },
+   "present_total": 5270,
+   "nonnull_total": 5069
+  },
+  {
+   "section": "seg2_capital.main_net_5d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 491,
+    "2026-09-23": 446,
+    "2026-09-24": 712,
+    "2026-09-28": 344,
+    "2026-09-29": 411,
+    "2026-09-30": 749,
+    "2026-10-08": 375,
+    "2026-10-09": 807,
+    "2026-10-12": 402
+   },
+   "present_total": 5270,
+   "nonnull_total": 5069
+  },
+  {
+   "section": "seg2_capital.main_pctile_60",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 491,
+    "2026-09-23": 446,
+    "2026-09-24": 712,
+    "2026-09-28": 344,
+    "2026-09-29": 411,
+    "2026-09-30": 749,
+    "2026-10-08": 375,
+    "2026-10-09": 807,
+    "2026-10-12": 402
+   },
+   "present_total": 5270,
+   "nonnull_total": 5069
+  },
+  {
+   "section": "seg2_capital.margin",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 263,
+    "2026-09-22": 378,
+    "2026-09-23": 367,
+    "2026-09-24": 602,
+    "2026-09-28": 272,
+    "2026-09-29": 328,
+    "2026-09-30": 585,
+    "2026-10-08": 294,
+    "2026-10-09": 629,
+    "2026-10-12": 311
+   },
+   "present_total": 5270,
+   "nonnull_total": 4029
+  },
+  {
+   "section": "seg2_capital.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg2_capital.row_vendor",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 344,
+    "2026-09-29": 411,
+    "2026-09-30": 749,
+    "2026-10-08": 375,
+    "2026-10-09": 807,
+    "2026-10-12": 402
+   },
+   "present_total": 3215,
+   "nonnull_total": 3088
+  },
+  {
+   "section": "seg2_capital.super_ratio",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 491,
+    "2026-09-23": 446,
+    "2026-09-24": 712,
+    "2026-09-28": 344,
+    "2026-09-29": 411,
+    "2026-09-30": 749,
+    "2026-10-08": 375,
+    "2026-10-09": 807,
+    "2026-10-12": 402
+   },
+   "present_total": 5270,
+   "nonnull_total": 5069
+  },
+  {
+   "section": "seg3_chip.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg3_chip.chip_ts",
+   "present_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 840,
+    "2026-10-12": 416
+   },
+   "present_total": 3215,
+   "nonnull_total": 3213
+  },
+  {
+   "section": "seg3_chip.chip_width",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg3_chip.chip_width_pctile_250",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg3_chip.cost_vs_price",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg3_chip.holder_base_snapshot",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 331,
+    "2026-09-22": 498,
+    "2026-09-23": 456,
+    "2026-09-24": 720,
+    "2026-09-28": 348,
+    "2026-09-29": 414,
+    "2026-09-30": 758,
+    "2026-10-08": 381,
+    "2026-10-09": 812,
+    "2026-10-12": 408
+   },
+   "present_total": 5270,
+   "nonnull_total": 5126
+  },
+  {
+   "section": "seg3_chip.holder_persona",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 189,
+    "2026-09-22": 180,
+    "2026-09-23": 246,
+    "2026-09-24": 429,
+    "2026-09-28": 267,
+    "2026-09-29": 289,
+    "2026-09-30": 486,
+    "2026-10-08": 385,
+    "2026-10-09": 679,
+    "2026-10-12": 333
+   },
+   "present_total": 5270,
+   "nonnull_total": 3483
+  },
+  {
+   "section": "seg3_chip.holder_snapshot",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 737,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 839,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5267
+  },
+  {
+   "section": "seg3_chip.holder_span_days",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 331,
+    "2026-09-22": 498,
+    "2026-09-23": 456,
+    "2026-09-24": 720,
+    "2026-09-28": 348,
+    "2026-09-29": 414,
+    "2026-09-30": 758,
+    "2026-10-08": 381,
+    "2026-10-09": 812,
+    "2026-10-12": 408
+   },
+   "present_total": 5270,
+   "nonnull_total": 5126
+  },
+  {
+   "section": "seg3_chip.holder_trend_pct",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 331,
+    "2026-09-22": 498,
+    "2026-09-23": 456,
+    "2026-09-24": 720,
+    "2026-09-28": 348,
+    "2026-09-29": 414,
+    "2026-09-30": 758,
+    "2026-10-08": 381,
+    "2026-10-09": 812,
+    "2026-10-12": 408
+   },
+   "present_total": 5270,
+   "nonnull_total": 5126
+  },
+  {
+   "section": "seg3_chip.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg3_chip.persona_coverage_n",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 201,
+    "2026-09-22": 363,
+    "2026-09-23": 363,
+    "2026-09-24": 646,
+    "2026-09-28": 359,
+    "2026-09-29": 365,
+    "2026-09-30": 708,
+    "2026-10-08": 368,
+    "2026-10-09": 640,
+    "2026-10-12": 405
+   },
+   "present_total": 5270,
+   "nonnull_total": 4418
+  },
+  {
+   "section": "seg3_chip.persona_date",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 201,
+    "2026-09-22": 363,
+    "2026-09-23": 363,
+    "2026-09-24": 646,
+    "2026-09-28": 359,
+    "2026-09-29": 365,
+    "2026-09-30": 708,
+    "2026-10-08": 368,
+    "2026-10-09": 640,
+    "2026-10-12": 405
+   },
+   "present_total": 5270,
+   "nonnull_total": 4418
+  },
+  {
+   "section": "seg3_chip.persona_label",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 201,
+    "2026-09-22": 363,
+    "2026-09-23": 363,
+    "2026-09-24": 646,
+    "2026-09-28": 359,
+    "2026-09-29": 365,
+    "2026-09-30": 708,
+    "2026-10-08": 368,
+    "2026-10-09": 640,
+    "2026-10-12": 405
+   },
+   "present_total": 5270,
+   "nonnull_total": 4418
+  },
+  {
+   "section": "seg3_chip.persona_scores",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 201,
+    "2026-09-22": 363,
+    "2026-09-23": 363,
+    "2026-09-24": 646,
+    "2026-09-28": 359,
+    "2026-09-29": 365,
+    "2026-09-30": 708,
+    "2026-10-08": 368,
+    "2026-10-09": 640,
+    "2026-10-12": 405
+   },
+   "present_total": 5270,
+   "nonnull_total": 4418
+  },
+  {
+   "section": "seg3_chip.persona_stale",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg3_chip.winner_rate",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.hot_on_list",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.hot_rank",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 332,
+    "2026-09-22": 489,
+    "2026-09-23": 451,
+    "2026-09-24": 708,
+    "2026-09-28": 343,
+    "2026-09-29": 413,
+    "2026-09-30": 756,
+    "2026-10-08": 377,
+    "2026-10-09": 816,
+    "2026-10-12": 403
+   },
+   "present_total": 5270,
+   "nonnull_total": 5088
+  },
+  {
+   "section": "seg4_sentiment.hot_rank_best_20d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 337,
+    "2026-09-22": 508,
+    "2026-09-23": 464,
+    "2026-09-24": 734,
+    "2026-09-28": 356,
+    "2026-09-29": 425,
+    "2026-09-30": 776,
+    "2026-10-08": 386,
+    "2026-10-09": 835,
+    "2026-10-12": 413
+   },
+   "present_total": 5270,
+   "nonnull_total": 5234
+  },
+  {
+   "section": "seg4_sentiment.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.phase",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.phase_fit",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 0,
+    "2026-09-22": 0,
+    "2026-09-23": 0,
+    "2026-09-24": 0,
+    "2026-09-28": 0,
+    "2026-09-29": 0,
+    "2026-09-30": 0,
+    "2026-10-08": 0,
+    "2026-10-09": 0,
+    "2026-10-12": 0
+   },
+   "present_total": 5270,
+   "nonnull_total": 0
+  },
+  {
+   "section": "seg4_sentiment.phase_slot",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.phase_stale",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg4_sentiment.theme_link",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 509,
+    "2026-09-23": 466,
+    "2026-09-24": 735,
+    "2026-09-28": 358,
+    "2026-09-29": 425,
+    "2026-09-30": 776,
+    "2026-10-08": 387,
+    "2026-10-09": 838,
+    "2026-10-12": 415
+   },
+   "present_total": 5270,
+   "nonnull_total": 5247
+  },
+  {
+   "section": "seg5_valuation.ah_premium",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 24,
+    "2026-09-22": 29,
+    "2026-09-23": 40,
+    "2026-09-24": 42,
+    "2026-09-28": 22,
+    "2026-09-29": 32,
+    "2026-09-30": 65,
+    "2026-10-08": 31,
+    "2026-10-09": 64,
+    "2026-10-12": 30
+   },
+   "present_total": 5270,
+   "nonnull_total": 379
+  },
+  {
+   "section": "seg5_valuation.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg5_valuation.bias_diagnosis",
+   "present_daily": {
+    "2026-09-21": 21,
+    "2026-09-22": 17,
+    "2026-09-23": 23,
+    "2026-09-24": 38,
+    "2026-09-28": 22,
+    "2026-09-29": 21,
+    "2026-09-30": 40,
+    "2026-10-08": 21,
+    "2026-10-09": 34,
+    "2026-10-12": 18
+   },
+   "nonnull_daily": {
+    "2026-09-21": 21,
+    "2026-09-22": 17,
+    "2026-09-23": 23,
+    "2026-09-24": 38,
+    "2026-09-28": 22,
+    "2026-09-29": 21,
+    "2026-09-30": 40,
+    "2026-10-08": 21,
+    "2026-10-09": 34,
+    "2026-10-12": 18
+   },
+   "present_total": 255,
+   "nonnull_total": 255
+  },
+  {
+   "section": "seg5_valuation.forward_valuation",
+   "present_daily": {
+    "2026-09-21": 237,
+    "2026-09-22": 308,
+    "2026-09-23": 321,
+    "2026-09-24": 514,
+    "2026-09-28": 240,
+    "2026-09-29": 292,
+    "2026-09-30": 530,
+    "2026-10-08": 269,
+    "2026-10-09": 550,
+    "2026-10-12": 275
+   },
+   "nonnull_daily": {
+    "2026-09-21": 237,
+    "2026-09-22": 308,
+    "2026-09-23": 321,
+    "2026-09-24": 514,
+    "2026-09-28": 240,
+    "2026-09-29": 292,
+    "2026-09-30": 530,
+    "2026-10-08": 269,
+    "2026-10-09": 550,
+    "2026-10-12": 275
+   },
+   "present_total": 3536,
+   "nonnull_total": 3536
+  },
+  {
+   "section": "seg5_valuation.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg5_valuation.pb",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg5_valuation.pb_pctile_365",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 509,
+    "2026-09-23": 467,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 427,
+    "2026-09-30": 774,
+    "2026-10-08": 385,
+    "2026-10-09": 837,
+    "2026-10-12": 415
+   },
+   "present_total": 5270,
+   "nonnull_total": 5249
+  },
+  {
+   "section": "seg5_valuation.pe_pctile_365",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 261,
+    "2026-09-22": 343,
+    "2026-09-23": 356,
+    "2026-09-24": 557,
+    "2026-09-28": 281,
+    "2026-09-29": 332,
+    "2026-09-30": 595,
+    "2026-10-08": 309,
+    "2026-10-09": 640,
+    "2026-10-12": 304
+   },
+   "present_total": 5270,
+   "nonnull_total": 3978
+  },
+  {
+   "section": "seg5_valuation.pe_ttm",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 462,
+    "2026-09-24": 557,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5083
+  },
+  {
+   "section": "seg5_valuation.rel_premium_pct",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 254,
+    "2026-09-22": 328,
+    "2026-09-23": 342,
+    "2026-09-24": 557,
+    "2026-09-28": 274,
+    "2026-09-29": 322,
+    "2026-09-30": 579,
+    "2026-10-08": 300,
+    "2026-10-09": 619,
+    "2026-10-12": 293
+   },
+   "present_total": 5270,
+   "nonnull_total": 3868
+  },
+  {
+   "section": "seg5_valuation.sell_side_target",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg5_valuation.sw_industry",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg5_valuation.sw_industry_pe",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 325,
+    "2026-09-22": 472,
+    "2026-09-23": 440,
+    "2026-09-24": 738,
+    "2026-09-28": 347,
+    "2026-09-29": 405,
+    "2026-09-30": 740,
+    "2026-10-08": 373,
+    "2026-10-09": 804,
+    "2026-10-12": 400
+   },
+   "present_total": 5270,
+   "nonnull_total": 5044
+  },
+  {
+   "section": "seg6_calendar.ann_source",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 86,
+    "2026-09-22": 38,
+    "2026-09-23": 75,
+    "2026-09-24": 167,
+    "2026-09-28": 115,
+    "2026-09-29": 40,
+    "2026-09-30": 147,
+    "2026-10-08": 119,
+    "2026-10-09": 155,
+    "2026-10-12": 129
+   },
+   "present_total": 5270,
+   "nonnull_total": 1071
+  },
+  {
+   "section": "seg6_calendar.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 0,
+    "2026-09-22": 0,
+    "2026-09-23": 0,
+    "2026-09-24": 0,
+    "2026-09-28": 0,
+    "2026-09-29": 0,
+    "2026-09-30": 0,
+    "2026-10-08": 0,
+    "2026-10-09": 0,
+    "2026-10-12": 0
+   },
+   "present_total": 5270,
+   "nonnull_total": 0
+  },
+  {
+   "section": "seg6_calendar.dividend_ex",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.earnings_due",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.earnings_next",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 0,
+    "2026-09-22": 0,
+    "2026-09-23": 0,
+    "2026-09-24": 163,
+    "2026-09-28": 157,
+    "2026-09-29": 189,
+    "2026-09-30": 362,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 2519
+  },
+  {
+   "section": "seg6_calendar.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.pledge_pct",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 129,
+    "2026-09-22": 214,
+    "2026-09-23": 184,
+    "2026-09-24": 284,
+    "2026-09-28": 145,
+    "2026-09-29": 167,
+    "2026-09-30": 311,
+    "2026-10-08": 160,
+    "2026-10-09": 355,
+    "2026-10-12": 174
+   },
+   "present_total": 5270,
+   "nonnull_total": 2123
+  },
+  {
+   "section": "seg6_calendar.pledge_warn",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.preview_risk",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.recent_ann",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.survey_30d",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg6_calendar.unlock_next",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg7_history.accumulate_sig",
+   "present_daily": {
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-10-08": 193,
+    "2026-10-09": 551,
+    "2026-10-12": 286
+   },
+   "present_total": 1648,
+   "nonnull_total": 1030
+  },
+  {
+   "section": "seg7_history.as_of",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 0,
+    "2026-09-22": 0,
+    "2026-09-23": 0,
+    "2026-09-24": 0,
+    "2026-09-28": 0,
+    "2026-09-29": 0,
+    "2026-09-30": 0,
+    "2026-10-08": 0,
+    "2026-10-09": 0,
+    "2026-10-12": 0
+   },
+   "present_total": 5270,
+   "nonnull_total": 0
+  },
+  {
+   "section": "seg7_history.first_contact",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg7_history.footprint_score",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 294,
+    "2026-09-22": 397,
+    "2026-09-23": 389,
+    "2026-09-24": 614,
+    "2026-09-28": 336,
+    "2026-09-29": 381,
+    "2026-09-30": 683,
+    "2026-10-08": 175,
+    "2026-10-09": 495,
+    "2026-10-12": 260
+   },
+   "present_total": 5270,
+   "nonnull_total": 4024
+  },
+  {
+   "section": "seg7_history.footprint_signals",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg7_history.missing_semantics",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg7_history.my_decisions",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg7_history.pool_meta",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 183,
+    "2026-09-22": 153,
+    "2026-09-23": 236,
+    "2026-09-24": 403,
+    "2026-09-28": 265,
+    "2026-09-29": 283,
+    "2026-09-30": 468,
+    "2026-10-08": 287,
+    "2026-10-09": 463,
+    "2026-10-12": 262
+   },
+   "present_total": 5270,
+   "nonnull_total": 3003
+  },
+  {
+   "section": "seg7_history.reflections_top3",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780,
+    "2026-10-08": 390,
+    "2026-10-09": 841,
+    "2026-10-12": 417
+   },
+   "present_total": 5270,
+   "nonnull_total": 5270
+  },
+  {
+   "section": "seg7_history.setup_winrate",
+   "present_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780
+   },
+   "nonnull_daily": {
+    "2026-09-21": 338,
+    "2026-09-22": 511,
+    "2026-09-23": 468,
+    "2026-09-24": 738,
+    "2026-09-28": 359,
+    "2026-09-29": 428,
+    "2026-09-30": 780
+   },
+   "present_total": 3622,
+   "nonnull_total": 3622
+  }
+ ],
+ "zero_in_window": [
+  "accounts",
+  "adj_factor_bridge_backup",
+  "audit_opinion_annual",
+  "calibration_metrics_daily",
+  "constant_registry",
+  "coverage_dossier",
+  "cowork_task_runs",
+  "data_quality_tier",
+  "desk_offlist_proposals",
+  "dossier_queue",
+  "ggt_top10_daily",
+  "hog_inventory_monthly",
+  "ifind_ah_premium_daily",
+  "ifind_industry_index_history",
+  "intraday_t_card_log",
+  "macro_leverage_yearly",
+  "model_calibration",
+  "ops_pause",
+  "risk_circuit_breaker_state",
+  "seat_tags",
+  "shadow_positions",
+  "shadow_strategy_epochs",
+  "shadow_virtual_orders",
+  "source_registry",
+  "stock_benchmark_map",
+  "system_config",
+  "t_grant_daily",
+  "traders",
+  "verifiable_claims"
+ ],
+ "skipped": {
+  "broker_recommend_monthly": "no_time_axis",
+  "candidate_pool": "no_time_axis",
+  "code_facts": "no_time_axis",
+  "coverage_universe": "no_time_axis",
+  "decision_winrate_strata": "no_time_axis",
+  "early_footprint_scores": "no_time_axis",
+  "env_gear_daily": "no_time_axis",
+  "fund_portfolio_quarterly": "no_time_axis",
+  "fund_sector_allocation_quarterly": "no_time_axis",
+  "holdings": "no_time_axis",
+  "ifind_wc_call_daily": "no_time_axis",
+  "mcp_tool_probe_log": "no_time_axis",
+  "rule_budget_snapshot": "no_time_axis",
+  "rule_registry": "no_time_axis",
+  "seats": "no_time_axis",
+  "source_contest_ledger": "no_time_axis",
+  "stk_account_weekly": "no_time_axis",
+  "stk_managers_roster": "no_time_axis",
+  "stk_surv_records": "no_time_axis",
+  "sw_industry_member": "no_time_axis",
+  "ths_concept_index": "no_time_axis",
+  "ths_concept_member": "no_time_axis",
+  "top10_floatholders_periodic": "no_time_axis",
+  "top10_holders_periodic": "no_time_axis",
+  "valuation_pit_fundamentals": "no_time_axis"
+ },
+ "baseline_edits": [
+  {
+   "at": "2026-09-03",
+   "ref": "PLAN 1.12 / DEC-210",
+   "removed_row_class": "ifind_etf_fund_daily",
+   "why": "该表已被 migration 0187(B4 drop orphan mirrors)按设计 DROP —— 它是纯空壳镜像(93,895 行 · 5 个内容列全部 0% · 零读方)。基线里留着它 ⇒ 05:10 对账每天对一张不存在的表发查询,UndefinedTable + rollback,并把它算进「行类归零」告警 = 一条永远红的假信号。⚠️ 这不是「删掉一个不想看的告警」:基线由 scripts/collect_expected_set_baseline.py 从 information_schema 现采,重采一次这一行本来就不会出现 —— 删的是过期快照,不是判据。",
+   "carried_at": "2026-09-11T00:14:06+10:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "ifind_concept_flow_history",
+   "why": "tushare moneyflow_cnt_ths 镜像写方随 DEC-230 D2 退役(概念资金流改 iFinD 成分求和写 concept_flow_history) ⇒ 切换后该行类每个庭日恒为 0,留着就是一条永远红的「归零」假信号。切换满 3 个交易日后整份重采(scripts/collect_expected_set_baseline.py)。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "ifind_industry_flow_history",
+   "why": "tushare moneyflow_ind_ths 镜像写方随 DEC-230 D2 退役(行业资金流改 iFinD 成分求和写 industry_flow_history) ⇒ 切换后该行类每个庭日恒为 0,留着就是一条永远红的「归零」假信号。切换满 3 个交易日后整份重采(scripts/collect_expected_set_baseline.py)。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "individual_capital_flow_daily",
+   "why": "池表 19:35 投影 job 随 DEC-230 D2 删除(个股资金流只剩 ifind_individual_capital_flow_daily 的 iFinD 行) ⇒ 切换后该行类每个庭日恒为 0,留着就是一条永远红的「归零」假信号。切换满 3 个交易日后整份重采(scripts/collect_expected_set_baseline.py)。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "industry_index_history",
+   "why": "akshare 同花顺数据中心行业 K 线写方随 DEC-230 D3 删除(并入 ths_concept_daily 的 881 / 884 日 K) ⇒ 切换后该行类每个庭日恒为 0,留着就是一条永远红的「归零」假信号。切换满 3 个交易日后整份重采(scripts/collect_expected_set_baseline.py)。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "intraday_analysis.fetch_auction_1min",
+   "why": "job 随 DEC-230 D1 删除(竞价行零数据读方 · 竞价事实唯一落库面是 09:26 auction_archiver) ⇒ 同上,切换后恒为 0。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "intraday_analysis.fetch_auction_snapshot_0925",
+   "why": "同上 ⇒ 同上,切换后恒为 0。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "intraday_analysis.fetch_capital_flow_30min",
+   "why": "job 随 DEC-230 D2 删除(资金流改 19:30 ifind_capflow 日频单写) ⇒ 同上,切换后恒为 0。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "suspend_daily",
+   "why": "零读方 · 写方随 DEC-230 D1 停取 ⇒ 切换后该行类每个庭日恒为 0,留着就是一条永远红的「归零」假信号。切换满 3 个交易日后整份重采(scripts/collect_expected_set_baseline.py)。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "intraday_analysis:fetch_theme_pulse_30min",
+   "why": "零读方素材行 · 2026-09-10 停用后仍被 18:55 auto_backfill_eod 每天重跑一次(停用 ≠ 停取)· DEC-230 物理删除 job ⇒ 留着就是一条每个庭日恒红的「归零」假信号。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "intraday_analysis:fetch_research_eod",
+   "why": "零读方素材行(研报真读方读 research_reports)· 2026-09-10 停用后仍被 18:55 auto_backfill_eod 每天重跑 · DEC-230 物理删除 job ⇒ 留着就是一条每个庭日恒红的「归零」假信号。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230",
+   "removed_row_class": "intraday_analysis:fetch_announcements_1h",
+   "why": "零读方免费源(东财全市场公告素材行 · 读方只有 ad-hoc MCP)· 官方公告由 iFinD company_announcement(17:15 · 持仓 ∪ 候选池)承接 · DEC-230 物理删除 job ⇒ 留着就是一条每个庭日恒红的「归零」假信号。",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230 §8.2",
+   "removed_row_class": "chip_distribution_detail",
+   "why": "tushare cyq_chips 每价位明细停采(DEC-230 §8.2 #683 · 与 iFinD 筹码汇总是两套模型)· 表随 0250 删",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230 §8.2",
+   "removed_row_class": "kpl_list_daily",
+   "why": "开盘啦停采(DEC-230 D4)· 表随 0250 删 ⇒ 留着就是切换后每个庭日恒红的「归零」假信号",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230 §8.2",
+   "removed_row_class": "kpl_concept_cons_daily",
+   "why": "开盘啦停采(DEC-230 D4)· 表随 0250 删 ⇒ 同上",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230 §8.2",
+   "removed_row_class": "small_cap_ranking_daily",
+   "why": "新浪写方随 DEC-230 删 · 小盘榜读 ifind_small_cap_ranking_daily · 表随 0250 删",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-09-17",
+   "ref": "DEC-230 §8.2",
+   "removed_zero_in_window": [
+    "hot_money_list",
+    "ifind_china_macro_monthly",
+    "ifind_futures_basis_daily",
+    "ifind_hog_inventory_monthly",
+    "ifind_macro_leverage_yearly",
+    "index_weight_monthly",
+    "stock_daily_extras"
+   ],
+   "why": "随 0250 删除的表(#685)",
+   "carried_at": "2026-10-13T15:30:55+11:00"
+  },
+  {
+   "at": "2026-11-16",
+   "ref": "台账 #1205 ~ #1210 · 删 9 个停用满 30 天的作业",
+   "removed_row_class": "futures_quotes_archive",
+   "why": "写方作业 `futures_quotes_archive_5min` 2026-10-13 / 14 停用(DEC-287 G-2),2026-11-16 停用满回滚期、已删代码 ⇒ 注册表找不到写方 ⇒ 夜链状态卡的停写名单(`stopped_writers`)不再免判它,而基线窗(09-21 ~ 10-12)里它天天有 ⇒ 不删这一行就是每个庭日恒红的「归零」假信号。只精确去这一行、不整份重采:整份重采会把 11-09 ~ 11-11 三个有意停夜链的日子算进窗(`decisions.daily_council` / `mainline_scout_ledger` 出现率掉到 70% ⇒ 被踢出对账面)或要先对 25 个有缺写日的行类逐个做事件型判定(见 RECEIPT-E)。"
+  },
+  {
+   "at": "2026-11-16",
+   "ref": "台账 #1205 ~ #1210 · 删 9 个停用满 30 天的作业",
+   "removed_row_class": "futures_news_archive",
+   "why": "写方作业 `futures_news_archive_30min` 2026-10-13 / 14 停用(DEC-287 G-2),2026-11-16 停用满回滚期、已删代码 ⇒ 注册表找不到写方 ⇒ 夜链状态卡的停写名单(`stopped_writers`)不再免判它,而基线窗(09-21 ~ 10-12)里它天天有 ⇒ 不删这一行就是每个庭日恒红的「归零」假信号。只精确去这一行、不整份重采:整份重采会把 11-09 ~ 11-11 三个有意停夜链的日子算进窗(`decisions.daily_council` / `mainline_scout_ledger` 出现率掉到 70% ⇒ 被踢出对账面)或要先对 25 个有缺写日的行类逐个做事件型判定(见 RECEIPT-E)。"
+  },
+  {
+   "at": "2026-11-16",
+   "ref": "台账 #1205 ~ #1210 · 删 9 个停用满 30 天的作业",
+   "removed_row_class": "futures_position_rank_archive",
+   "why": "写方作业 `futures_position_rank_daily` 2026-10-13 / 14 停用(DEC-287 G-2),2026-11-16 停用满回滚期、已删代码 ⇒ 注册表找不到写方 ⇒ 夜链状态卡的停写名单(`stopped_writers`)不再免判它,而基线窗(09-21 ~ 10-12)里它天天有 ⇒ 不删这一行就是每个庭日恒红的「归零」假信号。只精确去这一行、不整份重采:整份重采会把 11-09 ~ 11-11 三个有意停夜链的日子算进窗(`decisions.daily_council` / `mainline_scout_ledger` 出现率掉到 70% ⇒ 被踢出对账面)或要先对 25 个有缺写日的行类逐个做事件型判定(见 RECEIPT-E)。"
+  },
+  {
+   "at": "2026-11-16",
+   "ref": "台账 #1205 ~ #1210 · 删 9 个停用满 30 天的作业",
+   "removed_row_class": "swine_spot_archive",
+   "why": "写方作业 `swine_spot_archive_daily` 2026-10-13 / 14 停用(DEC-287 G-2),2026-11-16 停用满回滚期、已删代码 ⇒ 注册表找不到写方 ⇒ 夜链状态卡的停写名单(`stopped_writers`)不再免判它,而基线窗(09-21 ~ 10-12)里它天天有 ⇒ 不删这一行就是每个庭日恒红的「归零」假信号。只精确去这一行、不整份重采:整份重采会把 11-09 ~ 11-11 三个有意停夜链的日子算进窗(`decisions.daily_council` / `mainline_scout_ledger` 出现率掉到 70% ⇒ 被踢出对账面)或要先对 25 个有缺写日的行类逐个做事件型判定(见 RECEIPT-E)。"
+  },
+  {
+   "at": "2026-11-16",
+   "ref": "台账 #1205 ~ #1210 · 删 9 个停用满 30 天的作业",
+   "removed_row_class": "option_contract_daily",
+   "why": "写方作业 `fetch_option_chain_daily` 2026-10-13 / 14 停用(DEC-287 G-2),2026-11-16 停用满回滚期、已删代码 ⇒ 注册表找不到写方 ⇒ 夜链状态卡的停写名单(`stopped_writers`)不再免判它,而基线窗(09-21 ~ 10-12)里它天天有 ⇒ 不删这一行就是每个庭日恒红的「归零」假信号。只精确去这一行、不整份重采:整份重采会把 11-09 ~ 11-11 三个有意停夜链的日子算进窗(`decisions.daily_council` / `mainline_scout_ledger` 出现率掉到 70% ⇒ 被踢出对账面)或要先对 25 个有缺写日的行类逐个做事件型判定(见 RECEIPT-E)。"
+  }
+ ]
+}

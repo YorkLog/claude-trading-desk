@@ -1,0 +1,101 @@
+{
+  "_说明": "铁律 40.4 体积增量触发的基线(DEC-281 · 2026-10-11用户拍板(略))· 每份元文件 = 上一次逐段审计收尾时的字数(len 口径)与日期;涨 ≥ AUDIT_GROWTH_TRIGGER 即触发一次审计;审完跑 `uv run python scripts/audit_meta_files.py --mark-audited <文件>` 刷新该份基线。初值 = 2026-09-18 `#692` 全量 40.4 审计收尾提交 4c5ee026 时的字数(git show 现算)。",
+  "files": {
+    "CLAUDE.md": {
+      "chars": 15288,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/rules/development.md": {
+      "chars": 22841,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/rules/cowork-topology.md": {
+      "chars": 11814,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/rules/audit.md": {
+      "chars": 5971,
+      "audited_on": "2026-11-12"
+    },
+    "docs/AUDIT_PLAYBOOK.md": {
+      "chars": 74471,
+      "audited_on": "2026-11-23"
+    },
+    "docs/SYSTEM_SOUL.md": {
+      "chars": 33571,
+      "audited_on": "2026-11-12"
+    },
+    "docs/SYSTEM_NOW.md": {
+      "chars": 117801,
+      "audited_on": "2026-11-12"
+    },
+    "docs/MAP-DECISION.md": {
+      "chars": 87222,
+      "audited_on": "2026-11-12"
+    },
+    "docs/MAP-DATA.md": {
+      "chars": 123329,
+      "audited_on": "2026-11-01"
+    },
+    "docs/MAP-CARRIER.md": {
+      "chars": 87208,
+      "audited_on": "2026-11-12"
+    },
+    "docs/MAP-INSTRUMENTS.md": {
+      "chars": 59087,
+      "audited_on": "2026-11-12"
+    },
+    "docs/HANDOFF_SEMANTICS.md": {
+      "chars": 196961,
+      "audited_on": "2026-11-23"
+    },
+    "docs/SYSTEM_SELF_CHECKS.md": {
+      "chars": 344080,
+      "audited_on": "2026-11-23"
+    },
+    "docs/DEC_INDEX.md": {
+      "chars": 114410,
+      "audited_on": "2026-10-29"
+    },
+    "docs/SYSTEM_ISSUES_BACKLOG.md": {
+      "chars": 5371,
+      "audited_on": "2026-11-12"
+    },
+    "docs/SKILL_NAMING_AUTHORITY.md": {
+      "chars": 5596,
+      "audited_on": "2026-10-14"
+    },
+    "docs/PROJECT_NAMING_AUTHORITY.md": {
+      "chars": 3580,
+      "audited_on": "2026-09-18"
+    },
+    "docs/WATCH_PLAYBOOK.md": {
+      "chars": 18868,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/skills/dev-closeout/SKILL.md": {
+      "chars": 7005,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/skills/dev-land/SKILL.md": {
+      "chars": 6507,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/skills/dev-dispatch/SKILL.md": {
+      "chars": 5558,
+      "audited_on": "2026-11-23"
+    },
+    ".claude/skills/dev-criteria/SKILL.md": {
+      "chars": 8249,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/skills/dev-guard/SKILL.md": {
+      "chars": 4094,
+      "audited_on": "2026-11-12"
+    },
+    ".claude/skills/dev-rules-meta/SKILL.md": {
+      "chars": 9173,
+      "audited_on": "2026-11-12"
+    }
+  }
+}

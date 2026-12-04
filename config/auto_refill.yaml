@@ -1,0 +1,15 @@
+# 表越线后的自动补数(设计稿 2026-11-01 A8 · 读口 src/fetch/auto_refill.py · 0-LLM)
+# 21:50 那拍基线判红 ⇒ 每表每日最多重取一次 + 重算下游 · 日报留痕。{d} = 数据日 YYYY-MM-DD · {dc} = YYYYMMDD
+# 只登记写方幂等、当晚能拿到数据的表;要配额或 T+1 才到的不进来(自动重取没有意义)。
+# 补数后重算谁(原各表 downstream)→ src/scheduler/job_dependencies.py REFILL_RECOMPUTE(W1a 2026-11-23 并成一处 · 这里只留补数命令)
+tables:
+  etf_fund_daily:
+    refill: ["src.fetch.ifind_etf_fund", "--date", "{d}"]
+  margin_detail_daily:
+    refill: ["src.fetch.ifind_margin", "--start", "{d}", "--end", "{d}"]
+  capital_flow_dc_daily:
+    refill: ["src.fetch.tushare_supplement", "--backfill-dates", "capital_flow_dc_daily", "--from", "{dc}", "--to", "{dc}"]
+  etf_daily_quotes:
+    refill: ["src.fetch.etf_daily_quotes", "--date", "{d}"]
+  index_option_iv_daily:
+    refill: ["src.fetch.index_option_iv", "--date", "{d}"]

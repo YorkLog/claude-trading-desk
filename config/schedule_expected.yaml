@@ -1,0 +1,68 @@
+# LLM 定时任务钦定时刻表 · **单一真相**(DEC-258 · 2026-10-02 载体迁移 · 原 DEC-171 批1 ① DST 哨兵期望集)
+# ---------------------------------------------------------------------------
+# 本表答四件事,每条任务一行:
+#   runner  · 这条任务由哪套调度器拉起:`claude_code`(Claude Code Desktop 本地定时任务 · DEC-258 起现役)
+#             / `cowork`(历史值 · Cowork 载体已随 DEC-266 官方移除 · 无回滚)
+#   cron    · 注册表里应当存的 cron 原文(本地本机墙钟 · 5 字段 · 多槽写小时逗号表)—— 对账按**字符串逐字比**
+#   tz      · 这条 cron 的墙钟按哪个本地时区写(UTC+10=UTC+10 / UTC+11=UTC+11)。DEC-258 起全部按 UTC+11 写:
+#             10-04 本地进 UTC+11 后与 beijing 稳态重合;明年 4 月回 UTC+10 时**全部晚 1 小时**(北京 = 本地 − 2h:上午场 09:40 才起 ·
+#             夜链 01:01 · 周会 20:30 撞证据包)⇒ 切换日按 `dst_cron_reminders` 卡把全部 cron −1 小时
+#             (时点是最早线不是死线 · DEC-218 D1),白天两槽那时再改 cron(`dst_cron_reminders` 只列 tz≠新时区的任务)
+#   beijing · 稳态北京时刻(HH:MM · 多槽逗号表)= cron 按 tz 换算的结果;本表自检:cron+tz 换算 ≠ beijing ⇒ 对账报「表自相矛盾」
+#   dow     · 星期字段(展示用 · 比对只按 cron 原文)
+#   segments / shadow / retry_of / dry_run · DEC-260 合一任务四键(任务 ≠ 段 · 影子 · 重试槽 · 干跑开关)—— 语义见 task_runner_registry.ExpectedTask
+#   session · 缺省 = 投资会话;`dev` = 开发会话(DEC-315 · 加载开发规则 · 走工作树与 land_worktree · 不调投资写口)—— 凡按「是不是定时任务」判身份的
+#             地方(守门钩子放行 · 转录审计规则② · 写口任务名白名单)按这个字段 / 任务名把它单列,别再当投资会话
+#
+# 谁读它(`src/scheduler/task_runner_registry.load_expected` 是唯一读口):
+#   schedule_reconcile(09:00 · 注册表 cron ↔ 本表 cron 逐字对账 + enabled 对账 + 双载体同时启用告警)·
+#   night_chain_status / cowork_slot_watchdog(期望槽 = 本表 cron 在庭日窗内的 fire 时刻 · enabled 读注册表)·
+#   dst_cron_reminders(切换日只列 tz≠新时区的任务)· rule_budget(任务名单 + runner)· gen_system_map(TASKS.md)。
+# 维护纪律:
+#   - 增删任务 / 改时刻 ⇒ 先改本表,再在对应 runner 里 create / update 任务(Claude Code:会话里 `create_scheduled_task`
+#     或 Routines 页;Cowork:UI)。不同步 = 09:00 对账卡报漂移 / 未登记 —— 这是特性,不是噪声。
+#   - 本表 ≠ 产物对账(夜链完成度 = `night_chain_status` 08:50 · 基线 `config/expected_set_baseline.json`),只管触发时刻。
+#   - 🔴 Cowork 项目里的「Move folder to the cloud」不要点;Cowork 七条留作历史记录(载体已移除 · 无回滚路径 · DEC-266)。
+tasks:
+  # 夜链三段(庭日夜 → 次晨)· 多槽 = 同一条 cron 的小时列表(DEC-218 D1 · 第一槽做完后续槽一行退 · 槽可能被并发跳过 = `skipped_limit`)
+  overnight_sentinel: { runner: claude_code, cron: "30 10 * * *", tz: UTC+11, beijing: "07:30", dow: "*" }  # DEC-287 C′-4(2026-10-14):第二槽 08:30 撤
+  night_chain_trunk: { runner: claude_code, cron: "10 3 * * *", tz: UTC+11, beijing: "00:10", dow: "*", segments: [mainline_review, daily_council] }
+  endgame_plan_am: { runner: claude_code, cron: "40 11 * * 1-5", tz: UTC+11, beijing: "08:40", dow: "1-5" }  # DEC-287 C′-4(2026-10-14):补位 09:40 / 10:40 撤
+  endgame_plan: { runner: claude_code, cron: "50 14 * * 1-5", tz: UTC+11, beijing: "11:50", dow: "1-5" }  # DEC-287 C′-4(2026-10-14):补位 12:50 / 13:50 撤
+  system_maintenance: { runner: claude_code, cron: "10 17 * * *", tz: UTC+11, beijing: "14:10", dow: "*", session: dev }  # DEC-315 新建 · session: dev = 开发会话
+  industry_chain_research: { runner: claude_code, cron: "20 19 * * *", tz: UTC+11, beijing: "16:20", dow: "*" }  # DEC-315:10:00 → 14:20(接在维护会后)· 2026-11-08用户在侧栏挪后 2 小时 → 16:20(维护会跑着时它起跑只是空等,挪开不并发)· 门线 --not-before 同步 16:15
+  weekly_review: { runner: claude_code, cron: "30 22 * * *", tz: UTC+11, beijing: "19:30", dow: "*" }
+
+# 不对账的任务(存在于某套注册表但 disabled / 已退役 / 一次性测试):
+ignore:
+  # 夜链一比一两条(DEC-260 切换 · 2026-10-03用户拍板 · 注册表 disabled 只停不删 · 段由 night_chain_trunk 产)
+  - mainline_review
+  - daily_council
+  # 夜链主干 03:30 重试槽(DEC-318 · 2026-10-30用户拍板退役 · 注册表 disabled · 停用日 2026-10-30 · 回滚到期 2026-11-29 · 到期没复活 = 死件 · 周日系统维护会提议删任务与 stub · 铁律 53)
+  #   10-02 ~ 10-29 运行 25 次、真接手续跑 0 次;主干真死的两夜(10-21 / 10-28)都是周额度用完、它 5 秒跟着失败;又没有「主干还在跑就让路」的判据
+  - night_chain_trunk_retry
+  # Claude Code 侧 2026-05-10 的一次性测试任务(disabled · 留着无害)
+  - dec-065-day6-dry-run-test
+  # 期货三份(封存 · 恢复期货交易前必修 · SYSTEM_NOW §4)
+  - commodity_screen
+  - commodity_deep
+  - lh_pig_deep
+  - sunday_briefing_prep
+  # v4 切换 disable(2026-08-03 · DEC-171 · 90 天回滚窗至 2026-11-01)
+  - r4_early_scan
+  - r4_consensus
+  - r4_final
+  - narrative_radar
+  - evening_recommendation
+  - morning_position_review
+  - endgame_strategy
+  - lhb_eod_decode
+  - r1_catalyst_scan
+  - r2_catalyst_confirm
+  - r3_midday_pivot
+  # v6 切换删除(2026-08-27 · 拍板#2 · 主持切换窗从 Layer2 物理删;删完本段这五行可清)
+  - intraday_t_plan
+  - dossier_pipeline
+  - dossier_pipeline_rush
+  - anchor_daily_recalib
+  - industry_chain_research_wed

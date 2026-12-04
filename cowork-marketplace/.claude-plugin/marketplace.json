@@ -1,0 +1,15 @@
+{
+  "name": "china-invest-local",
+  "owner": { "name": "用户" },
+  "metadata": {
+    "description": "China-invest 本地技能市场(DEC-169 #4 · 本地 git 仓库 · 方法论不出机)",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "china-invest-skills",
+      "source": "./plugins/china-invest-skills",
+      "description": "投资技能正式插件(29 入口 = 21 cluster + 8 standalone · 生成脚本 scripts/build_marketplace_plugin.py 从 backups/skills_global 产出 · DEC-170 Step 5b 正式迁移)"
+    }
+  ]
+}

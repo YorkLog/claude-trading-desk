@@ -1,0 +1,133 @@
+[project]
+name = "china-invest"
+version = "0.1.0"
+description = "China A-share AI trading desk built on Claude"
+requires-python = ">=3.12,<3.13"
+authors = [{name = "YorkLog"}]
+license = {text = "AGPL-3.0-or-later"}
+
+dependencies = [
+    "loguru>=0.7.2",
+    "tenacity>=8.5.0",
+    "pydantic>=2.7.0",
+    "psycopg[binary]>=3.2.0",
+    "psycopg-pool>=3.2.0",
+    "pyyaml>=6.0.2",
+    "apscheduler>=3.10.4",
+    "watchdog>=4.0.0",
+    "streamlit>=1.40.0",
+    "keyring>=25.7.0",
+    "alembic>=1.13.0",
+    "sqlalchemy>=2.0.0",
+    "akshare>=1.12.0",
+    "tushare>=1.4.29",
+    "mcp>=1.27.0",
+    "sec-edgar-api>=1.1.0",
+    "fredapi>=0.5.2",
+    "lark-oapi==1.5.5",
+    "circuitbreaker>=2.1.3",
+    "aiolimiter>=1.2.1",
+    "python-statemachine>=3.0.0",
+    "pypdf>=6.18.0",
+    # venv 启动钩子:标准输出 / 标准错误一律 UTF-8(`python -I` 与管道下同样成立 · 审计 A5 · 源在 scripts/stdio_hook/)
+    "china-invest-stdio-hook",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "types-pyyaml>=6.0.12.20260408",
+    "types-requests>=2.33.0.20260408",
+    "pytest-asyncio>=1.3.0",
+    "pytest-timeout>=2.3.0",
+    "pytest-xdist>=3.8.0",
+]
+
+
+# `src` 是可编辑安装的包(2026-10-29 · 早期设计负担审计 A6):原 `[tool.uv] package = false`(04-24 首个提交)
+#   ⇒ `python -I` 与仓库外脚本 `No module named 'src'`(115 会话)、手补 sys.path(208 会话)。
+#   `uv sync` 把本项目以 editable 装进 .venv:site-packages 里一份 .pth 指回项目根,`import src` 处处成立
+#   (`-I` 也处理 .pth)· 各入口原有的 `sys.path.insert(0, ROOT)` 照留(无冲突)· 工作树的 .venv 指回各自的根。
+#   后端 = uv 自带的 uv_build(版本区间含所用 uv 时走内置快路径、不另起构建环境)· 扁平布局:模块根 = 项目根,模块名 = src。
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "src"
+module-root = ""
+
+# 非 editable:editable 安装不带 data 目录(实测 · uv_build 0.11.7)⇒ 那份 .pth 装不进去
+[tool.uv.sources]
+china-invest-stdio-hook = { path = "scripts/stdio_hook", editable = false }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_return_any = false
+ignore_missing_imports = true
+mypy_path = "."
+namespace_packages = true
+explicit_package_bases = true
+# `scripts/archive/`:归档的一次性脚本(不再运行 · 引用的模块多已删)—— 全仓 mypy 的错全在这里(审计 A17 · 2026-10-29)
+exclude = ["\\.venv", "data", "backups", "logs", "scripts/archive/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: 较慢的集成测试,pre-push 跳过",
+    "integration: 集成测试",
+    "unit: 单元测试",
+    "real_feishu_dispatch: opt-out conftest 全局 mock dispatch.send_card · 仅 test_feishu_dispatch.py 测 CircuitBreaker 真用 · 2026-05-04 真治本",
+    "real_feishu_client: opt-out conftest 全局 mock client.push_card · 仅 test_feishu_client.py 测真凭据/真 oversize 行为真用 · 2026-05-04 真治本",
+    "real_alert_persist: opt-out conftest 全局 mock alerts._persist_alert_attempt/_track_delivery_outcome · 仅 P1-4 告警持久化真测真用 · 2026-05-30 批 4",
+    "live: 真打外部数据源(akshare/tushare/baostock 等)· 依赖网络+外部 API 可用 · 默认 -m 'not live' 跳过(防网络抖动 flaky/挂死整套)· 按需 pytest -m live 跑 · 2026-06-16 DEC-136 收尾",
+    "armer_hard: opt-out conftest armer 白名单 log_only 测试基座 · 仅 hard 模式专测真用(白名单外拒绝+sentinel_fallback 限型)· 2026-08-02 DEC-171 转硬配套",
+    "serial: 连测试库的单测(不手写 · tests/conftest 收集时按 tests/serial_db_tests.txt 动态打)· 单测两遍同时跑:并行遍 -m 'not live and not serial'(xdist · 不许连库)· 串行遍 -m 'serial and not live' · 2026-11-12",
+]
+# --timeout=600 · DEC-162 P3-21(2026-07-12)· 全局单测超时护栏(pytest-timeout)· 设 600s 宽松档
+#   防慢集成测被误杀 · 只兜挂死的死循环/hang · 需 uv sync 装 pytest-timeout 后生效
+# 🔴 覆盖率不在默认参数里(2026-10-29 · 早期设计负担审计 A1 ·用户拍板):原 `-v --cov=src --cov-report=term-missing
+#   --cov-fail-under=70`(DEC-009 · 04-24 按 74 个用例写)对「只跑相关子集」恒红(局部覆盖 2~8% · 575 次假红 / 164 会话 ·
+#   188 会话靠 `--no-cov` 绕开),一个小测试文件默认吐 527 行。覆盖率改为按被改模块量的读数(只印不设门):
+#   `uv run python scripts/cov_changed.py [<测试路径> ...]`(缺省模块 = 相对 main 改过的 src/**.py)。
+addopts = "--strict-markers -m 'not live' --timeout=600"
+# 第三方库自己的 DeprecationWarning 按**发出模块**过滤(审计 A8 · 2026-10-29 · 176 会话固定刷屏):
+#   飞书 SDK lark_oapi 的 import 期三条(utcfromtimestamp · 无当前事件循环 · websockets.InvalidStatusCode)+
+#   websockets.legacy 自报弃用。只认这几个第三方模块 —— 本项目自己代码发的 DeprecationWarning 照常显示。
+filterwarnings = [
+    "ignore::DeprecationWarning:lark_oapi.*",
+    "ignore::DeprecationWarning:websockets.*",
+]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["tests/*", "scripts/*", "**/__init__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]

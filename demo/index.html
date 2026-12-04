@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>claude-trading-desk · 一个交易日回放</title>
+<style>
+:root{--bg:#0B1020;--card:#141B31;--line:#27304F;--txt:#E8ECF8;--mut:#8D98BB;--or:#FF8A5B;--gd:#FFD166;--gn:#06D6A0;--rd:#EF476F;--bl:#4CC9F0;--pp:#B388FF}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#2A1A4D,transparent),var(--bg);color:var(--txt);font:15px/1.65 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--mut);margin:4px 0 16px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 16px;cursor:pointer;font:inherit}
+button.p{background:linear-gradient(90deg,var(--or),var(--gd));color:#1a1030;border:0;font-weight:700}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;color:var(--gd)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;color:var(--mut);background:var(--card);font-size:13px;transition:.3s}
+.step.on{color:var(--txt);border-color:var(--or);box-shadow:0 0 18px #ff8a5b55}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600}
+#feed{height:520px;overflow:auto}
+.ev{border-left:3px solid var(--bl);background:#0f1528;border-radius:8px;padding:9px 12px;margin-bottom:9px;animation:in .45s ease}
+.ev b{display:block}.ev small{color:var(--mut)}
+.ev.night{border-color:var(--pp)}.ev.buy{border-color:var(--rd)}.ev.sell{border-color:var(--gn)}.ev.block{border-color:var(--gd)}
+ol{margin:6px 0 0;padding-left:20px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500}
+.up{color:var(--rd)}.dn{color:var(--gn)}
+.gear{font-size:28px;font-weight:700;color:var(--or)}
+footer{color:var(--mut);font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>一个交易日回放</h1>
+  <div class="sub">claude-trading-desk 演示 · 股票、价格、时间线全部虚构，只展示系统怎么工作</div>
+  <div class="bar">
+    <button class="p" id="play">▶ 开始回放</button>
+    <button id="fast">倍速 ×1</button>
+    <button id="reset">重来</button>
+    <div class="clock" id="clock">00:00</div>
+  </div>
+  <div class="steps">
+    <div class="step">① 夜链研判与裁决</div><div class="step">② 隔夜哨兵</div><div class="step">③ 开盘提名</div><div class="step">④ 盘中作战</div><div class="step">⑤ 收盘对账</div>
+  </div>
+  <div class="grid">
+    <section class="card"><h2>事件流</h2><div id="feed" aria-live="polite"></div></section>
+    <aside>
+      <section class="card"><h2>环境档（顺势账预算）</h2><div class="gear" id="gear">—</div><div id="gearwhy" class="sub" style="margin:0">等夜链给出</div></section>
+      <section class="card" style="margin-top:14px"><h2>虚构账户持仓</h2>
+        <table><thead><tr><th>标的</th><th>账本</th><th>仓位</th><th>盈亏</th></tr></thead><tbody id="pos"><tr><td colspan="4">空仓</td></tr></tbody></table>
+      </section>
+    </aside>
+  </div>
+  <footer>不构成投资建议。真实系统的风控底线、读数与指令格式见仓库源码与 docs/。</footer>
+</main>
+<script>
+const E=[
+ {t:"00:10",s:0,k:"night",h:"夜链开跑 · 机械数据就绪",d:"行情、龙虎榜、公告已落库；双源对账通过"},
+ {t:"00:35",s:0,k:"night",h:"主线研判场",d:"认出 2 个题材簇：“示例·液冷”发酵中，“示例·固态”分歧"},
+ {t:"01:20",s:0,k:"night",h:"裁决庭 → 作战计划",d:"每仓写明日三支剧本（高开 / 平开 / 低开）与两种止损；夜里不写任何买单",g:["中性档","预算 50% · 赚钱信号 3 · 亏钱信号 2"]},
+ {t:"07:30",s:1,h:"隔夜哨兵",d:"外盘半导体收涨 → 落到“示例·液冷”线；示例股 C 夜间公告减持 → 打上提示"},
+ {t:"09:35",s:2,h:"开盘提名",d:"顺势账：示例股 A（线内前排）；逆向账：没有（缺恐慌读数）；事件账：没有"},
+ {t:"09:48",s:3,k:"buy",h:"指令 · 买入 示例股 A",l:["谁在推：示例·液冷簇，封板 6 家，高于昨日","本票角色：线内前排，回踩均价线被接住","入场类别：龙头分歧低吸","错了在哪认：跌破 18.40 且线内炸板超过一半","最强反向读数：竞价量低于昨日"],p:["示例股 A","顺势","12%",0.8]},
+ {t:"09:48",s:3,k:"block",h:"风控快核 ✓ 通过 → 记成交",d:"单只上限、持仓只数、停手线、硬旗、T+1 逐项核对（纯代码）"},
+ {t:"10:26",s:3,k:"block",h:"风控快核 ✗ 拦下一笔加仓",d:"超过单只上限。底线盘中不能临时改",pn:["示例股 A",3.4]},
+ {t:"13:12",s:3,k:"block",h:"条件到价 · 叫醒执行官",d:"“示例·固态”分歧转弱：跌停 2 家，昨日封板股平均下跌"},
+ {t:"14:05",s:3,k:"sell",h:"指令 · 示例股 A 到兑现复核点，卖三分之一",d:"引用持仓剧本第 2 条；线仍在发酵，其余继续拿",p:["示例股 A","顺势","8%",4.1]},
+ {t:"14:40",s:3,h:"尾盘窗",d:"恐慌格不成立 → 不买宽基；持仓次日预期表已更新"},
+ {t:"15:30",s:4,h:"收盘对账",d:"本笔收益并排所属题材篮子与中证1000；没买的机会同样记账"},
+ {t:"16:20",s:4,k:"night",h:"产业链深研",d:"结论写进方向图，成为明天研判场的输入"}
+];
+const $=id=>document.getElementById(id),steps=[...document.querySelectorAll('.step')];
+let i=0,timer=null,speed=1;
+function el(tag,text){const n=document.createElement(tag);if(text)n.textContent=text;return n}
+function pos(n,b,w,r){const tb=$('pos');tb.textContent='';const tr=el('tr');[n,b,w].forEach(x=>tr.appendChild(el('td',x)));const td=el('td',(r>=0?'+':'')+r.toFixed(1)+'%');td.className=r>=0?'up':'dn';tr.appendChild(td);tb.appendChild(tr)}
+let held=null;
+function step(){
+  if(i>=E.length){stop();$('play').textContent='▶ 再看一遍';return}
+  const e=E[i++],box=el('div');box.className='ev '+(e.k||'');
+  box.appendChild(el('small',e.t));box.appendChild(el('b',e.h));
+  if(e.d)box.appendChild(el('div',e.d));
+  if(e.l){const o=el('ol');e.l.forEach(x=>o.appendChild(el('li',x)));box.appendChild(o)}
+  $('feed').appendChild(box);$('feed').scrollTop=$('feed').scrollHeight;
+  $('clock').textContent=e.t;steps.forEach((s,n)=>s.classList.toggle('on',n===e.s));
+  if(e.g){$('gear').textContent=e.g[0];$('gearwhy').textContent=e.g[1]}
+  if(e.p){held=e.p;pos(...held)}
+  if(e.pn&&held){held=[held[0],held[1],held[2],e.pn[1]];pos(...held)}
+}
+function stop(){clearInterval(timer);timer=null}
+function run(){stop();timer=setInterval(step,1900/speed);$('play').textContent='❚❚ 暂停'}
+function reset(){stop();i=0;held=null;$('feed').textContent='';$('clock').textContent='00:00';$('gear').textContent='—';$('gearwhy').textContent='等夜链给出';$('pos').innerHTML='<tr><td colspan="4">空仓</td></tr>';steps.forEach(s=>s.classList.remove('on'));$('play').textContent='▶ 开始回放'}
+$('play').onclick=()=>{if(timer){stop();$('play').textContent='▶ 继续'}else{if(i>=E.length)reset();step();run()}};
+$('fast').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('fast').textContent='倍速 ×'+speed;if(timer)run()};
+$('reset').onclick=reset;
+</script>
+</body>
+</html>

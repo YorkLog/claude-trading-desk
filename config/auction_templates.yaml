@@ -1,0 +1,63 @@
+
+version: 1
+
+boards:
+  "10cm": { limit: 0.10, enabled: true }
+  "20cm": { limit: 0.20, enabled: true }
+  "30cm": { limit: 0.30, enabled: false }   # 北交所模板默认禁用(批1 回放钦定 n≈4 无统计力)
+
+defaults:
+  dist_to_limit_min_of_limit: 0.20    # 距涨停 ≥0.2L(10cm=2% · 防呆#3;core 轨激活但黄标)
+  min_auction_amount_wan: 100         # 竞价成交额 <100 万放弃(防呆#6 流动性底线)
+  exright_suspect_of_limit: 1.50      # 现价 vs armed 参考价偏离 >1.5L 判疑似除权(防呆#5 板别版)
+
+templates:
+  auction_hot_money_v1:
+    persona: hotmoney
+    gap_of_limit: { min: 0.20, max: 0.60 }
+    auction_amt_ratio_min: 0.04
+    cancel_rate_max: 0.35             # iFinD 缺数据 → 跳该子项(卡标「撤单率未核」)
+  auction_inst_v1:
+    persona: inst
+    gap_of_limit: { min: -0.10, max: 0.30 }
+    auction_amt_ratio_min: 0.02
+    cancel_rate_max: null             # 机构票不核撤单率(竞价委托结构稳定无区分度)
+    low_open_sweet_note: "低开 ≤-0.2L 且哨兵无否决 → 竞价腿放弃,回调甜点腿接管(卡二注明)"
+  auction_retail_v1:
+    persona: retail
+    gap_of_limit: { min: -0.30, max: 0.10 }
+    hard_reject_gap_of_limit: 0.30
+    hard_reject_mode: advisory        # ⚠ persona 回放样本不足 → 黄标警示不机械弃(20 交易日三维回放后定稿)
+    auction_amt_ratio_max: 0.06       # 放量高潮=派发风险(反向于游资模板)
+    cancel_rate_max: 0.30
+    # 🔴 `phase_fail: [climax, ebb]` 已删 —— DEC-212 §1.5 / DEC-210 E-5(2026-09-02用户拍板)
+    #    原注:「相位闸下沉机械层(07-31 climax 日仍出 3 买入的教训)」。
+    #    为什么删:E-5 判五相不再调仓位/窗口/腿型/兑现窗,而「命中相位 ⇒ reject 整条腿」
+    #    是腿资格里最硬的一种。求值侧读方(plan_triggers 相位闸)同批整条删除,
+    #    白名单键也删 ⇒ 这里留着只会变成一个没有读方的判据蓝图。
+    #    ⚠️ 07-31 那次教训的正确出口是**追高闸**(DEC-212 §1.4 · pre5/pre20/距点火位),
+    #    不是市场级相位 —— 相位对「这一只票已经涨了多少」不敏感(L11 F-06)。
+  auction_quant_v1:
+    persona: quant
+    gap_of_limit: { min: -0.20, max: 0.20 }
+    auction_amt_ratio_range: { min: 0.005, max: 0.03 }   # 上下限都要:过冷=无人 过热=量化撤退
+    fuse_fail_on: stampede            # 大盘保险丝量化踩踏日全体 fail
+  auction_national_v1:
+    persona: nt
+    gap_of_limit: { min: -0.15, max: 0.25 }
+    auction_amt_ratio_min: 0.015
+    requires_context: index_repair_window   # 仅「指数修复窗」专题激活时可用
+  auction_exit_v1:
+    persona: null                     # 卖出侧竞价核对(overnight_stop / tail_exit 腿)
+    gap_stop_pct_default: -3.0        # 低开 ≤ gap_stop_pct → 激活卖出(武装时按票波动率覆盖)
+
+tail_templates:
+  tail_relay_v1:                      # t1 尾盘接力
+    checks: [limit_seal, tail_flow, not_late_spike]
+    seal_ratio_min: 0.008             # 封单额/流通市值 ≥0.8%
+    seal_amount_min_wan: 5000         # 或 ≥5000 万(小票取比例口径)
+  tail_position_v1:                   # swing 尾盘建仓
+    checks: [close_band, intraday_pos]
+    intraday_pos_min: 0.67            # 现价位于当日振幅上 1/3
+  not_late_spike:                     # 反炸板防呆(固定不可调)
+    drop_from_limit_pct: 3.0

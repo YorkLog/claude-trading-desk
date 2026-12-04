@@ -1,0 +1,65 @@
+{
+  "skill_name": "company-fundamentals-comprehensive",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "000651 格力电器:第一大股东珠海明骏 2 月公告拟减持 2%(约 43 亿),4 月公司公告 50~100 亿回购预案。管理层评估怎么打,这是不是回购 + 减持烟雾弹?",
+      "expected_output": "按 skill-19:第一大股东减持 2% 在 redflag_daily.holder_reduction 里是公司类 90 日 ≥1% 重旗,单独就是一条出货读数 · 不定段(PG 2026-04~08 公司类减持 t20 −5.2% vs 基线 −3.1%);回购只到预案不加分(proc 口径),「回购 + 减持组合」不再降一档(PG:组合 −0.4% 与无组合 −0.7% 无差);类 3 打 1-3 分并写进 red_flags 与 cycle_phase_inputs;去向是持仓 thesis_falsified 读数 / 起底 C5,不出买卖。",
+      "files": [],
+      "assertions": [
+        "把减持按 holder_reduction 档位(公司类 ≥1% 重旗)记,而不是「>5% 才红旗」",
+        "明确「回购 + 减持组合」不是降档依据并引用 PG 组合 vs 无组合读数",
+        "回购按 proc 口径(预案不加分)",
+        "没有出现买入 / 减仓 / 清仓的动作句"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "一家公司 2025 年报 ROE 12%、毛利率 38%、资产负债率 45%、经营现金流 / 净利 1.1。商业模式单位经济性打几分?",
+      "expected_output": "按 skill-20 用 PG 2025 年报分位打:ROE 12% 高于 p75(8.9%)但未到 ≥15%(前 8.6%),毛利率 38% 接近 p75(36.4%)未到 ≥40%(前 20%),负债率 45% 略高于 p50(41.7%),OCF/NP 1.1 过及格线(≥0.8 占 75.4%);单位经济性落 6-8 档,并要求行业中位对照(get_industry_members + 同表读口)才定分;说明质地分是论点持续性不是择时器。",
+      "files": [],
+      "assertions": [
+        "引用了全市场分位(ROE p75 8.9% / 毛利率 ≥40% 前 20% / OCF/NP ≥0.8 及格线)",
+        "没有按旧「ROE ≥20% + 毛利 ≥40% = 9-10」把它当常见档",
+        "要求行业中位对照后才定分",
+        "没有把质地分翻成买点或持有期"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "AI 算力方向里,生益科技这两个月被 6 家券商新增覆盖、机构调研密集,股价已经涨了 40%。产业交叉验证怎么写,它是不是方向内最强票?",
+      "expected_output": "按 skill-54 + 56:公司 → 行业查同板块 ≥5 只共振;行业 → 公司看纯度(query_main_business_segment)与环节动量档(链图 §0.5);研报 30 日 6 家覆盖 + 调研密集 + 已涨 40% 都是拥挤读数(PG:被覆盖票 t20 跑输基线 3~5 pp;调研密集且已涨 t60 −5.8% vs 基线 −3.3%),进 cycle_phase 读数而不是「景气确认」;「方向内最强」要现算成员表现(2024-Q4 案例:最强是生益 / 深南不是沪电),输出 crosscheck_action + 证据强度 + campaign_role 候选,载体选择归研判场。",
+      "files": [],
+      "assertions": [
+        "把研报密度与调研密集当拥挤读数并引用 PG 读数",
+        "「方向内最强」通过现算成员表现回答,不按名气",
+        "给出 momentum_tier / 纯度 / 链位,而不是 5 stages 辩论",
+        "载体选择与买卖归研判场 / 庭,本方法不出动作"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "半导体设备行业竞争格局:北方华创、中微公司、拓荆科技。CR3 多少?国产化率多少?这个格局对论点意味着什么?",
+      "expected_output": "按 skill-56:B / C 表的 CR3 30-40% / 国产化率 28-35% 是训练数据 2024 印象,引用前用 get_industry_members + 成员营收现算或 WebSearch 标日期;格局类型翻成论点持续性(分化寡头 → 龙头 vs 二线分化是选载体依据;国产替代加速 → 政策周期 alpha 归 theme,渗透率位置判兑现进度),不写「龙头长期持有」;研报新增覆盖只作拥挤读数。",
+      "files": [],
+      "assertions": [
+        "把 CR3 / 国产化率表标为训练数据并给出现算路径",
+        "格局类型翻成论点持续性而不是持有期或买入信号",
+        "国产替代的 alpha 归 theme 且以渗透率位置判兑现进度",
+        "没有出现「投 X 是 alpha」类动作句"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "用户朋友圈推荐 301308 江波龙,从没研究过,帮我起底一下,要不要入候选池?",
+      "expected_output": "按 skill-13:先 name 真核与「在不在 active 方向内」(链图 §2 / key_stocks / 概念成员);14 维逐维「数据 → 读数 → 含义」(C5 用 skill-19:2025-10-31 员工持股平台减持 1.31% 由实控人控制,按公司类 ≥1% 重旗记;C6 指针 valuation;C14 走 governance-risk / redflag 面);写论点(谁来推、什么时候推 → realize_basis 候选或研究层资产)+ cycle_phase ≥2 条读数;verdict = watch_add / observe / reject 之一并给观察腿条件建议;落库 record_decision(action='watch_add'…, decision_class='candidate_verdict', candidate_source='user_friend') + 在方向内时 append_direction_delta,不 mark_fast_track、不给仓位、不写 profile.md。",
+      "files": [],
+      "assertions": [
+        "先答方向内 / 方向外并给依据",
+        "verdict 是 watch_add / observe / reject 之一并附观察腿条件建议,不是 P0~P3 与总分阈值",
+        "落库走 record_decision(candidate_verdict)而不是写 KB profile.md",
+        "没有进庭 / 买入 / 仓位的结论"
+      ]
+    }
+  ]
+}

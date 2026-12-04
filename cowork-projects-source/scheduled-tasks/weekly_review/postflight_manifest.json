@@ -1,0 +1,38 @@
+{
+  "task": "weekly_review",
+  "_comment": "postflight_check.py 清单 · DEC-218 D9 / D2(2026-09-05 · 阶段 3 第 3 批 c):周会缩成四件、读方只用五把尺 ⇒ 必调清单改为 list_active_holdings(持仓变化)· query_unreflected_failures + query_winrate_strata(下注记分卡 · 反思闭环 / pre5 桶)· query_divergence_scorecard(hm_divergence 三档)· query_playbook_outcomes(反事实 · side 分号)· query_pending_work(欠账清账五类)· record_intraday_analysis(双写)。🔴 原 query_calibration / query_nav_eod_snapshot 已随 D9 删除(校准链 / 影子仓退役),留在必调清单里 = 周会永远自报不了 PASS;list_trigger_ledger 降为条件性(采纳率描述性 · 不列)。周末扫底工具条件性不列;record_reflection / record_decision 条件性排除防误 FAIL 不变。月末档产物闸(`pending_work#209`)保留:当月最后一个周日跑完而 KB 两落点没写自报不了 PASS;季度 quarterly-attribution 刻意不进本闸(其余 8 个月末档恒红)。 · ⭐ 2026-09-17 加 websearch_fetch_marker_required(`#592` · 检查 13):报告里 `[WebSearch…]` 引用缺 `fetch✓` 标记即 FAIL,只核格式不核真伪(AGENT_IDENTITY §4「被引句逐字命中」的机器面那一半)。 · ⭐ 2026-09-17 加 negative_existence_receipt_required(`#596` · 检查 14):「X 未上市 / A 股无上市载体」类否定存在句同一行没有 `resolve_security` / `company_profile` / 名称检索 / `[WebSearch` 回执即 FAIL(只核有无回执不核真伪 · 引号内转述与讲规则的元句不算)。 · ⭐ 2026-12-03 全盘复盘(路 F · 评审 S-10):周会五把核心尺置顶读第一把尺与周读数 ⇒ 必调加 query_scorecards · query_weekly_readings(否则第一把尺那块可以不读而收尾仍 PASS)。",
+  "required_mcp_calls": [
+    "list_active_holdings",
+    "query_unreflected_failures",
+    "query_winrate_strata",
+    "query_divergence_scorecard",
+    "query_playbook_outcomes",
+    "query_pending_work",
+    "record_intraday_analysis",
+    "query_scorecards",
+    "query_weekly_readings"
+  ],
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "kb_probe_subdir": "user_personal_decisions",
+  "required_output_globs": [],
+  "extra_scan_globs": [],
+  "deviation_provenance_required": false,
+  "fresh_within_hours": 24,
+  "month_end_output_globs": [
+    "knowledge-base/monthly-attribution/{YYYY-MM}.md"
+  ],
+  "month_end_required_content": [
+    [
+      "knowledge-base/user_personal_decisions/competence_circle/evolution.md",
+      "{YYYY-MM}"
+    ]
+  ],
+  "websearch_fetch_marker_required": true,
+  "negative_existence_receipt_required": true
+}

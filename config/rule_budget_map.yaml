@@ -1,0 +1,50 @@
+# 规则预算审计 · task_id → 母 Project 目录名映射(INSTRUCTIONS.md 字符计入用)
+# ⚠️ DEC-171 钦定(2026-08-01 · 批1 ④ rule_budget_audit 配套)· design_E §2.3
+# 映射真值源 = docs/PROJECT_NAMING_AUTHORITY.md §1.2 6 母 Project 绑 18 task 表(2026-08-01 对照)
+# 值 = cowork-projects-source/<project>/INSTRUCTIONS.md 的 <project> 目录名;
+# 留空(null)= 不计入 INSTRUCTIONS 字符 · 快照 details 标 instructions_unmapped。
+# 🔴 2026-10-18(旧设计残留审计 E-9):Cowork Project 载体随 DEC-258 / 266 退役 —— 定时任务 = Claude Code 会话读 stub + spec,
+#    不读 Project INSTRUCTIONS ⇒ 现役任务全部置 null(原映射使 weekly_review / ICR / 哨兵 / endgame_plan 各多算 437~451 字、
+#    endgame_plan_am 却不算,同一 spec 两场字数不一)。退役任务行留作历史(不再有快照)。
+tasks:
+  # 盘前情报
+  narrative_radar: premarket_intel
+  # 盘中战略卡 + 盘后复盘
+  endgame_strategy: intraday_postclose
+  eod_log: intraday_postclose
+  # 漏斗推荐 + 决策综合(6 task)
+  lhb_eod_decode: funnel_decision
+  r4_early_scan: funnel_decision
+  r4_consensus: funnel_decision
+  r4_final: funnel_decision
+  evening_recommendation: funnel_decision
+  morning_position_review: funnel_decision
+  # 期货(商品 + 生猪)
+  commodity_screen: futures_combined
+  commodity_deep: futures_combined
+  lh_pig_deep: futures_combined
+  # 周月复盘 + 跟踪
+  weekly_review: null  # E-9 · 不读 Project INSTRUCTIONS
+  industry_chain_research: null  # E-9 · 不读 Project INSTRUCTIONS
+  # ⚠️ 批0 0.6 补(2026-08-09):`industry_chain_research_wed`(周三档 · **enabled**)此前
+  # **整个任务不在账上** —— 遍历源是文件系统目录,而它没有自己的 Layer3 目录
+  # (Layer1 stub 明写「Read industry_chain_research/SKILL.md 全文 · 与周日同一份 spec」)。
+  # 遍历源改 Layer2 后它入账了(135,889 字符),但仍 unmapped ⇒ INSTRUCTIONS 不计 = 继续低报。
+  # spaceId 与周日档同(weekly_briefing),按真实归属计入。
+  industry_chain_research_wed: null  # E-9 · 不读 Project INSTRUCTIONS
+  # 盘中催化打板(3 task · R4=endgame 双职在 intraday_postclose 不另计)
+  r1_catalyst_scan: intraday_catalyst
+  r2_catalyst_confirm: intraday_catalyst
+  r3_midday_pivot: intraday_catalyst
+  # ⚠️ DEC-171 v4 五新任务(2026-08-03 补 · 收官后复核治本):批2 ⑤ 补了 schedule_expected
+  # 却漏了本映射表 → 五任务全 instructions_unmapped → 审计**低报**其真实负载(daily_council
+  # 实为 4444+3139=7583 却只记 4444)· KPI「规则字符数」与周会预算评审据此失真。
+  # spaceId 真核(Layer2 + spaces.json 2026-08-03):六者全挂 space「漏斗决策」= funnel_decision。
+  daily_council: null  # E-9 · 不读 Project INSTRUCTIONS
+  overnight_sentinel: null  # E-9 · 不读 Project INSTRUCTIONS
+  endgame_plan: null  # E-9 · 不读 Project INSTRUCTIONS
+  dossier_pipeline: funnel_decision
+  dossier_pipeline_rush: funnel_decision
+  # anchor_daily_recalib:原留空(DEC-164 后加 · 母 Project 曾不明确)· 2026-08-03 Layer2 真核
+  # spaceId = 漏斗决策 → 按真实归属计入(不再 unmapped)
+  anchor_daily_recalib: funnel_decision

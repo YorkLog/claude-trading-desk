@@ -1,0 +1,418 @@
+
+version: 1
+
+pairs:
+  # ═════════════ A · 激进期(DEC-071 · DEC-165)—— 🪦 2026-10-18 退役(DEC-294) ═════════════
+  # aggressive_period_end / aggressive_period_start 两对随激进期退役撤出:事实本身已不存在(无起止日可比),
+  # 现行阈值的镜像由下面 B 组「代码常量 ↔ 文档 / spec」各对守。
+
+  # ═════════════ B · 程序底线与环境档(DEC-283 · DEC-287 H-2)—— 代码常量 ↔ 文档/spec ═════════════
+  # 这一组是 40.2 原表没有的一类:**代码常量在 ≥5 个文档/spec 里各有一份复述**(铁律 36.4 ③ / 46 ③ 扫 spec 层)。
+  - id: max_holdings
+    fact: 同时持仓只数上限的下限(只数 · 按成交后不同代码数 · DEC-341 起上限随单只上限动态算、夹在 4 ~ 10 · 单只都是 25% 时就是它)
+    origin: W2-3
+    carriers:
+      # DEC-341:代码那一份住 `position_sizing.MAX_HOLDINGS_MIN`(快核读 `max_holdings_actual` · 快核那个别名 DEC-342 已删)
+      - {file: src/analytics/position_sizing.py, py_const: MAX_HOLDINGS_MIN}
+      - &re_max_holdings {file: CLAUDE.md, regex: '(?<![不非])持仓 ?≤ ?(\d+)(?![\d%个日天交])', norm: num, take: each}
+      - {<<: *re_max_holdings, file: docs/SYSTEM_SOUL.md}
+      - {<<: *re_max_holdings, file: docs/SYSTEM_NOW.md}
+      - {<<: *re_max_holdings, file: docs/MAP-DECISION.md}
+      - {<<: *re_max_holdings, file: docs/MAP-CARRIER.md}
+      # endgame_plan/SKILL.md 摘出(12-04 规则收口):规格里唯一那句「持仓 ≤4」住在 `desk.rotation_exempt` 生成块里,DEC-342 起改成「持仓只数上限(按全部持仓实际平均仓位算)」、不再复述这个数 ⇒ 不再是这一事实的载体
+      - {<<: *re_max_holdings, file: config/desk_guards.yaml}
+
+  - id: single_cap
+    fact: 单只仓位上限(%)
+    origin: W2-3
+    carriers:
+      # DEC-341:快核不再另存一份(从 `position_sizing` 引用 · 代码只此一份)
+      - {file: src/analytics/position_sizing.py, py_const: SINGLE_CAP, scale: 100}
+      - &re_single_cap {file: CLAUDE.md, regex: '单只(?:上限)? ?(?:≤|起|=)? ?(?:权益 ?)?(\d+(?:\.\d+)?)%', norm: num, take: each}
+      - {<<: *re_single_cap, file: docs/SYSTEM_SOUL.md}
+      - {<<: *re_single_cap, file: docs/SYSTEM_NOW.md}
+      - {<<: *re_single_cap, file: docs/MAP-DECISION.md}
+      - {<<: *re_single_cap, file: docs/MAP-CARRIER.md}
+      - {<<: *re_single_cap, file: cowork-projects-source/scheduled-tasks/endgame_plan/SKILL.md}
+      - {<<: *re_single_cap, file: cowork-projects-source/scheduled-tasks/daily_council/SKILL.md}
+      - {<<: *re_single_cap, file: config/desk_guards.yaml}
+
+
+  # 🪦 line_new_first_share(新主线首笔比例 · desk_act.LINE_NEW_FIRST_SHARE ↔ desk_guards.yaml 注释行)这一对
+  #    DEC-338 最后一轮清扫整对删(常量与开关表那一行同批删)
+
+  - id: day_stop_pct
+    fact: 停手线 · 当日权益回撤 X% 停新开仓
+    origin: W2-3
+    carriers:
+      - {file: src/core/quick_check.py, py_const: DAY_STOP_PCT, scale: 100, abs: true}
+      - &re_day_stop {file: docs/SYSTEM_SOUL.md, regex: '(?:当日|当天)(?:权益)? ?[−-] ?(\d+)%', norm: num, take: each}
+      - {<<: *re_day_stop, file: docs/SYSTEM_NOW.md}
+      - {<<: *re_day_stop, file: docs/MAP-DECISION.md}
+      - {<<: *re_day_stop, file: docs/DEC_INDEX.md}
+      - {<<: *re_day_stop, file: docs/USER_GUIDE.md}
+      - {<<: *re_day_stop, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+      - {<<: *re_day_stop, file: config/desk_guards.yaml}
+
+  - id: week_stop_pct
+    fact: 停手线 · 本周累计回撤 X% 有效档下调一档
+    origin: W2-3
+    carriers:
+      - {file: src/core/quick_check.py, py_const: WEEK_STOP_PCT, scale: 100, abs: true}
+      - &re_week_stop {file: docs/SYSTEM_SOUL.md, regex: '本周(?:累计)? ?[−-] ?(\d+)%', norm: num, take: each}
+      - {<<: *re_week_stop, file: docs/SYSTEM_NOW.md}
+      - {<<: *re_week_stop, file: docs/MAP-DECISION.md}
+      - {<<: *re_week_stop, file: docs/DEC_INDEX.md}
+      - {<<: *re_week_stop, file: docs/USER_GUIDE.md}
+      - {<<: *re_week_stop, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+
+  - id: env_gear_caps
+    fact: 环境档总仓上限四档(进攻 / 正常 / 防守 / 空仓 · %)
+    origin: W2-3
+    carriers:
+      - {file: src/analytics/env_gear.py, py_const: GEAR_CAP_PCT, keys: [attack, normal, defensive, flat], scale: 100}
+      - &re_gear {file: docs/SYSTEM_NOW.md, regex: '进攻 ?(\d+)%?[^\n]{0,6}?正常 ?(\d+)%?[^\n]{0,6}?防守 ?(\d+)%?[^\n]{0,60}?空仓 ?≤? ?(\d+)', group: [1, 2, 3, 4], norm: num, take: each}
+      - {<<: *re_gear, file: docs/MAP-DECISION.md}
+      - {<<: *re_gear, file: docs/DEC_INDEX.md}
+      - {<<: *re_gear, file: cowork-projects-source/scheduled-tasks/daily_council/SKILL.md}
+      - {<<: *re_gear, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+      - {<<: *re_gear, file: config/desk_guards.yaml}
+
+  - id: env_gear_signal_count
+    fact: 环境档机器锚的收盘信号个数(五亏钱 + 六赚钱 · DEC-312 起)
+    origin: W2-3
+    carriers:
+      - {file: src/analytics/env_gear.py, py_const: LOSS_SIGNALS, names: [LOSS_SIGNALS, WIN_SIGNALS], op: len_sum}
+      - &re_signals {file: docs/SYSTEM_NOW.md, regex: '(\d+) ?个?收盘信号', norm: num, take: each}
+      - {<<: *re_signals, file: docs/MAP-DECISION.md}
+      - {<<: *re_signals, file: docs/MAP-CARRIER.md}
+      - {<<: *re_signals, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+      - {file: docs/MAP-DECISION.md, regex: '慢档 ?(\d+) ?信号', norm: num}
+
+  - id: quick_gate_loss_min
+    fact: 盘中快闸 · 当天亏钱信号个数阈值(≥N 个 ⇒ 锁存停新开仓)
+    origin: W2-3
+    carriers:
+      - {file: src/analytics/env_gear.py, py_const: QUICK_GATE_LOSS_MIN}
+      - &re_gate_min {file: docs/SYSTEM_NOW.md, regex: '≥ ?(\d+) ?个亏钱信号|亏钱信号 ≥ ?(\d+)', group: any, norm: num, take: each}
+      - {<<: *re_gate_min, file: docs/MAP-DECISION.md}
+      - {<<: *re_gate_min, file: docs/SYSTEM_SELF_CHECKS.md}
+      - {<<: *re_gate_min, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+
+  - id: env_gear_slow_window
+    fact: 环境档慢档窗口(近 N 日均值)
+    origin: W2-3
+    carriers:
+      - {file: src/analytics/env_gear.py, py_const: SLOW_WINDOW}
+      - &re_slow {file: docs/SYSTEM_NOW.md, regex: '近 ?(\d+) ?日(?:均|亏钱)', norm: num, take: each}
+      - {<<: *re_slow, file: docs/MAP-DECISION.md}
+      - {<<: *re_slow, file: docs/MAP-CARRIER.md}
+      - {<<: *re_slow, file: docs/SYSTEM_SELF_CHECKS.md}
+      - {<<: *re_slow, file: cowork-projects-source/scheduled-tasks/daily_council/SKILL.md}
+      - {<<: *re_slow, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+
+  # ═════════════ C · 下注闸(DEC-214 C-1 · DEC-287 E-1)═════════════
+  - id: bet_window_max_td
+    fact: 下注默认 realize_window_td ≤ N 个交易日(闸门 15 · DEC-289 P6 起默认否决可推翻)
+    origin: W2-3
+    carriers:
+      - {file: src/analytics/realization.py, py_const: BET_WINDOW_MAX_TD}
+      - &re_bet {file: CLAUDE.md, regex: 'realize_window_td`? ?(?:默认 ?)?≤ ?(\d+)', norm: num, take: each}
+      - {<<: *re_bet, file: docs/SYSTEM_SOUL.md}
+      - {<<: *re_bet, file: docs/DEC_INDEX.md}
+      - {<<: *re_bet, file: src/core/open_entry.py}
+
+  - id: buy_hard_block_kinds
+    fact: 买入硬拦的类数(DEC-341 起 = 程序底线 · 走不掉类硬旗两类;派发确认 · 兑现窗 · 游资出口日 = 默认拦可带证据推翻 · 待分流 / 质押 / 商誉 / 缺数据 = 必答读数)
+    origin: DEC-341
+    carriers:
+      - &re_hard_kinds {file: cowork-projects-source/scheduled-tasks/endgame_plan/SKILL.md, regex: '硬拦(?:只有)?([一二两三四五六七八九十])类', norm: cn_num, take: each}
+      - {<<: *re_hard_kinds, file: cowork-projects-source/scheduled-tasks/daily_council/SKILL.md}
+      - {<<: *re_hard_kinds, file: cowork-projects-source/scheduled-tasks/mainline_review/SKILL.md}
+      - {<<: *re_hard_kinds, file: cowork-projects-source/scheduled-tasks/_shared/AGENT_IDENTITY.md}
+      - {<<: *re_hard_kinds, file: backups/skills_global/clusters/shortterm-playbook-comprehensive/SKILL.md}
+      - {<<: *re_hard_kinds, file: backups/skills_global/clusters/research-dialogue/SKILL.md}
+      - {<<: *re_hard_kinds, file: CLAUDE.md}
+      - {<<: *re_hard_kinds, file: docs/SYSTEM_SOUL.md}
+
+  # ═════════════ D · 契约与元文件自身 ═════════════
+  - id: philosophy_count
+    fact: 哲学层条数
+    origin: W2-3
+    covered_by_partial: dec_index_check 格⑤a(比标题名 · 不比条数)
+    carriers:
+      - {file: CLAUDE.md, regex: '^## 哲学层 (\d+) 条|哲学层 (\d+) / 红线', group: any, norm: num, take: each}
+      - {file: docs/SYSTEM_SOUL.md, regex: '^## 哲学层 (\d+) 条', norm: num}
+      - {file: .claude/rules/development.md, regex: '哲学 (\d+) \+ 红线|哲学层 (\d+) 条 / 红线', group: any, norm: num, take: each}
+
+  - id: redline_count
+    fact: 红线条数
+    origin: W2-3
+    carriers:
+      - {file: CLAUDE.md, regex: '^## 红线 (\d+) 条|哲学层 \d+ / 红线 (\d+) 的提议', group: any, norm: num, take: each}
+      - {file: docs/SYSTEM_SOUL.md, regex: '^## 红线 (\d+) 条', norm: num}
+      - {file: .claude/rules/development.md, regex: '哲学 \d+ \+ 红线 (\d+)|红线 (\d+) · DEC-267|哲学层 \d+ 条 / 红线 (\d+) 条', group: any, norm: num, take: each}
+
+  - id: latest_dec_number
+    fact: 最新 DEC 编号(三格登记:档案 ⊕ DEC_INDEX ⊕ SYSTEM_NOW 顶部)
+    origin: W2-3
+    covered_by_partial: dec_index_check 格①(档案号必须出现在 INDEX · 不核 SYSTEM_NOW)
+    carriers:
+      - {glob: 'docs/decisions/DEC-*.md', regex: 'DEC-(\d{3})-', probe: docs/decisions/DEC-999-selftest-probe.md}
+      - {file: docs/DEC_INDEX.md, regex: '^\| \*\*(\d{3})\*\*', norm: num, take: max}
+      - {file: docs/SYSTEM_NOW.md, head: true, regex: 'DEC-(\d{3})', norm: num, take: max}
+
+  - id: audit_growth_trigger_pct
+    fact: 元文件 40.4 审计触发 · 自上次逐段审计涨幅 ≥ N%(DEC-281)
+    origin: W2-3
+    carriers:
+      - {file: scripts/audit_meta_files.py, py_const: AUDIT_GROWTH_TRIGGER, scale: 100}
+      - &re_growth {file: .claude/rules/development.md, regex: '审计\s*(?:>\s*)?涨 ?≥ ?(\d+)%', norm: num, take: each}
+      - {<<: *re_growth, file: docs/MAP-INSTRUMENTS.md}
+      - {<<: *re_growth, file: docs/SYSTEM_SELF_CHECKS.md}
+      - {<<: *re_growth, file: docs/DEC_INDEX.md}
+
+  - id: audit_fallback_chars
+    fact: 元文件 40.4 无基线时的兜底固定线(字符)
+    origin: W2-3
+    carriers:
+      - {file: scripts/audit_meta_files.py, py_const: AUDIT_TRIGGER_CHARS}
+      - &re_fallback {file: .claude/rules/development.md, regex: '退回? ?>?([\d,]+)(?: 只作无基线)? ?兜底|固定 ([\d,]+) 只作无基线兜底', group: any, norm: num, take: each}
+      - {<<: *re_fallback, file: docs/MAP-INSTRUMENTS.md}
+      - {<<: *re_fallback, file: docs/SYSTEM_SELF_CHECKS.md}
+      - {<<: *re_fallback, file: docs/DEC_INDEX.md}
+
+  # ═════════════ E · 40.2 原表里「不变量」形态的几行(单一真相 + 指针还活着)═════════════
+  - id: issue_closed_outmigrated
+    fact: ISSUE 是否已结 —— 结了就整条外迁已结存档,活台账里不留划线(~~ISSUE-N~~)标题
+    origin: 40.2-row
+    compare: invariant
+    carriers:
+      - file: docs/SYSTEM_ISSUES_BACKLOG.md
+        where: 活台账 · 标题前缀
+        regex: '^#{1,4}\s+.*~~ISSUE-'
+        take: count
+        expect: 0
+        probe: '## ~~ISSUE-9999~~ [已修 2026-01-01 · 自测合成行]'
+      - file: docs/archive/SYSTEM_ISSUES_BACKLOG-closed-2026-09.md
+        where: 已结存档(外迁的去处必须还在 · 否则「外迁」无处可去)
+        regex: '^#{1,4}\s+.*~~ISSUE-'
+        take: count
+        expect_min: 1
+
+  - id: ledger_checks_single_source
+    fact: "台账体检「有几项 / 哪几项进队列」只住 pending_rulings.LEDGER_CHECKS(其余载体写引用,不写数字 · 40.3 #4)"
+    origin: 40.2-row
+    compare: invariant
+    also: MCP description(holdings_read 内的 query_pending_rulings 文案)· 守卫测试集合
+    carriers:
+      - {file: src/db/pending_rulings.py, regex: '^LEDGER_CHECKS\b', take: count, expect_min: 1}
+      - {file: src/mcp_servers/holdings_read.py, regex: 'pending_rulings\.LEDGER_CHECKS', take: count, expect_min: 1}
+      - {file: src/fetch/ledger_health.py, regex: 'LEDGER_CHECKS', take: count, expect_min: 1}
+      - {file: docs/SYSTEM_SELF_CHECKS.md, regex: 'LEDGER_CHECKS', take: count, expect_min: 1}
+
+  - id: closed_list_single_home
+    fact: 「已砍 / 已否决」清单只有一处全文 = MAP-CARRIER §3(CLAUDE.md 与 SYSTEM_NOW §6 只写指针)
+    origin: 40.2-row
+    compare: invariant
+    carriers:
+      - {file: docs/MAP-CARRIER.md, regex: '^## 3 · 禁区', take: count, expect_min: 1}
+      - {file: CLAUDE.md, regex: 'MAP-CARRIER\.md` §3', take: count, expect_min: 1}
+      - file: docs/SYSTEM_NOW.md
+        where: §6 标题指针
+        section: '^## 6 · '
+        regex: 'MAP-CARRIER\.md` §3'
+        take: count
+        expect_min: 1
+      - file: docs/SYSTEM_NOW.md
+        where: §6 正文不得长回第二份清单(列表行 / 表格行)
+        section: '^## 6 · '
+        regex: '^(?:[-*] |\d+\. |\|)'
+        take: count
+        expect: 0
+        probe: '- 第二份已砍清单(自测合成行)'
+
+  # ═════════════ F · 只列不核 —— 纯语义,机器判不了「说的是不是同一件事」,让它可见而不假装被守 ═════════════
+  - id: table_consumers
+    fact: 表有没有消费方
+    origin: 40.2-row
+    machine_check: false
+    why_not: 两处都是自然语言结论(「已接线」vs「真无读方」),判一张表归哪边要读上下文;且 §2 现已改引用式(真无读方 = 现查 generated/TABLES.md 🔴 行),可比的集合在生成件那头;§1.5 这类段落会合法地提及已停写 / 已删的表(如 0320 删的 desk_offlist_proposals)—— 做交集会假红
+    carriers:
+      - {file: docs/MAP-DATA.md, where: '§1.5 接线表 ⊕ §2「真无读方」结论'}
+      - {file: docs/generated/TABLES.md, where: 机器附录 · 以它为准}
+
+  - id: selfcheck_health_phrase
+    fact: 自检的健康状态(仍在报 / 已修好)
+    origin: 40.2-row
+    machine_check: false
+    why_not: 现况列是自然语言("仍在报" / "已修好" / "已退役"),同一自检在不同文件里的措辞不固定,没有可解析的锚;判"这句现状还成立吗"要现查那个自检本身
+    carriers:
+      - {file: docs/SYSTEM_SELF_CHECKS.md, where: 现况列}
+      - {file: docs/SYSTEM_NOW.md, where: 任何写着某自检「仍在报 / 已修好」的现状句}
+
+  - id: metric_validity_phrase
+    fact: 指标是否有效
+    origin: 40.2-row
+    machine_check: false
+    why_not: 副本散在代码注释 / MCP description / 证据包 note / 地图的自然语言里,没有统一的可取值锚;"有效 / 已证伪"是语义判断(铁律 40.1「推翻一条拿不到 / 证伪一个指标」行靠 grep 那句话)
+    also: 产它的 src/db/*.py 注释 · 它的 MCP description · 证据包注释 · 技能簇同一句读法
+    carriers:
+      - {file: docs/MAP-DATA.md, where: §5 能力边界}
+      - {file: docs/MAP-CARRIER.md, where: §3 禁区}
+
+  - id: dec_part_revoked
+    fact: 一个 DEC 的某部分被撤销(代码注释 ⊕ 被撤方档案头部横幅 ⊕ DEC_INDEX 对应行)
+    origin: 40.2-row
+    machine_check: false
+    covered_by: scripts/dec_index_check.py 格④(nightly 18:05 随 system_map_nightly 跑 · 带 --selftest)
+    why_not: 已有专用机器面(从代码里的撤销声明反查档案横幅),不在这里重造
+    carriers:
+      - {file: docs/DEC_INDEX.md}
+      - {file: scripts/dec_index_check.py}
+
+  - id: data_source_who_writes
+    fact: 谁写哪张表 / 谁算主源(DEC-230 iFinD 单写方)
+    origin: 40.2-row
+    machine_check: false
+    why_not: 一侧是生成件(DATA_SOURCES.md),另几侧是 yaml 键与自然语言("它的脸":server instructions / 卡片文案);"主源是谁"没有跨文件统一的取值锚。局部已有测试钉(tests/unit/test_w8_data_dictionary.py 钉 data_dictionary 不再有 emergency_columns)
+    also: MCP server instructions= 里的数据源句 · 飞书卡文案
+    carriers:
+      - {file: docs/generated/DATA_SOURCES.md}
+      - {file: config/tushare_field_mapping.yaml}
+      - {file: config/data_dictionary.yaml}
+      - {file: docs/MAP-DATA.md, where: §4}
+
+  - id: trigger_leg_mirror
+    fact: A14 · 一条触发器腿是不是「活的」(trigger_ledger 权威 ⊕ candidate_pool.armed_triggers 镜像)
+    origin: 40.2-row
+    machine_check: false
+    covered_by: src/fetch/trigger_mirror_reconcile.py(每交易日 18:05 · 对账 + 自愈)
+    why_not: 两边都在 PG 表里,本触发类只读文件;已有专用机器面
+    carriers:
+      - {file: src/fetch/trigger_mirror_reconcile.py}
+
+  - id: backlog_vs_pending_work
+    fact: 欠账两本(SYSTEM_ISSUES_BACKLOG ⊕ PG pending_work)
+    origin: 40.2-row
+    machine_check: false
+    covered_by: audit_meta_files 第五类(元文件指向已销 pending_work 的活出口 · 红)——只覆盖「已销出口」那一半
+    why_not: 一边住 PG(pending_work 表),本触发类只读文件;"哪条欠账该进哪一本"是分类判断(铁律 49 登记前先答能不能当场办)
+    carriers:
+      - {file: docs/SYSTEM_ISSUES_BACKLOG.md}
+      - {file: docs/MAP-CARRIER.md, where: §3.5 两本欠账台账(分工别搞混)}
+
+  - id: meta_file_version_number
+    fact: A3 · 一份元文件自称的版本号(标题行 ⊕ 段头 ⊕ 页脚)
+    origin: 40.2-row
+    machine_check: false
+    covered_by: scripts/dec_index_check.py 格⑤c(SYSTEM_SOUL 自报版本号唯一)
+    why_not: "已有专用机器面;治法是只留一处(40.3 #1)"
+    carriers:
+      - {file: docs/SYSTEM_SOUL.md}
+
+  - id: philosophy_names
+    fact: A13 · 哲学层 7 条(CLAUDE.md 一句原则句 ⊕ SYSTEM_SOUL 同名节唯一全文)
+    origin: 40.2-row
+    machine_check: false
+    covered_by: scripts/dec_index_check.py 格⑤a(比粗体标题名,不比正文 —— 正文随 DEC 演进是正常的)
+    why_not: "已有专用机器面;正文级一致是语义判断。⚠️ 现查发现正文已有一处说反,见下面 pending 段 philosophy7_data_gap"
+    carriers:
+      - {file: CLAUDE.md, where: 哲学层 7 条}
+      - {file: docs/SYSTEM_SOUL.md, where: 哲学层 7 条(唯一全文)}
+
+# ═════════════ 待登记 —— 现查不一致(或锚不稳)的对:照样求值,**永不红**,只印状态 ═════════════
+# 现已一致 ⇒ 报告会印「可转正」—— 把它挪进上面的 pairs: 并去掉 registered 行。
+  # ── 2026-10-14 总控转正(原 pending 三条 · 契约文件按 DEC-287 E-4 / C-1 / D-2 改齐后现查一致)──
+  - id: philosophy7_data_gap
+    fact: 哲学 7 · 数据缺位 C 折中分级 · 中度档怎么办(DEC-287 E-4 / M-1:不再报低信心,改标 unknown_kind='data_gap')
+    # 2026-10-14 · 捕获组由「两短语二选一」改为只捕获 kind 取值:变异自测把末位换 Z 后旧正则匹配不上(锚断 ≠ 值变 · ⑫k 判 FAIL);写回「报低信心」⇒ 锚断 ⇒ 照样红
+    carriers:
+      - file: CLAUDE.md
+        where: 哲学 7 · 数据缺位 C 折中分级
+        regex: '数据缺位 C 折中分级[^\n]*?中度 → 标 `unknown_kind=\x27([A-Za-z_]+)\x27`'
+        take: each
+      - file: docs/SYSTEM_SOUL.md
+        where: 哲学 7 · 两处(决策立场段 / 7 条展开)
+        regex: '数据缺位 C 折中分级[^\n]*?中度 → 标 `unknown_kind=\x27([A-Za-z_]+)\x27`'
+        take: each
+
+  - id: battle_list_shape
+    fact: 作战计划的形状 —— DEC-338(2026-11-23)起夜里不出买单,作战计划 = 底图;两种清单形状(DEC-287 C-1 前那种 · C-1 的按资金优先序)都已退役,不许回到契约与决策地图
+    compare: invariant
+    carriers:
+      - file: CLAUDE.md
+        where: 系统使命段(DEC-287 C-1 前的清单形状已退役 · 不得写回)
+        regex: '作战清单首选 \d \+ 备选 \d'
+        take: count
+        expect: 0
+        probe: '作战清单首选 2 + 备选 4(已退役 · 自测合成行)'
+      - file: CLAUDE.md
+        where: 系统使命段(现行说法 · C-1 那种清单形状写回由规则登记表审计 `plan.all_buys_by_funding` 的退役说法拦)
+        regex: '作战计划 = 底图'
+        take: count
+        expect_min: 1
+      - file: docs/SYSTEM_SOUL.md
+        where: 文首系统使命段(现行说法 · 与 CLAUDE.md 同句)
+        regex: '作战计划 = 底图'
+        take: count
+        expect_min: 1
+      - file: docs/MAP-DECISION.md
+        where: §1 / §3.7 作战计划(清单形状 DEC-338 已退役 · 墓碑原文住 MAP-CARRIER §3)
+        regex: '当晚全部买单按资金优先序'
+        take: count
+        expect: 0
+        probe: '作战清单 = 当晚全部买单按资金优先序(已退役 · 自测合成行)'
+      - file: docs/MAP-DECISION.md
+        where: §1 / §3.7(现行说法)
+        regex: '作战计划 = 底图'
+        take: count
+        expect_min: 1
+
+  - id: offlist_credential_wording
+    fact: 清单外买入的几代说法全部已退役 —— DEC-338(2026-11-23)起买入只走白天 `desk_entry` 五行(线级授权表与新主线首笔已退役);更早 DEC-289 P8 那一代走线级授权表(已退役);DEC-287 D-2「用户一句同意 · user_ack」与更早的 6 位确认码都已退役(2026-10-17 改登:原第三格把 D-2 的说法当现行,DEC-289 后反成守旧句)
+    compare: invariant
+    carriers:
+      - file: docs/SYSTEM_SOUL.md
+        where: 盘中作战台两场段(现仍写「清单外只提议〔用户6 位确认码〕」)
+        regex: '6 位确认码〕'
+        take: count
+        expect: 0
+        probe: '清单外只提议〔用户6 位确认码〕(自测合成行)'
+      - file: docs/SYSTEM_SELF_CHECKS.md
+        where: 快核 · 程序底线行(现仍写「清单外须确认码 ≤12.5%」)
+        regex: '清单外须确认码'
+        take: count
+        expect: 0
+        probe: '清单外须确认码 ≤12.5%(自测合成行)'
+      - file: docs/SYSTEM_NOW.md
+        where: §2 程序底线(DEC-338 起新主线首笔与首笔比例已退役 · 不得写回成现行常量)
+        regex: 'desk_act\.LINE_NEW_FIRST_SHARE'
+        take: count
+        expect: 0
+        probe: '新主线首笔 `desk_act.LINE_NEW_FIRST_SHARE`(已退役 · 自测合成行)'
+      - file: docs/SYSTEM_NOW.md
+        where: 全文不得再把「一句同意」写成现行通道
+        regex: '一句同意即落|凭据 = 对话里一句同意的原话'
+        take: count
+        expect: 0
+        probe: '清单外新机会在对话里提议、用户一句同意即落(自测合成行)'
+      - file: docs/MAP-DECISION.md
+        where: §1 / §3.6 执行官权限(清单外一句同意 / OFFLIST_CAP 已退役 · DEC-338 · 不得写回成现行句)
+        regex: '首笔 ≤ `OFFLIST_CAP`|用户一句同意才落|清单外只在对话里提议'
+        take: count
+        expect: 0
+        probe: '清单外只在对话里提议(用户一句同意)(自测合成行)'
+
+  - id: direct_fill_era_three_places
+    fact: 执行官直接成交期在契约里写了三处(使命 · 哲学 1 · 哲学 3)· 每处都带 DEC-332 与「现在是记账期」半句(DEC-341 §7.1 起不再当禁令写「系统不下任何真实委托」· 改一处时另两处一起改)
+    origin: W2-3
+    compare: invariant
+    also: docs/SYSTEM_SOUL.md 哲学层全文同名条(唯一全文 · 改哲学层须用户当场拍板)
+    carriers:
+      - {file: CLAUDE.md, where: 使命段 · 起始日与决策号, section: '^## 系统使命', regex: '执行官直接成交期.2026-11-12\s起\s·\sDEC-332.', take: count, expect_min: 1}
+      - {file: CLAUDE.md, where: 使命段 · 记账期, section: '^## 系统使命', regex: '现在是记账期', take: count, expect_min: 1}
+      - {file: CLAUDE.md, where: 哲学 1 人在环中, regex: '^1\.\s\*\*人在环中\*\*.*现在是记账期.*执行官直接成交期.2026-11-12\s起\s·\sDEC-332.', take: count, expect_min: 1}
+      - {file: CLAUDE.md, where: 哲学 3 极简闭环, regex: '^3\.\s\*\*极简闭环\*\*.*执行官直接成交期.DEC-332..*现在是记账期', take: count, expect_min: 1}
+
+pending: []

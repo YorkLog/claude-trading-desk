@@ -1,0 +1,37 @@
+{
+  "task": "mainline_review",
+  "_comment": "2026-09-18 建(同批四份):检查 15 四类引用(09-17 终稿只到 2 类 · 分链文件 `[HIST]` 四条终稿零条 = 终稿层脱落)· 16 置信度 + 证伪块。研判场是链头,不核血缘表与上游回执。 · 2026-09-19 DEC-233:required_report_markers 加「市场主线」(研判场市场主线席块 / 庭候选面第一项零字提及 = 没做)· 2026-09-19 DEC-234:加「激活」(市场主线席每簇必答激活与否 · 零字提及 = 六格没答) · 2026-11-11 DEC-331 完整性核查 #5:加 STATE_RULING: / EMERGENT: / LINE_VIEW:(研判场全景席状态句 · 冒头名单〔0 条写「EMERGENT: 无 · 为什么」〕· 线席线判断 · 子串匹配 · 零字提及 = 没做)",
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "deviation_provenance_required": true,
+  "pe_static_anchor_guard": true,
+  "websearch_fetch_marker_required": true,
+  "negative_existence_receipt_required": true,
+  "citation_classes_required": [
+    "MCP",
+    "WebSearch",
+    "KB",
+    "HIST"
+  ],
+  "five_piece_core_required": true,
+  "attribution_pending_claim_check": true,
+  "required_report_markers": [
+    "市场主线",
+    "激活",
+    "ROTATION_CHECK:",
+    "STATE_RULING:",
+    "LINE_SEATS:"
+  ],
+  "_comment_1112": "2026-11-12 全面审计 MR-D:LINE_VIEW: 改为「LINE_SEATS: 那行列了线席才必有」(一条线席都没开的夜不要求线判断)· LINE_SEATS: 本身转必含(终稿 spec 第 86 行要求的一行 · 不核它条件标记就落空)· EMERGENT: 写「无」须同一行跟「· 原因」",
+  "required_report_markers_if_match": {
+    "LINE_SEATS:[^\\n]*(?<![A-Za-z0-9_])LINE_(?!SEAT)": [
+      "LINE_VIEW:"
+    ]
+  },
+  "_comment_1123": "2026-11-23 W6b(DEC-338):冒头名单随冒头预案退场 ⇒ 清单去 EMERGENT: 与「写无须带原因」那一条;研判场终稿改写「线卡」块(线卡判断栏落库 · record_card_judgement(kind='line'))· 其余标记不变"
+}

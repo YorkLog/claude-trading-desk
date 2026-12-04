@@ -1,0 +1,975 @@
+version: 1
+objects:
+  - key: desk.quick_check
+    name: 快核
+    status: in_force
+    decided_by: DEC-283
+    summary: 执行官每条指令记成交之前过的本地 0-LLM 程序底线核对(T+1 · 涨跌停可成交 · 单只与仓位总上限 · 持仓数 · 停手线)
+    aliases: [快核, 本地快核, 0-LLM 快核]
+    carriers:
+      floor_key: ["src/core/quick_check.py::quick_check"]
+      config: ["config/desk_guards.yaml"]
+      test: ["tests/unit/test_dec283_quick_check.py"]
+      doc: ["docs/MAP-DECISION.md"]
+
+  - key: env.gear_scope
+    name: 环境档管辖面
+    status: half
+    decided_by: DEC-332
+    summary: 环境档四档管哪些仓 —— 曾经只管系统那部分新仓,DEC-332 ③ 起管全部持仓 + 在途买入 + 本单
+    aliases: [环境档, 档位, 仓位总上限]
+    retired_half: 档位只算系统那部分新仓、按自主仓占比折算上限的那一半(DEC-287 H-2 / L-9 的口径 · DEC-332 ③ 推翻)
+    kept_half: 环境档四档本身与「全部持仓 + 在途买入 + 本单 ≤ 档」的仓位总上限照旧生效
+    said_as: [只管系统新仓, 自主仓占比]
+    carriers:
+      floor_key: ["src/core/quick_check.py::quick_check", "src/analytics/position_sizing.py::headroom_pct"]
+      config: ["src/analytics/env_gear.py::GEAR_CAP_PCT"]
+      rule_key: ["config/rule_registry.yaml::env.gear_system_new_only"]
+    successor: env.gear_system_new_only
+    restore_condition: 回到「人自己下的仓与系统仓分开记账」的制度(要用户另行拍板改哲学 1 · 3)
+
+  - key: trigger.executable_armed_cap
+    name: executable 买腿同时武装上限
+    status: retired
+    decided_by: DEC-287
+    summary: 全系统同时 armed 的 executable 买腿上限,满了把新腿降成 advisory 并推一张降级卡
+    aliases: [executable 买腿上限, 上限降级卡, 降级推卡]
+    scan_names: [EXECUTABLE_ARMED_CAP, alert_executable_cap_demotion]
+    said_as: [降级 advisory 必推卡]
+    carriers:
+      floor_key: ["src/db/trigger_ledger.py::EXECUTABLE_ARMED_CAP"]
+      card: ["src/feishu/alerts.py::alert_executable_cap_demotion"]
+      test: ["tests/integration/test_dec163_batch3_triggers.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: plan.all_buys_by_funding
+    restore_condition: 活买腿陈化与可买面失控、而到期机制(EXECUTABLE_EXPIRY_TRADING_DAYS)与快核都兜不住时再议
+
+  # ── 首批正式内容 · 退场的(W0-SPEC §6.1)──
+  - key: night.buy_list
+    name: "作战清单"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里庭写的当晚全部买单(按资金优先序 · 每只带买入剧本)(裸词「清单内 / 清单外」现役另指串行连库用例清单 · 豁免清单 · 恐慌腿三只宽基名单 · 2026-11-24 起只登带搭配的)"
+    aliases: ["清单", "买单清单", "executable 买单", "首选与备选"]
+    scan_names: ["in_battle_plan", "battle_plan_codes", "battle_item_for_parent", "plan_item_for_decision", "validate_items_shape", "list_buy_groups"]
+    said_as: ["作战清单", "清单内买单", "清单内照剧本", "清单外只提议", "清单外仓位", "清单外须确认码", "清单外首笔", "清单票", "清单买单", "资金优先序", "清单龙头"]
+    carriers:
+      write_port: ["src/db/battle_plan.py", "src/mcp_servers/record_decision.py"]
+      floor_key: ["src/core/quick_check.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/endgame_plan/SKILL.md", "cowork-projects-source/scheduled-tasks/daily_council/SKILL.md"]
+      rule_key: ["config/rule_registry.yaml::plan.all_buys_by_funding"]
+      test: ["tests/unit/test_dec287_w1b_battle_plan_list.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/_w5n_legacy_night_rows.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/integration/test_w5j_group8_faces_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/integration/test_w8_weekly_readings_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7b_directive_card_five_rows.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/mirror_pairs.yaml", why: "镜像对守卫正则与自测探针(作战清单 · 资金优先序 · 清单外须确认码那几对):正则要匹配旧说法才能拦它回来,必须写原词"}
+    successor: "desk.full_discretion"
+    restore_condition: "机会账连续若干周显示执行官当场选票明显劣于并排的朴素基线,且读数复核指向「选票」而不是「时点」"
+
+  - key: night.bench
+    name: "梯队(替补 · 转正 · 走强路径 · 换车)"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里写的观察票及其转正条件;白天条件成立即转正、可替换清单票(换车与暂停复位)(裸词「可转正」现役另指镜像对待登记段的状态 config/mirror_pairs.yaml · 2026-11-24 起只登带搭配的)"
+    aliases: ["梯队", "替补", "观察单", "可转正"]
+    scan_names: ["bench_members", "BENCH_CODES_SQL", "bench_member_for_decision", "validate_bench_script", "validate_conversion_rule", "validate_strong_path", "strong_path_errs", "bench_ready", "judge_conversion", "swap_restore_after_cancel", "bench_buy_ready_errs", "strong_authorization_now"]
+    said_as: ["梯队换车", "梯队转正", "观察单转正", "走强路径", "换车复位", "主攻线外可转正", "可转正名额", "梯队票"]
+    carriers:
+      write_port: ["src/db/line_authorization.py", "src/db/desk_act.py"]
+      event: ["src/fetch/minute_watch.py"]
+      panel: ["src/desk_panel/view.py"]
+      rule_key: ["config/rule_registry.yaml::desk.bench_swap_is_suspension"]
+      test: ["tests/unit/test_dec317_strong_path.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/fetch/test_w2b_minute_watch.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w2a_readings_buckets.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "desk.full_discretion"
+    restore_condition: "机会账连续若干周显示执行官当场选票明显劣于并排的朴素基线,且读数复核指向「选票」而不是「时点」"
+
+  - key: night.emergent_slot
+    name: "冒头预案(名额 · 盯盘宽度 · 冒头首笔 · 冒头叫醒)"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里为可能冒头的新线预写的预案与名额;盘中两拍成簇叫醒(冒头候选页 emergent_candidates_daily 留作线卡来源)"
+    aliases: ["冒头", "冒头槽"]
+    scan_names: ["EMERGENT_SLOTS", "emergent_slots", "emergent_ready", "prefill_from_emergent", "emergent_first_checks", "validate_emergent", "emergent_slot_used", "emergent_ready_fired", "WATCH_BREADTH", "watch_breadth", "EMERGENT_FIRST_TRANCHE_MAX"]
+    said_as: ["冒头预案", "冒头槽", "冒头名额", "冒头首笔", "盯盘宽度"]
+    carriers:
+      write_port: ["src/db/battle_plan.py", "src/db/desk_act.py"]
+      job: ["src/fetch/market_state.py"]
+      event: ["src/fetch/minute_watch.py"]
+      rule_key: ["config/rule_registry.yaml::plan.emergent_slot"]
+      test: ["tests/unit/test_chain_1109_p2.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_battle_plan_new_shape_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w2b_minute_watch.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w1b_reading_dictionary.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w2a_line_key.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/mcp_servers/record_decision.py", why: "record_market_state_ruling 两个停收入参 emergent_slots / watch_breadth(工具说明 · 签名 · 拒收循环):MCP 写口签名里的停收入参:名字必须原样留在签名里,传了才能拒收并指路(不收 FastMCP 会静默丢参 · #981 同型)"}
+      - {path: "config/data_dictionary.yaml", why: "列字典登的是库里还在的真列名(market_state_daily 两列 · 迁移 0343 放开非空 · 历史值不动);列名本身必须写原词"}
+    successor: "fact.line_tick"
+    restore_condition: "机器认线(线起与线成形事件)连续若干周漏掉当天最强的线,而那些线前一晚研判场点过名"
+
+  - key: night.line_authorization
+    name: "线级授权(主攻线额度 · 线内梯队 · 主攻线外可转正名额)"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里按主攻线给执行官的买入额度与线内名单(研判场定「明日主攻」留在线卡里,是判断不是授权)"
+    aliases: ["授权线", "授权表", "主攻线额度"]
+    scan_names: ["line_authorization", "authorized_line_of", "authorized_lines", "OFF_MAIN_QUOTA", "OFF_MAIN_KEY", "line_member_codes", "validate_lines_shape", "validate_lines_db"]
+    said_as: ["线级授权", "授权线", "授权表", "线内首笔", "主攻线额度"]
+    carriers:
+      write_port: ["src/db/line_authorization.py", "src/db/desk_act.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/endgame_plan/SKILL.md"]
+      rule_key: ["config/rule_registry.yaml::desk.line_authorization"]
+      test: ["tests/unit/test_bench_conversion_rule.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/fetch/test_w2b_line_events.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w2b_patrol_digest.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w5j_buy_half_retired.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w1b_reading_dictionary.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w2a_member_facts.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/core/arrival_router.py", why: "import 薄模块 src/db/line_authorization.py 里现役的 stock_names(取票名);模块名本身必须写原词,这一批不搬"}
+      - {path: "src/db/desk_act.py", why: "import 薄模块 src/db/line_authorization.py 里现役的 GAP_STOP_PCT_RANGE;模块名本身必须写原词,这一批不搬"}
+    successor: "desk.full_discretion"
+    restore_condition: "机会账连续若干周显示执行官当场选票明显劣于并排的朴素基线,且读数复核指向「选票」而不是「时点」"
+
+  - key: desk.line_new_first
+    name: "新主线首笔 / 授权线内首笔"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里没授权的新主线前排由执行官直接下首笔(以损定仓的一半),第二笔过夜庭(一手取整规则留)"
+    aliases: ["新主线首笔", "首笔一半"]
+    scan_names: ["line_new_first", "LINE_NEW_FIRST_SHARE", "first_tranche_cap_pct", "first_tranche_full_pct", "sizing_first_share"]
+    said_as: ["新主线首笔", "第二笔过夜庭", "首笔一半", "第二笔只能由当晚庭给"]
+    carriers:
+      write_port: ["src/db/desk_act.py"]
+      floor_key: ["src/core/quick_check.py"]
+      tool_desc: ["src/mcp_servers/record_decision.py"]
+      config: ["config/desk_guards.yaml"]
+      rule_key: ["config/rule_registry.yaml::desk.line_new_first"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w4d_desk_entry_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_mf_migration_0341.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w1b_reading_dictionary.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w4d_quick_check_floors.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w8_fill_facts.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/db/desk_act.py", why: "主动性闭集与卡面标签表(_INITIATIVE_CN)里的旧值:历史行还带 initiative_kind 这个值,卡面照印并标「(已退役)」;闭集键必须写原词"}
+      - {path: "src/db/fill_facts.py", why: "RETIRED_BUY_INITIATIVES:记分新口径分母要认出并剔掉历史行的这个主动性值,必须写原词"}
+      - {path: "src/mcp_servers/record_decision.py", why: "依据类闭集留给历史行的旧值与闸门 21 拒收守卫(约 :330 · :3244 · :7368):写了就拒收并指路 desk_entry,守卫必须写原词"}
+      - {path: "config/mirror_pairs.yaml", why: "镜像对守卫正则与自测探针(line_new_first_share 那一对):正则要匹配旧常量名才能拦它回来,必须写原词"}
+    successor: "desk.full_discretion"
+    restore_condition: "机会账显示执行官的首笔仓位明显偏大并造成超出风险预算的单笔亏损"
+
+  - key: night.buy_zone_rail
+    name: "买区与栏杆"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里写的买点区间,以及「买区上沿 + 半个板幅以内照剧本买」的价位栏杆(「半个板幅」单词是线状态与环境档还在用的量尺 · src/analytics/env_gear.py:108 · 只登带「上沿 +」搭配的)"
+    aliases: ["买区", "区间", "栏杆"]
+    scan_names: ["buy_zone", "price_rail", "highest_buy_price", "ENTRY_DEVIATION_BOARD_SHARE", "entry_deviation", "night_buy_zone", "above_zone", "plan_zones"]
+    said_as: ["买区上沿", "夜里买区", "栏杆内", "栏杆外", "上沿 + 半个板幅", "新进买区", "离开买区"]
+    carriers:
+      write_port: ["src/db/desk_act.py", "src/core/arrival_router.py"]
+      rule_key: ["config/rule_registry.yaml::desk.price_rail"]
+      test: ["tests/unit/core/test_arrival_entry_deviation.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "knowledge-base/companies/", why: "公司档案里的同名字段是建档当时的研究快照(档案自己的字段 · 不是夜里买单机器)"}
+      - {path: "knowledge-base/system-decision-lessons/", why: "决策教训档案记的是当时那一笔裁决的经过(历史记录 · 不改写)"}
+      - {path: "tests/integration/test_w4d_desk_entry_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/integration/test_w5n_night_tools_mcp_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w2b_tactic_objects.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w3_card_judgement.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w3_reading_usage.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7b_directive_card_five_rows.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/core/override_protocol.py", why: "RETIRED_OVERRIDE_KINDS:历史行 override_of 里的旧先验键,读侧照认、写入拒收并指路,键必须写原词"}
+      - {path: "src/db/desk_act.py", why: "现役函数读旧剧本行的键(引用条款时把价位对整体引用 · 卖出卡照印旧行剧本买点 · 有守卫用例钉「卖出卡照旧」):JSON 键名必须写原词"}
+      - {path: "cowork-projects-source/scheduled-tasks/daily_council/SKILL.md", why: "约第 62 行引票卡写口拒收报错原文(多写了这个键 ⇒ 拒收):报错里的键名是原样,现行意思是「写了会被拒」"}
+      - {path: "cowork-projects-source/scheduled-tasks/weekly_review/SKILL.md", why: "约第 43 行周会按 override_of 分桶:这是历史行 override_of 里还会出现的值(规格已写明只剩历史行),值必须写原词"}
+    successor: "desk.buy_five_lines"
+    restore_condition: "机会账按「距今日均价 · 距昨收」分组后,高位那一组持续明显为负而执行官仍在该组下单"
+
+  - key: night.plan_gate
+    name: "买单的否决与未放行(含 09:00 机械放行)"
+    status: retired
+    decided_by: DEC-338
+    summary: "哨兵对夜里买单放行或否决;没放行的白天不许下,被否决的今天出局(裸词「哨兵否决」现役另指哨兵对持仓卖出预案的否决 trade_plans vetoed、「哨兵放行」另指盘中素材包写口的轻量哨兵模式 · 2026-11-24 起只登带「买单」搭配的)"
+    aliases: ["放行", "否决", "未放行"]
+    scan_names: ["plan_gate", "plan_gate_plan_id", "plan_gate_verdict", "plan_gate_fill_recheck", "run_mechanical_release", "judge_release", "withdraw_buys_for_vetoed_plan", "AUCTION_HOLD_REASON"]
+    said_as: ["机械放行", "哨兵否决买单", "哨兵否决的买单", "买单被哨兵否决", "哨兵放行买单", "哨兵放行的买单", "等哨兵放行", "放行后再下", "未放行的买单", "竞价腿已封"]
+    carriers:
+      write_port: ["src/db/desk_act.py", "src/db/desk_fill.py"]
+      job: ["src/fetch/plan_survival.py"]
+      rule_key: ["config/rule_registry.yaml::desk.plan_gate_vetoed_unreleased"]
+      test: ["tests/unit/test_1173_plan_gate.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_ledger_buy_half_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w5j_buy_half_retired.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7b_keep_pins.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "fact.hard_facts"
+    restore_condition: "出现隔夜硬事实已落进硬事实表、而执行官次日仍买入并因此亏损的情形"
+
+  - key: desk.line_confirm_gate
+    name: "本线确认门与晚确认"
+    status: retired
+    decided_by: DEC-338
+    summary: "买入前机器按阈值判「本线已确认」才放行;时点确认门放弃后走夜里写的晚确认路(「两拍」作线读数口径留;常量 line_pulse.LINE_CONFIRM_UP_DEFAULT 现役另指线成形事件 line_formed 的新线兜底家数 · src/analytics/line_scale.py:17 · 2026-11-24 起不登扫描名)"
+    aliases: ["本线确认", "开盘确认", "晚确认"]
+    scan_names: ["line_confirm_now", "_line_confirm_gate", "line_confirm_gate_errs", "late_confirm", "late_confirm_errs", "late_confirm_targets", "late_confirm_step", "list_ready", "line_open_step", "line_open_rearm", "line_wait_tail"]
+    said_as: ["本线确认门", "本线开盘确认", "晚确认", "本线已确认才下"]
+    carriers:
+      write_port: ["src/db/desk_act.py", "src/db/battle_plan.py"]
+      event: ["src/fetch/minute_watch.py"]
+      rule_key: ["config/rule_registry.yaml::desk.late_confirm", "config/rule_registry.yaml::court.buy_is_tomorrow"]
+      test: ["tests/unit/test_dec320_abandon_kinds.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/fetch/test_w2b_line_events.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w2b_minute_watch.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "desk.buy_five_lines"
+    restore_condition: "机会账里「线没成形就买」那一类明显劣于并排的朴素基线 ⇒ 只恢复保守版(闸留、线键读当下归属、门槛不由夜里写)"
+
+  - key: desk.abandon
+    name: "买入的放弃四类"
+    status: retired
+    decided_by: DEC-338
+    summary: "买入腿到价后执行官可「放弃」;分当场放弃、只放弃今天、证伪终结、保守放弃(卖出侧的「暂不卖」不是它)"
+    aliases: ["放弃"]
+    scan_names: ["skip_today", "_skip_today", "gate_wait_abandon", "dec286_skip_today_at", "dec320_skip_demoted", "abandon_kind"]
+    said_as: ["当场放弃", "只放弃今天", "保守放弃", "放弃四类"]
+    carriers:
+      write_port: ["src/db/desk_act.py", "src/mcp_servers/trade_plan_tools.py"]
+      score_reader: ["src/fetch/desk_selfcheck.py"]
+      rule_key: ["config/rule_registry.yaml::desk.abandon_two_kinds"]
+      test: ["tests/unit/test_dec320_abandon_kinds.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_trade_plan_buy_closed_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7b_directive_card_five_rows.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/mcp_servers/trade_plan_tools.py", why: "REVIEW_ACTIONS_RETIRED:退场动作的拒收指路表,传旧动作名才能拒收并指路,键必须写原词"}
+      - {path: "src/db/desk_act.py", why: "卖出卡照印持仓剧本 abandon 条款的行首「当场放弃:」(卖出侧现役 · 有守卫用例钉「卖出卡照旧」),不是买入的放弃四类"}
+      - {path: "src/fetch/tushare_throttle.py", why: "注释里「调用方当场放弃本接口」= 遇日限错误放弃这一次接口调用(取数层现行意思),与买入的放弃四类无关"}
+    successor: "desk.pass_ledger"
+    restore_condition: "无(「此刻不买 + 理由」已覆盖它的全部用途)"
+
+  - key: night.buy_leg
+    name: "夜里武装的可执行买入腿"
+    status: retired
+    decided_by: DEC-338
+    summary: "庭的买单落成到价腿(回踩 · 突破 · 竞价 · 尾盘),到价先交执行官;06:50 重定价;日终复位(恐慌腿的 09:25 竞价腿留;尾盘腿型 tail_entry 与三种按住态 open_hold / band_hold / above_target_hold 观察档买入腿还在用 · src/scheduler/trigger_scan_job.py 头注 · 不登扫描名;「入场窗」单词另指开盘入场窗与案例叙事、「突破腿」单词另指还在印的突破腿资格读数 src/db/ignition.py::breakout_qualification,两个都只登带搭配的;close_trigger._rearm_plan_legs 现役另指日终复位卖出单名下当轮响过的腿 · 2026-11-24 起不登扫描名)"
+    aliases: ["买入腿", "回踩腿", "突破腿", "竞价买腿"]
+    scan_names: ["session_reprice", "pullback_reprice", "_is_exec_touch_leg", "entry_band_ledger"]
+    said_as: ["买入腿到价", "可执行买入腿", "回踩腿", "默认突破腿", "必挂突破腿", "竞价买腿", "寿命 = 入场窗", "5td 入场窗"]
+    carriers:
+      write_port: ["src/mcp_servers/trade_plan_tools.py"]
+      job: ["src/scheduler/trigger_scan_job.py", "src/fetch/pullback_reprice.py"]
+      rule_key: ["config/rule_registry.yaml::plan.night_buy_only_panic_leg"]
+      doc: ["docs/MAP-DECISION.md"]
+      test: ["tests/unit/test_dec287_w1b_leg_shape.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "knowledge-base/swing-pullback-cases/", why: "波段回踩历史案例记的是当年行情的经过(研究层资产 · 案例叙事不是现行机制)"}
+      - {path: "knowledge-base/system-decision-lessons/", why: "决策教训档案记的是当时那一笔裁决的经过(历史记录 · 不改写)"}
+      - {path: "tests/integration/test_w5j_buy_half_retired_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/integration/test_w5n_ledger_buy_half_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/fetch/test_w5j_buy_half_retired.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w2a_readings_buckets.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w4d_15b_ledger_parity.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7a_trigger_dashboard.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/db/trigger_ledger.py", why: "VALID_WINDOWS 闭集与库约束 ck_trigger_ledger_valid_window 逐字对齐(历史腿还带这个窗口值 · 改闭集要建迁移),值必须写原词"}
+    successor: "desk.buy_five_lines"
+    restore_condition: "无(执行官缺席的日子没有买入是有意的)"
+
+  - key: court.leg_shape
+    name: "庭腿形机器"
+    status: retired
+    decided_by: DEC-338
+    summary: "庭的买单按形态自动定腿型(一份裁决一条预案腿 · 双腿 · 自动补突破腿 · 回踩腿降只推卡 · 追高降腿 · 改买点)"
+    aliases: ["腿形", "双挂"]
+    scan_names: ["_apply_court_leg_shape", "dual_leg_reason", "strongest_pick_dual_flag", "COURT_LEG_SHAPE_ORIGINS", "adjust_entry", "update_plan_legs", "_court_leg_distribute_hit", "_quick_check_plan"]
+    said_as: ["自动补突破腿", "追高降腿", "双挂资格", "改买点"]
+    carriers:
+      write_port: ["src/mcp_servers/trade_plan_tools.py"]
+      rule_key: ["config/rule_registry.yaml::leg.by_consensus_form"]
+      test: ["tests/unit/test_dec272_leg_shape.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_ledger_buy_half_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/integration/test_w5n_trade_plan_buy_closed_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/mcp_servers/trade_plan_tools.py", why: "REVIEW_ACTIONS_RETIRED:退场动作的拒收指路表,传旧动作名才能拒收并指路,键必须写原词"}
+    successor: "none(庭不出买单 · 没有接替者)"
+    restore_condition: "无(庭不出买单)"
+
+  - key: night.carry_over
+    name: "在途买单续列"
+    status: retired
+    decided_by: DEC-338
+    summary: "上一夜没成交的买单今晚续列,每张必答(持仓剧本的延续不受影响;carry_over 这个词另指持仓论点终态条件的沿用 src/db/holding_thesis.py::carry_over_terminal_conditions 与保护腿沿用,不登裸词)"
+    aliases: ["续列", "在途买单"]
+    scan_names: ["_carry_over_errs", "not_carried", "validate_in_transit_answers", "demoted_offlist", "dec287_not_carried_at"]
+    said_as: ["在途买单续列", "续列不重裁", "买单续列"]
+    carriers:
+      write_port: ["src/db/battle_plan.py"]
+      rule_key: ["config/rule_registry.yaml::plan.carry_over"]
+      test: ["tests/integration/test_dec286_carry_over_skip_today.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_battle_plan_new_shape_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/db/battle_plan.py", why: "作战计划写口拒收旧键的字典(传了整单拒收并指路),键必须写原词"}
+      - {path: "src/mcp_servers/record_decision.py", why: "record_battle_plan 停收入参(工具说明 · 签名 · 转交写口):MCP 写口签名里的停收入参:名字必须原样留在签名里,传了才能拒收并指路(不收 FastMCP 会静默丢参 · #981 同型)"}
+    successor: "none(夜里不再有买单可续 · 没有接替者)"
+    restore_condition: "无"
+
+  - key: desk.machine_withdraw
+    name: "机器撤回买入指令与撤回卡"
+    status: retired
+    decided_by: DEC-338
+    summary: "夜里买单被否决后,机器撤回同票在挂的买入指令并推卡、复位被替的清单票(用户的(略)走三步法,留;裸词「机器撤回」现役另指机器代卖前撤同票挂单 desk_fill.AUTO_SELL_WITHDRAW_BY · 自评页「机器撤回 · 代卖让路」· 2026-11-24 起只登带搭配的)"
+    aliases: ["机器撤回", "撤回卡"]
+    scan_names: ["push_plan_veto_withdraw_notices", "after_plan_veto_withdraw", "desk_plan_withdraw"]
+    said_as: ["机器撤回买入", "机器撤回同票买入", "机器撤回卡", "机器否决撤回"]
+    carriers:
+      write_port: ["src/db/desk_fill.py"]
+      card: ["src/feishu/tiers.py"]
+      test: ["tests/unit/test_1180_money_gate.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w8_keep_half_pins_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7b_tiers_delivery.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "none(没有夜里买单可否决 · 没有接替者)"
+    restore_condition: "无"
+
+  - key: court.pick_skips
+    name: "线级最强票必须落清单 / 梯队 / 明确跳过"
+    status: retired
+    decided_by: DEC-338
+    summary: "研判场线级最强票在庭必须进清单或梯队,跳过只认五种理由(硬事实门对散文做关键词匹配)(裸词「跳过名单」现役另指取数归因里跳过的包装函数名单 · 2026-11-24 起只登带搭配的)"
+    aliases: ["跳过名单", "明确跳过"]
+    scan_names: ["pick_skips", "PICK_SKIP_KINDS", "line_pick_coverage_errs", "landed_pick_skips", "write_pick_skips", "excluded_pick_errs"]
+    said_as: ["明确跳过", "最强票跳过名单", "线级最强票跳过", "五种理由", "五种跳过理由", "必须落清单"]
+    carriers:
+      write_port: ["src/db/battle_plan.py"]
+      card: ["src/feishu/final_dashboard_data.py"]
+      test: ["tests/unit/test_line_pick_default_buy_1112.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_battle_plan_new_shape_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "src/db/battle_plan.py", why: "作战计划写口拒收旧键的字典,以及 SQL 里库里还在的真列名 pick_skips(新行落 [])· 列名与键必须写原词"}
+      - {path: "src/mcp_servers/record_decision.py", why: "record_battle_plan 停收入参(工具说明 · 签名 · 转交写口):MCP 写口签名里的停收入参:名字必须原样留在签名里,传了才能拒收并指路(不收 FastMCP 会静默丢参 · #981 同型)"}
+      - {path: "config/data_dictionary.yaml", why: "列字典登的是库里还在的真列名(battle_plan_daily.pick_skips · 历史行原样留);列名本身必须写原词"}
+    successor: "court.hard_fact_and_thesis"
+    restore_condition: "夜里结算显示线级最强票的论点大面积缺席(线卡有、票卡没有)"
+
+  - key: court.buy_verdict
+    name: "庭对候选票裁买 / 观察 / 否"
+    status: retired
+    decided_by: DEC-338
+    summary: "庭对候选票给买入裁决;「庭判买 = 明天有资格买」(持仓法庭的裁决不动;追高必答闸 record_decision._gate_chase_advisory 对不带五行的买入照旧生效 · docs/SYSTEM_NOW.md §2.1 · 不登扫描名)"
+    aliases: ["庭判买", "裁买"]
+    said_as: ["庭判买", "可裁买入", "裁买入", "明天有资格买"]
+    carriers:
+      write_port: ["src/mcp_servers/record_decision.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/daily_council/SKILL.md"]
+      score_reader: ["src/fetch/council_vs_research.py"]
+      rule_key: ["config/rule_registry.yaml::court.self_select_attention"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/test_seam_night_buy_gate.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "court.hard_fact_and_thesis"
+    restore_condition: "机会账连续若干周显示执行官当场选票明显劣于并排的朴素基线,且读数复核指向「选票」而不是「时点」"
+
+  - key: auction.plan_line_list
+    name: "09:26 线竞价确认表的计划线名单与确认结论"
+    status: retired
+    decided_by: DEC-338
+    summary: "竞价后机器对夜里点名的线判「确认 / 未确认」,作本线确认门的第一步(三个竞价读数留作事实)"
+    aliases: ["线竞价确认表", "计划线名单"]
+    scan_names: ["line_auction_confirm_daily", "plan_orders", "auction_confirm_rows", "auction_confirm_b5"]
+    said_as: ["计划线名单"]
+    carriers:
+      job: ["src/fetch/line_auction_confirm.py"]
+      write_port: ["src/db/desk_act.py"]
+      rule_key: ["config/rule_registry.yaml::auction.line_confirm_table"]
+      test: ["tests/unit/test_1116_b_desk.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+      - {path: "config/data_dictionary.yaml", why: "列字典登的是库里还在的真表名(历史行 2026-11-10 ~ 11-23 照留 · 停写);表名本身必须写原词"}
+      - {path: "tests/unit/test_dec283_gapfill_auction.py", why: "守卫用例断言竞价全景这一拍不再往这张旧表写行(查行数 = 0),表名必须写原词"}
+      - {path: "src/fetch/data_vitals.py", why: "数据体检停写表排除名单登的是库里还在的真表名(写方已删 · 存量只读 · 不排除就天天整日缺席 · 台账 #1450)"}
+      - {path: "tests/unit/test_close_a_misc.py", why: "守卫用例钉排除名单里有这张表、src 里谁又写它就红,表名必须写原词"}
+    successor: "fact.line_tick"
+    restore_condition: "无(三个竞价读数留作事实,对每条线都算)"
+
+  - key: floor.battle_plan
+    name: "快核「买入必须在清单或梯队内」及随授权等级的两个键"
+    status: retired
+    decided_by: DEC-338
+    summary: "快核的 battle_plan · first_tranche · chase_limit 三个底线键(标识符 in_battle_plan · battle_plan_codes 登在 night.buy_list 名下,不重复登)"
+    aliases: ["清单键", "battle_plan 键", "first_tranche 键", "chase_limit 键"]
+    scan_names: ["offlist_approved", "first_tranche_lot_cap"]
+    carriers:
+      floor_key: ["src/core/quick_check.py"]
+      write_port: ["src/db/desk_act.py"]
+      tool_desc: ["src/mcp_servers/record_decision.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/test_w4d_quick_check_floors.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "src/mcp_servers/record_decision.py", why: "依据类闭集留给历史行的旧值与闸门 21 拒收守卫(约 :326 · :3244 · :7368):写了就拒收并指路 desk_entry,守卫必须写原词"}
+    successor: "desk.full_discretion"
+    restore_condition: "机会账连续若干周显示执行官当场选票明显劣于并排的朴素基线,且读数复核指向「选票」而不是「时点」"
+
+  - key: floor.gear_new_open_defense
+    name: "防守档当日只做一只"
+    status: retired
+    decided_by: DEC-338
+    summary: "防守档下当日新开仓只数上限为一(30% 总仓上限留 · 空仓档不新开留)"
+    aliases: ["只做一只"]
+    said_as: ["当日只做", "只做最强"]
+    carriers:
+      floor_key: ["src/core/quick_check.py"]
+      config: ["src/analytics/env_gear.py"]
+      rule_key: ["config/rule_registry.yaml::env.gear_system_new_only"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "none(30% 总仓上限照旧 · 只数上限没有接替者)"
+    restore_condition: "防守档日里出现同日多笔新开且合计亏损超过当日停手线的情形"
+
+  - key: gear.intraday_up_after_ten
+    name: "环境档盘中上调要在 10:00 之后"
+    status: retired
+    decided_by: DEC-338
+    summary: "盘中上调环境档的钟点条件(10:00 之后才许上调);≥2 项读数转强 · 当天第一次 · 只升一档照旧"
+    aliases: ["10:00 之后才上调", "D3-2 防护"]
+    scan_names: ["UPGRADE_EARLIEST_HHMM"]
+    said_as: ["上调须 ≥2 项读数转强 · 10:00 之后"]
+    carriers:
+      config: ["src/analytics/env_gear.py"]
+      rule_key: ["config/rule_registry.yaml::env.signals_5_6"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/test_w4d_gear_upgrade_no_clock.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "none(去掉钟点 · 其余上调条件照旧)"
+    restore_condition: "10:00 前的盘中上调之后当日出现亏钱信号回头、上调那一档的新增敞口亏损的情形反复出现"
+
+  - key: score.list_rulers
+    name: "依赖清单的记分尺"
+    status: retired
+    decided_by: DEC-338
+    summary: "敢买率 · 清单票两组 · 转正账 · 冒头槽账 · 自评页以规则为准的「漏」(账户归因与环境档检验两张表留)"
+    aliases: ["敢买率", "转正账"]
+    scan_names: ["conversion_ledger", "query_conversion_ledger"]
+    said_as: ["敢买率", "转正账", "清单票两组"]
+    carriers:
+      score_reader: ["src/fetch/desk_selfcheck.py", "src/db/weekly_readings.py"]
+      tool_desc: ["src/mcp_servers/holdings_read.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/weekly_review/SKILL.md"]
+      test: ["tests/unit/test_conversion_ledger.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "score.opportunity_ledger"
+    restore_condition: "无"
+
+  - key: card.night_buy_cards
+    name: "夜里买单的几张卡"
+    status: retired
+    decided_by: DEC-338
+    summary: "买入腿到价卡 · 买入看窗到期卡 · 买单被否决卡 · 作战面卡的清单 / 梯队 / 冒头三段(机器撤回卡的键登在 desk.machine_withdraw 名下)"
+    aliases: ["买入腿到价卡", "买入看窗到期卡", "作战面卡买单段"]
+    scan_names: ["trigger_touch", "plan_vetoed", "WAKE_ONLY_NOTE"]
+    carriers:
+      card: ["src/fetch/desk_face_cards.py", "src/core/arrival_router.py", "src/scheduler/trigger_scan_job.py"]
+      event: ["scripts/desk/desk_events.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/unit/fetch/test_w5j_buy_half_retired.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w2b_desk_events.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "tests/unit/test_w7b_tiers_delivery.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+    successor: "card.object_cards"
+    restore_condition: "无(晨间底图卡与带五行的指令卡接替)"
+
+  - key: legacy.dead_items
+    name: "设计稿 §16.3 列的死件"
+    status: retired
+    decided_by: DEC-338
+    summary: "零读方的旧件:match_futures_varieties 与 54 品种词表 · regime_classifier 的资产配置输出(两件已删 · 提交 6ac0383ca ·用户2026-11-24(略)· docs/audits/major-fix/DECISIONS.md C29);src/funnel(query_decisions 读它两个阈值常量)与 skills_manifest.py(canon_skill / host_skills_telemetry 有在册作业调)现查有现役读方、不是死件,2026-11-24 从本对象拿掉;触发器台账本地网页用户2026-11-23 说还在看,不在此列"
+    aliases: ["死件", "品种标注函数", "资产配置输出"]
+    scan_names: ["match_futures_varieties"]
+    carriers:
+      job: ["src/scheduler/commodity_futures_archive.py::match_futures_varieties", "src/dec067_phase2/regime_classifier.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "none(死件 · 没有接替者)"
+    restore_condition: "无"
+
+  # ── 首批正式内容 · 留一半的(W0-SPEC §6.2 · 另加种子里的止损下限)──
+  - key: arrival.router
+    name: "到价路由"
+    status: half
+    decided_by: DEC-338
+    summary: "到价腿先交执行官裁"
+    aliases: ["到价先交执行官", "到价路由"]
+    retired_half: "买入腿到价先交执行官、看窗、放弃、没裁记未成交并推 P0 卡"
+    kept_half: "卖出腿(含止损)到价先交执行官、暂不卖 5 分钟后再交、没裁机器照夜里的腿代卖;恐慌腿;研究票确认位到价改成叫醒事件"
+    scan_names: ["order_due_rows", "plan_rank_by_plan_id", "CONFIRM_ONLY_TACTICS"]
+    said_as: ["买入腿没裁", "买入腿到价未裁"]
+    carriers:
+      write_port: ["src/core/arrival_router.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/endgame_plan/SKILL.md"]
+      rule_key: ["config/rule_registry.yaml::arrival.ai_first"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "desk.buy_five_lines"
+    restore_condition: "无(买入不再有到价腿可路由)"
+
+  - key: desk.two_stage_window
+    name: "到价两段窗"
+    status: half
+    decided_by: DEC-338
+    summary: "到价后执行官的两段裁决窗(先裁动作、可看一段再裁)"
+    aliases: ["两段窗", "看窗"]
+    retired_half: "买入侧的 买 / 看 / 放弃 三个动作与确认门到点重核"
+    kept_half: "卖出侧的 卖 / 看 / 暂不卖 照旧(暂不卖 5 分钟后再交 · 没裁机器代卖)"
+    scan_names: ["gate_wait_outcome", "watch_waiting", "_arrival_pass_row"]
+    said_as: ["买 / 看 / 放弃"]
+    carriers:
+      write_port: ["src/core/arrival_router.py"]
+      rule_key: ["config/rule_registry.yaml::desk.two_stage_window"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "desk.pass_ledger"
+    restore_condition: "无(买入侧没有到价腿 · 「此刻不买 + 理由」接替放弃)"
+
+  - key: desk.hard_clauses
+    name: "剧本硬条款"
+    status: half
+    decided_by: DEC-338
+    summary: "剧本里机器可判、执行官不许越过的条款"
+    aliases: ["硬条款", "放弃线"]
+    retired_half: "买入剧本的放弃线(到点不够数只放弃今天这一类买入侧硬条款)"
+    kept_half: "持仓剧本的止损 · 证伪 · 卖出档 · 卖出竞价档照旧是硬条款"
+    scan_names: ["_playbook_clause_gate", "_line_count_clause_gate"]
+    said_as: ["放弃线"]
+    carriers:
+      write_port: ["src/mcp_servers/trade_plan_tools.py"]
+      rule_key: ["config/rule_registry.yaml::desk.hard_clauses"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "desk.buy_five_lines"
+    restore_condition: "无(买入不再有夜里剧本)"
+
+  - key: night.battle_plan_record
+    name: "作战计划一行"
+    status: half
+    decided_by: DEC-338
+    summary: "夜里庭落的那一行计划(battle_plan_daily)"
+    aliases: ["作战计划", "battle_plan"]
+    retired_half: "清单 · 梯队与线级授权 · 冒头预案 · 跳过名单 · 续列答案 · 线前提答案 · 资金优先序几个字段停写"
+    kept_half: "环境档各列 · 底线 · 持仓剧本 · 线卡引用 · 账户回撤格 · 恐慌腿专列照旧"
+    scan_names: ["premise_answer_errs", "line_premise_unanswered"]
+    said_as: ["主攻线前提被推翻必答"]
+    carriers:
+      write_port: ["src/db/battle_plan.py", "src/mcp_servers/record_decision.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/daily_council/SKILL.md"]
+      rule_key: ["config/rule_registry.yaml::plan.base_map"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_battle_plan_new_shape_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+      - {path: "config/rule_registry.yaml", why: "规则登记表记的是退役键的退役说法与文字沿革(只增不减 · DEC-314 B-1);钉着的执行点由规则登记表审计器自己核"}
+    successor: "plan.base_map"
+    restore_condition: "无(字段停写不删列 · 恢复清单时随 night.buy_list 一起议)"
+
+  - key: sentinel.overnight
+    name: "隔夜哨兵"
+    status: half
+    decided_by: DEC-338
+    summary: "夜链之后、开盘之前的那一场"
+    aliases: ["隔夜哨兵", "哨兵"]
+    retired_half: "对夜里买单放行与否决、作战面卡的买单三段(「只做执行封装」那句读法)"
+    kept_half: "隔夜四类客观事件核对,写进票卡与线卡;三禁照旧"
+    said_as: ["只做执行封装", "执行封装不重裁"]
+    carriers:
+      spec: ["cowork-projects-source/scheduled-tasks/overnight_sentinel/SKILL.md"]
+      rule_key: ["config/rule_registry.yaml::sentinel.execution_wrap_only"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "plan.base_map"
+    restore_condition: "无(没有夜里买单可放行)"
+
+  - key: state.two_layer
+    name: "市场两层状态"
+    status: half
+    decided_by: DEC-338
+    summary: "指数层与短线层的状态标签"
+    aliases: ["两层状态", "市场状态"]
+    retired_half: "由状态标签产出冒头名额与盯盘宽度"
+    kept_half: "状态标签与研判场的同意 / 反驳(市场状态句),并进市场卡"
+    said_as: ["只管冒头名额与盯盘宽度"]
+    carriers:
+      job: ["src/fetch/market_state.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/mainline_review/SKILL.md"]
+      rule_key: ["config/rule_registry.yaml::state.two_layer"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "card.object_cards"
+    restore_condition: "无(名额与宽度随冒头预案一起退)"
+
+  - key: plan.dead_line_check
+    name: "死线不落跌停价"
+    status: half
+    decided_by: DEC-338
+    summary: "剧本里明天就要用的死线不许落在明天碰不到的跌停价之下"
+    aliases: ["死线核", "死线不落跌停价"]
+    retired_half: "买入剧本(清单项与梯队条件剧本)的竞价死线与放弃跌破价的拒收核"
+    kept_half: "持仓剧本的止损与卖出档跌破价的核照旧(只提示 · 回执 limit_down_hints)"
+    said_as: ["买入剧本(清单 · 梯队)的竞价死线"]
+    carriers:
+      write_port: ["src/db/battle_plan.py::dead_line_floor_errs", "src/db/limit_down_guard.py::dead_line_hints"]
+      rule_key: ["config/rule_registry.yaml::plan.dead_line_above_limit_down"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "none(买入不再有夜里剧本 · 持仓半照旧)"
+    restore_condition: "无(随 night.buy_list 一起议)"
+
+  - key: research.ignition_confirm
+    name: "研究票突破确认位到价"
+    status: half
+    decided_by: DEC-338
+    summary: "方向图关键票的突破确认位(观察腿)到价之后怎么办"
+    aliases: ["研究票确认位", "观察腿开火", "已到达"]
+    retired_half: "到价只推卡、记「已到达 · 等庭」等当晚庭给买入裁决"
+    kept_half: "观察腿开火即叫醒执行官(事件 research_ignition · 不是指令);到价记「已到达」、不抬价,庭当晚写票卡判断栏或给观察 / 否即清除"
+    said_as: ["已到达 · 等庭"]
+    carriers:
+      job: ["src/fetch/ignition_watch_materialize.py"]
+      write_port: ["src/db/pending_rulings.py"]
+      rule_key: ["config/rule_registry.yaml::ignition.watch_leg_advisory"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "ignition.watch_leg_advisory"
+    restore_condition: "无(夜里不再出买入裁决)"
+
+  - key: night.realize_leg
+    name: "夜里挂的兑现腿"
+    status: half
+    decided_by: DEC-338
+    summary: "持仓的向上兑现腿(到目标卖一半等)"
+    aliases: ["兑现腿", "到目标卖一半"]
+    retired_half: "「到了就卖」的读法(卡面与看板写成到价卖 50% 的既定动作)"
+    kept_half: "腿照挂、到价照交执行官;到位 = 复核点,必答四句"
+    said_as: ["到价卖 50%"]
+    carriers:
+      write_port: ["src/mcp_servers/trade_plan_tools.py"]
+      rule_key: ["config/rule_registry.yaml::holding.realize_checkpoint"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+    successor: "desk.realize_checkpoint"
+    restore_condition: "无(复核点接替既定动作)"
+
+  - key: stop.floor_rewrite
+    name: "止损下限"
+    status: half
+    decided_by: DEC-338
+    summary: "止损宽度不小于 2 × ATR"
+    aliases: ["止损下限", "2 × ATR 下限"]
+    retired_half: "写口与成交钩子把执行官写的窄止损改写成下限价"
+    kept_half: "算仓位的宽度不小于 2 × ATR;夜里持仓剧本的止损棘轮照旧"
+    scan_names: ["_enforce_stop_floor"]
+    said_as: ["改写成下限价"]
+    carriers:
+      config: ["src/analytics/volatility.py"]
+      write_port: ["src/analytics/position_sizing.py"]
+      rule_key: ["config/rule_registry.yaml::desk.stop_one_effective"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/seed_constant_registry.py", why: "常量登记种子里的退役常量清单 · 记的是原值与退役理由"}
+      - {path: "tests/integration/test_w5n_exit_structure_fill_pg.py", why: "本次修复新增的守卫用例:里面的旧名是断言旧机器不在了、或旧行照旧读得出的字面量"}
+    successor: "desk.stop_one_effective"
+    restore_condition: "执行官写的窄止损被隔夜跳空穿过、单笔亏损超出风险预算的情形反复出现"
+
+  # ── 首批正式内容 · 新建的(W0-SPEC §6.3 · 上线即现行)──
+  - key: data.reading_dictionary
+    name: "读数字典"
+    status: in_force
+    decided_by: DEC-338
+    summary: "每个给模型看的数:答什么问题 · 单位与分母 · 截点 · 缺位怎么写 · 应急档有没有"
+    aliases: ["读数字典", "reading_dictionary"]
+    carriers:
+      config: ["config/reading_dictionary.yaml"]
+      checker: ["scripts/audit_reading_dictionary.py"]
+      job: ["scripts/gen_readings_doc.py"]
+
+  - key: ops.job_receipts
+    name: "作业回执"
+    status: in_force
+    decided_by: DEC-338
+    summary: "每个本地作业每次跑完一行(job_run_receipts)"
+    aliases: ["作业回执", "回执表"]
+    carriers:
+      table: ["src/db/migrations/versions/0340_w1a_data_foundation.py::job_run_receipts"]
+      write_port: ["src/db/job_receipts.py::write_receipt"]
+
+  - key: fact.forward_returns
+    name: "前向收益事实表"
+    status: in_force
+    decided_by: DEC-338
+    summary: "所有「之后表现」的唯一尺(forward_returns_daily)"
+    aliases: ["前向收益", "之后表现"]
+    carriers:
+      table: ["src/db/migrations/versions/0340_w1a_data_foundation.py::forward_returns_daily"]
+      write_port: ["src/db/forward_returns.py"]
+      job: ["src/fetch/forward_returns_job.py"]
+
+  - key: fact.hard_facts
+    name: "硬事实表"
+    status: in_force
+    decided_by: DEC-338
+    summary: "一行一件事 · 带出处(hard_facts)"
+    aliases: ["硬事实", "硬事实表"]
+    carriers:
+      table: ["src/db/migrations/versions/0340_w1a_data_foundation.py::hard_facts"]
+      write_port: ["src/db/hard_facts.py"]
+      job: ["src/fetch/hard_facts_job.py"]
+
+  - key: fact.event_calendar
+    name: "事件日历并表"
+    status: in_force
+    decided_by: DEC-338
+    summary: "机器事件与人工事件并进同一张事件日历"
+    aliases: ["事件日历"]
+    carriers:
+      write_port: ["src/db/event_calendar.py::record_machine_events"]
+      job: ["src/fetch/event_calendar_machine.py"]
+
+  - key: fact.line_tick
+    name: "「线 × 时刻」事实表"
+    status: in_force
+    decided_by: DEC-338
+    summary: "每条线每个时刻一行的盘中事实(line_tick_5min · 机器认线 · 竞价一行对每条线都算)"
+    aliases: ["线 × 时刻", "线脉搏事实"]
+    carriers:
+      table: ["src/db/migrations/versions/0341_major_fix_fact_card_tables.py::line_tick_5min"]
+      job: ["src/fetch/line_pulse.py"]
+
+  - key: fact.line_members
+    name: "线内成员表(盘中)与买点事实摘要"
+    status: in_force
+    decided_by: DEC-338
+    summary: "每条线的盘中成员与各自的买点事实(line_member_tick)"
+    aliases: ["线内成员", "买点事实"]
+    carriers:
+      table: ["src/db/migrations/versions/0341_major_fix_fact_card_tables.py::line_member_tick"]
+      job: ["src/fetch/member_facts.py"]
+
+  - key: desk.home_line_override
+    name: "当日归属裁定对每个读方生效"
+    status: in_force
+    decided_by: DEC-338
+    summary: "执行官 / 研判场当日改归属后,所有读方读同一份裁定"
+    aliases: ["改归属", "归属裁定"]
+    carriers:
+      rule_key: ["config/rule_registry.yaml::desk.home_line_override"]
+
+  - key: card.object_cards
+    name: "四张对象卡"
+    status: in_force
+    decided_by: DEC-338
+    summary: "账户 · 市场 · 线 · 票四张卡(夜版与此刻同形)"
+    aliases: ["对象卡", "账户卡", "市场卡", "线卡", "票卡"]
+    carriers:
+      job: ["src/fetch/object_cards.py"]
+      card: ["src/feishu/night_base_map.py"]
+
+  - key: score.opportunity_ledger
+    name: "机会账"
+    status: in_force
+    decided_by: DEC-338
+    summary: "当天盘面给过什么 对 执行官做了什么(opportunity_ledger_daily · opportunity_baseline_daily)"
+    aliases: ["机会账"]
+    carriers:
+      table: ["src/db/migrations/versions/0341_major_fix_fact_card_tables.py::opportunity_ledger_daily", "src/db/migrations/versions/0341_major_fix_fact_card_tables.py::opportunity_baseline_daily"]
+      score_reader: ["src/fetch/opportunity_ledger.py"]
+      rule_key: ["config/rule_registry.yaml::score.opportunity_ledger"]
+
+  - key: score.reading_usage
+    name: "读数用没用账"
+    status: in_force
+    decided_by: DEC-338
+    summary: "每个读数被判断引用过没有的账"
+    aliases: ["用没用账", "读数用没用"]
+    carriers:
+      score_reader: ["src/fetch/reading_usage.py::job_reading_usage_ledger"]
+      rule_key: ["config/rule_registry.yaml::meta.reading_usage_ledger"]
+
+  - key: desk.full_discretion
+    name: "底线之内全权"
+    status: in_force
+    decided_by: DEC-338
+    summary: "执行官在程序底线之内对买哪只、何时、何价、哪种买法、买多少全权裁量"
+    aliases: ["全权", "底线之内全权"]
+    carriers:
+      rule_key: ["config/rule_registry.yaml::desk.full_discretion"]
+      spec: ["cowork-projects-source/scheduled-tasks/endgame_plan/SKILL.md"]
+
+  - key: desk.buy_five_lines
+    name: "买入必答五行与机器核所引读数"
+    status: in_force
+    decided_by: DEC-338
+    summary: "执行官每条买入指令必答五行,机器核它所引的读数是否属实"
+    aliases: ["五行", "买入必答五行"]
+    carriers:
+      rule_key: ["config/rule_registry.yaml::desk.buy_five_lines", "config/rule_registry.yaml::desk.cited_readings_checked"]
+      write_port: ["src/db/cited_readings.py"]
+
+  - key: desk.pass_ledger
+    name: "被叫醒不买要记(放过账)"
+    status: in_force
+    decided_by: DEC-338
+    summary: "执行官被叫醒而此刻不买,要落一行「此刻不买 + 理由」"
+    aliases: ["放过账", "此刻不买"]
+    carriers:
+      rule_key: ["config/rule_registry.yaml::desk.pass_must_record"]
+
+  - key: desk.realize_checkpoint
+    name: "兑现位是复核点"
+    status: in_force
+    decided_by: DEC-338
+    summary: "到兑现位 = 复核点,必答四句;不是到了就卖"
+    aliases: ["复核点", "兑现位复核"]
+    carriers:
+      rule_key: ["config/rule_registry.yaml::holding.realize_checkpoint"]
+
+  - key: court.hard_fact_and_thesis
+    name: "庭对候选票 = 核硬事实 + 线级最强票的一句论点与论点死线"
+    status: in_force
+    decided_by: DEC-338
+    summary: "庭不出买单;对候选票只核硬事实,线级最强票写一句论点与论点死线"
+    aliases: ["核硬事实", "一句论点"]
+    carriers:
+      rule_key: ["config/rule_registry.yaml::court.hard_fact_and_thesis"]
+      spec: ["cowork-projects-source/scheduled-tasks/daily_council/SKILL.md"]
+
+  - key: ops.object_registry
+    name: "对象登记表自己"
+    status: in_force
+    decided_by: DEC-338
+    summary: "对象 · 叫法 · 载体 · 白名单 · 接替者的单一真相与它的审计器"
+    aliases: ["对象登记表"]
+    carriers:
+      config: ["config/object_registry.yaml"]
+      checker: ["scripts/audit_object_registry.py"]
+      job: ["src/fetch/dead_object_scan.py"]
+      test: ["tests/unit/test_audit_object_registry.py"]
+
+  - key: score.audit_court_cells
+    name: "机会对账里以庭的候选裁决行为依据的两类归因"
+    status: retired
+    decided_by: DEC-340
+    summary: "机会对账漏票归因里的「研判否了」与「上桌未裁」两类(依据 = 夜里庭对候选票的裁决行)· DEC-340 起在视野里的漏票按执行官那一栏归因(passed 看过并放过 · blocked 被底线拦 · unseen 在视野里没人答)· 旧行不改写、读方折算"
+    aliases: ["研判否了", "上桌未裁", "闸拦了", "court_rejected", "unruled_on_table", "gate_blocked"]
+    scan_names: ["unruled_on_table"]
+    said_as: ["看见了却零决策零腿", "上桌未裁里预裁名次"]
+    carriers:
+      job: ["src/fetch/opportunity_audit_job.py"]
+      spec: ["cowork-projects-source/scheduled-tasks/weekly_review/SKILL.md"]
+      column: ["src/db/migrations/versions/0344_dec340_opportunity_audit_desk_cells.py"]
+      test: ["tests/unit/fetch/test_dec340_audit_desk_cells.py", "tests/integration/test_dec340_audit_desk_cells_pg.py"]
+      doc: ["docs/MAP-DECISION.md", "docs/MAP-CARRIER.md", "docs/HANDOFF_SEMANTICS.md", "docs/SYSTEM_SELF_CHECKS.md"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "src/fetch/opportunity_audit_job.py", why: "旧名折算表与卡面旧名标注:旧行不改写,读方靠这张表把旧名读成现名"}
+      - {path: "tests/unit/fetch/test_dec340_audit_desk_cells.py", why: "守卫用例:断言旧名折算到现名、写方不再落旧名的字面量"}
+      - {path: "tests/integration/test_dec340_audit_desk_cells_pg.py", why: "守卫用例:连库核旧名行照读得出、新行只落现名"}
+      - {path: "tests/unit/fetch/test_dec239_d7_opportunity_audit.py", why: "守卫用例:旧名折算与历史行读法的字面量"}
+      - {path: "tests/unit/fetch/test_dec233_mainline_wiring.py", why: "守卫用例:注释里记着旧名到现名的对应"}
+      - {path: "tests/unit/test_dec272_measurement_fixes.py", why: "守卫用例:对照差对旧名行折算后取人群的字面量"}
+    successor: "score.opportunity_ledger"
+    restore_condition: "庭重新对候选票逐只裁决(夜里不出买单这一条被推翻)"
+
+  - key: decision.position_role
+    name: "决策写口的确信梯队标签 position_role"
+    status: half
+    decided_by: DEC-340
+    summary: "2026-06 为「观察 → 试仓 → 集中」三层晋级设计的五档标签 · 写口从不拿它做判断 · DEC-340 起写口不再收也不再写,列冻结为历史列"
+    aliases: ["确信梯队", "仓位策略层级", "position_role"]
+    retired_half: "决策写口入参与取值表、聚合读口的分布段、确信梯队单调性判决"
+    kept_half: "decisions.position_role 列与历史行照留(新行为空),查决策行照返这一列,分层胜率那个维度照读历史"
+    scan_names: ["PositionRoleLiteral", "position_role_distribution", "position_ladder", "_LADDER_ORDER", "test_position_role_alignment"]
+    said_as: ["确信梯队单调性"]
+    carriers:
+      column: ["src/db/migrations/versions/0034_dec109_p1a_decisions_position_role.py"]
+      score_reader: ["src/fetch/winrate_strata.py", "src/db/decision_winrate_strata.py"]
+      tool_desc: ["src/mcp_servers/query_decisions.py"]
+      test: ["tests/integration/test_position_role_e2e.py"]
+    keep:
+      - {path: "src/db/migrations/", why: "迁移是历史,不改写(铁律 35 · 只加不删)"}
+      - {path: "scripts/archive/", why: "归档的一次性脚本:记的是当年的做法,不再运行"}
+      - {path: "backups/skills_global/_v1_singles/", why: "一百多个旧单体技能的归档目录:不打进插件,任何会话都读不到"}
+      - {path: "knowledge-base/companies/", why: "公司档案里引的是建档当时查询工具返回的原文(研究快照 · 不改写历史)"}
+      - {path: "tests/integration/test_position_role_e2e.py", why: "守卫用例:断言入参不在输入里、传了不落库、返回体里没有分布段的字面量"}
+      - {path: "tests/unit/test_winrate_verdict.py", why: "守卫用例:断言判决返回体里没有梯队那一格的字面量"}
+      - {path: "tests/unit/test_query_decisions_mcp.py", why: "守卫用例:断言聚合返回体里没有分布段的字面量"}
+      - {path: "tests/unit/test_record_decision_mcp.py", why: "守卫用例:断言写口输入里没有这个入参的字面量"}
+      - {path: "tests/integration/test_pw773_decision_aggregates_pg.py", why: "守卫用例:断言聚合返回体里没有分布段的字面量"}
+    successor: "sizing.risk_budget_only"
+    restore_condition: "重新设多层晋级的仓位纪律、且有写方按层打标"

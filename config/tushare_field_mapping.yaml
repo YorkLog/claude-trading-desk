@@ -1,0 +1,2024 @@
+
+meta:
+  version: "v1"
+  ship_date: "2026-06-05"
+  dec: "DEC-117"
+  token_keyring_key: "tushare_token"
+  tier: "5000 积分(2026-06-05 升档)"
+
+
+tables:
+
+  # =============================
+  # 个股资金流(Tier1 · moneyflow_dc 四档完美匹配 5 列 · 替 akshare 反爬/stale)
+  # =============================
+  individual_capital_flow_daily:
+    retired: true  # DEC-230 D2(2026-09-17)· 个股资金流 iFinD p02026 单写(`src/fetch/ifind_capflow.py` 19:30)· 读方只读 source_vendor='ifind' ⇒ tushare 东财口径行写回来无读方 · 不作应急
+    priority: tier1
+    tushare_api: moneyflow_dc
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 6000                            # 真测硬顶 6000(单日曾恰好返 6000 行)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: ifind_individual_capital_flow_daily
+    source_vendor: tushare
+    field_map:
+      close_price: close                          # 收盘价
+      change_pct: pct_change                       # 涨跌幅 %
+      main_net_inflow: net_amount                  # 主力净额(万元 → 元)
+      main_net_inflow_pct: net_amount_rate         # 主力净占比 %
+      super_large_net_inflow: buy_elg_amount       # 超大单净额(万元 → 元)
+      super_large_net_inflow_pct: buy_elg_amount_rate
+      large_net_inflow: buy_lg_amount              # 大单净额(万元 → 元)
+      large_net_inflow_pct: buy_lg_amount_rate
+      medium_net_inflow: buy_md_amount             # 中单净额(万元 → 元)
+      medium_net_inflow_pct: buy_md_amount_rate
+      small_net_inflow: buy_sm_amount              # 小单净额(万元 → 元)
+      small_net_inflow_pct: buy_sm_amount_rate
+    unit_conversions:                              # 万元 → 元(对齐主表 akshare 元口径)
+      main_net_inflow: 10000
+      super_large_net_inflow: 10000
+      large_net_inflow: 10000
+      medium_net_inflow: 10000
+      small_net_inflow: 10000
+
+  # =============================
+  # 🔴 W2(PLAN-2026-09-25 §2.A · 数据层拍板 2 · 2026-09-25 施工)· 东财口径资金流 **独立量**(不是备用链 · DEC-230 原则 1)
+  #   与上面 retired 的 individual_capital_flow_daily 同一 API,但写**自己的表**(0262),source_vendor='tushare',
+  #   唯一读方 = 证据包资金段(iFinD 当日行缺 / 旧时印东财当日行并标「东财口径」);sector_state / 红旗资金腿 / chip_persona 不读。
+  #   09-24 对账:与 iFinD 主力相关 0.973 · 符号一致 91% · 量级差约 9% ⇒ 方向与排序可用,阈值不可互换。
+  # =============================
+  capital_flow_dc_daily:
+    priority: tier1
+    tushare_api: moneyflow_dc
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 6000                            # 真测硬顶 6000(09-23 / 09-24 各 6,021 / 6,022 行 ⇒ 必须翻页)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: capital_flow_dc_daily
+    source_vendor: tushare
+    # 🔴 DEC-321(2026-10-31 · 数据完整性审计 T1 / T7)· 原 17:00 单槽一次性快照从不补:近 12 日 6 日短行
+    #   (10-27 只 4,153 · 10-30 半成品 5,303 · 常态 6,026~6,030)—— tushare moneyflow_dc 17:00 时发布未齐。
+    #   ⇒ 两槽(17:00 + 19:40)+ 回看 3 天(次日槽把前两日短行重拉补齐 · upsert 幂等);完整性另入 `TABLE_SPECS`(≥ 0.97 × 同日 daily_quotes · 21:40 补齐班兜底)
+    eod_slot: both
+    lookback_days: 3
+    field_map:
+      close_price: close
+      change_pct: pct_change
+      main_net_inflow: net_amount                  # 东财主力净额(东财定义 = 超大 + 大 · 万元 → 元)
+      main_net_inflow_pct: net_amount_rate
+      super_large_net_inflow: buy_elg_amount
+      super_large_net_inflow_pct: buy_elg_amount_rate
+      large_net_inflow: buy_lg_amount
+      large_net_inflow_pct: buy_lg_amount_rate
+      medium_net_inflow: buy_md_amount
+      medium_net_inflow_pct: buy_md_amount_rate
+      small_net_inflow: buy_sm_amount
+      small_net_inflow_pct: buy_sm_amount_rate
+    unit_conversions:                              # 万元 → 元(与 iFinD 表同单位,同名列可并排读)
+      main_net_inflow: 10000
+      super_large_net_inflow: 10000
+      large_net_inflow: 10000
+      medium_net_inflow: 10000
+      small_net_inflow: 10000
+
+  market_flow_dc_daily:
+    priority: tier1
+    tushare_api: moneyflow_mkt_dc
+    call_mode: full_market_by_date             # 市场级 · 1 行/日 · 无 code
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: market_flow_dc_daily
+    source_vendor: tushare
+    eod_slot: "17"
+    field_map:
+      close_sh: close_sh
+      pct_change_sh: pct_change_sh
+      close_sz: close_sz
+      pct_change_sz: pct_change_sz
+      net_amount_yi: net_amount                # 东财大盘主力净额(元 → 亿 · 真测单位=元)
+      net_amount_rate: net_amount_rate
+      super_large_net_inflow_yi: buy_elg_amount
+      super_large_net_inflow_rate: buy_elg_amount_rate
+      large_net_inflow_yi: buy_lg_amount
+      large_net_inflow_rate: buy_lg_amount_rate
+      medium_net_inflow_yi: buy_md_amount
+      medium_net_inflow_rate: buy_md_amount_rate
+      small_net_inflow_yi: buy_sm_amount
+      small_net_inflow_rate: buy_sm_amount_rate
+    unit_conversions:
+      net_amount_yi: 0.00000001
+      super_large_net_inflow_yi: 0.00000001
+      large_net_inflow_yi: 0.00000001
+      medium_net_inflow_yi: 0.00000001
+      small_net_inflow_yi: 0.00000001
+
+  # =============================
+  # 每日指标底座(Tier1 · daily_basic · 替腾讯反爬 mcap/PE_TTM + 估值分位 · 最高 ROI)
+  # =============================
+  daily_basic_daily:
+    emergency_only: true  # DEC-230 D1 · iFinD `src/fetch/ifind_eod.py` 15:30 单写
+    # 🔴 应急只写认证列(#695 · DEC-231)—— 清单住 config/data_dictionary.yaml tables.daily_basic_daily.emergency(W8 · DEC-250)
+    priority: tier1
+    tushare_api: daily_basic
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: daily_basic_daily            # 新表(非镜像 · alembic 0047)
+    source_vendor: tushare
+    field_map:
+      close: close                             # 收盘价 元
+      turnover_rate: turnover_rate             # 换手率 %
+      turnover_rate_f: turnover_rate_f         # 自由流通换手率 %
+      volume_ratio: volume_ratio              # 量比
+      pe: pe                                   # 市盈率(静态)
+      pe_ttm: pe_ttm                           # 市盈率 TTM
+      pb: pb                                   # 市净率
+      ps: ps                                   # 市销率
+      ps_ttm: ps_ttm                           # 市销率 TTM
+      dv_ratio: dv_ratio                       # 股息率 %
+      dv_ttm: dv_ttm                           # 股息率 TTM %
+      total_share: total_share                 # 总股本(万股 → 股)
+      float_share: float_share                 # 流通股本(万股 → 股)
+      free_share: free_share                   # 自由流通股本(万股 → 股)
+      total_mv_yi: total_mv                     # 总市值(万元 → 亿)
+      circ_mv_yi: circ_mv                       # 流通市值(万元 → 亿)
+    unit_conversions:
+      total_mv_yi: 0.0001                       # 万元 → 亿(÷ 10000)
+      circ_mv_yi: 0.0001                        # 万元 → 亿
+      total_share: 10000                        # 万股 → 股
+      float_share: 10000                        # 万股 → 股
+      free_share: 10000                         # 万股 → 股
+
+  # =============================
+  # 大盘资金流(Tier1 · moneyflow_mkt_dc · 方案 top-2 痛点 · regime 大盘情绪)
+  # ⚠️ 单位=元(真测 net_amount -578亿)· 与个股 dc 万元不同!元 ÷ 1e8 → 亿
+  # =============================
+  market_capital_flow_daily:
+    retired: true  # DEC-230 D2(2026-09-17)· 大盘资金流 = iFinD 全 A 个股净额求和(`ifind_capflow` 19:30)· 东财 moneyflow_mkt_dc 是另一个量 · 不作应急
+    priority: tier1
+    tushare_api: moneyflow_mkt_dc
+    call_mode: full_market_by_date             # 市场级 · 1 行/日 · 无 code
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: market_capital_flow_daily
+    source_vendor: tushare
+    field_map:
+      close_sh: close_sh                       # 上证收盘(指数点位)
+      pct_change_sh: pct_change_sh             # 上证涨跌幅 %
+      close_sz: close_sz                       # 深证收盘
+      pct_change_sz: pct_change_sz             # 深证涨跌幅 %
+      net_amount_yi: net_amount                # 主力净额(元 → 亿)
+      net_amount_rate: net_amount_rate         # 主力净占比 %
+      super_large_net_inflow_yi: buy_elg_amount
+      super_large_net_inflow_rate: buy_elg_amount_rate
+      large_net_inflow_yi: buy_lg_amount
+      large_net_inflow_rate: buy_lg_amount_rate
+      medium_net_inflow_yi: buy_md_amount
+      medium_net_inflow_rate: buy_md_amount_rate
+      small_net_inflow_yi: buy_sm_amount
+      small_net_inflow_rate: buy_sm_amount_rate
+    unit_conversions:                          # 元 → 亿(÷ 1e8 · 大盘 dc 真测单位=元)
+      net_amount_yi: 0.00000001
+      super_large_net_inflow_yi: 0.00000001
+      large_net_inflow_yi: 0.00000001
+      medium_net_inflow_yi: 0.00000001
+      small_net_inflow_yi: 0.00000001
+
+  # =============================
+  # 业绩预告(Tier1 · forecast · 早期业绩信号 · 喂 industry_chain/evening/sunday_briefing)
+  # 单位:net_profit 万元 · p_change % · end_date YYYYMMDD(PG date 接受)
+  # 2026-10-12 起同表另有 iFinD 问财补源(src/fetch/ifind_earnings_forecast.py · 只补本条目缺的行 · source_vendor=ifind ·
+  #   永不覆盖;本条目后到同主键行仍按 do_update 接管)—— 本条目仍是主写方
+  # =============================
+  earnings_forecast:
+    priority: tier1
+    tushare_api: forecast
+    call_mode: full_market_by_date             # 按 ann_date 拉当日全市场预告
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: earnings_forecast
+    source_vendor: tushare
+    allow_empty: true                          # 稀疏事件:无公告日 0 行=正常(非 fail)
+    eod_slot: both                             # DEC-122 复审 B1-F6(用户拍板 2026-06-10):17:00+19:40 双跑
+                                               # D 日 19:40 前晚间披露当晚入库 → 次日 03:30 漏斗可见
+    lookback_days: 5                           # DEC-122 批1-2 + 复审 B1-F2:晚间披露补漏 · 5 天覆盖周五晚
+                                               # (job 仅 mon-fri 跑 · 3 天周一只到周六漏周五晚)
+                                               # (DEC-119 双门槛① 业绩预告催化的直接数据源 · B2 根因)
+    field_map:
+      end_date: end_date                       # 报告期 YYYYMMDD(PK 一部分)
+      forecast_type: type                      # 预增/预减/扭亏/续盈/首亏/略增/略减/续亏/不确定
+      p_change_min: p_change_min               # 净利变动幅度下限 %
+      p_change_max: p_change_max               # 净利变动幅度上限 %
+      net_profit_min_wan: net_profit_min       # 预告净利下限(万元)
+      net_profit_max_wan: net_profit_max       # 预告净利上限(万元)
+      last_parent_net_wan: last_parent_net     # 上年同期净利(万元)
+      summary: summary                         # 预告摘要
+      change_reason: change_reason             # 变动原因
+    # 无 unit_conversions(净利万元 + 幅度% 直接存 · end_date 不换算 PG 接受 YYYYMMDD)
+
+  # =============================
+  # 行业资金流(Tier1 · moneyflow_ind_ths 同花顺 · 替 akshare 反爬 stale)
+  # ⚠️ 真测纠偏(2026-06-05 推翻钦定 §9 的 moneyflow_ind_dc):
+  #   · dc=东财 taxonomy 命中现有主表仅 11%(496 细分 ≠ 90 同花顺行业)· 四档形主表存不下
+  #   · ths=同花顺 taxonomy 命中 100%(90/90)· 列完美贴主表 · 回归原方案 §3 #2 设计
+  #   · 这与个股那批 ths→dc 纠偏方向相反:个股镜像有四档列选 dc · 行业主表无四档列选 ths
+  # ⚠️ 单位=亿元(真测 电子化学品 net_amount=15.0 ≈ DB main_net_inflow_yi=15.33)→ 无换算!
+  #   (与个股 dc 万元 / 大盘 dc 元 都不同 · 各接口逐个真测确认)
+  # 写镜像 ifind_industry_flow_history(复用 0018 · 0046 已有 source_vendor)· period 常量 realtime
+  # 消费:query_industry_flow 改走 _generic_query(DEC-117)· 按 snapshot_date 新鲜度优选镜像
+  #   tushare EOD 17:00 灌镜像 realtime → 收盘后压过 akshare intraday(反爬时自动兜底)
+  # =============================
+  industry_flow_history:
+    retired: true  # DEC-230 D2(2026-09-17)· 行业资金流 = iFinD 成分净额求和(`ifind_capflow`)· 同花顺数据中心 moneyflow_ind_ths 口径不同(半导体 09-16:207 亿 vs 135.9 亿) · 不作应急
+    priority: tier1
+    tushare_api: moneyflow_ind_ths
+    call_mode: full_market_by_date             # 单次按 trade_date 拉全市场 90 行业 · 单截面
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: snapshot_date                 # 主表/镜像日期列名 = snapshot_date
+    target_table: ifind_industry_flow_history  # 复用镜像(0018 LIKE · 0046 source_vendor)
+    source_vendor: tushare
+    const_fields:
+      period: realtime                         # 同花顺单截面 → period=realtime(PK 一部分)
+    field_map:
+      sector_name: industry                    # 行业名(同花顺 90 行业 · PK · 非 code 不剥后缀)
+      main_net_inflow_yi: net_amount           # 主力净额(亿元 · 真测无换算)
+      inflow_yi: net_buy_amount                # 流入资金(亿元)
+      outflow_yi: net_sell_amount              # 流出资金(亿元)
+      company_count: company_num               # 行业内公司家数
+      avg_change_pct: pct_change               # 行业指数涨跌幅 %
+      leader_stock: lead_stock                 # 领涨股(同花顺 top1)
+    # 无 unit_conversions(net_amount/net_buy/net_sell 均 亿元 直接存 · 真测确认)
+
+  # =============================
+  # 概念资金流(Tier1 · moneyflow_cnt_ths 同花顺 · 387 概念板块 · 题材资金动向)
+  # ⚠️ 同行业:ths 命中主表 100%(385/385)· dc 仅 41% → 选 ths(原方案 §3 #3)
+  # ⚠️ 单位=亿元(真测 第三代半导体 net_amount=-6 量级对齐 DB)→ 无换算
+  # 写镜像 ifind_concept_flow_history(复用 0018 · 0046 source_vendor · 含 leader_change_pct)
+  # 消费:query_concept_flow 改走 _generic_query · 镜像新鲜度优选
+  # =============================
+  concept_flow_history:
+    retired: true  # DEC-230 D2(2026-09-17)· 概念资金流 = iFinD 成分净额求和(`ifind_capflow`)· moneyflow_cnt_ths 口径不同(第三代半导体 09-16:124 亿 vs 87.2 亿) · 不作应急
+    priority: tier1
+    tushare_api: moneyflow_cnt_ths
+    call_mode: full_market_by_date             # 单次拉全市场 385 概念 · 单截面
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: snapshot_date
+    target_table: ifind_concept_flow_history
+    source_vendor: tushare
+    const_fields:
+      period: realtime
+    field_map:
+      concept_name: name                       # 概念名(同花顺 387 概念 · PK)
+      main_net_inflow_yi: net_amount           # 净额(亿元)
+      inflow_yi: net_buy_amount                # 流入(亿元)
+      outflow_yi: net_sell_amount              # 流出(亿元)
+      company_count: company_num               # 概念内公司家数
+      avg_change_pct: pct_change               # 概念指数涨跌幅 %
+      leader_stock: lead_stock                 # 领涨股
+      leader_change_pct: pct_change_stock      # 领涨股涨跌幅 %
+    # 无 unit_conversions(均 亿元 直接存)
+
+  financial_statements:
+    priority: tier1
+    tushare_api: fina_indicator_vip
+    call_mode: full_market_by_period           # 按报告期拉(非按日)
+    # 2026-09-23 · 2026Q2 ocf 只灌 61% / revenue 84%:period 单调用撞接口页上限静默截断(与 moneyflow_dc 6000 行同型)
+    #   ⇒ offset 分页拉全;页大小取 tushare *_vip 期度接口常见硬顶 5000(不足一页即末页 · 首页 = 满页会翻)
+    paginate: true
+    page_size: 5000
+    periods_back: 2                            # 最近 2 个季度末(如 2026Q1 + 2025Q4)
+    date_param: period                         # fina_indicator_vip(period=YYYYMMDD)
+    date_source_col: end_date                  # 返回的报告期末日
+    date_column: report_period                 # 主表报告期列(PK 一部分)
+    date_transform: quarter                    # end_date 20260331 → '2026Q1'
+    code_source_col: ts_code
+    code_field: code
+    target_table: financial_statements         # 主表(无镜像 · 偏序 upsert)
+    source_vendor: tushare
+    field_map:
+      announcement_date: ann_date              # 公告日(YYYYMMDD → PG date cast)
+      gross_margin_pct: grossprofit_margin     # 毛利率 %(⚠️ 非 gross_margin 绝对额)
+      roe_pct: roe_waa                         # 加权净资产收益率 %(匹配 DB 现值)
+      eps: eps                                 # 每股收益 元
+      bvps: bps                                # 每股净资产 元
+      revenue_yoy_pct: or_yoy                  # 营业收入同比 %
+      net_profit_yoy_pct: netprofit_yoy        # 净利润同比 %
+      debt_to_asset_ratio_pct: debt_to_assets  # 资产负债率 %(akshare 业绩快报缺 · tushare 补)
+      deducted_net_profit: profit_dedt         # ⭐ DEC-120 扣非净利润 元 → 万元(财报口径战:扣非<<归母=主业靠政府补助/投资收益撑)· 新列仅本 mapping 写(akshare/Tier3 不碰)
+    unit_conversions:
+      deducted_net_profit: 0.0001              # ⭐ DEC-120 · 元 → 万元(对齐 net_profit 列)· 本段唯一需换算的绝对值字段
+
+  # =============================
+  # Tier3 三表绝对值(income/balancesheet/cashflow_vip → financial_statements 偏序补)· DEC-117 §20
+  # ⚠️ DEC-117 Tier3(2026-06-05)· tushare 官方财报 = 绝对值权威源(替 akshare 业绩快报 preliminary)
+  # ⚠️ 单位 元 → 万元(÷10000)· financial_statements 绝对值列均万元(0014 schema)
+  # ⚠️ 真测纠偏:同 (ts_code,end_date) 多行(update_flag 修正披露)→ dedup_latest 按 f_ann_date 取最新
+  # ⚠️ 真测纠偏:ocf 现 0% 填充(akshare 从不填经现 · F-07 式命门)→ cashflow 是唯一来源
+  # ⚠️ 0 分页(6857 行/期 < 10000 · 1 行/公司 ≠ fina_mainbz 多段)· 0 alembic(列全存)
+  # 偏序 do_update 只写本表映射的绝对值列(_upsert_rows non_pk_cols 仅 revenue/net_profit 等 · 不碰比率)
+  # 消费:skill-13/14/15/93(FCF/DCF 需 ocf · 台账 #1127 起 capex 同批写 · 读口 query_financial_statements 派生 fcf)/ skill-92 商誉 / financial_statements 下游
+  # =============================
+  financial_statements_income:
+    priority: tier3
+    tushare_api: income_vip
+    call_mode: full_market_by_period
+    # 2026-09-23 · 2026Q2 ocf 只灌 61% / revenue 84%:period 单调用撞接口页上限静默截断(与 moneyflow_dc 6000 行同型)
+    #   ⇒ offset 分页拉全;页大小取 tushare *_vip 期度接口常见硬顶 5000(不足一页即末页 · 首页 = 满页会翻)
+    paginate: true
+    page_size: 5000
+    periods_back: 2                            # 最近 2 报告期(EOD · 历史 5 期一次性 backfill)
+    date_param: period
+    date_source_col: end_date
+    date_column: report_period
+    date_transform: quarter
+    dedup_latest_keys: [ts_code, end_date]     # 同报告期多次披露 → 取最新
+    dedup_latest_order: f_ann_date             # 最终公告日(YYYYMMDD 字典序=时间序)
+    code_source_col: ts_code
+    code_field: code
+    target_table: financial_statements
+    source_vendor: tushare
+    field_map:
+      revenue: total_revenue                   # 营业总收入 元 → 万元(累计 YTD · 对齐 akshare 现值)
+      net_profit: n_income_attr_p              # 归母净利润 元 → 万元(累计 YTD · 真测=akshare 一致)
+    unit_conversions:
+      revenue: 0.0001                          # 元 → 万元
+      net_profit: 0.0001
+
+  financial_statements_balancesheet:
+    priority: tier3
+    tushare_api: balancesheet_vip
+    call_mode: full_market_by_period
+    # 2026-09-23 · 2026Q2 ocf 只灌 61% / revenue 84%:period 单调用撞接口页上限静默截断(与 moneyflow_dc 6000 行同型)
+    #   ⇒ offset 分页拉全;页大小取 tushare *_vip 期度接口常见硬顶 5000(不足一页即末页 · 首页 = 满页会翻)
+    paginate: true
+    page_size: 5000
+    periods_back: 2
+    date_param: period
+    date_source_col: end_date
+    date_column: report_period
+    date_transform: quarter
+    dedup_latest_keys: [ts_code, end_date]
+    dedup_latest_order: f_ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: financial_statements
+    source_vendor: tushare
+    field_map:
+      total_assets: total_assets               # 总资产 元 → 万元(真测=akshare 一致)
+      shareholders_equity: total_hldr_eqy_exc_min_int  # 归母股东权益(剔除少数)元 → 万元
+      goodwill: goodwill                       # ⭐ DEC-122 批8 商誉 元 → 万元(R1 方案 A
+                                               #   goodwill_to_equity<50 财务硬阈值原料 ·
+                                               #   skill-6/92 商誉暗雷 · 真测 2026Q1 6920 行)
+      other_equity_instruments: oth_eqt_tools  # ⭐ DEC-241 W1(0264)其他权益工具(永续债 + 优先股)元 → 万元 · 本地 PB 分母 = 归母权益 − 本列(iFinD 普通股股东权益口径 · 601066 / 600755 / 600008 反推逐个吻合)
+    unit_conversions:
+      total_assets: 0.0001
+      shareholders_equity: 0.0001
+      goodwill: 0.0001                         # 元 → 万元(DEC-122 批8 · 对齐绝对值列口径)
+      other_equity_instruments: 0.0001         # 元 → 万元(DEC-241 · 对齐绝对值列口径)
+
+  financial_statements_cashflow:
+    priority: tier3
+    tushare_api: cashflow_vip
+    call_mode: full_market_by_period
+    # 2026-09-23 · 2026Q2 ocf 只灌 61% / revenue 84%:period 单调用撞接口页上限静默截断(与 moneyflow_dc 6000 行同型)
+    #   ⇒ offset 分页拉全;页大小取 tushare *_vip 期度接口常见硬顶 5000(不足一页即末页 · 首页 = 满页会翻)
+    paginate: true
+    page_size: 5000
+    periods_back: 2
+    date_param: period
+    date_source_col: end_date
+    date_column: report_period
+    date_transform: quarter
+    dedup_latest_keys: [ts_code, end_date]
+    dedup_latest_order: f_ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: financial_statements
+    source_vendor: tushare
+    field_map:
+      ocf: n_cashflow_act                      # 经营活动现金流净额 元 → 万元(唯一来源 · akshare 0%)
+      # ⭐ 台账 #1127(2026-11-12 · 迁移 0337)资本开支 = 购建固定资产、无形资产和其他长期资产支付的现金 · 元 → 万元
+      #   与 ocf 同一张表同一行(报告期年初至今累计 · report_type 默认 1)⇒ 读口 fcf = ocf − capex 同口径 · 源空 ⇒ NULL 不当 0
+      capex: c_pay_acq_const_fiolta
+    unit_conversions:
+      ocf: 0.0001
+      capex: 0.0001                            # 元 → 万元(对齐 ocf · 本表绝对值列均万元)
+
+  # =============================
+  # 游资每日明细(Tier2 · hm_detail · 阶段B · DEC-117 ·用户拍板 2 新表)
+  # ⚠️ 限频分层:1次/分钟 + 1次/小时档并存(DEC-122 批1-3 纠偏:ship 日 4 次真撞
+  #    "频率超限(1次/小时)"= 0 行根因之一 · 非单纯 1/min)· EOD 1 call/日 « 任一档 安全
+  # ⚠️ 单位=元(真测 002251 net=buy-sell 守恒 · 6003万量级 · 对齐现有 LHB actions)→ 无换算
+  # 新表 hot_money_detail(0050)· 与策展 traders/actions 库干净分离(hm_name 自由串 ≠ trader_id UUID)
+  # 消费:query_hot_money_detail / lhb_eod_decode / narrative / endgame / r4 Agent C
+  # =============================
+  hot_money_detail:
+    priority: tier2
+    tushare_api: hm_detail
+    retired: true                              # ⚠️ DEC-152(2026-06-24)· 退役:hm_detail 40203 失权(账号 5000<门槛 10000)· 改 iFinD 同花顺游资派系同口径(src/fetch/ifind_wencai.py · job_fetch_hot_money_ifind)· 停取防每日 40203 噪声 · 条目保留防回归(铁律11)
+    call_mode: full_market_by_date             # 单次按 trade_date 拉全市场游资明细
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: hot_money_detail
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:晚间发布(17:00 拉 0 行 · B1/B3)
+    quota_protected: true                      # 2026-06-11 · hm_detail 限频 1次/h+5次/d · 当日已有行 skip(防重启/重跑烧配额)
+    field_map:
+      stock_name: ts_name                      # 股票名
+      hm_name: hm_name                          # 游资名(PK 一部分 · 自由串非 code 不剥后缀)
+      hm_orgs: hm_orgs                          # 营业部/席位
+      buy_amount: buy_amount                    # 买入额(元)
+      sell_amount: sell_amount                  # 卖出额(元)
+      net_amount: net_amount                    # 净额(元 · = buy - sell 守恒)
+    # 无 unit_conversions(元 · 对齐现有 LHB actions akshare em 原生元)
+
+  # =============================
+  # 游资名录(Tier2 · hm_list · 阶段B · DEC-117)· 110 游资画像 reference · 低频静态
+  # ⚠️ 无 date 参数 → call_mode=full_static(无参 call api_fn())· hm_list 不限频
+  # 新表 hot_money_list(0051)· 补 hm_detail 语义(知道 hm_name 是谁/操作风格/常用席位)
+  # =============================
+  hot_money_list:
+    retired: true  # DEC-230 D4(2026-09-17)· 游资名录改由 iFinD 游资派系明细(hot_money_detail)按派系聚合 · tushare 静态花名册不再维护 · 不作应急
+    priority: tier2
+    tushare_api: hm_list
+    call_mode: full_static                      # 无 date/code 参数 · 无参 call 拉全量名录
+    target_table: hot_money_list
+    source_vendor: tushare
+    field_map:
+      hm_name: name                             # 游资名(PK)
+      description: desc                          # 操作风格描述
+      orgs: orgs                                # 常用席位(原始 JSON 串保真 · TEXT)
+
+  # =============================
+  # 涨跌停个股日表(Tier2 · limit_list_d · 阶段B · DEC-117 §12 域④)· 升级 classify_stage
+  # ⚠️ 单位=元(真测 20260605 000031 total_mv=11358730361.6 ÷ daily_basic_daily 113.5873亿
+  #    = 1.0000e8 → 元 · ≠ daily_basic 万元 · ≠ 个股 moneyflow_dc 万元 · 逐接口真测)→ 无换算!
+  # ⚠️ limit_status ← tushare `limit`(U 涨停/D 跌停/Z 炸板 · 列名避 SQL 保留字 limit)
+  # 真连板数 limit_times(炸板 NaN→NULL)+ 真封单 fd_amount + 真炸板 open_times
+  # 新表 limit_list_daily(0052)· classify_stage 保留作盘中 fallback(铁律11 不删)
+  # 消费:query_limit_list_daily / lhb_eod_decode / endgame / r4 Agent C / skill-21/25
+  # =============================
+  limit_list_daily:
+    retired: true  # DEC-230 D4(2026-09-17)· 涨跌停池 iFinD 问财单写(`src/fetch/ifind_limit_pool.py` 16:05)· tushare 各状态的时间 / 封单列语义与 iFinD 不同 · 不作应急
+    priority: tier2
+    tushare_api: limit_list_d
+    call_mode: full_market_by_date             # 单次按 trade_date 拉全市场涨跌停股
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: limit_list_daily
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:tushare 晚间发布(17:00 拉 0 行 · B1)
+    field_map:
+      stock_name: name                          # 股票名
+      industry: industry                        # 所属行业
+      close: close                              # 收盘价 元
+      pct_chg: pct_chg                          # 涨跌幅 %
+      amount: amount                            # 成交额 元
+      limit_amount: limit_amount                # 板上成交额 元(多为跌停板)
+      float_mv: float_mv                        # 流通市值 元
+      total_mv: total_mv                        # 总市值 元
+      turnover_ratio: turnover_ratio            # 换手率 %
+      fd_amount: fd_amount                       # 封单金额 元(炸板 NULL)
+      first_time: first_time                    # 首封时间 HHMMSS
+      last_time: last_time                      # 末封时间 HHMMSS
+      open_times: open_times                    # 打开/炸板次数
+      up_stat: up_stat                          # 涨停统计串(2/3)
+      limit_times: limit_times                  # 连板数(炸板 NULL)
+      limit_status: limit                       # U/D/Z(tushare `limit` → 避保留字)
+    # 无 unit_conversions(金额/市值全=元 · 真测 1e8 比值坐实 · 防误加 10000× 暗坑)
+
+  # =============================
+  # 最强板块连板天梯(Tier2 · limit_cpt_list · 阶段B · DEC-117 §12 域④)· 系统从未有的能力
+  # ⚠️ ts_code = 同花顺板块码 885517.TI(.TI 后缀 · 非个股 · 不剥后缀 → 不设 code_source_col)
+  # ⚠️ hot_rank ← tushare `rank`(列名避 SQL 保留字 rank)· pct_chg % · 计数 int · 无换算
+  # 新表 limit_cpt_daily(0053)· 消费:query_limit_cpt_daily / narrative / endgame / lhb / r4
+  # =============================
+  # ⚠️ DEC-124(2026-06-10)· limit_cpt_list 需 8000 积分(账户 5125 真调失权)→ slot 停用降噪
+  # 平替:kpl_list 聚合写同表 limit_cpt_daily(src/fetch/kpl_aggregate.py · vendor='kpl_agg')
+  # 恢复:用户升 8000 档后取消注释(聚合守卫①检测主源行自动让位)· 详 DEC-124 档案
+  # limit_cpt_daily:
+  #   priority: tier2
+  #   tushare_api: limit_cpt_list
+  #   call_mode: full_market_by_date             # 单次按 trade_date 拉 ~20 最强板块天梯
+  #   date_param: trade_date
+  #   date_source_col: trade_date
+  #   date_column: trade_date
+  #   target_table: limit_cpt_daily
+  #   source_vendor: tushare
+  #   field_map:
+  #     ts_code: ts_code                          # 板块码 885517.TI 全串(PK · 非个股不剥后缀)
+  #     name: name                                # 题材板块名
+  #     days: days                                # 板块连续上榜天数
+  #     up_stat: up_stat                          # 涨停统计串(5天3板/一字板)
+  #     cons_nums: cons_nums                      # 最高连板高度(tushare str 保真)
+  #     up_nums: up_nums                          # 板块涨停家数
+  #     pct_chg: pct_chg                          # 板块涨跌幅 %
+  #     hot_rank: rank                            # 热度排名(tushare `rank` → 避保留字)
+  #   # 无 unit_conversions
+
+  # =============================
+  # DEC-124 P1(2026-06-10 ·用户拍板"按推荐执行")· kpl 平替天梯原料 + THS 题材库 +
+  # 两融杠杆情绪 + 券商金股 · 全字段 2026-06-10 SDK 真调定 · 详 docs/decisions/DEC-124-*.md
+  # =============================
+
+  # 开盘啦涨停/打板榜单(kpl 平替原料 · 真调 139 行/日 · 5000 档可用)
+  kpl_list_daily:
+    retired: true  # DEC-230 D4(2026-09-17)· 开盘啦停采(涨停原因改 iFinD「涨停原因类别」进 limit_list_daily.reason · 天梯改同花顺概念聚合)
+    priority: tier1
+    tushare_api: kpl_list
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: kpl_list_daily
+    source_vendor: tushare
+    eod_slot: both                             # 真调坐实(2026-06-10 22:35 当日 0 行 · 06-08/05 有)
+    lookback_days: 2                           # kpl_list T+1/晚发布 · 17+19:40 双试 + 补 D-1
+    allow_empty: true                          # 当日未发布 = 正常 · 聚合 job 回退最新可用日
+    field_map:
+      name: name
+      lu_time: lu_time
+      last_time: last_time
+      lu_desc: lu_desc                          # 涨停原因(开盘啦人工标注)
+      tag: tag                                  # 涨停/炸板/跌停
+      theme: theme                              # 题材(顿号分隔 · 聚合 job 拆)
+      status: status                            # 首板/3天2板
+      net_change: net_change                    # 主力净额 元
+      bid_amount: bid_amount                    # 竞价成交额 元
+      pct_chg: pct_chg
+      amount: amount
+      turnover_rate: turnover_rate
+      free_float: free_float
+      limit_order: limit_order                  # 封单金额 元
+
+  # 开盘啦题材成分(含个股-题材归因 desc + 人气 · 真调 553 行/日)
+  kpl_concept_cons_daily:
+    retired: true  # DEC-230 D4(2026-09-17)· 开盘啦停采(题材归属只用同花顺概念 · 两家命名硬 JOIN 命中率 20%)
+    priority: tier1
+    tushare_api: kpl_concept_cons
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: con_code
+    code_field: code
+    target_table: kpl_concept_cons_daily
+    source_vendor: tushare
+    freshness_lag_td: 1                        # ⚠️ DEC-160(2026-07-05):开盘啦 T+1 晚发布(kpl_list 同源节奏 · DEC-159 §4 证伪同款)· 18:30 报表时 max=T-1 是设计节奏非断供 · 原默认 lag=0 致 06-29 起每天非稀疏 stale → daily_fetch_health 恒 urgent 狼来了 · 只改断言不挪取数槽
+    field_map:
+      concept_code: ts_code                     # 题材码 000392.KP 全串(非个股不剥)
+      concept_name: name
+      con_name: con_name
+      description: desc                         # 个股-题材归因一句话(产业链素材)
+      hot_num: hot_num
+
+  # THS 概念指数日线(题材生命周期量化底座 · 按日全量真调 1508 行/日)
+  ths_concept_daily:
+    retired: true  # DEC-230 D3(2026-09-17)· iFinD `src/fetch/ifind_boards.py` 17:10 单写(ths_hq · 与 ths_daily 逐列一致且不缺行)· 表按 iFinD 目录整类维护 ⇒ tushare 七类混装行写回来就是口径混乱 ⇒ 不作应急
+    priority: tier1
+    tushare_api: ths_daily
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: ths_concept_daily
+    source_vendor: tushare
+    eod_slot: evening                          # ⚠️ DEC-137(2026-06-16)· ths_daily 17:00 后(~19点)才发布 · 17:01 槽拉必 0 行(真测铁证:整个 6 月仅 06-09/10/12 偶得)→ 挪 19:40 晚间槽(同 DEC-122 B1 晚发布表范式)· 新鲜度断言自动转 lag=1
+    field_map:
+      ts_code: ts_code                          # THS 指数码全串(非个股不剥)
+      open: open
+      high: high
+      low: low
+      close: close
+      pre_close: pre_close
+      avg_price: avg_price
+      change: change
+      pct_change: pct_change
+      vol: vol
+      turnover_rate: turnover_rate
+
+  # THS 概念/行业指数 roster(低频 · 每日幂等重拉 · 真调 409 概念)
+  ths_concept_index:
+    retired: true  # DEC-230 D3(2026-09-17)· iFinD 单写(`.TI` 段扫 + 概念树)· 目录只收有现行成分的同花顺概念 / 行业 · tushare 7 类混装(700/703/883 等)不在口径内 ⇒ 不作应急
+    priority: tier2
+    tushare_api: ths_index
+    call_mode: full_static
+    target_table: ths_concept_index
+    source_vendor: tushare
+    call_params:
+      exchange: A
+    field_map:
+      ts_code: ts_code
+      name: name
+      count: count
+      exchange: exchange
+      list_date: list_date
+      type: type
+
+  # THS 概念成分映射(题材→个股 · 单页 6000 上限 → paginate 拉全 · DEC-124 框架扩展)
+  ths_concept_member:
+    retired: true  # DEC-230 D3(2026-09-17)· iFinD 问财整类快照替换 · tushare upsert 只增不删(退出板块的票永远留着)⇒ 通用映射器做不了快照语义 ⇒ 不作应急
+    priority: tier2
+    tushare_api: ths_member
+    call_mode: full_static
+    paginate: true
+    page_size: 5000
+    code_source_col: con_code
+    code_field: code
+    target_table: ths_concept_member
+    source_vendor: tushare
+    field_map:
+      concept_code: ts_code                     # THS 指数码全串
+      con_name: con_name
+
+  # 两融汇总(杠杆情绪温度计 · T+1 上午发布 → evening 槽 + lookback 4 · 真调 3 行/日)
+  margin_summary_daily:
+    retired: true  # DEC-230 D7(2026-09-17)· 汇总 = iFinD 逐只(股票 + ETF)按交易所求和(`src/fetch/ifind_margin.py`)· tushare `margin` 是交易所公布总额(另含债券等 · 上交所高 0.72%)= 另一个量 · 不作应急
+    priority: tier1
+    tushare_api: margin
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: margin_summary_daily
+    source_vendor: tushare
+    eod_slot: evening                          # T+1 发布:当日拉 D-1(freshness 允许滞后 1 交易日)
+    lookback_days: 4
+    allow_empty: true                          # D 日当天 0 行 = 正常(T+1)· lookback 拉到 D-1
+    field_map:
+      exchange_id: exchange_id                  # SSE/SZSE/BSE(PK 一部分)
+      rzye: rzye
+      rzmre: rzmre
+      rzche: rzche
+      rqye: rqye
+      rqmcl: rqmcl
+      rzrqye: rzrqye
+      rqyl: rqyl
+
+  # 两融个股明细(个股加杠杆信号 · T+1 · 真调 4369 行/日 单次全返)
+  margin_detail_daily:
+    emergency_only: true  # DEC-230 D7(2026-09-17)· iFinD 问财单写(`src/fetch/ifind_margin.py` 09:20 / 19:40)· 09-15 逐只逐列与 tushare 一致 ⇒ 可作手动应急;应急写完须 `python -m src.fetch.ifind_margin --date <日>` 恢复后覆盖(汇总表只由 iFinD 写方按逐只重算)
+    # 认证列清单 → config/data_dictionary.yaml tables.margin_detail_daily.emergency(#695 · W8 · DEC-250)
+    priority: tier1
+    tushare_api: margin_detail
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: margin_detail_daily
+    source_vendor: tushare
+    eod_slot: evening
+    # ⚠️ A22-P3-9(2026-07-23 FIX-13b):2→4 · 同 margin_summary_daily(周五 T+1 周末披露窗)
+    lookback_days: 4
+    allow_empty: true
+    field_map:
+      rzye: rzye
+      rqye: rqye
+      rzmre: rzmre
+      rqyl: rqyl
+      rzche: rzche
+      rqchl: rqchl
+      rqmcl: rqmcl
+      rzrqye: rzrqye
+
+  pledge_stat_weekly:
+    priority: tier1
+    tushare_api: pledge_stat
+    call_mode: full_market_by_date
+    date_param: end_date
+    date_source_col: end_date
+    date_column: end_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: pledge_stat_weekly
+    source_vendor: tushare
+    eod_slot: evening
+    # 周频快照 ⇒ 回看窗必须 ≥7 天,否则错过一次就要等下周(pledge_stat 限速 1 次/小时,补不回来)
+    lookback_days: 10
+    allow_empty: true
+    field_map:
+      pledge_count: pledge_count
+      unrest_pledge: unrest_pledge
+      rest_pledge: rest_pledge
+      total_share: total_share
+      pledge_ratio: pledge_ratio
+
+  # 券商月度金股(卖方共识拥挤度 · 真调 341 行/月 · DEC-124 monthly call_mode)
+  broker_recommend_monthly:
+    priority: tier2
+    tushare_api: broker_recommend
+    call_mode: monthly
+    date_param: month
+    months_back: 2
+    code_source_col: ts_code
+    code_field: code
+    target_table: broker_recommend_monthly
+    source_vendor: tushare
+    field_map:
+      month: month                              # YYYYMM(PK 一部分)
+      broker: broker
+      stock_name: name
+
+  # =============================
+  # DEC-125 P2/P3 全接通(2026-06-10 深夜 ·用户拍板"现在全部接通不要推后")
+  # 全字段 SDK 真调定 · 详 docs/decisions/DEC-125-*.md
+  # =============================
+
+  # P2-1 · 业绩快报(预告→快报→正式 三级兑现链 · Agent H)
+  earnings_express:
+    priority: tier1
+    tushare_api: express
+    call_mode: full_market_by_date
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: earnings_express
+    source_vendor: tushare
+    lookback_days: 5
+    allow_empty: true
+    field_map:
+      end_date: end_date
+      revenue: revenue
+      operate_profit: operate_profit
+      total_profit: total_profit
+      n_income: n_income
+      diluted_eps: diluted_eps
+      diluted_roe: diluted_roe
+      yoy_net_profit: yoy_net_profit
+      bps: bps
+      perf_summary: perf_summary
+
+  # P2-2 · 机构调研(tushare 源 · institution_survey akshare 的双源)
+  stk_surv_records:
+    priority: tier2
+    tushare_api: stk_surv
+    call_mode: by_stock_pool                   # 0072 改:按日全市场真测不返数据(历史日也 0)
+    code_source_col: ts_code                   # 股池逐股拉全史调研 · upsert 幂等
+    code_field: code
+    date_source_col: surv_date
+    date_column: surv_date
+    target_table: stk_surv_records
+    source_vendor: tushare
+    allow_empty: true
+    field_map:
+      stock_name: name
+      fund_visitors: fund_visitors
+      rece_place: rece_place
+      rece_mode: rece_mode
+      rece_org: rece_org
+      org_type: org_type
+      comp_rece: comp_rece
+
+  # P2-3a · THS 热榜(散户情绪 · skill-88/48)
+  hot_rank_ths:
+    priority: tier2
+    tushare_api: ths_hot
+    retired: true                              # ⚠️ 退役(DEC-152 · 2026-06-24 起):人气榜由 iFinD 同花顺同口径单写(更富 · src/fetch/ifind_wencai.py · job_fetch_hot_rank_ifind · DEC-230 单一主源)· 退役当时的 40203 失权(账号 5000<门槛 6000)已不成立:2026-09-24 升 15000 积分探针 ths_hot 可调(docs/audits/evidence/2026-09-24-tushare-15000-capability-probe.md)⇒ 不接回的理由是主源单一,不是权限 · DEC-137 realtime_snapshot 口径(06-17 真灌 965 行)照旧 · 条目保留防回归
+    call_mode: realtime_snapshot               # ⚠️ DEC-137(2026-06-16)· ths_hot=实时热榜快照 · 必须裸调(无 trade_date)· 旧 full_market_by_date 带 date_param 调必返 0 行(真测铁证:hot_rank_daily 自 inception 仅 06-10 一天数据)· 本地盖 target_date 作快照日
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: hot_rank_daily
+    source_vendor: tushare
+    quota_protected: true                      # 2026-06-11 · ths_hot 限频 1次/h · const_fields 判别 market=ths
+    const_fields:
+      market: ths
+    field_map:
+      ts_code: ts_code
+      data_type: data_type
+      ts_name: ts_name
+      hot_rank: rank
+      pct_change: pct_change
+      current_price: current_price
+      hot: hot
+      concept: concept
+      rank_time: rank_time
+      rank_reason: rank_reason
+
+  # P2-3b · DC 热榜(东财人气榜)
+  hot_rank_dc:
+    priority: tier2
+    tushare_api: dc_hot
+    retired: true                              # ⚠️ 退役(DEC-152 · 2026-06-24 起):散户人气走 iFinD 同花顺(热股 data_type · DEC-230 单一主源)· 东财口径暂缺(同花顺为主源够用)· 退役当时的 40203 失权(账号 5000<门槛 8000)已不成立:2026-09-24 升 15000 积分探针 dc_hot 可调 ⇒ 不接回的理由是主源单一,不是权限(akshare 东财全榜 stock_hot_rank_em 反爬阻断 · 真测 4/4 ConnectionError)· 条目保留防回归
+    call_mode: realtime_snapshot               # ⚠️ DEC-137(2026-06-16)· dc_hot=实时人气榜快照 · 必须裸调(只传 hot_type)· 旧带 trade_date 调必返 0 行 · 本地盖 target_date 作快照日
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: hot_rank_daily
+    source_vendor: tushare
+    quota_protected: true                      # 2026-06-11 · dc_hot 限频 1次/h · const_fields 判别 market=dc
+    call_params:
+      hot_type: "人气榜"
+    const_fields:
+      market: dc
+    field_map:
+      ts_code: ts_code
+      data_type: data_type
+      ts_name: ts_name
+      hot_rank: rank
+      pct_change: pct_change
+      current_price: current_price
+      hot: hot
+      concept: concept
+      rank_time: rank_time
+
+  # P2-4 · 筹码分布明细(股池 · 每价位 · Agent C 支撑压力量化)
+  chip_distribution_detail:
+    retired: true  # DEC-230 §N(2026-09-17用户拍板 · #683)· tushare cyq_chips 每价位明细与 iFinD 筹码汇总是两套模型(XXXXXX @09-16 获利盘 N vs N)⇒ 停采;成本带改读 iFinD 90% / 70% 成本区间 · 表切换后删(#685)
+    priority: tier2
+    tushare_api: cyq_chips
+    # ⚠️ DEC-162 P2-1 治本(2026-07-12)· 补 eod_slot: evening(治断供 06-22 起零写入根因)。
+    # 三次为什么真核:cyq_chips 晚间才发布(真测 cyq_chips(trade_date=20260710)=104 行 · 但 17:00
+    # 槽跑 trade_date=当日→0 行)· 与姐妹表 chip_distribution_daily(cyq_perf)同属 tushare 晚间筹码 ·
+    # 原缺 eod_slot 默认落 17:00 槽 = DEC-122 B1 根因原样复发(漏纳入 DEC-122 evening 迁移批)。
+    eod_slot: evening
+    call_mode: by_stock_pool
+    pool_pass_date: true
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: chip_distribution_detail
+    source_vendor: tushare
+    allow_empty: true
+    field_map:
+      price: price
+      percent: percent
+
+  # P2-5 · 基金持仓(季度全量 · paginate · 主力建仓季度确认)
+  fund_portfolio_quarterly:
+    priority: tier3
+    tushare_api: fund_portfolio
+    call_mode: full_market_by_period
+    date_param: period
+    periods_back: 1
+    paginate: true
+    page_size: 8000                            # 真测单页上限 8000(10000 会误判末页提前停)
+    code_source_col: symbol
+    code_field: code
+    target_table: fund_portfolio_quarterly
+    source_vendor: tushare
+    allow_empty: true
+    field_map:
+      fund_code: ts_code
+      end_date: end_date
+      ann_date: ann_date
+      mkv: mkv
+      amount: amount
+      stk_mkv_ratio: stk_mkv_ratio
+      stk_float_ratio: stk_float_ratio
+
+  # P2-6 · 停复牌(R1 候选卫生筛)
+  suspend_daily:
+    retired: true  # DEC-230 D1(2026-09-17)· 零读方(grep src/spec/skill 仅一处注释「不用它」)· 停牌状态已在 iFinD 收盘写方里逐票取(`ths_trading_status_stock` → 停牌行 volume=0)· 表保留待用户定删
+    priority: tier1
+    tushare_api: suspend_d
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: suspend_daily
+    source_vendor: tushare
+    allow_empty: true
+    field_map:
+      suspend_timing: suspend_timing
+      suspend_type: suspend_type
+
+  block_trade_ts:
+    priority: tier1
+    tushare_api: block_trade
+    retired: true                              # ⚠️ DEC-152(2026-06-24)· 退役:target ifind_block_trade_history = 孤儿镜像(FOR-C 坐实 0 消费方 · MCP get_block_trade_history 读 akshare live · 真历史走 block_trade_history)· ⚠️ **2026-09-08 订正**:原写「iFinD 取数路径早死(p02152 -4001)」—— 那是 `IFindKey` 大小写未修之前的报错,同一批配置里已标 patched 而本行没跟着改;真调 2026-09-08 `p02152` 周窗返 762 行,含 f013 折溢价率 + f007/f008 买卖双方营业部 ⇒ 该退役理由不成立,换源走 PLAN-2026-09-08 R4 · 停取 + 移出新鲜度监控(治每日告警噪声)· 大宗由 akshare block_trade_history/summary 健康供血 · 条目保留防回归
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: ifind_block_trade_history
+    source_vendor: tushare
+    conflict_mode: do_nothing
+    synthetic_seq_by: [trade_date, ts_code]
+    seq_field: seq
+    eod_slot: evening
+    lookback_days: 2
+    allow_empty: true
+    field_map:
+      deal_price: price
+      deal_volume: vol
+      deal_amount: amount
+      buyer_dept: buyer
+      seller_dept: seller
+
+  # P3-2/3 · 十大股东 / 十大流通(股池 · 最近报告期)
+  top10_holders_periodic:
+    priority: tier3
+    tushare_api: top10_holders
+    call_mode: by_stock_pool
+    pool_pass_period: true
+    code_source_col: ts_code
+    code_field: code
+    target_table: top10_holders_periodic
+    source_vendor: tushare
+    allow_empty: true
+    field_map:
+      end_date: end_date
+      ann_date: ann_date
+      holder_name: holder_name
+      hold_amount: hold_amount
+      hold_ratio: hold_ratio
+      hold_float_ratio: hold_float_ratio
+      hold_change: hold_change
+      holder_type: holder_type
+
+  top10_floatholders_periodic:
+    priority: tier3
+    tushare_api: top10_floatholders
+    call_mode: by_stock_pool
+    pool_source: game_universe
+    pool_pass_period: true
+    code_source_col: ts_code
+    code_field: code
+    target_table: top10_floatholders_periodic
+    source_vendor: tushare
+    allow_empty: true
+    field_map:
+      end_date: end_date
+      ann_date: ann_date
+      holder_name: holder_name
+      hold_amount: hold_amount
+      hold_ratio: hold_ratio
+      hold_float_ratio: hold_float_ratio
+      hold_change: hold_change
+      holder_type: holder_type
+
+  # P3-4 · 高管名录(股池 · 治理维)
+  stk_managers_roster:
+    priority: tier3
+    tushare_api: stk_managers
+    call_mode: by_stock_pool
+    code_source_col: ts_code
+    code_field: code
+    target_table: stk_managers_roster
+    source_vendor: tushare
+    allow_empty: true
+    # 2026-06-11(配套 0073 PK 加 title):同 PK 多公告版本取 ann_date 最新(离任 end_date
+    # 回填版胜出 · 治响应 ann_date DESC + 逐行 last-write-wins 留旧版)
+    dedup_latest_keys: [ts_code, name, begin_date, title]
+    dedup_latest_order: ann_date
+    field_map:
+      name: name
+      begin_date: begin_date
+      ann_date: ann_date
+      gender: gender
+      lev: lev
+      title: title
+      edu: edu
+      national: national
+      birthday: birthday
+      end_date: end_date
+
+  # P3-5 · 港股通十大成交(南向个股级 · T+1)
+  ggt_top10_daily:
+    priority: tier3
+    tushare_api: ggt_top10
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: ggt_top10_daily
+    source_vendor: tushare
+    # ⚠️ 审计 E 组(2026-06-17 ·用户拍板"停没用的")· 0 reader · 省 quota · eod_slot=none
+    # 不匹配 17/evening 槽 → supplement_all 两定时 job 跳过(手动 backfill slot=None 仍可抓)
+    eod_slot: none
+    lookback_days: 2
+    allow_empty: true
+    field_map:
+      ts_code: ts_code
+      market_type: market_type
+      stock_name: name
+      close: close
+      p_change: p_change
+      hot_rank: rank
+      amount: amount
+      net_amount: net_amount
+
+  stock_daily_extras:
+    retired: true  # DEC-173 批4 · 见上方三条
+    priority: tier2
+    tushare_api: bak_daily
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: stock_daily_extras
+    source_vendor: tushare
+    field_map:
+      vol_ratio: vol_ratio
+      turn_over: turn_over
+      swing: swing
+      pct_change: pct_change
+
+  # P3-7 · 指数成分权重(月末发布 · lookback 8 月初补)
+  index_weight_monthly:
+    retired: true  # DEC-230 D3-C(2026-09-17)· 06-17 起已停取 · 零读方 · iFinD 指数成份块 `p03291` 可按需取 · 不作应急
+    priority: tier3
+    tushare_api: index_weight
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: con_code
+    code_field: code
+    target_table: index_weight_monthly
+    source_vendor: tushare
+    lookback_days: 8
+    allow_empty: true
+    # ⚠️ 审计 E 组(2026-06-17 ·用户拍板"停没用的")· 0 reader · 月度数据原日抓=空转 · eod_slot=none 跳过两定时槽
+    eod_slot: none
+    call_params:
+      index_code: "000300.SH"
+    field_map:
+      index_code: index_code
+      weight: weight
+
+  # P3-8 · 申万行业成分归属(全量含历史出入册 · paginate)
+  sw_industry_member:
+    retired: true  # DEC-230 D3-B(2026-09-17)· 申万成员 iFinD 问财单写(`src/fetch/ifind_sw_index.py` 17:25)· tushare 每码两行 in_date 的形态不再存在 · 不作应急
+    priority: tier2
+    tushare_api: index_member_all
+    call_mode: full_static
+    paginate: true
+    page_size: 3000
+    code_source_col: ts_code
+    code_field: code
+    target_table: sw_industry_member
+    source_vendor: tushare
+    field_map:
+      stock_name: name
+      l1_code: l1_code
+      l1_name: l1_name
+      l2_code: l2_code
+      l2_name: l2_name
+      l3_code: l3_code
+      l3_name: l3_name
+      in_date: in_date
+      out_date: out_date
+      is_new: is_new
+
+  # P3-9 · 分红事件
+  # ⚠️ A22-P2-13(2026-07-23 FIX-13c):date_param ann_date→ex_date · anchor 除权检测「法零(查表)」
+  # 供血治本 —— ann_date 增量三周仅积 242 行(分红季量级不符 · 覆盖极薄);改按 ex_date 逐日拉
+  # 「当日除权股」全名单(lookback 5 幂等自愈)· 17:00 EOD 槽当日行 17:00 入库 → anchor 17:30 /
+  # position_guard 19:05 当日即可查表。date_column 仍 ann_date(API 每行原样带回 · 语义不变)。
+  dividend_events:
+    priority: tier3
+    tushare_api: dividend
+    call_mode: full_market_by_date
+    date_param: ex_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: dividend_events
+    source_vendor: tushare
+    lookback_days: 5
+    allow_empty: true
+    field_map:
+      end_date: end_date
+      div_proc: div_proc
+      stk_div: stk_div
+      cash_div: cash_div
+      cash_div_tax: cash_div_tax
+      record_date: record_date
+      ex_date: ex_date
+      pay_date: pay_date
+
+  dividend_events_ann:
+    priority: tier3
+    tushare_api: dividend
+    call_mode: full_market_by_date
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: dividend_events
+    source_vendor: tushare
+    lookback_days: 30
+    paginate: true
+    page_size: 2000                            # 年报季单日公告可上千 · 不分页会静默截断
+    allow_empty: true
+    field_map:
+      end_date: end_date
+      div_proc: div_proc
+      stk_div: stk_div
+      cash_div: cash_div
+      cash_div_tax: cash_div_tax
+      record_date: record_date
+      ex_date: ex_date
+      pay_date: pay_date
+
+  # 🔴 2026-10-16(收尾核查 · pending_work #946 恩捷 002812 除息 10-20 实测)· **imp_ann_date 腿 · 第三条腿**
+  #
+  # 病:tushare `dividend` 的「实施」行 `ann_date` 是**预案公告日**,实施公告日在 `imp_ann_date`。
+  #   002812 实施行 ann_date=20260825 · imp_ann_date=20261014 · ex_date=20261020;按 imp_ann_date=20261014 一查 13 条实施行,
+  #   13 条 ann_date 全 ≠ imp_ann_date。上面两条腿都接不住:ann_date 腿只回看 30 天(8 月预案早出窗)、
+  #   ex_date 腿除权当天 17:00 才拉 ⇒ 实施行晚于除权日 06:55 `exright_shift` ⇒ 在途价格腿 / 持仓股数成本不平移
+  #   (半年报分红 8 月预案 · 10 月实施,正是这一类)。
+  # 治:按实施公告日拉 · 回看 10 天(实施公告到除权日通常 3~5 个交易日 · 长假由 _span_back_to_prev_trading_day 再拉宽)·
+  #   与 ann_date 腿同一套向前补拉 + 非交易日补拉班(`tushare_supplement.ANN_DATE_PARAMS`)。PK 含 div_proc ⇒ 三条腿写同一行,幂等。
+  dividend_events_imp:
+    priority: tier3
+    tushare_api: dividend
+    call_mode: full_market_by_date
+    date_param: imp_ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: dividend_events
+    source_vendor: tushare
+    lookback_days: 10
+    paginate: true
+    page_size: 2000
+    allow_empty: true
+    field_map:
+      end_date: end_date
+      div_proc: div_proc
+      stk_div: stk_div
+      cash_div: cash_div
+      cash_div_tax: cash_div_tax
+      record_date: record_date
+      ex_date: ex_date
+      pay_date: pay_date
+
+  daily_quotes_adj_factor:
+    priority: tier1
+    tushare_api: adj_factor
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 5000                            # tushare adj_factor 单次上限 5000 < 全市场 ~5.4k
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: daily_quotes
+    write_mode: update_only
+    source_vendor: tushare
+    eod_slot: both
+    lookback_days: 3                           # 官方值发布晚于 17:00 / 19:40 的日子,下一个交易日的槽回看 3 天补上(幂等)
+    allow_empty: true                          # 当日未发布 = 空(留延续值占位)· 不算 fail
+    adj_base_guard: true                       # 官方值和库里上一日基数不同 ⇒ 整日不写(`tushare_eod_fill.adj_base_guard_trips`)
+    field_map:
+      adj_factor: adj_factor
+
+  # P3-10 · 涨跌停价格
+  stk_limit_daily:
+    emergency_only: true  # DEC-230 D1 · iFinD `ths_max_up/down_stock` 15:30 单写
+    # 认证列清单 → config/data_dictionary.yaml tables.stk_limit_daily.emergency(#695 · W8 · DEC-250)
+    priority: tier2
+    tushare_api: stk_limit
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: stk_limit_daily
+    source_vendor: tushare
+    field_map:
+      up_limit: up_limit
+      down_limit: down_limit
+
+  # P3-11 · 股票开户数(周度全量 · 散户情绪)
+  stk_account_weekly:
+    priority: tier3
+    tushare_api: stk_account
+    call_mode: full_static
+    target_table: stk_account_weekly
+    source_vendor: tushare
+    iso_date_fields: [stat_date]
+    # ⚠️ 审计 E 组(2026-06-17 ·用户拍板"停没用的")· 0 reader · 周度数据原日抓=空转 · eod_slot=none 跳过两定时槽
+    eod_slot: none
+    field_map:
+      stat_date: date
+      weekly_new: weekly_new
+      total: total
+      weekly_hold: weekly_hold
+      weekly_trade: weekly_trade
+
+  # =============================
+  # 龙虎榜个股净额(Tier2 · top_list · 阶段B · DEC-117 §12 域①)· raw feed 与策展 actions 分离
+  # ⚠️ 单位=元(真测 000725 amount=19950265964 == daily_quotes.amount 精确 · net=l_buy-l_sell 守恒)→ 无换算
+  # 新表 lhb_list(0054)· 消费:query_lhb_list / get_lhb_detail / 证据包资金段 · 本账号 tushare 积分 15,000(调度器唯一 token `tushare_token`)
+  # 🔴 2026-11-06 起写方 = 专用模块 `src/fetch/tushare_lhb.py`(top_list 19:00 + 21:05 同源复取 ·用户拍板换源)——
+  #    本条仍 `retired: true` = **通用映射器不跑它**(同票几个单日原因要合并成一行、行情五列按本库当日行取、窗口榜占比取 tushare,
+  #    通用映射器做不了);下面 field_map 只作字段对照留档。
+  # =============================
+  lhb_list:
+    retired: true  # 通用映射器不跑 · 写方 `src/fetch/tushare_lhb.py`(2026-11-06 起 · 原 DEC-230 D4 问财单写:那一问实扣行情池 490~670 万点/晚 · 审计 AUDIT-2026-11-06 §3.4)
+    priority: tier2
+    tushare_api: top_list
+    call_mode: full_market_by_date             # 单次按 trade_date 拉全市场龙虎榜个股
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: lhb_list
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:tushare 晚间发布(17:00 拉 0 行 · B1)
+    field_map:
+      stock_name: name                          # 股票名
+      close: close                              # 收盘价 元
+      pct_change: pct_change                     # 涨跌幅 %
+      turnover_rate: turnover_rate              # 换手率 %
+      amount: amount                            # 总成交额 元
+      l_sell: l_sell                            # 龙虎榜卖出额 元
+      l_buy: l_buy                              # 龙虎榜买入额 元
+      l_amount: l_amount                        # 龙虎榜成交额 元
+      net_amount: net_amount                    # 净买入 元(= l_buy - l_sell)
+      net_rate: net_rate                        # 净买额占比 %
+      amount_rate: amount_rate                  # 成交额占比 %
+      float_values: float_values                # 流通市值 元
+      reason: reason                            # 上榜原因
+    # 无 unit_conversions(全=元 · 真测精确对账 daily_quotes.amount)
+
+  # =============================
+  # 龙虎榜营业部席位明细(Tier2 · top_inst · 阶段B · DEC-117 §12 域①)· 910 行/call
+  # ⚠️ side=TEXT "0"买方/"1"卖方 · 同营业部同股可在 0/1 两侧 → PK 含 side(0055)
+  # ⚠️ 单位=元(守恒 net_buy=buy-sell · 席位级 783万量级)→ 无换算
+  # 新表 lhb_inst(0055)· 消费:query_lhb_inst_detail / lhb_eod_decode / skill-11/26/65/66
+  # =============================
+  lhb_inst:
+    retired: true  # 通用映射器不跑 · 写方 `src/fetch/tushare_lhb.py`(2026-11-06 起):tushare side 0/1 → 表口径 buy/sell、原因跟 lhb_list 合并,通用映射器改写不了值;tushare 不给营业部类型 ⇒ 新行 dept_type 恒空(席位身份按派系名认 · 规则 data.lhb_seat_identity_by_faction)
+    priority: tier2
+    tushare_api: top_inst
+    call_mode: full_market_by_date             # 单次按 trade_date 拉全市场席位明细 ~910 行
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: lhb_inst
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:tushare 晚间发布(17:00 拉 0 行 · B1)
+    field_map:
+      exalter: exalter                          # 营业部名称(PK 一部分 · 自由串)
+      side: side                                # 席位侧 0 买/1 卖(PK 一部分 · TEXT 保真)
+      buy: buy                                  # 买入额 元
+      buy_rate: buy_rate                        # 买入占比 %
+      sell: sell                                # 卖出额 元
+      sell_rate: sell_rate                      # 卖出占比 %
+      net_buy: net_buy                          # 净买入 元(= buy - sell)
+      reason: reason                            # 上榜原因
+    # 无 unit_conversions(全=元 · 真测守恒)
+
+  main_business_segment:
+    priority: tier2
+    tushare_api: fina_mainbz_vip
+    call_mode: full_market_by_period            # 按报告期拉(复用批 2-5)
+    periods_back: 4                             # 覆盖最近年报 1231 + 半年报 0630(Q1/Q3 主营构成稀疏)
+    paginate: true                              # ⚠️ 单调用 10000 行上限 → offset 分页(真测纠偏)
+    page_size: 10000
+    call_params:
+      type: P                                   # 产品维度(DEC-116 皇冠明珠分段毛利率)
+    date_param: period
+    date_source_col: end_date
+    date_column: report_period
+    date_transform: quarter                     # end_date 20251231 → 2025Q4
+    code_source_col: ts_code
+    code_field: code
+    target_table: main_business_segment
+    source_vendor: tushare
+    field_map:
+      bz_item: bz_item                          # 分段名(PK 一部分 · 段名)
+      bz_code: bz_code                          # 维度类型 P 产品
+      bz_sales: bz_sales                        # 分段主营收入 元
+      bz_profit: bz_profit                      # 分段主营利润 元(可负)
+      bz_cost: bz_cost                          # 分段主营成本 元
+      curr_type: curr_type                      # 货币代码 CNY/USD
+    # 无 unit_conversions(元)
+
+  shareholders_history:
+    priority: tier2
+    tushare_api: stk_holdernumber
+    call_mode: full_market_by_date             # 单次按 ann_date 拉当日全市场户数公告
+    date_param: ann_date
+    date_source_col: ann_date                  # tushare 公告日 → 主表 snapshot_date(对齐 akshare)
+    date_column: snapshot_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: shareholders_history         # 主表偏序补录(非镜像)
+    source_vendor: tushare
+    conflict_mode: do_nothing                  # 🔴 绝不覆盖 akshare 行(防污染 · 真测纠偏)
+    # 🔴 2026-10-31 数据彻查 T8:<200 是发行前名册人数不是户数(920296 86,804 → 6)· 与 `reading_calibers.MIN_PLAUSIBLE_HOLDERS` 同值
+    row_floor: {col: holder_num, min: 200}
+    allow_empty: true                          # 非户数公告日 0 行=正常(非 fail)
+    eod_slot: both                             # DEC-122 复审 B1-F6:双跑(do_nothing 幂等安全)
+    lookback_days: 5                           # DEC-122 批1-2 + 复审 B1-F2:5 天覆盖周五晚披露
+    field_map:
+      shareholders_count: holder_num           # 股东户数(bigint · _coerce float→int)
+    # 无 unit_conversions(户数)· 偏序 do_nothing 只补 shareholders_count 缺失新鲜行
+
+  # =============================
+  # 指数估值(Tier3 · index_dailybasic · DEC-117)· 12 主要指数 PE/PB 估值分位锚
+  # ⚠️ PE/PB/换手=比率无量纲(真测 上证 pe_ttm 17.17/pb 1.48 · 创业板 pe 49.9)→ 无换算
+  # ⚠️ ts_code 全串(000001.SH 不剥后缀 · 否则 000001 撞个股平安银行)· 只存 PE/PB/换手(跳暧昧 mv)
+  # 新表 index_valuation_daily(0057)· 消费:query_index_valuation / regime / 估值修复
+  # =============================
+  index_valuation_daily:
+    retired: true  # DEC-230 D3-C(2026-09-17)· 宽基估值 = iFinD 个股时点估值成分求和(`ifind_sw_index`)· index_dailybasic 口径不同 · 不作应急
+    priority: tier3
+    tushare_api: index_dailybasic
+    call_mode: full_market_by_date             # 单次按 trade_date 拉 12 主要指数
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: index_valuation_daily
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:tushare 晚间发布(17:00 拉 0 行 · B1)
+    field_map:
+      ts_code: ts_code                          # 指数码全串(PK · 不剥后缀)
+      pe: pe                                    # 市盈率静态
+      pe_ttm: pe_ttm                            # 市盈率 TTM
+      pb: pb                                    # 市净率
+      turnover_rate: turnover_rate              # 换手率 %
+      turnover_rate_f: turnover_rate_f          # 自由流通换手率 %
+    # 无 unit_conversions(PE/PB/换手 比率)
+
+  # =============================
+  # 申万行业估值(Tier3 · sw_daily · DEC-117)· 439 行业指数 PE/PB 行业估值分位 + 轮动
+  # ⚠️ PE/PB/收盘/涨跌幅 清晰(真测 农林牧渔 pe 38.92/pb 2.15)· mv/amount 暧昧 → 跳过
+  # ⚠️ ts_code 全串(801001.SI 不剥后缀)· 新表 sw_industry_daily(0058)
+  # 消费:query_sw_industry_valuation / skill-29 板块联动 / skill-12 题材轮动 / industry_chain
+  # =============================
+  sw_industry_daily:
+    retired: true  # DEC-230 D3-B(2026-09-17)· 申万日线 iFinD ths_hq .SL + 估值成分求和(`ifind_sw_index`)· sw_daily 的 PE/PB 是申万官方口径 · 不作应急
+    priority: tier3
+    tushare_api: sw_daily
+    call_mode: full_market_by_date             # 单次按 trade_date 拉 439 申万行业
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: sw_industry_daily
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:tushare 晚间发布(17:00 拉 0 行 · B1)
+    field_map:
+      ts_code: ts_code                          # 申万行业码全串(PK · 801001.SI)
+      name: name                                # 行业名
+      close: close                              # 收盘点位
+      pct_change: pct_change                     # 涨跌幅 %
+      pe: pe                                    # 行业市盈率
+      pb: pb                                    # 行业市净率
+    # 无 unit_conversions
+
+  # =============================
+  # 筹码分布(Tier3 · cyq_perf · DEC-117)· 全市场获利盘+成本分位 = 主力吸筹/套牢核心信号
+  # ⚠️ 只接 cyq_perf(全市场 5511 行)· 跳 cyq_chips(仅单股 175 行/全市场不可拉 · 真测纠偏)
+  # ⚠️ cost 分位/weight_avg/his_low/high=元(茅台 weight_avg 1490)· winner_rate=%(茅台 5.67 套牢重)→ 无换算
+  # 新表 chip_distribution_daily(0059)· 消费:query_chip_distribution / skill-27/28 微观 / endgame
+  # 🔴 2026-11-06 筹码换源(用户11-06 拍板):cyq_perf 的现役写入条目是下方 `chip_cost_tushare_daily`(W5 · 2019 起 · 全部读方已改读它);
+  #    本条目保持 retired(不往 iFinD 那张历史表写 tushare 行 —— 两套模型混进同一序列会污染宽度 / 获利盘分位)
+  # =============================
+  chip_distribution_daily:
+    retired: true  # DEC-230 D7(2026-09-17)曾改 iFinD 问财单写(`src/fetch/ifind_chips.py` 18:40 / 21:40 · 2026-11-06 两班停用)· 本条目不复活:筹码写方 = 下方 chip_cost_tushare_daily
+    priority: tier3
+    tushare_api: cyq_perf
+    call_mode: full_market_by_date             # 单次按 trade_date 拉全市场筹码 5511 行
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: chip_distribution_daily
+    source_vendor: tushare
+    eod_slot: evening                          # DEC-122 批1-1:tushare 晚间发布(17:00 拉 0 行 · B1)
+    field_map:
+      his_low: his_low                          # 历史最低价 元
+      his_high: his_high                        # 历史最高价 元
+      cost_5pct: cost_5pct                       # 5 分位成本 元
+      cost_15pct: cost_15pct                     # 15 分位成本 元
+      cost_50pct: cost_50pct                     # 50 分位/中位成本 元
+      cost_85pct: cost_85pct                     # 85 分位成本 元
+      cost_95pct: cost_95pct                     # 95 分位成本 元
+      weight_avg: weight_avg                     # 加权平均成本 元(主力成本区)
+      winner_rate: winner_rate                   # 获利盘比例 %(低=套牢重)
+    # 无 unit_conversions(成本元 + 获利盘%)
+
+  # =============================
+  # 限售解禁(Tier3 治理 · share_float · DEC-117)· 暗雷防御 · 解禁抛压前瞻 timing
+  # ⚠️ float_share=股(688570 解禁 2.448亿股)· float_ratio=占总股本%(56.54)→ 无换算
+  # ⚠️ ann_date 日增量(新解禁公告 · 含未来 float_date)· allow_empty(非公告日 0 行)
+  # ⚠️ float_date 二级日期列 → iso_date_fields 转 ISO(YYYYMMDD → DATE)
+  # 新表 share_float_unlock(0060)· PK(code,float_date,holder_name)· 消费:query_share_float_unlock
+  # =============================
+  share_float_unlock:
+    priority: tier3
+    tushare_api: share_float
+    call_mode: full_market_by_date             # 单次按 ann_date 拉当日解禁公告
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: share_float_unlock
+    source_vendor: tushare
+    paginate: true
+    page_size: 6000                            # 真测硬顶 6000
+    allow_empty: true                          # 非解禁公告日 0 行=正常
+    eod_slot: both                             # DEC-122 复审 B1-F6:双跑
+    lookback_days: 5                           # DEC-122 批1-2 + 复审 B1-F2:5 天覆盖周五晚披露(B2 同根因)
+    iso_date_fields:                           # 二级日期列 YYYYMMDD → ISO(float_date 入 DATE 列 PK)
+      - float_date
+    field_map:
+      float_date: float_date                    # 解禁日(PK · iso 转换)
+      holder_name: holder_name                  # 解禁股东(PK)
+      float_share: float_share                  # 解禁股数 股
+      float_ratio: float_ratio                  # 解禁占总股本 %
+      share_type: share_type                    # 解禁类型
+    # 无 unit_conversions(股 + %)
+
+  # =============================
+  # 股票回购公告(Tier3 治理 · repurchase · DEC-117 §21)· 管理层信心信号(段永平 · skill-19/55)
+  # ⚠️ 单位:amount=元(真测 126433300=1.26亿)· vol=股 · high/low_limit=价格元 → 无换算
+  # ⚠️ ann_date 日增量 · allow_empty(非回购公告日 0 行)· proc 入 PK(预案/实施/完成/停止)
+  # ⚠️ end_date/exp_date 二级日期列 → iso_date_fields(YYYYMMDD → DATE)
+  # 新表 repurchase_announcements(0061)· PK(code,ann_date,proc)· 消费:query_repurchase
+  # =============================
+  repurchase_announcements:
+    priority: tier3
+    tushare_api: repurchase
+    call_mode: full_market_by_date
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: repurchase_announcements
+    source_vendor: tushare
+    allow_empty: true
+    eod_slot: both                             # DEC-122 复审 B1-F6:双跑
+    lookback_days: 5                           # DEC-122 批1-2 + 复审 B1-F2:5 天覆盖周五晚披露(B2)
+    iso_date_fields:                           # 二级日期 YYYYMMDD → ISO(入 DATE 列)
+      - end_date
+      - exp_date
+    field_map:
+      proc: proc                                # 进度(PK · 预案/实施中/完成/停止实施)
+      end_date: end_date                        # 回购期限截止(iso)
+      exp_date: exp_date                        # 过期日(iso)
+      vol: vol                                  # 回购数量 股
+      amount: amount                            # 回购金额 元
+      high_limit: high_limit                    # 回购价上限 元
+      low_limit: low_limit                      # 回购价下限 元
+    # 无 unit_conversions(元 + 股 + 价格元)
+
+  # =============================
+  # 股东增减持(Tier3 治理 · stk_holdertrade · DEC-117 §21)· scuttlebutt 早期信号(股东级>高管级)
+  # ⚠️ 单位:change_vol/after_share/total_share=股 · change_ratio/after_ratio=% · avg_price=元 → 无换算
+  # ⚠️ ann_date 日增量 · allow_empty · in_de(IN 增持/DE 减持)· PK 含 change_vol(同向多笔保留)
+  # ⚠️ 互补 get_insider_trades(akshare 高管 on-demand)· 本表全市场日 raw feed 股东级
+  # 新表 holder_trade(0062)· PK(code,ann_date,holder_name,in_de,change_vol)· 消费:query_holder_trade
+  # =============================
+  holder_trade:
+    priority: tier3
+    tushare_api: stk_holdertrade
+    call_mode: full_market_by_date
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: holder_trade
+    source_vendor: tushare
+    allow_empty: true
+    eod_slot: both                             # DEC-122 复审 B1-F6:双跑
+    lookback_days: 5                           # DEC-122 批1-2 + 复审 B1-F2:5 天覆盖周五晚披露(B2)
+    field_map:
+      holder_name: holder_name                  # 股东名称(PK)
+      in_de: in_de                              # 增减持 IN/DE(PK)
+      change_vol: change_vol                    # 变动数量 股(PK · 同向多笔区分)
+      holder_type: holder_type                  # 股东类型 P/G/C
+      change_ratio: change_ratio                # 占流通比 %
+      after_share: after_share                  # 变动后持股 股
+      after_ratio: after_ratio                  # 变动后比例 %
+      avg_price: avg_price                      # 平均价格 元
+      total_share: total_share                  # 持股总数 股
+    # 无 unit_conversions(股 + % + 元)
+
+
+  # ── W3-1 · 沪深 L2 主动买卖四档毛额(买卖分开 · 单次硬顶 6000 行 ⇒ 分页)────────────
+  moneyflow_l2_daily:
+    priority: tier1
+    tushare_api: moneyflow
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 6000                            # 文档「单次最大 6000 行」· 09-24 真调 5,569 行(offset=5000 返 569 ⇒ 翻页可用)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: moneyflow_l2_daily
+    source_vendor: tushare
+    eod_slot: both
+    freshness_lag_td: 1                        # 更新时点文档未标 · 17:00 那班没到由 19:40 补 · 18:30 报表允许滞后 1 交易日
+    field_map:
+      buy_sm_vol: buy_sm_vol
+      buy_sm_amount: buy_sm_amount
+      sell_sm_vol: sell_sm_vol
+      sell_sm_amount: sell_sm_amount
+      buy_md_vol: buy_md_vol
+      buy_md_amount: buy_md_amount
+      sell_md_vol: sell_md_vol
+      sell_md_amount: sell_md_amount
+      buy_lg_vol: buy_lg_vol
+      buy_lg_amount: buy_lg_amount
+      sell_lg_vol: sell_lg_vol
+      sell_lg_amount: sell_lg_amount
+      buy_elg_vol: buy_elg_vol
+      buy_elg_amount: buy_elg_amount
+      sell_elg_vol: sell_elg_vol
+      sell_elg_amount: sell_elg_amount
+      net_mf_vol: net_mf_vol
+      net_mf_amount: net_mf_amount
+    unit_conversions:                          # 万元 → 元(文档:金额万元 · 量 手 不换)
+      buy_sm_amount: 10000
+      sell_sm_amount: 10000
+      buy_md_amount: 10000
+      sell_md_amount: 10000
+      buy_lg_amount: 10000
+      sell_lg_amount: 10000
+      buy_elg_amount: 10000
+      sell_elg_amount: 10000
+      net_mf_amount: 10000
+
+  # ── W3-2 · 交易所异动 / 严重异动 / 重点监控(三条目一表 · const_fields.kind 区分)──────
+  exchange_shock:
+    priority: tier2
+    tushare_api: stk_shock
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: exchange_alert_daily
+    source_vendor: tushare
+    allow_empty: true                          # 公告类:无异动日 0 行 = 正常(09-24 真调 22 行)
+    eod_slot: both
+    const_fields:
+      kind: shock
+    field_map:
+      name: name
+      market: trade_market
+      reason: reason
+      period: period
+
+  exchange_high_shock:
+    priority: tier2
+    tushare_api: stk_high_shock
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: exchange_alert_daily
+    source_vendor: tushare
+    allow_empty: true                          # 严重异动更稀疏(09-24 0 行 · 08~09 月 14 行)
+    eod_slot: both
+    const_fields:
+      kind: high_shock
+    field_map:
+      name: name
+      market: trade_market
+      reason: reason
+      period: period
+
+  exchange_alert:
+    priority: tier2
+    tushare_api: stk_alert
+    call_mode: full_static                     # 裸调返当前重点监控清单(09-24 真调 275 行 · start 2025-07 ~ 今 · end 到 10-15)· upsert 幂等
+    date_source_col: start_date                # 起始日落 trade_date(在榜窗 = trade_date .. period_end)
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: exchange_alert_daily
+    source_vendor: tushare
+    const_fields:
+      kind: alert
+    field_map:
+      name: name
+      period_end: end_date
+      alert_type: type
+    iso_date_fields: [period_end]
+
+  # ── W3-3 · 通达信个股口径(强弱度 / 活跃度 / 攻击波 / 内外盘 / 笔换手)──────────────
+  tdx_stock_daily:
+    priority: tier2
+    tushare_api: bak_daily
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 7000                            # 文档「单次最大 7000 行」· 09-24 真调 5,577(offset=5000 返 577)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: tdx_stock_daily
+    source_vendor: tushare
+    eod_slot: both
+    freshness_lag_td: 1
+    # 🔴 DEC-321:源端先发零值占位后补真值(10-26 全部 5,578 行 vol=0 · 此后永远留着)⇒ 占位日整日当未发布丢掉 + 回看 3 天补上
+    placeholder_guard: {col: vol, max_zero_ratio: 0.5, min_rows: 1000}
+    lookback_days: 3
+    field_map:
+      close: close
+      pct_change: pct_change
+      vol_ratio: vol_ratio
+      turnover_pct: turn_over
+      swing_pct: swing
+      vol_lots: vol
+      amount_wan: amount
+      inner_vol_lots: selling                  # 内盘 = 主动卖(手)
+      outer_vol_lots: buying                   # 外盘 = 主动买(手)
+      avg_price: avg_price
+      strength: strength
+      activity: activity
+      avg_turnover: avg_turnover
+      attack: attack
+      interval_3: interval_3
+      interval_6: interval_6
+    # 无 unit_conversions(通达信原单位入库 · 列名 / 注释标单位 · 不与 iFinD 同名列混读)
+
+  # ── W3-4 · 通达信板块日线 38 列 + 名录 ──────────────────────────────────────────
+  tdx_board_daily:
+    priority: tier2
+    tushare_api: tdx_daily
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 3000                            # 文档「单次最大 3000 条」· 09-24 真调 616 板块
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: tdx_board_daily
+    source_vendor: tushare
+    eod_slot: evening                          # 2026-10-15 实证改(原 both · DEC-246 更新时点未标时的暂定):10-08~10-15 六个交易日 17:00 槽 6/6 返 0 行判 fail、19:40 槽全补齐 ⇒ 17:00 槽每天白调一次 + 必报 fail(常态红)
+    freshness_lag_td: 1
+    field_map:
+      board_code: ts_code                      # 全码 881115.TDX(不剥后缀 · 不设 code_source_col)
+      close: close
+      open: open
+      high: high
+      low: low
+      pre_close: pre_close
+      change: change
+      pct_change: pct_change
+      vol: vol
+      amount: amount
+      rise: rise
+      vol_ratio: vol_ratio
+      turnover_rate: turnover_rate
+      swing: swing
+      up_num: up_num
+      down_num: down_num
+      limit_up_num: limit_up_num
+      limit_down_num: limit_down_num
+      lu_days: lu_days
+      ret_3d: 3day
+      ret_5d: 5day
+      ret_10d: 10day
+      ret_20d: 20day
+      ret_60d: 60day
+      mtd: mtd
+      ytd: ytd
+      ret_1y: 1year
+      pe: pe
+      pb: pb
+      float_mv: float_mv
+      ab_total_mv: ab_total_mv
+      float_share: float_share
+      total_share: total_share
+      bm_buy_net: bm_buy_net
+      bm_buy_ratio: bm_buy_ratio
+      bm_net: bm_net
+      bm_ratio: bm_ratio
+
+  tdx_board_index:
+    priority: tier3
+    tushare_api: tdx_index
+    call_mode: full_market_by_date             # 按 trade_date 返当日名录(09-24 真调 613 行 · 裸调返 2025-04 旧快照)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    target_table: tdx_board_index              # PK 只有 board_code ⇒ 每日全量覆盖 = 名录刷新
+    source_vendor: tushare
+    eod_slot: evening                          # 2026-10-15 实证改(原 both · DEC-246 更新时点未标时的暂定):10-08~10-15 六个交易日 17:00 槽 6/6 返 0 行判 fail、19:40 槽全补齐 ⇒ 17:00 槽每天白调一次 + 必报 fail(常态红)
+    freshness_lag_td: 1
+    field_map:
+      board_code: ts_code
+      name: name
+      idx_type: idx_type
+      idx_count: idx_count
+      total_mv: total_mv
+      float_mv: float_mv
+
+  # ── W3-5 · 同花顺涨停榜(只作核对不替换 iFinD 涨停池 · 文档「增量每天 16 点左右更新」)──
+  limit_list_ths_daily:
+    priority: tier2
+    tushare_api: limit_list_ths
+    call_mode: full_market_by_date
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: limit_list_ths_daily
+    source_vendor: tushare
+    eod_slot: "17"
+    field_map:
+      limit_type: limit_type                   # PK 一部分(默认涨停池 · 09-24 51 行 vs iFinD U 池 52)
+      name: name
+      price: price
+      pct_chg: pct_chg
+      open_num: open_num
+      lu_desc: lu_desc
+      tag: tag
+      status: status
+      limit_order: limit_order
+      limit_amount: limit_amount
+      turnover_rate: turnover_rate
+      free_float: free_float
+      lu_limit_order: lu_limit_order
+      limit_up_suc_rate: limit_up_suc_rate
+      turnover: turnover
+      market_type: market_type
+
+  # ── W3-6 · 游资每日明细(tushare 口径 · 独立于 iFinD 派系表 · 2023-01 起一次性回补)──
+  hot_money_detail_ts:
+    priority: tier2
+    tushare_api: hm_detail
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 2000                            # 文档「单次最多 2000 条」· 09-24 真调 244 行
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: hot_money_detail_ts
+    source_vendor: tushare
+    eod_slot: evening                          # 2026-10-15 实证改(原 both · DEC-246 更新时点未标时的暂定):10-08~10-15 六个交易日 17:00 槽 6/6 返 0 行判 fail、19:40 槽全补齐 ⇒ 17:00 槽每天白调一次 + 必报 fail(常态红)
+    freshness_lag_td: 1
+    synthetic_seq_by: [trade_date, ts_code, hm_name]   # 同 (日, 码, 游资) 多营业部行(09-24 32 组)⇒ 合成 seq 进 PK
+    seq_field: seq
+    field_map:
+      hm_name: hm_name
+      seq: seq
+      stock_name: ts_name
+      buy_amount: buy_amount                   # 元(文档)
+      sell_amount: sell_amount
+      net_amount: net_amount
+      hm_orgs: hm_orgs
+
+  # ── W3-7 · ETF 申赎篮子(只取旗舰 ETF 码表 · 全市场 >6 万行/日不取 · 盘前披露)───────
+  etf_basket_sh:
+    priority: tier3
+    tushare_api: etf_sh_cons
+    call_mode: by_code_list
+    code_list_ref: "src.fetch.etf_quote_fetch:ETF_TS_CODES"   # 读方(chip_persona nt)自己的旗舰码表 · 不在 yaml 抄第二份
+    code_list_suffix: ".SH"
+    paginate: true
+    page_size: 3000                            # 文档「单次最大 3000 条」· 510300 篮子 300 行
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: etf_code
+    target_table: etf_basket_daily
+    source_vendor: tushare
+    eod_slot: "17"
+    strip_suffix_fields: [con_code]
+    field_map:
+      con_code: con_code
+      con_name: con_name
+      qty: qty
+      sub_flag: sub_flag
+      cpr: cpr
+      rdr: rdr
+      sca: sca
+      exchange: exchange
+
+  etf_basket_sz:
+    priority: tier3
+    tushare_api: etf_sz_cons
+    call_mode: by_code_list
+    code_list_ref: "src.fetch.etf_quote_fetch:ETF_TS_CODES"
+    code_list_suffix: ".SZ"
+    paginate: true
+    page_size: 3000
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: etf_code
+    target_table: etf_basket_daily
+    source_vendor: tushare
+    eod_slot: "17"
+    strip_suffix_fields: [con_code]
+    field_map:
+      con_code: con_code
+      con_name: con_name
+      qty: qty
+      sub_flag: sub_flag
+      cpr: cpr
+      rdr: rdr
+      sub_cc: sub_cc
+      red_cc: red_cc
+      exchange: exchange
+
+  # ── W3-8 · 增发 / 定增(ann_date 回看 5 天 · 稀疏)────────────────────────────────
+  seasoned_offering:
+    priority: tier3
+    tushare_api: stk_seasoned
+    call_mode: full_market_by_date
+    date_param: ann_date
+    date_source_col: ann_date
+    date_column: ann_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: seasoned_offering
+    source_vendor: tushare
+    allow_empty: true                          # 09-24 真调 9 行 · 9 月区间 81 行
+    eod_slot: both
+    lookback_days: 5
+    iso_date_fields: [first_ann_date, pricing_base_dt, new_share_list_dt, ex_right_dt, valid_end_dt]
+    field_map:
+      first_ann_date: first_ann_date           # PK 一部分(项目键)
+      fo_type: fo_type
+      fo_stock_type: fo_stock_type
+      cur_stage: cur_stage
+      plan_chg_type: plan_chg_type
+      pricing_method: pricing_method
+      pricing_base_dt: pricing_base_dt
+      price_basis: price_basis
+      fo_price_low: fo_price_low
+      fo_price_high: fo_price_high
+      fo_price_ratio: fo_price_ratio
+      fo_raise_total: fo_raise_total
+      fo_purpose: fo_purpose
+      fo_investor: fo_investor
+      sub_method: sub_method
+      issue_obj_type: issue_obj_type
+      fo_price_act: fo_price_act
+      fo_vol_act: fo_vol_act
+      fo_raise_total_act: fo_raise_total_act
+      fo_raise_net_act: fo_raise_net_act
+      new_share_list_dt: new_share_list_dt
+      ex_right_dt: ex_right_dt
+      valid_end_dt: valid_end_dt
+      update_flag: update_flag
+
+  chip_cost_tushare_daily:
+    priority: tier2
+    tushare_api: cyq_perf
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 6000                            # 文档「单次最多 6000 条」· 09-24 真调 5,557(offset=5000 返 557)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: chip_cost_tushare_daily
+    source_vendor: tushare
+    eod_slot: evening                          # 文档「每天 18~19 点左右更新」· 19:40 槽 · 新鲜度 lag 1 自动 · 实测落库 19:40~19:43(10-28 源端晚到 21:40 · 11-04 19:40 只 1,943 行、21:40 补齐班补齐)
+    # 🔴 2026-11-23(台账 #1260 ~ #1262 同根 · 清旧台账):11-18 源端整晚没发 ⇒ 19:40 / 21:30 / 21:40 三班都是 0 行,而补齐班只核当天、
+    #   次晨补数只看最新日期 ⇒ 11-18 一行没有且再没有任何班去取。⇒ 回看 3 天(与 capital_flow_dc_daily / tdx_stock_daily 同一做法 · DEC-321):
+    #   次日 19:40 那班把前一个交易日重拉一遍(upsert 幂等 · 周一跨到上周五)。
+    lookback_days: 3
+    field_map:
+      his_low: his_low
+      his_high: his_high
+      cost_5pct: cost_5pct
+      cost_15pct: cost_15pct
+      cost_50pct: cost_50pct
+      cost_85pct: cost_85pct
+      cost_95pct: cost_95pct
+      weight_avg: weight_avg
+      winner_rate: winner_rate
+
+  chip_dist_tushare_daily:
+    priority: tier3
+    tushare_api: cyq_chips
+    call_mode: by_code_list
+    code_list_ref: "src.fetch.tushare_dimensions:observation_ts_codes"   # 可调用 · 观察面(动态)
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: chip_dist_tushare_daily
+    source_vendor: tushare
+    eod_slot: evening
+    completeness_ref_table: chip_cost_tushare_daily
+    field_map:
+      price: price
+      percent: percent
+
+  tech_factor_daily:
+    priority: tier2
+    tushare_api: stk_factor_pro
+    call_mode: full_market_by_date
+    paginate: true
+    page_size: 10000
+    call_params:
+      fields: "ts_code,trade_date,close,pct_chg,amount,vol,turnover_rate,turnover_rate_f,total_mv,circ_mv,rsi_bfq_6,rsi_bfq_12,rsi_bfq_24,mtm_bfq,mtmma_bfq,brar_ar_bfq,brar_br_bfq,cci_bfq,bias1_bfq,bias2_bfq,bias3_bfq,dmi_pdi_bfq,dmi_mdi_bfq,dmi_adx_bfq,macd_dif_bfq,macd_dea_bfq,macd_bfq,kdj_k_bfq,kdj_d_bfq,kdj_bfq,dpo_bfq,roc_bfq,trix_bfq,mfi_bfq,cr_bfq,psy_bfq,updays,downdays,topdays,lowdays"
+    date_param: trade_date
+    date_source_col: trade_date
+    date_column: trade_date
+    code_source_col: ts_code
+    code_field: code
+    target_table: tech_factor_daily
+    source_vendor: tushare
+    eod_slot: evening                          # 2026-10-15 实证改(原 both · DEC-246 更新时点未标时的暂定):10-08~10-15 六个交易日 17:00 槽 6/6 返 0 行判 fail、19:40 槽全补齐 ⇒ 17:00 槽每天白调一次 + 必报 fail(常态红)
+    freshness_lag_td: 1
+    # 🔴 2026-11-23(台账 #1260 / #1261 / #1262 · 清旧台账):11-18 源端发布到一半(19:40 570 行 · 21:40 补齐班 1,311 行:沪主板 294 · 科创 616 · 北 356 ·
+    #   深主板 45 · 创业板 0 · turnover_rate_f 全空),补齐班只核当天、次晨补数只看最新日期 ⇒ 这个半日此后没有任何班再取,至今仍是 1,311 / 5,580。
+    #   ⇒ 回看 3 天(与 capital_flow_dc_daily / tdx_stock_daily 同一做法 · DEC-321):次日 19:40 那班把前一个交易日重拉一遍(upsert 幂等 · 周一跨到上周五)。
+    lookback_days: 3
+    field_map:
+      close: close
+      pct_chg: pct_chg
+      amount: amount
+      vol: vol
+      turnover_rate: turnover_rate
+      turnover_rate_f: turnover_rate_f
+      total_mv: total_mv
+      circ_mv: circ_mv
+      rsi_6: rsi_bfq_6
+      rsi_12: rsi_bfq_12
+      rsi_24: rsi_bfq_24
+      mtm: mtm_bfq
+      mtmma: mtmma_bfq
+      brar_ar: brar_ar_bfq
+      brar_br: brar_br_bfq
+      cci: cci_bfq
+      bias1: bias1_bfq
+      bias2: bias2_bfq
+      bias3: bias3_bfq
+      dmi_pdi: dmi_pdi_bfq
+      dmi_mdi: dmi_mdi_bfq
+      dmi_adx: dmi_adx_bfq
+      macd_dif: macd_dif_bfq
+      macd_dea: macd_dea_bfq
+      macd: macd_bfq
+      kdj_k: kdj_k_bfq
+      kdj_d: kdj_d_bfq
+      kdj_j: kdj_bfq
+      dpo: dpo_bfq
+      roc: roc_bfq
+      trix: trix_bfq
+      mfi: mfi_bfq
+      cr: cr_bfq
+      psy: psy_bfq
+      updays: updays
+      downdays: downdays
+      topdays: topdays
+      lowdays: lowdays

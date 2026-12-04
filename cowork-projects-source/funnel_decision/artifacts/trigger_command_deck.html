@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<!--
+  触发器指挥舱 · Cowork Live Artifact(DEC-158 B8 · 拍板14:正式交付物 · 非试验)
+  =============================================================================
+  单一功能聚焦:触发器台账 + 持仓 · 一眼看到每只票「什么价买 / 什么价卖 / 现在离触发多远」。
+  排版口径:对齐 var/outputs/trigger_dashboard.html(零 LLM 双保险页)最新设计
+    —— summary 芯片 / 分区卡 / 语义 pill(⬆突破 ⬇回调 📅事件)/ 距触发排序 + 🔥 临界 / 持仓保护位。
+
+  数据源(实时 · 每次刷新拉一遍):
+    · list_trigger_ledger        —— 触发器全生命周期台账(fired / armed / event · PG 单一真相)
+    · list_active_holdings       —— 真持仓(现价 / 成本 / 浮盈 / 轨道 / T+1)
+    · get_realtime_quote_extended —— 批量报价(算「距触发」的现价 · 一次调用喂全部代码)
+  桥接(2026-07-05 B8 探针实测):window.cowork.callMcpTool("mcp__<server>__<tool>", args)
+    → 返回 {content,structuredContent,isError};MCP 载荷 {result:[...]} 解包成数组。
+    单一稳定形态(不再多形态级联 · 避免触发 MCP rate limit)· window.claude 仅作兜底桥。
+  连接状态:每次刷新【重置】(不再无限追加)· 只留一行「桥 + 三源 ✓/✗」。
+  哲学 1:本页只呈现 · 决策仍由用户做。
+-->
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>🎯 触发器指挥舱</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:#0b0f14;color:#e2e8f0;margin:0;padding:16px 22px;max-width:1520px}
+h1{font-size:19px;margin:0;letter-spacing:.5px;display:flex;align-items:center;gap:12px}
+h2{font-size:14px;margin:0 0 10px;color:#93c5fd;letter-spacing:1px}
+.meta{color:#64748b;font-size:12px;margin:6px 0 10px}
+button{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:5px 14px;font-size:12px;cursor:pointer}
+button:hover{background:#2563eb}button:disabled{background:#334155;cursor:wait}
+.chips{margin:8px 0 12px}
+.chip{display:inline-block;background:#151d29;border:1px solid #223047;border-radius:20px;padding:5px 16px;margin:0 10px 8px 0;font-size:13px;color:#cbd5e1}
+.chip b{font-size:16px;margin-left:5px}
+.chip.alarm{border-color:#7f1d1d;background:#1f1113}.chip.alarm b{color:#f87171}
+.chip.hot{border-color:#92400e;background:#241a08}.chip.hot b{color:#fcd34d}
+section{background:#101722;border:1px solid #1c2736;border-radius:10px;padding:14px 18px;margin-bottom:16px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{color:#64748b;text-align:left;font-weight:500;font-size:12px;padding:6px 10px;border-bottom:1px solid #223047}
+td{padding:8px 10px;border-bottom:1px solid #17202e;vertical-align:middle;white-space:nowrap}
+td.wrap{white-space:normal}
+tr:last-child td{border-bottom:0}tr:hover td{background:#141c29}
+.big{font-size:15px;font-weight:600}.name{font-size:14px;font-weight:600}
+.code{color:#64748b;font-size:12px}
+.red{color:#f87171}.green{color:#34d399}.amber{color:#fbbf24}.dim{color:#64748b;font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.pill.buy{background:#0c2a1e;color:#34d399;border:1px solid #14532d}
+.pill.sell{background:#2a1414;color:#f87171;border:1px solid #7f1d1d}
+.pill.event{background:#1e293b;color:#93c5fd;border:1px solid #334155}
+.pill.near{background:#450a0a;color:#fecaca;border:1px solid #b91c1c}
+.pill.warn{background:#3a2b0a;color:#fcd34d;border:1px solid #92400e}
+.pill.guard{background:#0c1f2a;color:#7dd3fc;border:1px solid #155e75}
+.track{display:inline-block;padding:1px 8px;border-radius:4px;font-size:11px;background:#1e293b;color:#93c5fd}
+.firedcard{border:1px solid #7f1d1d;background:#180e10;border-radius:8px;padding:10px 14px;margin:6px 0;font-size:13px;line-height:1.7}
+.empty{color:#475569;font-size:13px;padding:6px 0}
+.sub{color:#64748b;font-size:11px}
+.probe{font-size:11px;color:#64748b;background:#0d141d;border:1px solid #1c2736;border-radius:6px;padding:5px 10px;margin:0 0 14px}
+.ok{color:#34d399}.err{color:#f87171}
+.foot{color:#475569;font-size:11px;margin-top:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>🎯 触发器指挥舱 <button id="refresh" onclick="loadAll()">↻ 刷新</button></h1>
+<div class="meta" id="meta">加载中……(现价 realtime/最近收盘 · 手动刷新 · 决策仍由用户做 · 哲学 1)</div>
+<div class="chips" id="chips"></div>
+<div class="probe" id="probe">连接中……</div>
+
+<section><h2>🔴 FIRED 待处置(红区 · ⚡executable=照做卡已发 · advisory=evening 执行封装处置 · DEC-163)</h2><div id="fired">—</div></section>
+
+<section><h2>📌 武装清单(什么价买/卖 · 按「距触发」升序 · 🔥 临界≤3% · 档位=⚡executable/advisory)</h2><div class="tw" id="armed">—</div></section>
+
+<section><h2>💼 持仓(现价 · 浮盈 · 动态保护位)</h2><div class="tw" id="holdings">—</div></section>
+
+<div class="foot" id="foot"></div>
+
+<script>
+/* ════════ 桥接层(B8 探针结论:window.cowork · 单一稳定形态 · 不再级联)════════ */
+const probes = [];
+function setProbe() { document.getElementById("probe").innerHTML = "连接状态:" + probes.join(" · "); }
+
+function normalize(r) {
+  // Cowork 桥返回 {content:[{text}], structuredContent, isError};MCP 载荷 {result:[...]} → 解包数组
+  const unwrap = (v) => (v && typeof v === "object" && !Array.isArray(v) && Array.isArray(v.result)) ? v.result : v;
+  try {
+    if (Array.isArray(r)) return r;
+    if (r && typeof r === "object") {
+      if (r.structuredContent != null) return unwrap(r.structuredContent);
+      if (Array.isArray(r.content) && r.content.length) {
+        const t = r.content.map(c => (c && c.text) || "").join("");
+        if (t) return unwrap(JSON.parse(t));
+      }
+      return unwrap(r);
+    }
+  } catch (e) { /* fallthrough */ }
+  return unwrap(r);
+}
+
+function bridge() {
+  if (window.cowork && window.cowork.callMcpTool) return ["window.cowork", window.cowork];
+  if (window.claude && window.claude.callMcpTool) return ["window.claude", window.claude];
+  return [null, null];
+}
+
+async function callTool(server, tool, args) {
+  const [, api] = bridge();
+  if (!api) throw new Error("无 callMcpTool 桥(window.cowork/window.claude 均不可用)");
+  const r = await api.callMcpTool(`mcp__${server}__${tool}`, args);          // 唯一形态:全限定名(连字符)
+  if (r && r.isError) throw new Error((r.content || []).map(c => (c && c.text) || "").join("") || "isError");
+  return normalize(r);
+}
+
+/* ════════ 工具函数 ════════ */
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pnlPct = (price, cost) => (price == null || cost == null || !cost) ? null : (price - cost) / cost * 100;
+const distPct = (value, price) => (value == null || price == null || !price) ? null : (value - price) / price * 100;
+const sPct = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+
+/* ════════ 芯片 ════════ */
+function renderChips(ledger, holdings, pm) {
+  const fired = ledger.filter(r => r.status === "fired" && !r.disposed_at).length;
+  const armed = ledger.filter(r => r.status === "armed");
+  const near = armed.filter(r => {
+    if (r.trigger_type === "event") return false;
+    const d = distPct(r.value, pm[r.code]); return d != null && Math.abs(d) <= 3;
+  }).length;
+  const execN = armed.filter(r => r.tier === "executable").length;   // DEC-163 批 3 · 执行档计数(cap 12)
+  document.getElementById("chips").innerHTML =
+    `<span class="chip ${fired > 0 ? "alarm" : ""}">🔴 fired 待处置<b>${fired}</b></span>` +
+    `<span class="chip ${near > 0 ? "hot" : ""}">🔥 临界≤3%<b>${near}</b></span>` +
+    `<span class="chip ${execN > 0 ? "hot" : ""}">⚡ executable<b>${execN}</b><span class="sub">/12</span></span>` +
+    `<span class="chip">📌 武装中<b>${armed.length}</b></span>` +
+    `<span class="chip">💼 持仓<b>${holdings.length}</b></span>`;
+}
+
+/* ════════ FIRED 待处置 ════════ */
+function renderFired(rows) {
+  const box = document.getElementById("fired");
+  const fired = rows.filter(r => r.status === "fired" && !r.disposed_at)
+    .sort((a, b) => String(b.fired_at || "").localeCompare(String(a.fired_at || "")));
+  if (!fired.length) { box.innerHTML = '<div class="empty">✅ 无 fired 待处置</div>'; return; }
+  const show = fired.slice(0, 15);
+  // DEC-163 批 3 · fired 按 tier 分流:executable=机械核对→照做卡已发(显执行包);advisory=evening 封装处置
+  let html = show.map(r => {
+    const head =
+      `🔴 <span class="name">${esc(r.name || "")}</span> <span class="code">${esc(r.code)}</span> · ` +
+      `<b>${esc(r.trigger_type)} ${r.value ?? ""}</b> 已触发 · fired @ ${esc(r.fired_at)} 价 ${r.fired_price ?? "—"} · 武装方 ${esc(r.armed_by || "")}`;
+    let tail;
+    if (r.tier === "executable") {
+      const spp = r.suggested_position_pct != null ? Number(r.suggested_position_pct).toFixed(1) + "%" : "—";
+      tail = `<span class="pill near">⚡ executable · 照做卡已发</span> 轨 ${esc(r.track || "—")} · 仓位 ${spp} · ` +
+        `止损 ${r.stop_price ?? "—"} · 窗 ${esc(r.valid_window || "session")}` +
+        `<br><span class="dim">机械核对全过即出执行卡 · 不需重新分析(DEC-161 B3)· 执行后 record_execution 销账 · 未执行 → dispose 写理由(trigger_id=${r.trigger_id})</span>`;
+    } else {
+      tail = `<span class="pill event">advisory · 信息卡</span> 建议动作:${esc(r.action_on_fire || "评估升级")}` +
+        `<br><span class="dim">evening 执行封装层统一处置销账:升级买入(转下注单候选 · 裁决权在次日 r4_final)/ 放弃(manage_trigger dispose 写理由)/ 重新武装(trigger_id=${r.trigger_id})</span>`;
+    }
+    return `<div class="firedcard">${head}<br>${tail}</div>`;
+  }).join("");
+  if (fired.length > show.length)
+    html += `<div class="sub">另有 fired 未处置 ${fired.length - show.length} 条(台账 status='fired' 全量可查 · 让 Claude 走 manage_trigger 逐个处置)</div>`;
+  box.innerHTML = html;
+}
+
+/* ════════ 武装清单(按距触发排序)════════ */
+function semCell(r) {
+  if (r.trigger_type === "above") return `<span class="pill buy">⬆ 突破/回升确认</span> <span class="sub">涨过就提醒</span>`;
+  if (r.trigger_type === "below") {
+    if (r.armed_by === "position_guard") return `<span class="pill guard">🛡 动态保护位</span> <span class="sub">跌破弹卡</span>`;
+    return `<span class="pill buy">⬇ 回调买点</span> <span class="sub">跌到就提醒</span>`;
+  }
+  return `<span class="pill event">📅 事件触发</span> <span class="sub">LLM 时点判</span>`;
+}
+function renderArmed(rows, pm) {
+  const box = document.getElementById("armed");
+  const armed = rows.filter(r => r.status === "armed").map(r => {
+    const price = pm[r.code];
+    const d = r.trigger_type === "event" ? null : distPct(r.value, price);
+    return Object.assign({}, r, { _price: price, _d: d });
+  });
+  if (!armed.length) { box.innerHTML = '<div class="empty">当前无武装触发器</div>'; return; }
+  armed.sort((a, b) => (a._d == null ? Infinity : Math.abs(a._d)) - (b._d == null ? Infinity : Math.abs(b._d)));
+  const cells = armed.map(r => {
+    let dcell;
+    if (r._d == null) dcell = `<span class="dim">—</span>`;
+    else dcell = Math.abs(r._d) <= 3 ? `<span class="pill near">${sPct(r._d)} 🔥</span>` : `<span class="dim">${sPct(r._d)}</span>`;
+    // DEC-163 批 3 · 档位 + 执行包列(list_trigger_ledger 已补 tier/执行包 6 列)
+    const tierCell = r.tier === "executable"
+      ? `<span class="pill near">⚡ exec</span>${r.track ? `<br><span class="track">${esc(r.track)}</span>` : ""}`
+      : `<span class="pill event">advisory</span>`;
+    const pkgBits = [];
+    if (r.suggested_position_pct != null) pkgBits.push(Number(r.suggested_position_pct).toFixed(1) + "%");
+    if (r.stop_price != null) pkgBits.push("止损 " + r.stop_price);
+    if (r.valid_window) pkgBits.push(esc(r.valid_window));
+    const pkgCell = pkgBits.length ? pkgBits.join(" · ") : '<span class="dim">—</span>';
+    return `<tr><td><span class="name">${esc(r.name || "")}</span> <span class="code">${esc(r.code)}</span></td>` +
+      `<td>${tierCell}</td>` +
+      `<td>${semCell(r)}</td>` +
+      `<td class="big">${r.value ?? "—"}</td>` +
+      `<td>${r._price ?? "—"}</td>` +
+      `<td>${dcell}</td>` +
+      `<td class="dim">${pkgCell}</td>` +
+      `<td class="wrap dim">${esc((r.confirm || "").slice(0, 52))}</td>` +
+      `<td class="sub">${esc(r.armed_by || "—")}<br>至 ${esc(r.expiry || "—")}</td></tr>`;
+  }).join("");
+  box.innerHTML =
+    "<table><tr><th>标的</th><th>档位</th><th>语义</th><th>触发价</th><th>现价</th><th>距触发</th><th>执行包(仓位·止损·窗)</th><th>确认条件(触发后复核)</th><th>武装方 · 到期</th></tr>" + cells + "</table>";
+}
+
+/* ════════ 持仓 ════════ */
+function guardCell(code, price, ledger) {
+  const guards = ledger.filter(t => t.code === code && t.status === "armed" && t.trigger_type === "below" && t.armed_by === "position_guard");
+  if (guards.length) {
+    const g = guards[0], gd = distPct(g.value, price);
+    return `<b>${g.value}</b> ${gd == null ? "" : `<span class="dim">距 ${sPct(gd)}</span>`} <span class="pill guard">🛡 已武装</span>`;
+  }
+  const stops = ledger.filter(t => t.code === code && t.status === "armed" && t.trigger_type === "below");
+  if (stops.length) { const s = stops.slice().sort((a, b) => (b.value || 0) - (a.value || 0))[0]; return `${s.value} <span class="sub">${esc(s.armed_by || "")}</span>`; }
+  return '<span class="dim">—</span>';
+}
+function renderHoldings(rows, ledger, pm) {
+  const box = document.getElementById("holdings");
+  if (!rows || !rows.length) { box.innerHTML = '<div class="empty">当前无持仓</div>'; return; }
+  const cells = rows.map(h => {
+    const price = pm[h.code] != null ? pm[h.code] : h.current_price;
+    const pnl = h.pnl_pct != null ? h.pnl_pct : pnlPct(price, h.cost_price);
+    const cls = (pnl || 0) >= 0 ? "green" : "red";
+    const t1 = h.t1_status === "BLOCKED_SAME_DAY_BUY" ? ' <span class="pill warn">T+1 锁定</span>' : "";
+    return `<tr><td><span class="name">${esc(h.name || "")}</span> <span class="code">${esc(h.code)} · ${esc(h.account_id || "main")}</span></td>` +
+      `<td><span class="track">${esc(h.holding_horizon || "—")}</span></td>` +
+      `<td class="big">${price ?? "—"}</td>` +
+      `<td>${h.cost_price ?? "—"} <span class="${cls}">${pnl == null ? "" : sPct(pnl)}</span></td>` +
+      `<td>${guardCell(h.code, price, ledger)}</td>` +
+      `<td>🟢 持有中${t1}</td></tr>`;
+  }).join("");
+  box.innerHTML =
+    "<table><tr><th>标的</th><th>轨道</th><th>现价</th><th>成本 / 浮盈</th><th>动态保护位(position_guard · C8)</th><th>状态</th></tr>" + cells + "</table>";
+}
+
+/* ════════ 主加载 ════════ */
+async function loadAll() {
+  const btn = document.getElementById("refresh"); btn.disabled = true;
+  probes.length = 0;                                   // ← 关键修复:每次刷新重置,连接状态不再无限增长
+  const [bname] = bridge();
+  probes.push(bname ? `🔌 ${bname}` : `<span class="err">🔌 无桥</span>`); setProbe();
+  document.getElementById("meta").textContent = "拉取台账 / 持仓 / 报价中……";
+
+  let ledger = [], holdings = [];
+  try { ledger = await callTool("china-invest-holdings-read", "list_trigger_ledger", { limit: 500 }); probes.push('<span class="ok">台账✓</span>'); }
+  catch (e) { probes.push(`<span class="err">台账✗ ${esc(e && e.message).slice(0, 70)}</span>`); } setProbe();
+  try { holdings = await callTool("china-invest-holdings-read", "list_active_holdings", { account_id: "all" }); probes.push('<span class="ok">持仓✓</span>'); }
+  catch (e) { probes.push(`<span class="err">持仓✗ ${esc(e && e.message).slice(0, 70)}</span>`); } setProbe();
+
+  // 批量报价:台账 armed/fired(非 event)+ 持仓 全部代码,一次调用
+  const pm = {};
+  holdings.forEach(h => { if (h.current_price != null) pm[h.code] = h.current_price; });
+  const codes = Array.from(new Set([
+    ...ledger.filter(r => (r.status === "armed" || r.status === "fired") && r.trigger_type !== "event" && r.code).map(r => r.code),
+    ...holdings.map(h => h.code)
+  ]));
+  if (codes.length) {
+    try {
+      const q = await callTool("china-invest-china-market", "get_realtime_quote_extended", { codes });
+      (q || []).forEach(x => { if (x && x.code != null && x.price != null) pm[x.code] = x.price; });
+      probes.push(`<span class="ok">报价✓×${(q || []).length}</span>`);
+    } catch (e) { probes.push(`<span class="err">报价✗ ${esc(e && e.message).slice(0, 60)}(距触发降级)</span>`); }
+    setProbe();
+  }
+
+  // 渲染守卫(2026-07-05 统一修改批):未知包裹形态 → 非数组置 [] 并标红(不再整页假死);
+  // 渲染异常不冒泡(btn 在 finally 恢复 · 刷新永远可再点)
+  if (!Array.isArray(ledger)) { probes.push('<span class="err">台账返回非数组 · 置空渲染</span>'); ledger = []; setProbe(); }
+  if (!Array.isArray(holdings)) { probes.push('<span class="err">持仓返回非数组 · 置空渲染</span>'); holdings = []; setProbe(); }
+  try {
+    renderChips(ledger, holdings, pm);
+    renderFired(ledger);
+    renderArmed(ledger, pm);
+    renderHoldings(holdings, ledger, pm);
+  } catch (e) {
+    probes.push(`<span class="err">渲染异常 ${esc(e && e.message).slice(0, 80)}</span>`); setProbe();
+  } finally {
+    document.getElementById("meta").textContent =
+      "更新 " + new Date().toLocaleString("zh-CN", { hour12: false }) + " · 现价 realtime/最近收盘 · 手动 ↻ 刷新 · 台账+持仓 PG 单一真相 · 决策仍由用户做(哲学 1)";
+    document.getElementById("foot").innerHTML =
+      "兜个底:前台联调遇问题时,本地页 var/outputs/trigger_dashboard.html 是双保险(零 LLM · 盘中每 5 分钟自动重渲染 · 同一份台账不会瞎)。距触发 = (触发价 − 现价) / 现价:⬆ 正数=还需涨 X% 触发 / ⬇ 负数=还需跌 X% 触发。" +
+      "档位(DEC-163):⚡executable = r4_final 下注单预授权 · fired 机械核对全过即出照做执行卡(cap 12 · 退潮相自动降 advisory 不撤防);advisory = 观察网 · fired 出信息卡由 evening 封装处置。";
+    btn.disabled = false;
+  }
+}
+loadAll();
+</script>
+</body>
+</html>

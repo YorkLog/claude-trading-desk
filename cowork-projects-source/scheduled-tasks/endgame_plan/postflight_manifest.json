@@ -1,0 +1,24 @@
+{
+  "task": "endgame_plan",
+  "_comment": "2026-09-18 建(同批四份 · am / pm 同一份):盘中分级只放宽 Citation(`[MCP]` 必有,spec §6),置信度与证伪不放宽 ⇒ 15 只要求 MCP 类 · 16 必核(09-18 pm 槽两件全缺 · am 槽两件齐)· 17 血缘八行。 · 2026-10-27:required_report_markers_if_name_contains `-am-final` ⇒「方向内点火反向验证」(§2.2 第 4 步 · 当晚研判场读这一段 · 终稿六节此前从不带它 ⇒ 研判场 10-21 / 10-22 / 10-26 记 AM_ABSENT · 10-26 上午场还整步没做而 postflight PASS) · 2026-11-23 DEC-338(W6b):夜里不再出买单 ⇒ 终稿那一节改成「盘面对照」(当下最强的线 × 夜里线卡 × 执行官做了什么 · 节下「线便签」小节),上午场与下午场终稿都要带(当晚研判场两份都读)⇒ 键改 `-final`(上午场名 `-am-final` 也含它)",
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "pe_static_anchor_guard": true,
+  "websearch_fetch_marker_required": true,
+  "negative_existence_receipt_required": true,
+  "citation_classes_required": [
+    "MCP"
+  ],
+  "five_piece_core_required": true,
+  "lineage_selfcheck_required": true,
+  "required_report_markers_if_name_contains": {
+    "-final": [
+      "盘面对照"
+    ]
+  }
+}

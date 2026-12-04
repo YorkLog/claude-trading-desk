@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" role="img" aria-label="一天的五个环节">
+<style>
+text{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;text-anchor:middle}
+.n{animation:glow 10s linear infinite;stroke-width:3;fill:#151B30}
+.f{stroke:#5B6588;stroke-width:2;stroke-dasharray:6 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes glow{0%,18%{fill:#3A2A5E}20%,100%{fill:#151B30}}
+@media (prefers-reduced-motion:reduce){.n,.f{animation:none}}
+</style>
+<rect width="1200" height="250" rx="18" fill="#0B1020"/>
+<path class="f" d="M215 110H265M445 110H495M675 110H725M905 110H955"/>
+<g>
+<rect class="n" x="35" y="55" width="180" height="110" rx="14" stroke="#4CC9F0"/>
+<rect class="n" style="animation-delay:2s" x="265" y="55" width="180" height="110" rx="14" stroke="#B388FF"/>
+<rect class="n" style="animation-delay:4s" x="495" y="55" width="180" height="110" rx="14" stroke="#FFD166"/>
+<rect class="n" style="animation-delay:6s" x="725" y="55" width="180" height="110" rx="14" stroke="#FF8A5B"/>
+<rect class="n" style="animation-delay:8s" x="955" y="55" width="210" height="110" rx="14" stroke="#06D6A0"/>
+</g>
+<g fill="#FFFFFF" font-size="21" font-weight="700">
+<text x="125" y="100">数据底座</text><text x="355" y="100">夜链</text><text x="585" y="100">隔夜哨兵</text><text x="815" y="100">盘中作战台</text><text x="1060" y="100">对账打分</text>
+</g>
+<g fill="#AAB4D4" font-size="15">
+<text x="125" y="132">收盘后 · 纯代码</text><text x="355" y="132">00:10 · Claude</text><text x="585" y="132">07:30 · Claude</text><text x="815" y="132">交易时段 · Claude</text><text x="1060" y="132">收盘后 · 纯代码</text>
+</g>
+<text x="600" y="212" fill="#7F8AAB" font-size="15">今天的对错，是明天研判的输入</text>
+</svg>

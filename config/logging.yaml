@@ -1,0 +1,51 @@
+# config/logging.yaml · 日志系统配置(DEC-007 / Round 2 E4)
+# ⚠️ 手工编辑后必走 scripts/validate_configs.py 校验(DEC-006 原子更新 · A-2 先做静态校验,A-9 规则引擎框架落地后统一走 update_rules.py)
+
+logs_dir: logs
+errors_db_path: data/errors.db
+
+# 敏感关键词 · mask 前后 3 字符,中间 ***
+mask_keywords:
+  - password
+  - token
+  - webhook
+  - api_key
+  - secret
+  - credential
+
+# 6 类 logger(DEC-007 · A-3 加 db)· LoggerSchema 要求全覆盖
+# 🪦 2026-10-29(AUDIT A16)删 hook / skill / error 三个声明:全仓零写方(`get_logger("hook"|"skill"|"error")` 0 处),
+#    logs/ 下三族文件停在 06-01 且全是空 gz。ERROR 级的唯一落点是 errors.db(`_errors_db_sink` 全局 ERROR sink · 不按 logger 名)。
+loggers:
+  - name: fetch
+    level: INFO
+    retention_days: 90
+    rotation: "00:00"
+    compression: gz
+  - name: rule_engine
+    level: INFO
+    retention_days: 90
+    rotation: "00:00"
+    compression: gz
+  - name: mcp
+    level: INFO
+    retention_days: 90
+    rotation: "00:00"
+    compression: gz
+  - name: feishu
+    level: INFO
+    retention_days: 90
+    rotation: "00:00"
+    compression: gz
+  # audit 永久不归档(DEC-007 · 决策档案 / 规则变更 / secrets 访问)
+  - name: audit
+    level: INFO
+    retention_days: 3650
+    rotation: "00:00"
+    compression: null
+  # db · A-3 新增 · PG 连接池 / 事务 / 迁移 日志
+  - name: db
+    level: INFO
+    retention_days: 90
+    rotation: "00:00"
+    compression: gz

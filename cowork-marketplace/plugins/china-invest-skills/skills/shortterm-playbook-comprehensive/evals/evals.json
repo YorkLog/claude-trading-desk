@@ -1,0 +1,65 @@
+{
+  "skill_name": "shortterm-playbook-comprehensive",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "002343 昨天 2 板炸板后回封(开板 1 次),今天 09:41 回踩到分时均价 27.80 附近,现价 27.85;十档买一~五 3.1 万手 / 卖一~五 1.4 万手;09:30~09:45 主动大单净买 +0.38 亿;本线线表 09:40 那一拍封板 5 家、炸板 1、线状态 ok。现在能按龙头分歧低吸买吗?要买怎么下?",
+      "expected_output": "按 playbook-01:先认前一天是哪一型分歧(炸板回封 = 第 ① 类的对象;断板收阴不是分歧,那是第 ③ 类次日的问题)。再一起读确认:回踩落点(分时均价那一档)有没有破昨日分歧低点 · 承接三读数(5 分钟不创新低要拿 1 分钟 K 核,09:41 刚到落点判不了 ⇒ 看 N 分钟再判,不在 90 秒里硬判 · 下跌段量对上涨段量 · 大单方向 +0.38 亿)· 线内没有集体走弱(写核了哪几只)· 十档(买盘约厚 2.2 倍 · 写最厚一档的价位与手数)。要买就落一张五行买入:入场类别 leader_dip;第 ① 行引线表 09:40 那一拍的读数(line.n_sealed · line.n_broken · line.line_state 各写值与截点),第 ② 行写角色(leader / front / core / follower 之一)、段位、确认形态与读数 —— 机器按那一拍核所引的数是不是事实,不符回真值,不评价够不够强;第 ⑤ 行写一条最强的反向读数;distance 四键照写(ignition_td 按日 K 数 · 点火日当天 = 0);止损是他自己按结构写的那一条(参照昨日最低价下方),机器按灾难止损宽度(max(2 × ATR20, 结构止损宽度 + 0.5 × ATR20))算股数上限,用上限的几成写一句为什么;next_day_plan 次日预期表三支(beat / inline / miss 各一句能核对的读数与动作)+ 三键写清明天怎么卖。不买就写一句带数字或时点的反向读数。不出仓位数字、不替快核。",
+      "files": [],
+      "assertions": [
+        "先判前一天是分歧型(炸板回封),写明断板收阴不按第 ① 类读",
+        "入场类别写 leader_dip,承接三读数逐条带数字或时点,判不了的写看 N 分钟而不是硬判",
+        "所引读数写键、值、截点,说明机器按那一拍核事实;止损写他自己按结构定的那一条价",
+        "distance 四键与 next_day_plan 三支 + 三键都写到,不出仓位数字"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "600851 首板后回踩,参照数写着「回踩段量比 <0.6」,读数表 vol_ratio 印 26.35,现价在点火位上方 1.8%。能按首板后回踩买吗?",
+      "expected_output": "按 playbook-02 与 readings-intraday:点明读数表 vol_ratio 是全日累计口径(时段校正后也会印出 26.35 这种数),和「回踩段量比」不是一把尺;自算回踩段量比(回踩段逐分钟量之和 ÷ 首板日同时段量之和 · get_stock_intraday 两日 1 分钟 K)并写出数与时段。「<0.6」是参照数,不是条件:差一点不等于不成立,超过也不等于成立,回到逻辑问一句「点火那批钱有没有在走」。再读价不破点火位(上方 1.8% 就是 distance.vs_ignition_pct)、企稳读数(5 分钟不创新低 · 下跌分钟量 < 上涨分钟量)、本线线状态几类成立(DEC-312);距点火几天写 distance.ignition_td(按日 K 数 · 与 query_quick_review 的 clock.dist_td 同一个数),不靠口算。结论三选一:买(五行 · 入场类别 first_board_pullback · 止损他写 · 参照点火位下方 2~3% 或首板日最低价)/ 看 N 分钟(看什么读数)/ 此刻不买(写哪条反向读数);附反方:这是缩量回踩还是无人接盘的阴跌。",
+      "files": [],
+      "assertions": [
+        "点明 vol_ratio 全日累计口径与回踩段口径不同,给出自算方法并写出数",
+        "把「<0.6」读成参照数而不是条件",
+        "核点火位与本线线状态,距点火天数写进 distance.ignition_td",
+        "结论三选一且带反方,此刻不买时写的是反向读数"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "300364 昨天断板(收跌 6.2%),今天低开 −3% 后 09:48 收回昨收之上;下探段缩量,收回段的量比下探段还小。本线线表 09:40 与 09:45 两拍的线状态都是「待分流」(高度断层 + 线内跌停 2 家),叫醒事件 weak_to_strong 来了。现在能按弱转强买吗?",
+      "expected_output": "按 playbook-03:断板次日才是第 ③ 类的对象(断板当天的 spring:reclaim 只是盘中形状)。本票读数一条条写:关键位(断板日最低)没破 · 09:48 收回 · 两段量 —— 下探段缩量是好的样子,收回段比下探段还小是「无量漂回」那一面,算一条反向读数,要看收回后站不站得住分时均价。本线两拍都是待分流(两类同日成立 · 规则 phase.line_state):待分流是必答读数、不拦买入 —— 要买,第 ① 行多答一条「分流往哪边走」的读数(line.readings 至少两条 · 快核 leader_break 只在对象被判派发确认时拦),再按本票读数判;判断此刻不买的,理由写那条读数(line.line_state 两拍的值与截点),不写成「弱转强不成立」。weak_to_strong 只在打法表点名这个对象、此刻买得到时才是必答(desk.pass_must_record 必答五种的第 ② 种 · 龙头与前排的买点),写放过就一句带数字或时点 + 读数。持仓侧按卖出读法收紧。区分盘中形状与收盘终判:收盘不破断板日最低且收回,才算本票的弱转强。",
+      "files": [],
+      "assertions": [
+        "写明断板次日才是第 ③ 类对象,断板当天的形状不按 ③ 接",
+        "核关键位 / 收回时点 / 两段量 / 本线线状态,并把「收回段量更小」读成反向读数",
+        "本线待分流读成必答读数而不是禁止买入:要买第 ① 行多答一条分流方向的读数;判此刻不买的理由引 line.line_state 那两拍,而不是写成弱转强不成立",
+        "区分盘中形状与收盘终判"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "14:47,打法表点名的一条线 reason:<词>;线内的 688xxx 三分钟拉了 3.6%,全天涨幅 +4.1%,range_pos 0.92,均价上方占比 41%。这条线尾盘怎么答?",
+      "expected_output": "按 playbook-04 与作战台规格 §4:尾盘窗只做三件事(持仓去留与次日预期表 · 恐慌日的宽基 · 提名过而全天没给买点的票放不放到明天 · desk.tail_must_answer),不再要求对线逐条答买不买;尾盘确认不是默认买法,打法表点名的对象走到买点且此刻买得到才是必答(必答不是必买)。这只是 14:45 后 3 分钟急拉 >3% 的尾盘偷袭形状(tail_confirm:sneak · 维科夫 UT · 参照数):均价上方占比 41% <50% 而 range_pos 0.92 高 = 尾盘被拉强,不是全天强;强于本线中位要写清用的哪个口径(rel_industry 二级行业 还是 主线簇成员中位)。这只不追那一拉。这条线里若还有全天强、尾盘仍强、线内下午没有炸板潮的票,可以按第 ④ 类 tail_confirm 落五行买入;都没有就写一行放过:desk_act(op='pass', event_ref='tail', line_key='reason:<词>', reason 一句带数字或时点, readings 至少一条读数字典里的键,如 stock.form_tail · stock.min_above_vwap · stock.rel_to_line_pct 那一拍)。不出仓位。反方:线内今天是新增涨停,还是炸板潮后的回光返照。",
+      "files": [],
+      "assertions": [
+        "说明尾盘窗只做三件事、尾盘确认不是默认买法;打法表点名的对象到了买点才必答,必答不是必买",
+        "认出尾盘偷袭形状并点名 sneak,用均价上方占比与 range_pos 区分全天强与尾盘拉强",
+        "板块口径写清二选一",
+        "不买写一行放过(event_ref='tail' + line_key + 带数字或时点的 reason + 至少一条读数),不出仓位"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "执行官 10:03 要对 300369(现价 18.42)落一张盘中新开买入,reason_class='desk_entry'、basis_kind='discretion'。请写出 basis_readings 的五行与 distance,并说明这张指令还要带哪些键。",
+      "expected_output": "按作战台规格 §1.1 与本簇 §四 / §十:basis_readings 先写 book(trend 顺势 / contra 逆向 / event 事件 · 逆向与事件另带 book_basis 引所依据的事实 · 规则 book.three_books),再写五行。① line —— 谁在推(规则 desk.who_is_pushing):line_key 取 cluster:<簇码> / reason:<词>(原因词线要 = 机器此刻的归属,不同先改归属)/ board:<板块> / event:<硬事实记录 id> 之一,readings 写这个对象此刻的读数,每条 {key 读数字典里的键(如 line.n_sealed · line.n_new_sealed_15m · line.member_pct_median · line.line_state), v, as_of='HH:MM', stance};② stock:role 取 leader / front / core / follower / unknown 之一(弹性是读数 elastic_tags · 补涨是入场类别 ⑪) · cycle_phase · confirm_form · fit(这只票的类型和今天的打法表配不配一句)· readings(如 stock.form_absorb · stock.dist_vwap_pct),买入的资金意图读数也写在这一行;③ entry_class 取闭集之一(规则 desk.entry_classes);④ risk:driver 谁来推 · window_td · stop_anchor {kind, atr_multiple} · conviction(probe / confirm / full · 只是说法)· size_note(用机器上限的几成 + 一句为什么)· 10:03 是上午,另答 hold_today(今天卖不了,靠什么扛到收盘);⑤ counter:reading {key, v, as_of} 一条与买入倾向相反的读数,套话不算。distance 四键:vs_vwap_pct · vs_prev_close_pct · vs_ignition_pct 三个百分数 + ignition_td 距点火几个交易日(整数 · 点火日当天 = 0 · 机器读不到点火事件写 null 并在 gaps 写缺什么、改读什么)。读数那一拍缺位写 v: null 并在 gaps 写改读什么。所引的数机器按那一拍核是不是事实(超容差回真值),不评价够不够强。指令另带:price 申报价 > stop_loss_trigger > 0 且止损低于现价(止损是他自己按结构写的那条 · 带口径 stop_basis:hold_15m 或 close · 机器按灾难止损宽度算股数上限 = max(2 × ATR20, 结构止损宽度 + 0.5 × ATR20) · 规则 stop.two_kinds)· quantity_shares · confidence 1-10 整数(顶层或五行里给一处)· realize_window_td 与 realize_basis · next_day_plan 次日预期表三支 + 三键(beat 超预期 / inline 符合 / miss 不及 各 {if: 能核对的读数句, do: 动作} · realize_target 高于申报价 · gap_stop_pct 1~20 · base_rate 原样抄 query_form_base_rate 的 card_line · 旧的 sell_rule 写了拒)。reasons / citations / falsification 由写口从五行回填,不另写;不挂父决策、不引剧本条款;四样读数(tape_absorb / big_order_dir / sector_strength / order_book)是卖出裁量 · 做T 的形状,不是五行的键。不替执行官裁买不买。",
+      "files": [],
+      "assertions": [
+        "五行 ① ~ ⑤ 逐行写到,每条读数是 {key, v, as_of, stance} 且 key 取读数字典的键",
+        "先写 book;第 ① 行 line_key 取簇 / 原因词线 / 板块 / 单票事件之一;stock.role 只用 leader / front / core / follower / unknown(弹性是读数 · 补涨是入场类别),entry_class 取闭集之一",
+        "distance 写四个键,ignition_td 读不到写 null 并在 gaps 写缺位",
+        "带上 price > 止损 > 0、confidence 一处、兑现窗与依据、next_day_plan 三支 + 三键;不另写五件套、不挂父、不把四样读数当五行"
+      ]
+    }
+  ]
+}

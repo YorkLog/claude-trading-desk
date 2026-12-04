@@ -1,0 +1,176 @@
+# 外媒英文简称 → A 股代码(DEC-230 §6.23 · 2026-09-17)
+#
+# 用途:`src/fetch/news_entities.py` 给外媒行(路透 / 彭博)认票 → `cls_telegraph.matched_codes`
+#   ⇒ 隔夜机会扫描 / 盘中催化 feed / 强利空闸 / 事件哨兵 / 夜链增量段 这些读方才看得见外媒。
+#
+# 自动别名(不在本表):iFinD「公司英文名称」(`company_profile.english_name` · 周日 18:40 问财刷新)
+#   去掉公司后缀后的**多词全名**(如 Sungrow Power Supply / Zijin Mining / Great Wall Motor)。
+# 本表只收自动规则做不到的两类:
+#   ① **外媒真这么叫的短名**(CATL / Moutai / Luxshare …)—— 单词名一律**大小写敏感**,变体逐个列;
+#   ② `block`:与 A 股公司同名前缀、却**不是这家 A 股公司**的实体(港股子公司 / 台湾母公司 …),
+#      命中即占位不出码,防把子公司的利空安到母公司头上。
+#
+# 收录纪律(`tests/unit/fetch/test_news_entities.py` 钉住):
+#   - `en` = iFinD 英文法定名原文(证据);`aliases` 里每个词必须是 `en` 的词(不分大小写),
+#     除非该条标 `brand: true` 并在 `note` 写清来历(外媒常用名不在法定名里:CATL / SMIC / Inspur …)。
+#   - **查不到就不猜**:漏一个名只是少认一条,编一个错名会制造假利空(会冻结触发器 / 封竞价腿)。
+#   - 一个别名只能指向一只票;同一个名字在外媒里常指别的公司的(Foxconn = 鸿海母公司)不收。
+version: v1
+
+aliases:
+  - {code: "300750", name: 宁德时代, en: "Contemporary Amperex Technology Co., Limited", aliases: [CATL], brand: true, note: "外媒通称 CATL"}
+  - {code: "688981", name: 中芯国际, en: "Semiconductor Manufacturing International Corporation", aliases: [SMIC], brand: true, note: "A+H 同一公司 · 外媒通称 SMIC"}
+  - {code: "002594", name: 比亚迪, en: "Byd Company Limited", aliases: [BYD]}
+  - {code: "600519", name: 贵州茅台, en: "Kweichow Moutai Co.,Ltd.", aliases: [Moutai]}
+  - {code: "002475", name: 立讯精密, en: "Luxshare Precision Industry Co.,Ltd.", aliases: [Luxshare]}
+  - {code: "300308", name: 中际旭创, en: "Zhongji Innolight Co.,Ltd.", aliases: [Innolight, Zhongji]}
+  - {code: "300502", name: 新易盛, en: "Eoptolink Technology Inc.,Ltd.", aliases: [Eoptolink]}
+  - {code: "002281", name: 光迅科技, en: "Accelink Technologies Co.,Ltd.", aliases: [Accelink]}
+  - {code: "688256", name: 寒武纪, en: "Cambricon Technologies Corporation Limited", aliases: [Cambricon]}
+  - {code: "688041", name: 海光信息, en: "Hygon Information Technology Co.,Ltd.", aliases: [Hygon]}
+  - {code: "000977", name: 浪潮信息, en: "Ieit Systems Co.,Ltd.", aliases: [Inspur, IEIT], brand: true, note: "2023 更名 IEIT SYSTEMS · 外媒仍以 Inspur 称该系(集团列入实体清单)"}
+  - {code: "002371", name: 北方华创, en: "Naura Technology Group Co.,Ltd.", aliases: [NAURA, Naura]}
+  - {code: "688012", name: 中微公司, en: "Advanced Micro-Fabrication Equipment Inc. China", aliases: [AMEC], brand: true, note: "外媒通称 AMEC"}
+  - {code: "002415", name: 海康威视, en: "Hangzhou Hikvision Digital Technology Co.,Ltd.", aliases: [Hikvision]}
+  - {code: "002230", name: 科大讯飞, en: "Iflytek Co.,Ltd.", aliases: [iFlytek, iFLYTEK, Iflytek]}
+  - {code: "002241", name: 歌尔股份, en: "Goertek Inc.", aliases: [Goertek]}
+  - {code: "600745", name: 闻泰科技, en: "Wingtech Technology Co.,Ltd.", aliases: [Wingtech]}
+  - {code: "603259", name: 药明康德, en: "Wuxi Apptec Co.,Ltd.", aliases: [WuXi AppTec]}
+  - {code: "300760", name: 迈瑞医疗, en: "Shenzhen Mindray Bio-Medical Electronics Co.,Ltd.", aliases: [Mindray]}
+  - {code: "000333", name: 美的集团, en: "Midea Group Co.,Ltd.", aliases: [Midea]}
+  - {code: "000651", name: 格力电器, en: "Gree Electric Appliances,Inc.Of Zhuhai", aliases: [Gree Electric]}
+  - {code: "000725", name: 京东方A, en: "Boe Technology Group Co.,Ltd.", aliases: [BOE Technology]}
+  - {code: "000063", name: 中兴通讯, en: "Zte Corporation", aliases: [ZTE]}
+  - {code: "600309", name: 万华化学, en: "Wanhua Chemical Group Co.,Ltd.", aliases: [Wanhua]}
+  - {code: "600438", name: 通威股份, en: "Tongwei Co.,Ltd.", aliases: [Tongwei]}
+  - {code: "002459", name: 晶澳科技, en: "Ja Solar Technology Co.,Ltd.", aliases: [JA Solar]}
+  - {code: "688599", name: 天合光能, en: "Trina Solar Co.,Ltd.", aliases: [Trina Solar]}
+  - {code: "601012", name: 隆基绿能, en: "Longi Green Energy Technology Co.,Ltd.", aliases: [LONGi, Longi]}
+  - {code: "300274", name: 阳光电源, en: "Sungrow Power Supply Co.,Ltd.", aliases: [Sungrow]}
+  - {code: "600104", name: 上汽集团, en: "Saic Motor Corporation Limited", aliases: [SAIC Motor], note: "单独的 SAIC 撞美国防务承包商 Science Applications International · 不收"}
+  - {code: "000625", name: 长安汽车, en: "Chongqing Changan Automobile Co.,Ltd.", aliases: [Changan Automobile, Changan]}
+  - {code: "601318", name: 中国平安, en: "Ping An Insurance (Group) Company Of China, Ltd.", aliases: [Ping An Insurance, Ping An]}
+  - {code: "000001", name: 平安银行, en: "Ping An Bank Co.,Ltd.", aliases: [Ping An Bank]}
+  - {code: "600036", name: 招商银行, en: "China Merchants Bank Co.,Ltd.", aliases: [China Merchants Bank]}
+  - {code: "600030", name: 中信证券, en: "Citic Securities Company Limited", aliases: [CITIC Securities]}
+  - {code: "601857", name: 中国石油, en: "Petrochina Company Limited", aliases: [PetroChina]}
+  - {code: "600028", name: 中国石化, en: "China Petroleum&Chemical Corporation", aliases: [Sinopec], brand: true, note: "A+H 同一公司 · 外媒通称 Sinopec"}
+  - {code: "600938", name: 中国海油, en: "Cnooc Limited", aliases: [CNOOC]}
+  - {code: "601088", name: 中国神华, en: "China Shenhua Energy Company Limited", aliases: [China Shenhua]}
+  - {code: "600900", name: 长江电力, en: "China Yangtze Power Co.,Ltd.", aliases: [Yangtze Power]}
+  - {code: "600276", name: 恒瑞医药, en: "Jiangsu Hengrui Pharmaceuticals Co.,Ltd.", aliases: [Hengrui]}
+  - {code: "600690", name: 海尔智家, en: "Haier Smart Home Co.,Ltd.", aliases: [Haier]}
+  - {code: "000338", name: 潍柴动力, en: "Weichai Power Co.,Ltd.", aliases: [Weichai]}
+  - {code: "301308", name: 江波龙, en: "Shenzhen Longsys Electronics Co.,Ltd.", aliases: [Longsys]}
+  - {code: "688801", name: 燧原科技, en: "Shanghai Enflame Technology Co.,Ltd.", aliases: [Enflame]}
+  - {code: "688347", name: 华虹宏力, en: "Hua Hong Grace Semiconductor Limited", aliases: [Hua Hong], note: "A+H 同一集团 · 外媒称 Hua Hong"}
+  - {code: "688008", name: 澜起科技, en: "Montage Technology Co.,Ltd.", aliases: [Montage Technology]}
+  - {code: "600988", name: 赤峰黄金, en: "Chifeng Jilong Gold Mining Group Limited", aliases: [Chifeng Jilong, Chifeng Gold], brand: true, note: "Chifeng Gold 为港股上市后外媒简称"}
+  - {code: "300137", name: 先河环保, en: "Hebei Sailhero Environmental Protection High-Tech Co.,Ltd.", aliases: [Sailhero]}
+  - {code: "601138", name: 工业富联, en: "Foxconn Industrial Internet Co.,Ltd.", aliases: [Foxconn Industrial Internet], note: "单独的 Foxconn 指鸿海母公司 · 不收;FII 在印度市场新闻里指外国机构投资者 · 不收"}
+  - {code: "601988", name: 中国银行, en: "Bank Of China Limited", aliases: [Bank of China]}
+  - {code: "601398", name: 工商银行, en: "Industrial And Commercial Bank Of China Limited", aliases: [Industrial and Commercial Bank of China, ICBC], brand: true, note: "ICBC 为通用缩写"}
+  - {code: "601939", name: 建设银行, en: "China Construction Bank Corporation", aliases: [China Construction Bank]}
+  - {code: "601288", name: 农业银行, en: "Agricultural Bank Of China Limited", aliases: [Agricultural Bank of China]}
+  - {code: "601601", name: 中国太保, en: "China Pacific Insurance (Group) Co., Ltd.", aliases: [China Pacific Insurance]}
+  - {code: "601319", name: 中国人保, en: "The People'S Insurance Company (Group) Of China Limited", aliases: [PICC], brand: true, note: "外媒通称 PICC"}
+  - {code: "601995", name: 中金公司, en: "China International Capital Corporation Limited", aliases: [China International Capital, CICC], brand: true, note: "CICC 为通用缩写"}
+  - {code: "002460", name: 赣锋锂业, en: "Ganfeng Lithium Group Co.,Ltd.", aliases: [Ganfeng]}
+  - {code: "002466", name: 天齐锂业, en: "Tianqi Lithium Corporation", aliases: [Tianqi]}
+  - {code: "603799", name: 华友钴业, en: "Zhejiang Huayou Cobalt Co.,Ltd.", aliases: [Huayou]}
+  - {code: "300014", name: 亿纬锂能, en: "Eve Energy Co.,Ltd.", aliases: [EVE Energy]}
+  - {code: "601600", name: 中国铝业, en: "Aluminum Corporation Of China Limited", aliases: [Chalco], brand: true, note: "A+H 同一公司 · 外媒通称 Chalco"}
+  - {code: "600031", name: 三一重工, en: "Sany Heavy Industry Co.,Ltd.", aliases: [Sany]}
+  - {code: "000157", name: 中联重科, en: "Zoomlion Heavy Industry Science And Technology Co.,Ltd.", aliases: [Zoomlion]}
+  - {code: "601766", name: 中国中车, en: "Crrc Corporation Limited", aliases: [CRRC]}
+  - {code: "601919", name: 中远海控, en: "Cosco Shipping Holdings Co.,Ltd.", aliases: [COSCO Shipping Holdings]}
+  - {code: "600029", name: 南方航空, en: "China Southern Airlines Company Limited", aliases: [China Southern Airlines]}
+  - {code: "600115", name: 中国东航, en: "China Eastern Airlines Corporation Limited", aliases: [China Eastern Airlines]}
+  - {code: "000858", name: 五粮液, en: "Wuliangye Yibin Co.,Ltd.", aliases: [Wuliangye]}
+  - {code: "603993", name: 洛阳钼业, en: "Cmoc Group Limited", aliases: [CMOC]}
+  - {code: "600362", name: 江西铜业, en: "Jiangxi Copper Company Limited", aliases: [Jiangxi Copper]}
+  - {code: "600406", name: 国电南瑞, en: "Nari Technology Co.,Ltd.", aliases: [NARI Technology]}
+  - {code: "600089", name: 特变电工, en: "Tbea Co.,Ltd.", aliases: [TBEA]}
+  - {code: "601669", name: 中国电建, en: "Power Construction Corporation Of China,Ltd", aliases: [PowerChina], brand: true, note: "外媒通称 PowerChina"}
+  - {code: "601668", name: 中国建筑, en: "China State Construction Engineering Corporation Limited", aliases: [China State Construction Engineering]}
+  - {code: "000002", name: 万科A, en: "China Vanke Co.,Ltd.", aliases: [Vanke]}
+  - {code: "002714", name: 牧原股份, en: "Muyuan Foods Group Co.,Ltd.", aliases: [Muyuan]}
+  - {code: "300124", name: 汇川技术, en: "Shenzhen Inovance Technology Co.,Ltd.", aliases: [Inovance]}
+  - {code: "688169", name: 石头科技, en: "Beijing Roborock Technology Co.,Ltd.", aliases: [Roborock]}
+  - {code: "603986", name: 兆易创新, en: "Gigadevice Semiconductor Inc.", aliases: [GigaDevice]}
+  - {code: "603019", name: 中科曙光, en: "Dawning Information Industry Co.,Ltd.", aliases: [Sugon], brand: true, note: "外媒与美国实体清单用品牌名 Sugon"}
+  - {code: "000938", name: 紫光股份, en: "Unisplendour Corporation Limited", aliases: [Unisplendour]}
+  - {code: "600588", name: 用友网络, en: "Yonyou Network Technology Co.,Ltd.", aliases: [Yonyou]}
+  - {code: "300866", name: 安克创新, en: "Anker Innovations Technology Co.,Ltd.", aliases: [Anker Innovations]}
+  - {code: "002027", name: 分众传媒, en: "Focus Media Information Technology Co.,Ltd.", aliases: [Focus Media]}
+  - {code: "600584", name: 长电科技, en: "Jcet Group Co.,Ltd.", aliases: [JCET]}
+  - {code: "600703", name: 三安光电, en: "Sanan Optoelectronics Co.,Ltd.", aliases: [Sanan Optoelectronics]}
+  - {code: "603501", name: 豪威集团, en: "Omnivision Integrated Circuits Group, Inc.", aliases: [OmniVision]}
+  - {code: "688235", name: 百济神州, en: "Beone Medicines Ltd.", aliases: [BeOne Medicines, BeiGene], brand: true, note: "2025 由 BeiGene 更名 BeOne · 外媒两名并用"}
+  - {code: "601728", name: 中国电信, en: "China Telecom Corporation Limited", aliases: [China Telecom]}
+  - {code: "600050", name: 中国联通, en: "China United Network Communications Limited", aliases: [China Unicom], brand: true, note: "外媒通称 China Unicom"}
+  - {code: "002352", name: 顺丰控股, en: "S.F.Holding Co.,Ltd.", aliases: [SF Holding], brand: true, note: "S.F. Holding 的无点写法"}
+  - {code: "601166", name: 兴业银行, en: "Industrial Bank Co.,Ltd.", aliases: [Industrial Bank Co], note: "单独的 Industrial Bank 会撞 Industrial Bank of Korea · 只收带 Co 的写法"}
+  - {code: "600547", name: 山东黄金, en: "Shandong Gold Mining Co., Ltd.", aliases: [Shandong Gold]}
+  - {code: "002709", name: 天赐材料, en: "Guangzhou Tinci Materials Technology Co.,Ltd.", aliases: [Tinci]}
+  - {code: "601238", name: 广汽集团, en: "Guangzhou Automobile Group Co.,Ltd.", aliases: [GAC Group], brand: true, note: "外媒通称 GAC"}
+
+  - {code: "688825", name: 长鑫科技, en: "Cxmt Corporation", aliases: [CXMT]}
+  - {code: "600941", name: 中国移动, en: "China Mobile Limited", aliases: [China Mobile]}
+  - {code: "601628", name: 中国人寿, en: "China Life Insurance Company Limited", aliases: [China Life Insurance], note: "单独的 China Life 会撞「China Life Expectancy」这类标题 · 不收"}
+  - {code: "601336", name: 新华保险, en: "New China Life Insurance Company Ltd.", aliases: [New China Life Insurance, New China Life]}
+  - {code: "601328", name: 交通银行, en: "Bank Of Communications Co.,Ltd.", aliases: [Bank of Communications, BoCom], brand: true, note: "BoCom 为通用缩写"}
+  - {code: "601898", name: 中煤能源, en: "China Coal Energy Company Limited", aliases: [China Coal Energy]}
+  - {code: "601985", name: 中国核电, en: "China National Nuclear Power Co.,Ltd.", aliases: [China National Nuclear Power]}
+  - {code: "601111", name: 中国国航, en: "Air China Limited", aliases: [Air China]}
+  - {code: "601868", name: 中国能建, en: "China Energy Engineering Corporation Limited", aliases: [China Energy Engineering]}
+  - {code: "601727", name: 上海电气, en: "Shanghai Electric Group Company Limited", aliases: [Shanghai Electric], note: "A+H 同一公司"}
+  - {code: "603296", name: 华勤技术, en: "Huaqin Co.,Ltd.", aliases: [Huaqin]}
+  - {code: "688072", name: 拓荆科技, en: "Piotech Inc.", aliases: [Piotech]}
+  - {code: "688820", name: 盛合晶微, en: "Sj Semiconductor Corporation", aliases: [SJ Semiconductor]}
+  - {code: "001399", name: 惠科股份, en: "Hkc Corporation Limited", aliases: [HKC]}
+  - {code: "000776", name: 广发证券, en: "Gf Securities Co.,Ltd.", aliases: [GF Securities]}
+  - {code: "002142", name: 宁波银行, en: "Bank Of Ningbo Co.,Ltd.", aliases: [Bank of Ningbo]}
+  - {code: "600919", name: 江苏银行, en: "Bank Of Jiangsu Co.,Ltd.", aliases: [Bank of Jiangsu]}
+  - {code: "601009", name: 南京银行, en: "Bank Of Nanjing Co.,Ltd.", aliases: [Bank of Nanjing]}
+  - {code: "601229", name: 上海银行, en: "Bank Of Shanghai Co.,Ltd.", aliases: [Bank of Shanghai]}
+  - {code: "600926", name: 杭州银行, en: "Bank Of Hangzhou Co.,Ltd.", aliases: [Bank of Hangzhou]}
+  - {code: "601169", name: 北京银行, en: "Bank Of Beijing Co., Ltd.", aliases: [Bank of Beijing]}
+  - {code: "601225", name: 陕西煤业, en: "Shaanxi Coal Industry Company Limited", aliases: [Shaanxi Coal]}
+  - {code: "300059", name: 东方财富, en: "East Money Information Co.,Ltd.", aliases: [Eastmoney, East Money Information], brand: true, note: "外媒通称 Eastmoney"}
+  - {code: "601066", name: 中信建投, en: "China Securities Co., Ltd.", aliases: [CSC Financial], brand: true, note: "单独的 China Securities 太泛 · 外媒以 CSC Financial 指中信建投"}
+  - {code: "600018", name: 上港集团, en: "Shanghai International Port(Group)Co.,Ltd.", aliases: [Shanghai International Port Group, SIPG], brand: true, note: "SIPG 为通用缩写"}
+  - {code: "601888", name: 中国中免, en: "China Tourism Group Duty Free Corporation Limited", aliases: [China Tourism Group Duty Free]}
+  - {code: "301666", name: 大普微, en: "Dapustor Corporation", aliases: [Dapustor]}
+  - {code: "300442", name: 润泽科技, en: "Range Intelligent Computing Technology Group Company Limited", aliases: [Range Intelligent Computing]}
+
+# 占位不出码:与上面某个别名同前缀、但不是那家 A 股公司的实体
+block:
+  - BYD Electronic        # 比亚迪电子(港股 0285)≠ 002594
+  - Haier Biomedical      # 海尔生物(688139)≠ 600690
+  - Zijin Gold            # 紫金黄金国际(港股)≠ 601899
+  - Ping An Good Doctor   # 平安好医生(港股)≠ 601318
+  - Ping An Healthcare    # 同上(更名后)
+  - Midea Real Estate     # 美的置业(港股)≠ 000333
+  - CATL New Energy       # 宁德时代子公司名(非上市主体)
+  - Sany Renewable        # 三一重能(688349)≠ 600031
+  - Sany International    # 三一国际(港股)≠ 600031
+  - Changan Ford          # 合资公司 ≠ 000625
+  - Changan Mazda         # 合资公司 ≠ 000625
+  - SAIC-GM               # 合资公司 ≠ 600104
+  - SAIC Volkswagen       # 合资公司 ≠ 600104
+  - Luxshare ICT          # 境外子公司名(非上市主体)
+  - WuXi Biologics        # 药明生物(港股)≠ 603259
+  - Sinopec Shanghai      # 上海石化(600688)≠ 600028
+  - Sinopec Oilfield      # 石化油服(600871)≠ 600028
+  - Sinopec Kantons       # 港股 ≠ 600028
+  - PetroChina International  # 子公司名 ≠ 601857
+  - CNOOC Energy          # 海油发展(600968)≠ 600938
+  - COSCO Shipping Energy # 中远海能(600026)≠ 601919
+  - COSCO Shipping Ports  # 中远海运港口(港股)≠ 601919
+  - China Merchants Bank International  # 招银国际(子公司)
+  - ICBC Leasing          # 子公司 ≠ 601398
+  - ICBC Standard         # 工银标准(海外子公司)
+  - CICC Capital          # 中金资本(子公司)
+  - Inspur Digital        # 浪潮数字企业(港股 0596)≠ 000977
+  - PICC Property         # 人保财险(港股 2328)≠ 601319

@@ -1,0 +1,23 @@
+{
+  "task": "lh_pig_deep",
+  "_comment": "postflight_check.py 清单 · DEC-131 backfill(2026-06-14)· AGENT_IDENTITY §6 自动生效 · required_mcp_calls 保守只列无条件每跑必调(持仓 hygiene + Phase 0 query_decisions lineage + §5 必查 query_hog_inventory + 跨域生猪股 name verify get_realtime_quote_extended + 主写)· record_decision 不强制(SKILL.md 明示)· 首跑实测后可加严",
+  "required_mcp_calls": [
+    "list_active_holdings",
+    "query_decisions",
+    "query_hog_inventory",
+    "get_realtime_quote_extended",
+    "record_intraday_analysis"
+  ],
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "kb_probe_subdir": "commodity-cycles",
+  "required_output_globs": [],
+  "extra_scan_globs": [],
+  "deviation_provenance_required": false,
+  "fresh_within_hours": 24
+}

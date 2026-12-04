@@ -1,0 +1,25 @@
+# venv 启动钩子(审计 A5 · 2026-10-29):`uv sync` 把 site/china_invest_stdio_hook.pth 装进 site-packages,
+# 解释器启动即执行 `import china_invest_stdio_hook` ⇒ stdout / stderr 改 UTF-8(`python -I` 与管道下同样成立)。
+# 主项目以「非 editable 路径依赖」引入(editable 安装不带 data 目录 · 实测 uv_build 0.11.7);改了源由下方 cache-keys 触发重装。
+[project]
+name = "china-invest-stdio-hook"
+version = "1.0.0"
+description = "china-invest venv 启动钩子:标准输出 / 标准错误一律 UTF-8"
+requires-python = ">=3.12,<3.13"
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "china_invest_stdio_hook"
+module-root = ""
+data = { purelib = "site" }
+
+# 非 editable 安装:改了模块源 / .pth 也要让 `uv sync` / `uv run` 重装(缺省只看 pyproject.toml)
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "china_invest_stdio_hook/**/*.py" },
+    { file = "site/*.pth" },
+]

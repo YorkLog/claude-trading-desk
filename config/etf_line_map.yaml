@@ -1,0 +1,49 @@
+# 行业 ETF 映射表(整链 1.12 · DEC-331 · 2026-11-09 · 初版 · DEC-341 起行业 ETF 作载体)
+#
+# 用途:执行官盘中买映射到某条线 / 某个板块的行业 ETF(入场类别 `line_basket_etf` · 三本账都可用 · 五行照写 · 规则 `etf.wide_line_leg`)。
+#       写口 = 白天 `src/db/desk_act.py::etf_wide_line_checks`,凡 ETF 买入(三只恐慌宽基除外 · 五行 /用户坚持 / 已持加仓 / 换仓买腿同门)
+#       机器只核三样:① 在本映射表里 → ② 第 ① 行认的对象是它映射的那个(`lines` 的原因词线 / `ths_boards` 的板块 `board:<板块名>`)→
+#       ③ 对象读数那一拍新鲜(线 = 线表 `line_tick_5min` 最新一拍 · 板块 = S0 板块强度榜最近一拍 · 与快核判本线线状态同一把尺
+#       `desk_floors._tick_stale` · 超龄 = 读不到数 ⇒ 拒并印那一拍的时刻与龄);五行另须引 ETF 自己的两条读数之一
+#       (`line.etf_amount_ratio_5m` 5 分钟额比 · `line.etf_rel_strength` 相对宽基强弱)。
+#       🪦 旧门「14:30 之后」「本线封板 ≥10 家」「与线成员重合度达标」随 DEC-341 退:前两样只作指令账背景读数(`price_trace.etf_line.old_rule`)。
+#       底线照算:算一只持仓 · 单只上限 · 以损定仓用 ETF 自身 ATR · ETF 归属映射线 ⇒ 线状态底线照拦 · 计入 SAME_LINE_MAX。
+#
+# 🔴 初版口径(写明 · 不是重合度核过的):按 ETF **名称 + 跟踪指数**手配到主线页的题材键(`reason:<词>` · DEC-307 起线身份)·
+#    ETF 代码与名称取自 PG `etf_fund_daily`(现查 @2026-11-09 · 每主题取规模最大的 1~2 只 · 规模单位亿元 · 只作选哪只的依据)·
+#    重合度不在表里写死(原 `overlap_status: pending` 字段已删 · 重合度那道门 DEC-341 退 · 见下)。
+#    跨境(QDII)/ 商品(黄金)不进表(跟踪的不是 A 股线的成员)· 三只恐慌宽基(512100 / 510300 / 159915)不进表
+#    (恐慌日的宽基:逆向账 `book='contra'` + 恐慌格核过 · 规则 `etf.beta_rebound` · DEC-341)。
+#
+# 字段:code · name · tracks(跟踪指数 · 由名称读出)· market(SH / SZ)· limit_pct(涨跌幅 · 科创板 ETF 588 段 20 · 其余 10 · P1 board_rules 读)·
+#       lines(映射到的主线页题材键 · 一只 ETF 可映射多条近义线)· scale_yi(现查规模)·
+#       ths_boards(🔴 2026-11-11 补 · 与 ETF 跟踪指数对应的同花顺行业 / 概念板块码 · 按名称对 PG `ths_concept_index` · 对不上的不收进表)
+#
+# 🪦 「ETF 与线成员重合度达标」那道门(`overlap_verdict` · OVERLAP_MIN 0.30 · OVERLAP_MIN_MEMBERS 3)随 DEC-341 退,写口不再算。
+#    当初的初值依据留作背景(现查 PG @2026-11-11 · 按夜里主线页成员 · 10-26 起每个页日算一次再取均值):名称对得上的 白酒 0.89 · 商业航天→卫星 0.84 ·
+#    端侧AI→人工智能 0.78 · 游戏 0.70 · 煤炭 0.70 · 光伏 0.56 · 机器人→人形机器人 0.46 · 半导体→芯片 0.45 / 材料设备 0.30 · 光模块→通信设备 0.32;
+#    名称对不上的几对已从表里删掉。
+#    11-11 删掉 lines 为空 / 只剩错配线的 5 只(159870 化工 · 159865 养殖 · 512200 地产 · 512660 军工 · 159852 软件)。
+version: 1
+as_of: "2026-11-09"
+source: "PG etf_fund_daily 最近 10 日最新一行(fund_name ILIKE '%etf%' 且非联接 · 按 fund_scale_yuan 降序)· 名称 → 线手配"
+etfs:
+  - {code: "159530", name: "易方达国证机器人产业ETF", tracks: "国证机器人产业指数", market: SZ, limit_pct: 10, lines: ["reason:机器人"], ths_boards: ["886069.TI"], scale_yi: 203}
+  - {code: "562500", name: "华夏中证机器人ETF", tracks: "中证机器人指数", market: SH, limit_pct: 10, lines: ["reason:机器人"], ths_boards: ["886069.TI"], scale_yi: 161}
+  - {code: "588170", name: "华夏上证科创板半导体材料设备主题ETF", tracks: "上证科创板半导体材料设备主题指数", market: SH, limit_pct: 20, lines: ["reason:半导体"], ths_boards: ["884229.TI", "884091.TI"], scale_yi: 418}
+  - {code: "159516", name: "国泰中证半导体材料设备主题ETF", tracks: "中证半导体材料设备主题指数", market: SZ, limit_pct: 10, lines: ["reason:半导体"], ths_boards: ["884229.TI", "884091.TI"], scale_yi: 265}
+  - {code: "588200", name: "嘉实上证科创板芯片ETF", tracks: "上证科创板芯片指数", market: SH, limit_pct: 20, lines: ["reason:半导体", "reason:先进封装"], ths_boards: ["881121.TI"], scale_yi: 349}
+  - {code: "159995", name: "华夏国证半导体芯片ETF", tracks: "国证半导体芯片指数", market: SZ, limit_pct: 10, lines: ["reason:半导体", "reason:先进封装"], ths_boards: ["881121.TI"], scale_yi: 207}
+  - {code: "515790", name: "华泰柏瑞中证光伏产业ETF", tracks: "中证光伏产业指数", market: SH, limit_pct: 10, lines: ["reason:光伏"], ths_boards: ["881279.TI", "884305.TI"], scale_yi: 51}
+  - {code: "159819", name: "易方达中证人工智能主题ETF", tracks: "中证人工智能主题指数", market: SZ, limit_pct: 10, lines: ["reason:算力", "reason:AI应用", "reason:端侧AI"], ths_boards: ["885728.TI"], scale_yi: 165}
+  - {code: "515880", name: "国泰中证全指通信设备ETF", tracks: "中证全指通信设备指数", market: SH, limit_pct: 10, lines: ["reason:光模块", "reason:光通信"], ths_boards: ["881129.TI"], scale_yi: 240}
+  - {code: "512880", name: "国泰中证全指证券公司ETF", tracks: "中证全指证券公司指数", market: SH, limit_pct: 10, lines: ["reason:金融科技"], ths_boards: ["881157.TI"], scale_yi: 549}
+  - {code: "159206", name: "卫星ETF永赢", tracks: "卫星产业指数(名称读出)", market: SZ, limit_pct: 10, lines: ["reason:商业航天"], ths_boards: ["886078.TI"], scale_yi: 101}
+  - {code: "515220", name: "国泰中证煤炭ETF", tracks: "中证煤炭指数", market: SH, limit_pct: 10, lines: ["reason:煤炭"], ths_boards: ["881105.TI"], scale_yi: 76}
+  - {code: "512400", name: "南方中证申万有色金属ETF", tracks: "中证申万有色金属指数", market: SH, limit_pct: 10, lines: ["reason:白银", "reason:黄金"], ths_boards: ["881168.TI", "881169.TI", "881170.TI", "881267.TI"], scale_yi: 188}
+  - {code: "516150", name: "嘉实中证稀土产业ETF", tracks: "中证稀土产业指数", market: SH, limit_pct: 10, lines: ["reason:稀土"], ths_boards: ["885343.TI"], scale_yi: 50}
+  - {code: "159755", name: "广发国证新能源车电池ETF", tracks: "国证新能源车电池指数", market: SZ, limit_pct: 10, lines: ["reason:固态电池"], ths_boards: ["881281.TI"], scale_yi: 62}
+  - {code: "159869", name: "华夏中证动漫游戏ETF", tracks: "中证动漫游戏指数", market: SZ, limit_pct: 10, lines: ["reason:游戏"], ths_boards: ["881275.TI"], scale_yi: 84}
+  - {code: "512980", name: "广发中证传媒ETF", tracks: "中证传媒指数", market: SH, limit_pct: 10, lines: ["reason:短剧", "reason:出版"], ths_boards: ["881164.TI"], scale_yi: 73}
+  - {code: "159732", name: "华夏国证消费电子主题ETF", tracks: "国证消费电子主题指数", market: SZ, limit_pct: 10, lines: ["reason:消费电子"], ths_boards: ["881124.TI"], scale_yi: 20}
+  - {code: "512690", name: "酒ETF", tracks: "酒类指数(名称读出)", market: SH, limit_pct: 10, lines: ["reason:白酒"], ths_boards: ["881273.TI"], scale_yi: 139}

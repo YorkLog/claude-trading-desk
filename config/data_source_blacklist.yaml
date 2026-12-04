@@ -1,0 +1,134 @@
+# ⚠️⚠️ 已退役(DEC-161 G7④ 文案如实化 · 2026-07-11)· 下方"禁止直接 ak.X / 必须走 ths 替代"
+#   等 enforcement 措辞【已不生效】· 0 生产调用方(详见文件尾部退役说明 + source_preference.py)·
+#   保留作 em→ths 死接口知识库(铁律11)· 真接口失权走 tushare/iFinD 镜像范式(DEC-122/152)。
+#
+# DEC-070 数据源 em→ths 优先级钦定(2026-05-18 ·用户"以后都用现在可用接口"钦定 · 历史)
+#
+# 钦定 3 条原则(历史 · 现镜像范式取代):
+#   1. em(东方财富)接口反爬严重 · 已知死接口直接 skip
+#   2. ths(同花顺)接口已 verify 可用 · 作首选替代
+#   3. 完全无替代的接口(LHB Level-2 等)真死路 · 直接跳
+#
+# wrapper:src/fetch/source_preference.py
+# 调用方式:
+#     from src.fetch.source_preference import preferred_fetch
+#     df = preferred_fetch("stock_sector_fund_flow_rank")  # 自动转 ths 替代
+#
+# 任何 fetch script / scheduled task 用 ak 前先查这里 · 不在黑名单才直接 ak.X
+# 黑名单内的接口禁止直接 ak.X(必须走 ths 替代或 skip)
+#
+# ⚠️ enforcement 已退役(历史负面自检 P3-14 治本 · 2026-06-24 · DEC-126 §10-6 登记死信):
+#   下方 enforcement 引的 wrapper(src/fetch/source_preference.py · 0 生产调用方)+
+#   scripts/refactor_skills_pg_first.py(已 archive)的 live 强制路径**已被取代**——
+#   DEC-122(2026-06-10)起数据采集转 tushare/iFinD 镜像范式(落 PG 镜像表 · 不走 live ak 路由)·
+#   DEC-152(2026-06-24)iFinD 问财同口径替代失权 tushare 热榜/游资。
+#   本文件**保留为 em→ths 死接口知识参考**(哪些 em 接口反爬死)· 不再是 live enforcement。
+
+deprecated_em_interfaces:
+  # ───────────── 资金流类(行业/概念/个股)─────────────
+  - name: stock_sector_fund_flow_rank
+    reason: "em 反爬死(2026-04 起)· 行业实时资金流"
+    replacement: stock_fund_flow_industry  # ths
+    status: dead_em_use_ths
+
+  - name: stock_sector_fund_flow_hist
+    reason: "em 反爬死 · 行业历史资金流"
+    replacement: stock_board_industry_index_ths  # ths 指数(代理 K)
+    status: dead_em_use_ths
+
+  - name: stock_sector_fund_flow_summary
+    reason: "em 反爬死 · 行业资金汇总"
+    replacement: stock_board_industry_summary_ths  # ths
+    status: dead_em_use_ths
+
+  - name: stock_individual_fund_flow_rank
+    reason: "em 反爬死 · 个股资金流排行"
+    replacement: stock_fund_flow_individual  # ths
+    status: dead_em_use_ths
+
+  # ───────────── AH 双重上市 ─────────────
+  - name: stock_zh_ah_spot_em
+    reason: "em 反爬死 · AH 实时"
+    replacement: stock_zh_ah_name + stock_zh_ah_daily  # 组合
+    status: dead_em_use_ths
+
+  # ───────────── 公司画像 ─────────────
+  - name: stock_individual_info_em
+    reason: "em 反爬死 · 个股完整信息"
+    replacement: stock_profile_cninfo  # ths(巨潮)
+    status: dead_em_use_ths
+
+  # ───────────── 题材成分股 ─────────────
+  - name: stock_board_industry_cons_em
+    reason: "em 反爬死 · 行业成分股"
+    replacement: null  # 真无替代 · stocks_themes 反向推
+    status: dead_no_alt_skip
+
+  - name: stock_board_concept_cons_em
+    reason: "em 反爬死 · 概念成分股"
+    replacement: null
+    status: dead_no_alt_skip
+
+  - name: stock_board_concept_spot_em
+    reason: "em 反爬死 · 概念实时(已有 concept_flow_history)"
+    replacement: concept_flow_history_pg  # 用 PG 数据替代
+    status: dead_use_pg
+
+  # ───────────── Level-2 / 行情类(em 反爬+ Level-2 数据源稀缺)─────────────
+  - name: stock_zh_a_alerts_em
+    reason: "em 反爬死 + Level-2 异动需付费"
+    replacement: null
+    status: dead_no_alt_skip
+
+  - name: stock_zh_a_hist_pre_min_em
+    reason: "em 反爬死 · 盘前分钟"
+    replacement: null
+    status: dead_no_alt_skip
+
+  - name: stock_hk_spot_em
+    reason: "em 反爬死 · 港股实时"
+    replacement: hk-market_mcp_get_hk_stock_daily  # 用 MCP
+    status: dead_em_use_mcp
+
+  - name: stock_zh_a_spot_em
+    reason: "em 反爬死 · 全 A 实时"
+    replacement: stock_zh_a_spot  # 同花顺源(no _em suffix)
+    status: dead_em_use_ths
+
+  # 2026-10-14 · W2-5:本条只指 akshare 两跳版本(第二跳 push2 经本机代理 8/8 ProxyError);榜单口第一跳(emappdata
+  #   getAllCurrentList)直接 POST 可用,已由 `src/fetch/em_hot_rank.py` 落表 `hot_rank_em_daily`(DEC-287 F-3 · 迁移 0307)
+  - name: stock_hot_rank_em
+    reason: "em 反爬死 · 热门股排行"
+    replacement: alt-data_mcp_xueqiu_keywords  # MCP alt-data
+    status: dead_em_use_mcp
+
+# ───────────── 政策中断 · 真停产(非反爬 · 数据源主动停止公布)─────────────
+deprecated_data_categories:
+  - name: northbound_individual_flow
+    reason: "2024-08-19 监管要求 · 沪深港通停止公布个股北向 daily 净买额"
+    affected_interfaces:
+      - stock_hsgt_individual_em
+      - stock_hsgt_north_net_flow_in
+    replacement: southbound_flow_daily  # 改看南向
+    status: policy_terminated_use_southbound
+    deprecated_since: "2024-08-19"
+    decided_by: "DEC-070 · 2026-05-18 北向退役 → DEC-113 · 2026-06-04 北向 MCP 工具彻底删 + skill-76 重写南向(skill-76-southbound-flow · 活 · 数据停产记录保留)"
+
+# ───────────── 优先级路由(动态接口 · 同名 ths/em 优先 ths)─────────────
+priority_routing:
+  - keyword: "_em"
+    rule: "若同名去 _em 后 ak 有同款接口 · 优先用同花顺版本"
+    examples:
+      - "stock_zh_a_spot_em → stock_zh_a_spot"
+
+# ───────────── meta ─────────────
+meta:
+  version: "v1.0"
+  decided_by: "DEC-070 · 2026-05-18 ·用户"
+  related_docs:
+    - "docs/decisions/DEC-070-ths-source-migration-and-18-new-history-tables-2026-05-18.md"
+    - "docs/decisions/DEC-059-data-source-multi-backend-fallback.md"
+  last_verified: "2026-05-18 (Claude 真测 14 个 em 接口 · 全反爬死)"
+  enforcement:
+    - "scripts/refactor_skills_pg_first.py V3 升级时 grep 全仓 ak. 调用 · 命中黑名单警告"
+    - "新 fetch script 必走 source_preference.py wrapper · 不直接 ak.X 调死接口"

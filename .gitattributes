@@ -1,0 +1,14 @@
+# 换行(早期设计负担审计 A7 · 2026-10-29)
+# 现查 @2026-10-29:index 里的文本文件全是 LF(`git ls-files --eol` · i/lf 5,912 · i/crlf 0)⇒ 本文件不改写任何已入库内容
+#   (`git add --renormalize .` 实测零变化)。本机系统级 core.autocrlf=true 把检出写成 CRLF,而工具(Claude 写文件 ·
+#   Python)写 LF ⇒ 每次 git add 刷「LF will be replaced by CRLF」(222 会话)。钉 LF 后新检出(工作树)即全 LF,与工具产出一致;
+#   已有检出里的 CRLF 文件不会被批量重写,随下次 git 写它(合入 / 检出)变成 LF。
+* text=auto eol=lf
+
+# Windows 原生脚本:cmd.exe 对纯 LF 的 .bat / .cmd 有已知的标签 / goto 错位 ⇒ 工作区保持 CRLF(与今天的检出形态相同)
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制(不靠内容猜)
+*.parquet binary

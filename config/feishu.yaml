@@ -1,0 +1,15 @@
+# 飞书推送配置模板 · 密钥不写在这里(走 scripts/setup_secrets.py)
+receive_id_type: open_id
+group_chat_ids: []            # 需要同时发到群时填群 ID(oc_ 开头)
+rate_limit_qps: 0.2
+timeout_sec: 5
+client_retry_n: 3
+client_retry_base: 1
+daemon_interval_sec: 10
+daemon_max_retries: 15
+daemon_total_window_sec: 600
+undelivered_log_path: logs/undelivered/undelivered.log
+undelivered_db_path: data/undelivered.db
+session_opener_lookback_hours: 24
+attach_source_file: false
+folder_token: null            # 云盘文件夹;null = 走附件

@@ -1,0 +1,22 @@
+# 大单 / 游资异常阈值(A-6 阶段 5 · DEC-026 · Round 2 D1)
+#
+# Hook 63 "盘中游资异常" 触发条件的阈值配置。
+# 阶段 5 只用 single_order_amount / single_order_shares 做 adapter 层大单筛选;
+# 复合指标(daily_net_buy_large / tail_concentration_pct / turnover_rate_multiple)
+# 留阶段 C Hook 63 实装时消费。
+#
+# 反偷懒:本文件由 pydantic HotMoneyThresholdsSchema 校验(启动前)。
+
+hook_63_thresholds:
+  # 单笔大单阈值(DEC-026 · 两条 OR 任一命中即入)
+  single_order_amount: 500000        # 单笔成交金额 ≥ 50 万元
+  single_order_shares: 5000          # 单笔成交股数 ≥ N 股
+
+  # 日终聚合阈值(Hook 63 消费 · 阶段 C 实装)
+  daily_net_buy_large: 50000000      # 当日净买大单累计 ≥ 5000 万
+  tail_concentration_pct: 50         # 14:30-15:00 大单占比 ≥ 50%
+  tail_time_start: "14:30"
+  tail_time_end: "15:00"
+
+  # 换手率异常(Hook 63 消费)
+  turnover_rate_multiple: 2.0        # 当日换手率 ≥ 历史 20 日均值的 2 倍

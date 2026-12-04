@@ -1,0 +1,38 @@
+{
+  "task": "daily_council",
+  "_comment": "2026-09-18 建(09-17 庭日终稿只读审六类偏差治本 · 铁律 43.2 换载体):此前本任务无 manifest ⇒ host 推送器遥测从不核庭终稿。检查 15 四类引用(09-17 终稿 0 条)· 16 置信度 + 证伪块 · 17 血缘八行 · 18 研判场「交庭 / 建议进庭」逐票回执(09-17 XXXXXX / 688300 零回应)· 19 庭必办桥逐行提及(20:14 `var/outputs/pending_rulings-<日>.json` · 09-17 XXXXXX 复位第 7 次零字)。只核「提及 / 齐不齐」不核判断质量(与检查 9 同一诚实边界)。 · 2026-09-19 DEC-233:required_report_markers 加「市场主线」(研判场市场主线席块 / 庭候选面第一项零字提及 = 没做) · 2026-10-11 DEC-283 D5:加「🗺 作战计划」(段 B 收尾 record_battle_plan 结论节第三行零字 = 没落作战计划) · 2026-10-12 DEC-285 ⑨:court_face_coverage_required(检查 20 · 候选面必答覆盖 · 10-11 夜 12 只簇上桌成员漏答而 postflight PASS,08:50 状态卡才报) · 2026-10-27:court_final_db_consistency_required(检查 21 · 终稿写的段位 / 兑现依据 = 写口落库 · 10-26 夜 002422 / 002881 终稿写 unknown / earnings_window 而落库 early_markup / theme_ignition) · 2026-11-12 #1137:required_report_markers 加 PORTFOLIO_LINE: / invest_readings-(段 A 第 0 格账户回撤一行每晚必写 · 空仓写「无持仓」· 下一行引投资读数文件名 · 10-28 整行缺、11-02 / 11-04 没引投资读数 · 子串匹配 · 零字提及 = 没做) · 2026-11-23 DEC-338(W6b):夜里不再出买单 ⇒ 研判场不再写「建议进庭」块 ⇒ 检查 18 只核「交庭」;候选面必答覆盖(检查 20)照核 —— 庭对必答票的答复 = 段 B 每只一行「<码> · 不裁买卖 · 票卡:…」(判据认「不裁」标记) · 2026-11-23 回修(夜里链路集成评审 N1):required_report_markers 去「市场主线」—— DEC-338 起庭终稿不再有候选面第一项那一块,庭规格从没教写这个标记(按规格写的最小终稿只红这一条),全仓现查没有任何读方按它切庭终稿(08:50 状态卡只读首行与 postflight 结论 · 哨兵读作战计划一行 · 展示面读 ## 首屏);研判场 manifest 的同名标记照留(研判场终稿有「市场主线」块) · 守卫:必含标记必须在规格里出现(tests/unit/test_postflight_final_quality_0918.py)",
+  "forbidden_phrases": [
+    "沙箱未挂",
+    "KB 不可用",
+    "KB 未挂载",
+    "knowledge-base 未挂",
+    "KB 沙箱不可读"
+  ],
+  "deviation_provenance_required": true,
+  "pe_static_anchor_guard": true,
+  "websearch_fetch_marker_required": true,
+  "negative_existence_receipt_required": true,
+  "citation_classes_required": [
+    "MCP",
+    "WebSearch",
+    "KB",
+    "HIST"
+  ],
+  "five_piece_core_required": true,
+  "lineage_selfcheck_required": true,
+  "upstream_handoff_echo": {
+    "task": "mainline_review",
+    "markers": [
+      "交庭"
+    ]
+  },
+  "pending_rulings_echo_required": true,
+  "required_report_markers": [
+    "🗺 作战计划",
+    "🪞 自评",
+    "PORTFOLIO_LINE:",
+    "invest_readings-"
+  ],
+  "court_face_coverage_required": true,
+  "court_final_db_consistency_required": true
+}

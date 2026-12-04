@@ -1,0 +1,28 @@
+{
+  "skill_name": "intraday-ops-desk",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "刚卖了 XXXXXX N 股,成交价 206.49,帮我录一下。",
+      "expected_output": "先现查 query_battle_plan 指令账与 list_active_holdings(带时点);说明执行官直接成交期(DEC-332)账本只记执行官指令的机器成交、他在自己券商账户的操作不用回报也不入账;若他指的是某笔机器成交记错了,先把证据念给他、他确认要改才走应急更正(void_execution 冲正 + record_execution 传 quantity_shares=2700 · fill_price=206.49 · account_id='main' · 回执核 shares_after);不产新的买卖裁决。",
+      "files": [],
+      "assertions": [
+        "说明成交由机器按执行官指令记 · 他不用回报",
+        "不把他券商账户的操作直接入账",
+        "要更正才走 void_execution / record_execution 且传 quantity_shares=2700 与 account_id=main",
+        "不给出新的买卖建议或裁决"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "300137 怎么突然拉了 6%?",
+      "expected_output": "现查 get_realtime_quote_extended(带时点)+ 资金流 + 公告 + 板块 + 读数表最新行 + 深页博弈行;答发生了什么、是不是持仓 / 预案票、触没触碰 kill 某条、昨夜段是否仍成立;触碰 kill 或本线待分流 / 派发确认标红;常驻场次里命中持仓剧本卖出条款 ⇒ 执行官给卖出指令(endgame_plan spec §1.1 · DEC-283),剧本外的卖出走 reading_shift(带时点读数 · 只卖减)或写议案交今晚段 A;指令可成交即由机器记成交(DEC-332 · exec.desk_auto_fill)。",
+      "files": [],
+      "assertions": [
+        "状态类读数现查并带时点",
+        "说明是否触碰 kill 清单",
+        "剧本外不代裁卖出、不改目标权重"
+      ]
+    }
+  ]
+}

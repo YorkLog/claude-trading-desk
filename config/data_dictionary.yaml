@@ -1,0 +1,2125 @@
+# 列字典 · 数据层解耦的制度面(W8 · 数据层拍板 10 · DEC-250 · 2026-09-26)
+#
+# ## 它是什么(一句话)
+#
+# 一张表「是事实类还是模型类 / 认证写方是谁 / 口径从哪天起 / 有没有第二家供应商、对账数多少 /
+# 应急时 tushare 许写哪些认证列 / 这一列在人话里叫什么、单位是什么」—— **单一真相在这里**。
+# 此前分住三处:`config/column_business_terms.yaml`(人话名 · 已并入 §A 后删除)·
+# `config/tushare_field_mapping.yaml` 各表的 `emergency_columns`(DEC-231 认证列 · 已并入 §B `emergency.columns` 后删除)·
+# 各 DEC 正文里的对账数(并入 §B `parity.reading`)。
+#
+# ## 读口(全部经 `src/core/data_dictionary.py` · 别直接 yaml.safe_load)
+#
+# * `scripts/audit_column_consumers.py` → `column_terms()`(解锁「LLM 面零提及」那一档)
+# * `src/fetch/ifind_eod.tushare_certified_fallback` / `src/fetch/tushare_supplement.emergency_main` → `emergency_columns(表)`
+# * `scripts/gen_system_map.py`(`docs/generated/TABLES.md` 「列字典覆盖」段)· `scripts/gen_data_sources.py`(应急表认证列)
+# * 守卫 `tests/unit/test_w8_data_dictionary.py`:结构校验 + 对账测试指针存在 + 三处旧载体已空 + 字典单位与 PG 列注释不矛盾
+#
+# ## 怎么维护
+#
+# * **新表落地时加一条 `tables.<表>`**(收尾清单 40.1「把一份数据接进证据包 / 卡面」那一行点名):
+#   `kind`(fact 披露 / 交易所口径的事实 · model 供应商模型量 · derived 系统自算)· `vendor`(认证写方 = `source_vendor` 词)·
+#   `since`(口径起点日 · 读跨这一天的序列先看 MAP-DATA §3.2)· 有第二家供应商就写 `parity`(against / test / reading:对账数要写出来,能为假)·
+#   iFinD 单写表若允许 tushare 应急就写 `emergency.columns`(DEC-231:逐位一致或全市场 ≥98.8% 的列)+ `excluded`(为什么不认证)。
+# * 🔴 **列的定义不在这里复制**:列注释的单一真相是 migration 的 `COMMENT`(PG `col_description`),生成器现读印进 TABLES.md;
+#   `columns.<列>` 只写 PG 注释里**没有**的东西 —— 机器可读的 `unit`(元 / 亿元 / 万元 / 手 / 股 / % / 倍 / 天)与口径修正 `def`。
+#   守卫核「字典写了 unit 的列,PG 注释若有单位词须含同一个词」,两边不许说两种单位。
+# * §A `column_terms` 只收「列名 ≠ 人话」的列;🔴 只写专指这一列的词,不写上位泛词(写宽了判据被稀释成恒绿 · 2026-09-08 建表当天删过「质押 / 一致预期 / 评级 / 市值 / 催化」)。
+#   一列可多词(取并集);没有对应中文词就不写(留空 = 它只以列名出现,不是缺陷)。
+# * 边界如实(PLAN §2.A W8):解耦不省一分配额;模型类换源仍等于换口径,只能做到「换得可见(`source_vendor` + since)、阈值可重算(`scripts/skill_recompute`)」。
+
+meta:
+  version: "v1"
+  dec: "DEC-250"
+  since: "2026-09-26"
+
+# ════════════════════════════════════════════════════════════════════════════
+# A · 列名 ↔ 中文业务词(原 config/column_business_terms.yaml · B2-2 · 2026-09-08 建 · 逐字并入)
+# ════════════════════════════════════════════════════════════════════════════
+column_terms:
+  circ_mv_yi: ["流通市值", "流通盘"]
+  mcap_yi: ["总市值"]
+  winner_rate: ["获利盘", "获利比例", "上方压力"]
+  chip_range_pct: ["筹码宽度", "筹码集中度", "筹宽"]
+  seal_cost_yi: ["封板成本", "封单成本"]
+  fd_amount: ["封单额", "封单金额"]
+  open_times: ["开板次数", "炸板次数"]
+
+  rqye: ["融券余额"]
+  rqmcl: ["融券卖出量", "融券卖出"]
+  rzye: ["融资余额"]
+  rqchl: ["融券偿还量"]
+
+  audit_result: ["审计意见", "非标审计意见", "标准无保留意见"]
+  controller_change: ["实控人变更", "实际控制人变更", "控制权变更"]
+  top5_concentration_pct: ["股东集中度", "前五大股东", "股权集中度"]
+  top1_holder_nature: ["第一大股东性质", "股东性质"]
+  top10_circulation_pct: ["前十大流通股东占比", "前十大流通股东"]
+  hold_amount: ["股东持股数", "前十大流通股东持股"]
+  hold_ratio: ["股东持股比例", "前十大流通股东占比"]
+
+  pledge_count: ["质押笔数"]
+  rest_pledge: ["限售质押"]
+  unrest_pledge: ["无限售质押"]
+
+  up_count: ["上涨家数", "涨跌家数", "赚钱效应"]
+  down_count: ["下跌家数", "涨跌家数"]
+  top3_leaders: ["领涨股"]
+
+  min_eps_2026: ["一致预期离散度", "预期下限"]
+  max_eps_2026: ["一致预期离散度", "预期上限"]
+  year_2027: ["远期一致预期"]
+  year_2028: ["远期一致预期"]
+  rating_dist: ["评级分布"]
+  consensus_eps_2026: ["一致预期", "共识 EPS", "forward EPS"]
+  forward_pe: ["forward PE", "前瞻 PE", "远期 PE"]
+
+  contract_liabilities: ["合同负债", "预收款"]
+  capital_reserve: ["资本公积"]
+  capex: ["资本开支"]
+  business_scope: ["经营范围"]
+  legal_representative: ["法定代表人", "法人代表"]
+  chairman: ["董事长"]
+  employees: ["员工人数", "员工总数"]
+
+  catalyst_keywords: ["催化剂关键词"]
+  negative_flags: ["机械红旗"]
+  reason: ["上榜原因"]
+  dept_type: ["营业部类型", "游资营业部", "机构专用"]
+  t5_status: ["t5 结果"]
+  t20_status: ["t20 结果"]
+  t20_ret: ["t20 收益", "t20 超额"]
+  fund_visitors: ["调研机构", "机构调研"]
+  comp_rece: ["接待人员", "公司接待"]
+
+  # W2(2026-09-25 · 数据层拍板 2)· 东财口径资金流独立量 `capital_flow_dc_daily`(列名与 iFinD 表同名 · 人话里以「东财口径」区分;
+  # 证据包资金段 JSON 键 `dc` · 卡面句「东财口径@MM-DD 主力1d … 【独立量 · 阈值不可互换 · W2】」)
+  # ⚠️ 2026-09-26 联动终核补回:W8 并表时按 head -80 手抄,漏了这四条(原表 50 键 · 字典 46 键)—— 守卫改为按 git 旧表键全集核
+  main_net_inflow: ["主力净额", "主力净流入", "东财口径主力", "东财主力"]
+  main_net_inflow_pct: ["主力净占比"]
+  super_large_net_inflow: ["超大单净额", "超大单净流入"]
+  large_net_inflow: ["大单净额", "大单净流入"]
+
+  # 第 6 批新列(W3 / W5 / W7 · 2026-09-26)—— 证据包 / 红旗 / 日报里的人话
+  buy_elg_amount: ["特大单买额", "L2特大 买"]
+  sell_elg_amount: ["特大单卖额", "L2特大 卖"]
+  outer_vol_lots: ["外盘"]
+  inner_vol_lots: ["内盘"]
+  attack: ["攻击波"]
+  limit_amount: ["封单额(同花顺)"]
+  limit_up_suc_rate: ["封板成功率", "涨停封板率"]
+  fo_price_act: ["定增发行价", "实际发行价", "定增锚"]
+  fo_price_low: ["预计发行价下限"]
+  cost_95pct: ["筹码 95%", "95 分位成本"]
+  cost_85pct: ["筹码 85%", "85 分位成本"]
+  hs300_pct_1000: ["十点市场势", "沪深300 十点"]
+
+# ════════════════════════════════════════════════════════════════════════════
+# B · 表级元数据(kind / vendor / since / parity / emergency)+ 只补 PG 注释没有的列信息
+#   since = 口径起点日:2026-09-17 = DEC-230 iFinD 口径切换日;2026-09-25 = W1 / W2;2026-09-24 = 第 6 批首个数据日
+# ════════════════════════════════════════════════════════════════════════════
+tables:
+
+  # ── iFinD 单写 · 允许 tushare 认证列应急(DEC-231)──────────────────────────
+  daily_basic_daily:
+    kind: fact
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_eod.py 15:30(DEC-230 D1)"
+    emergency:
+      vendor: tushare
+      dec: "DEC-231"
+      basis: "09-17 切换前全市场对账(ifind_eod 模块头)逐位一致或 ≥98.8% 的列;自动回落 ifind_eod.job_basic_pool_fallback 17:20 / 19:20"
+      columns: [close, turnover_rate, turnover_rate_f, volume_ratio, pe, pe_ttm, pb, ps, total_share, float_share, free_share, total_mv_yi, circ_mv_yi]
+      excluded:
+        dv_ttm: "四日对账 ±0.5% 61~63% · ±5% 80~83%(分红方案取数时点不同)· 本地复算 `valuation_local`(DEC-241)99.8% 才是写方"
+        dv_ratio: "iFinD 无等价(写 NULL)"
+        ps_ttm: "tushare 99.0% 一致,但 `valuation_local`(DEC-241)本地复算 19:25 覆盖非 iFinD 行 ⇒ 不重复写"
+    columns:
+      total_mv_yi: {unit: 亿元}
+      circ_mv_yi: {unit: 亿元}
+      total_share: {unit: 股}
+      float_share: {unit: 股}
+      pe_ttm: {unit: 倍, def: "估值锚一律 pe_ttm;pe(静态)不单独当估值锚(MAP-DATA §3 口径陷阱)"}
+
+  chem_price_daily:
+    kind: fact
+    vendor: ifind
+    since: "2026-10-22"
+    writer: "src/fetch/ifind_chem_price_edb.py 18:07(iFinD 经济数据库 · #949 化工 · #992 起含动力煤 / 存储现货 / 炭黑 / 草甘膦原药)"
+    columns:
+      value: {def: "单位逐行不同 ⇒ 看同行 unit 列(多数元/吨 · 存储现货美元 · 港口动力煤指数点 · 草甘膦万元/吨)· 价格机构见 price_org:生意社 = 生意社基准价(不是生意社网站商家挂牌价)· 同花顺金融 = 周度市场价(freq=week)· DRAMexchange = 存储现货均价 · 内蒙古煤炭交易中心 = 坑口价;港口动力煤是生意社指数,不是 CCTD 现货(读数格印的 CCTD 元/吨是推算)"}
+      price_date: {def: "价格日期(不是落库日)· 周频 = 该周值所属日期 · 月频 = 该月值所属日期(CNPI · 0315)"}
+
+  column_fill_snapshot:
+    kind: derived
+    vendor: system
+    since: "2026-10-31"
+    writer: "src/fetch/data_vitals.py 每交易日 18:35 / 21:50(全表逐列基线 L1 填充 + L2 值域 · AUDIT-2026-10-30 T9 · 迁移 0323)· slot=seed 为首次见到表 / 列时从表自己历史日回填的种子"
+    columns:
+      nonnull_rate: {unit: "0~1", def: "0 到 1 的比例(不是百分数)· 该数据日该列非空行 ÷ 该数据日总行数"}
+      zero_rate: {unit: "0~1", def: "0 到 1 · 数值列 = 0 的行 ÷ 非空行(非数值列为空)· 抓整日零值占位"}
+
+  data_vitals_finding:
+    kind: derived
+    vendor: system
+    since: "2026-10-31"
+    writer: "src/fetch/data_vitals.py(同上两拍 · 同一运行日同一拍重跑先清再写)· 日报【数据完整性】读它算新增 / 连续天数 / 升级"
+
+  vendor_call_failure_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-31"
+    writer: "src/scheduler/registry.py 包装层递归扫 job 返回值(source=job_result · 累加)+ src/fetch/data_vitals.py 每拍读 tushare 日志(source=tushare_log · 整日重算覆盖)· 日报【接口失败账】读它 · 同一失败两来源各一行,读方取最大不求和"
+
+  # ── 按需写的表(cadence: on_demand · data_vitals 不判整日缺席 · 台账 #1121 ②)────────────
+  cluster_phase_override:
+    kind: derived
+    vendor: system
+    since: "2026-09-24"
+    writer: "研判场经 MCP record_cluster_phase_override(record_decision server)写 · 只在不同意机器相位读数时写一行"
+    cadence: on_demand
+    cadence_why: "研判场不同意机器相位读数才写 · 没有分歧的夜里本来就 0 行(10-08~10-30 碰巧天天写 ⇒ 11-02 / 11-04 没写被 data_vitals 判整日缺席 · #1121)"
+
+  stk_limit_daily:
+    kind: fact
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_eod.py 15:30 ths_max_up/down_stock(DEC-230 D1)"
+    emergency:
+      vendor: tushare
+      dec: "DEC-231"
+      basis: "09-17 对账 ≥98.8% 一致;自动回落同 daily_basic_daily"
+      columns: [up_limit, down_limit]
+    columns:
+      up_limit: {unit: 元}
+      down_limit: {unit: 元}
+
+  margin_detail_daily:
+    kind: fact
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_margin.py 09:20 / 19:40(问财 · DEC-230 D7)"
+    emergency:
+      vendor: tushare
+      dec: "DEC-231"
+      basis: "09-15 逐只逐列一致;手动 python -m src.fetch.tushare_supplement --emergency margin_detail_daily --date <日>,恢复后 python -m src.fetch.ifind_margin --date <日> 覆盖"
+      columns: [rzye, rqye, rzmre, rqyl, rzche, rqchl, rqmcl, rzrqye]
+    columns:
+      rzye: {unit: 元}
+      rqye: {unit: 元}
+      rzmre: {unit: 元}
+      rzche: {unit: 元}
+      rzrqye: {unit: 元}
+      rqyl: {unit: 股}
+      rqchl: {unit: 股}
+      rqmcl: {unit: 股}
+
+  daily_quotes:
+    kind: fact
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_eod.py 15:30 ths_hq(DEC-230)"
+    emergency:
+      vendor: tushare
+      dec: "DEC-245 §6(W4)"
+      basis: "备源核对 + 只补 iFinD 缺的码(不覆盖 iFinD 行)· 写方自带映射 src/fetch/tushare_backup.py(vol 手 ×100 = 股 · amount 千元 ×1000 = 元 · 09-23 交集 5,555 码 OHLCV 100% 一致)"
+      columns: [open, high, low, close, volume, amount]
+    columns:
+      volume: {unit: 股}
+      amount: {unit: 元}
+      adj_factor: {def: "后复权因子 = tushare `adj_factor` 官方值(🔴 DEC-321 · 2026-10-31用户拍板(略)· 历史已整段同基数回写 · 读方只许用比值 close×adj_factor 之比,不许当绝对量)· 15:30 `ifind_eod` 先写「延续值」占位(前一日因子 × 前一日收盘 ÷ 交易所除权昨收 preClose · 昨收只到分 ⇒ 与官方差 0.01%~0.07%),17:00 / 19:40 `tushare_supplement` 与 20:20 `tushare_backup` 换官方值;原 iFinD 后复权收盘 ÷ 原价的基数会隔日翻面(10-16 / 10-23 共 16 只幻影跳变)· 已退役"}
+
+  # ── iFinD 单写 · 有 tushare 对账伙伴(只核对不替换)────────────────────────
+  limit_list_daily:
+    kind: fact
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_limit_pool.py(DEC-230 D4)"
+    columns:
+      fd_amount: {unit: 元}
+
+  hot_money_detail:
+    kind: model
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_wencai.py 19:40 `fetch_hot_money_ifind`(派系归属 = 供应商模型 · 问财这一问不扣行情池 · 2026-11-06 龙虎榜换源不动它)"
+
+  # ── tushare 单写 · 龙虎榜(2026-11-06用户拍板换源 · 取代 DEC-230 D4 问财单写 · 问财那一问实扣行情池)────────
+  #   since = 首个 tushare 数据日(按 11-08 合入部署推算 · 总控若回补更早的日子照实改);之前 2026-06-05 ~ 11-06 的行 `source_vendor='ifind'`
+  lhb_list:
+    kind: fact
+    vendor: tushare
+    since: "2026-11-09"
+    writer: "src/fetch/tushare_lhb.py 19:00 `fetch_eod_lhb` + 21:05 `fetch_eod_lhb_recheck` 同源复取(top_list 全市场一次 · 整日替换)"
+    columns:
+      reason: {def: "上榜原因 · tushare 原文(「日涨幅偏离值达到7%的前5只证券」· 问财段是「…达7%的证券」)· 同票单日几个原因按 (买额, 卖额, 净额) 相同并成一行、「;」拼接(与问财段同粒度)· 含「累计」= 窗口累计榜(三日 / 严重异常期间)另一行"}
+      amount: {unit: 元, def: "恒为当日总成交(本库 daily_quotes 同日行 · 缺才用 tushare 同日值)· 窗口累计榜不回退 tushare 的区间累计"}
+      net_rate: {unit: "%", def: "单日榜 = 净额 ÷ 当日 amount × 100 · 窗口累计榜取 tushare(分母 = 区间成交 · 2026-10-30 起)"}
+      amount_rate: {unit: "%", def: "同 net_rate 的分母口径"}
+  lhb_inst:
+    kind: fact
+    vendor: tushare
+    since: "2026-11-09"
+    writer: "src/fetch/tushare_lhb.py 19:00 / 21:05(top_inst 全市场一次 · side 0/1 → buy/sell · 原因跟 lhb_list 合并 · 同一组单日席位只落一份)"
+    columns:
+      dept_type: {def: "问财「营业部类型」· 只在 2026-09-17 ~ 11-06 问财行有值 · tushare 行恒 NULL · 2026-11-06 起任何读方不再用它判身份(规则 data.lhb_seat_identity_by_faction)"}
+  actions:
+    kind: derived
+    vendor: system
+    since: "2026-11-09"
+    writer: "src/fetch/tushare_lhb.py → src/db/lhb_writer.py::seats_from_inst_rows / write_seat_actions(由当日 lhb_inst 单日榜席位派生 · 窗口榜不进 · 同席买卖两榜去重 · 机构专用按金额编号)· 历史重建 scripts/rebuild_actions_from_lhb_inst.py 同一份"
+
+  chip_distribution_daily:
+    kind: model
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_chips.py(iFinD 筹码模型 · 获利盘 / 90% 区间宽)· 🔴 2026-11-06 写方两班停用(用户11-06 拍板换 tushare cyq_perf)· 只剩历史 2025-01-02 ~ 2026-11-06 · 零读方(读方全部改读 chip_cost_tushare_daily · 18:20 日报回滚期对账除外)· 回滚期至 2026-12-06,期满进死件删除提议"
+    columns:
+      winner_rate: {unit: "%"}
+
+  # ── W1 · 估值本地复算(2026-09-25 · DEC-241)────────────────────────────────
+  index_valuation_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-25"
+    writer: "tushare index_dailybasic(yaml)+ W1 本地 local_ttm_sum 列(valuation_basis 标口径)"
+    columns:
+      valuation_basis: {def: "pe_sum = Σ市值 ÷ Σ(市值 ÷ PE)(2026-09-25 前唯一口径)· local_ttm_sum = Σ市值 ÷ Σ TTM 净利(财报直算);读序列先按 basis 分开"}
+
+  sw_industry_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-25"
+    writer: "tushare sw_daily(yaml)+ W1 本地 local_ttm_sum(valuation_basis)"
+    columns:
+      valuation_basis: {def: "同 index_valuation_daily.valuation_basis"}
+
+  # ── 板块资金流 · iFinD 成分求和 + 断供日东财成分求和兜底(DEC-252 · 2026-09-27 · 0275)──────
+  concept_flow_history:
+    kind: derived
+    vendor: ifind
+    since: "2026-05-06"
+    writer: "src/fetch/ifind_capflow.py 19:30 iFinD 个股净额按 ths_concept_member 求和(05-06 起整段按此重算);iFinD 当日个股行缺 ⇒ 19:50 fill_board_flow_dc 用 capital_flow_dc_daily 按同一成员求和(行标 dc_sum · iFinD 回补覆盖)"
+    parity:
+      against: capital_flow_dc_daily
+      test: tests/unit/fetch/test_vendor_parity_board_flow_dc_sum.py
+      reading: "09-17/18/21/22 四日 · 概念 389:Pearson 0.967~0.996 · |iFinD|≥5 亿同号 97.7%~99.5% · 量级中位比 0.94~1.18(东财 / iFinD)"
+    columns:
+      main_net_inflow_yi: {unit: 亿元}
+      source_vendor: {def: "ifind = iFinD 成分求和(主源)· dc_sum = iFinD 当日缺行时东财个股按同一成员求和(方向 / 排序可读 · 贴阈值结算等回补)"}
+
+  industry_flow_history:
+    kind: derived
+    vendor: ifind
+    since: "2026-05-06"
+    writer: "同 concept_flow_history(881 / 884 段行业)"
+    parity:
+      against: capital_flow_dc_daily
+      test: tests/unit/fetch/test_vendor_parity_board_flow_dc_sum.py
+      reading: "09-17/18/21/22 四日 · 行业 347:Pearson 0.964~0.996 · |iFinD|≥5 亿同号 96.0%~100% · 量级中位比 0.99~1.13"
+    columns:
+      main_net_inflow_yi: {unit: 亿元}
+      source_vendor: {def: "同 concept_flow_history.source_vendor"}
+
+  # ── 个股 / 大盘资金流 · iFinD 主源 + 断供日东财补位(DEC-230 D2 · DEC-254 · 2026-09-27)──────
+  ifind_individual_capital_flow_daily:
+    kind: model
+    vendor: ifind
+    since: "2026-05-06"
+    writer: "src/fetch/ifind_capflow.py 19:30 iFinD p02026 全市场(主力 = 超大 + 大 · 占比 = 净额 ÷ 成交额);iFinD 当日个股行不齐 ⇒ 19:50 / 08:40 fill_flow_dc 把 capital_flow_dc_daily 按上一 iFinD 齐日同一批票补进本表(行标 dc_fill);iFinD 回补落库同事务删当日补位行 ⇒ 同一 (code, trade_date) 只有一家"
+    columns:
+      source_vendor: {def: "ifind = iFinD p02026(主源)· dc_bj = 北交所票东财行(iFinD 无北交所行 · 每交易日 · DEC-321)· dc_fill = iFinD 断供日东财补位行(同一批票 · 占比同式同分母 · 个股层对账相关 0.973 / 符号一致 91% / 量级差约 9% · 读方经 FLOW_READ_VENDORS_SQL 读并印「含东财替代 N 日」· 写方 / 回补判齐 / 大盘板块 iFinD 求和只认 ifind)· PG 列注释「ifind / tushare」是 DEC-230 D2 之前的旧口径"}
+
+  market_capital_flow_daily:
+    kind: derived
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_capflow.py 19:30 全 A iFinD 个股净额求和(09-17 前为 tushare 东财大盘口径 · 不可比);断供日 fill_flow_dc 求 dc_fill 补位行(行标 dc_sum · iFinD 回补覆盖 · 指数收盘 iFinD 取不到读 benchmark_quotes)"
+    columns:
+      source_vendor: {def: "ifind = iFinD 全 A 个股求和 · dc_sum = 断供日东财补位行求和(09-17/18/21/22 对账 n=4:方向 4/4 · 量级 0.70~1.55 倍 ⇒ 只读方向,不与 iFinD 日比大小)"}
+
+  # ── W2 · 东财口径资金流独立量(2026-09-25 · 0262)────────────────────────────
+  capital_flow_dc_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-25"
+    writer: "tushare moneyflow_dc(yaml 17:00)· 东财主力 = 超大 + 大 · 与 iFinD 表同名列不同口径,阈值不可互换;iFinD 断供日由 ifind_capflow.fill_flow_dc 按上一 iFinD 齐日同一批票补进 ifind_individual_capital_flow_daily(行标 dc_fill · DEC-254)"
+    columns:
+      main_net_inflow: {unit: 元}
+      super_large_net_inflow: {unit: 元}
+      large_net_inflow: {unit: 元}
+      medium_net_inflow: {unit: 元}
+      small_net_inflow: {unit: 元}
+
+  market_flow_dc_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-25"
+    writer: "tushare moneyflow_mkt_dc(yaml 17:00)· iFinD 大盘 = 全 A 个股求和,是另一个量"
+    columns:
+      net_amount_yi: {unit: 亿元}
+      super_large_net_inflow_yi: {unit: 亿元}
+      large_net_inflow_yi: {unit: 亿元}
+      medium_net_inflow_yi: {unit: 亿元}
+      small_net_inflow_yi: {unit: 亿元}
+
+  # ── W4 · 备源核对账(2026-09-26 · DEC-245 §6)──────────────────────────────
+  tushare_backup_daily:
+    kind: derived
+    vendor: system
+    since: "2026-09-26"
+    writer: "src/fetch/tushare_backup.py 17:20 / 20:20(每交易日四行 item)"
+
+  # ── W3 · 八项 tushare 独有维度(2026-09-24 首个数据日 · DEC-246)───────────
+  moneyflow_l2_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare moneyflow(yaml both · lag 1)· L2 主动买卖四档分类是供应商模型;独立量,阈值不与 iFinD 资金流互换"
+    columns:
+      buy_elg_amount: {unit: 元}
+      sell_elg_amount: {unit: 元}
+      buy_lg_amount: {unit: 元}
+      sell_lg_amount: {unit: 元}
+      net_mf_amount: {unit: 元}
+      buy_elg_vol: {unit: 手}
+      sell_elg_vol: {unit: 手}
+
+  exchange_alert_daily:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare stk_shock / stk_high_shock / stk_alert(yaml 三条目 → 一表 · kind 列区分)"
+
+  tdx_stock_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare bak_daily 通达信口径(yaml both · 19:40 全市场 · 含北交所 · 不含 ETF)· 强弱度 / 活跃度 / 攻击波 = 供应商指标 · 🆕 2026-11-06 起内外盘是就绪包「昨主动买卖差(内外盘)」**全天**那一半的源(`large_order_flow.t1_active_diff` · (外盘 − 内盘)手 × 100 × 均价 = 元 · 现查 @2026-11-06:vol_lots × 100 × avg_price ÷ amount_wan = 0.9998~1.0001 ⇒ avg_price 是元 / 股的全天均价 · inner + outer = vol_lots 逐只相等)· 与原 iFinD 3 秒档全天合计同日对照 11-03 / 04 / 05:秩相关 0.76 / 0.80 / 0.63 · 方向一致 82% / 83% / 77% · 量级比中位 0.94 / 0.89 / 0.98(差 = 3 秒档 50 万档线截掉的部分)"
+    columns:
+      amount_wan: {unit: 万元}
+      vol_lots: {unit: 手}
+      inner_vol_lots: {unit: 手}
+      outer_vol_lots: {unit: 手}
+      attack: {unit: "%"}
+
+  tdx_board_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare tdx_daily 通达信板块日线(yaml both)"
+    columns:
+      amount: {unit: 万元}
+      float_mv: {unit: 亿元}
+      ab_total_mv: {unit: 亿元}
+      bm_net: {def: "tushare 未标单位 · 只作同日横截面排序,不与任何元额相加"}
+
+  tdx_board_index:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare tdx_index 板块名录(按日全量刷新)"
+    columns:
+      total_mv: {unit: 亿元}
+      float_mv: {unit: 亿元}
+
+  limit_list_ths_daily:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare limit_list_ths(yaml 17:00)· 只作核对不替换 iFinD 涨停池"
+    parity:
+      against: limit_list_daily
+      test: tests/unit/fetch/test_vendor_parity_limit_list_ths.py
+      reading: "2026-09-24 · 同花顺 51 / iFinD 52 / 交集 51 · 封单额 51/51(0.5% 容差)· 板数 46/51 · 开板次数 23/29(口径不同 · 只印)"
+    columns:
+      limit_amount: {unit: 元}
+      free_float: {unit: 元}
+      limit_up_suc_rate: {unit: "0~1"}
+
+  hot_money_detail_ts:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare hm_detail(yaml both)· 2023-01 起一次性回补 219,741 行 · 独立于 iFinD 派系表"
+    parity:
+      against: hot_money_detail
+      test: tests/unit/fetch/test_vendor_parity_hot_money_detail_ts.py
+      reading: "2026-09-24 · tushare 244 行 vs iFinD 28 · 交集 15 · 净额一致 14/15"
+    columns:
+      buy_amount: {unit: 元}
+      sell_amount: {unit: 元}
+      net_amount: {unit: 元}
+
+  etf_basket_daily:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare etf_sh_cons / etf_sz_cons(yaml by_code_list · 只取 chip_persona.ETF_TS_CODES 旗舰五只)"
+    columns:
+      qty: {unit: 股}
+      sca: {unit: 元}
+
+  seasoned_offering:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare stk_seasoned(yaml both · lookback 5 · 稀疏)"
+    columns:
+      fo_price_act: {unit: 元}
+      fo_price_low: {unit: 元}
+      fo_price_high: {unit: 元}
+      fo_raise_total: {unit: 元}
+      fo_raise_total_act: {unit: 元}
+
+  # ── 业绩预告 · tushare 主写 + iFinD 补源(DEC-230 §9 不换源 · 补源 2026-10-12用户拍板)──
+  earnings_forecast:
+    kind: fact
+    vendor: tushare
+    since: "2026-06-05"
+    writer: "tushare forecast 主写(yaml earnings_forecast · 交易日 17:00 / 19:40 + 非交易日 09:30 / 18:30 补拉班 · #870)· iFinD 问财补源 src/fetch/ifind_earnings_forecast.py 每日 09:55 / 19:55 / 22:55 **只补 tushare 缺的行**:同 (code, end_date) 已有公告日 ≥ iFinD 公告日 − 3 天的任何行即不写、永不 UPDATE · 行标 source_vendor='ifind' · tushare 后到同主键行按 do_update 接管"
+    parity:
+      against: "earnings_forecast(同表 source_vendor='tushare' 行)"
+      test: tests/unit/fetch/test_vendor_parity_earnings_forecast.py
+      reading: "2026-10-12 · 2026 中报 4 只(600176 / 688177 / 688290 / 688265)· 公告日 4/4 · 变动幅度 8/8 逐位 · 预告净利 8/8 与上年同期 4/4 换算后 ±0.01% · 类型原词 0/4 → 映射后 4/4"
+    columns:
+      net_profit_min_wan: {unit: 万元}
+      net_profit_max_wan: {unit: 万元}
+      last_parent_net_wan: {unit: 万元}
+      p_change_min: {unit: "%"}
+      p_change_max: {unit: "%"}
+      forecast_type: {def: "tushare 交易所标准词;iFinD 行(同花顺词表)入库前映射:大幅上升→预增 · 大幅下降→预减 · 预亏 / 增亏 / 减亏按上年同期与本期净利符号判首亏 / 续亏 · 两家同词保留 · 认不出或缺符号留 NULL"}
+
+  # ── 宽基成分月度快照 · tushare 单写(周一 18:45 · 2026-10-31 数据彻查 T4)──
+  index_membership_monthly:
+    kind: fact
+    vendor: tushare
+    since: "2026-10-31"
+    writer: "src/fetch/index_membership.py(tushare index_weight · 幂等 · 读方 chip_persona nt 信号 · 表空退 config/index_membership.yaml)"
+    cadence: monthly
+    cadence_why: "as_of = 月末那一批成分(tushare 只给月末快照)· 每周一取一次,新的一份要等下个月末发布后的那个周一才到 · 现查 09-30 → 10-30 两份"
+    columns:
+      weight: {unit: "%", def: "成分权重 · tushare index_weight.weight 原值", human: 成分权重}
+
+  # ── 月度快照表(cadence: monthly · data_vitals 按「距上一份的自然日」判缺席 · 台账 #1266 / #1269)──
+  actual_controller_snapshot:
+    kind: fact
+    vendor: ifind
+    since: "2026-08-29"
+    writer: "src/fetch/ifind_supplement.py slot3 每月 1 号 04:00(ths_bd 全 A 实控人名 / 类型 · 0183 起直写主表 · 落库后整表派生 controller_change · 读方 l1_facts / 红旗无实控人 / MCP query_actual_controller)"
+    cadence: monthly
+    cadence_why: "每月 1 号一份全 A 快照(现查 08-30 / 09-01 / 10-01 / 11-01)· 月中没有新行是常态 · 11-16 起被判整日缺席(#1266)"
+
+  micro_proxy_snapshot:
+    kind: derived
+    vendor: system
+    since: "2026-08-01"
+    writer: "src/fetch/micro_proxy.py 每月 1 ~ 7 日的交易日 20:00(本月没有才写 · 流通市值最小 400 只 · 剔 ST / 上市 < 60 天 · DEC-171)· 读方 market_fuse 踩踏信号 / chip_persona 微盘加分"
+    cadence: monthly
+    cadence_why: "每月第一个交易日一份(现查 08-01 / 09-01 / 10-08 / 11-02)· 月中没有新行是常态 · 11-16 起被判整日缺席(#1269)"
+
+  # ── 大宗交易 · iFinD 单写(16:30 首写只有一小部分 · 20:00 复核才全 ⇒ 19:54 之前读到的是半成品 · 2026-10-30 数据彻查)──
+  block_trade_history:
+    kind: fact
+    vendor: ifind
+    since: "2026-09-17"
+    writer: "src/fetch/ifind_block_trade.py 16:30 首写 / 20:00 复核(DEC-230)"
+    columns:
+      premium_rate: {def: "**小数不是百分数**:−0.12 = 折价 12%(对当日收盘的折溢价)· ×100 才是 %。⚠️ migration 0016 的 PG 列注释写的「折溢价率 %」是错的(2026-10-30 数据彻查:读方 / MCP / 证据包全按小数用,`chip_persona` 大宗折价曾因此差 100 倍已于 629159a73 修)· 注释待下一条 COMMENT-only migration 订正"}
+
+  # ── 业绩快报 · tushare 主写(yaml earnings_express · 交易日 17:00 / 19:40)──
+  earnings_express:
+    kind: fact
+    vendor: tushare
+    since: "2026-04-11"
+    writer: "tushare express(yaml earnings_express)"
+    cadence: on_demand
+    cadence_why: "业绩快报是事件型:只在披露季有公告(现查 10 月 11 行 · 11 月 1 行 · 最近一条 11-06)· 平日整天没有行是常态,不是取数断了(台账 #1364 · 11-26 被判整日缺席连续 3 个运行日)"
+    columns:
+      yoy_net_profit: {def: "**不是同比增速,是「去年同期修正后净利润」的金额(元)**(tushare `express.yoy_net_profit` 原义)—— 000028 2026Q3 n_income 9.52 亿 / yoy_net_profit 9.57 亿(同比 −0.5%);要同比自算 (n_income ÷ yoy_net_profit − 1) × 100,分母 ≤ 0 不算。⚠️ migration 0071 的 PG 列注释写的「净利同比 %」是错的(2026-10-30 数据彻查)· 注释待下一条 COMMENT-only migration 订正"}
+
+  # ── 季度财报 · tushare 三表 + 指标偏序写(DEC-117 §20 · 绝对值列全部万元 · 报告期 'YYYYQn')──
+  financial_statements:
+    kind: fact
+    vendor: tushare
+    since: "2026-06-05"
+    writer: "src/fetch/tushare_supplement.py yaml 四条(financial_statements 比率 fina_indicator_vip · _income / _balancesheet / _cashflow 三表绝对值 · 每晚最近 2 个报告期 · 偏序 do_update 只写各自映射的列)· 无 source_vendor 列(列级多源 · DEC-118 FC-1)· capex 历史回填 scripts/backfill_financial_capex.py(只补 capex IS NULL 的已有行 · 台账 #1127)"
+    columns:
+      ocf: {unit: 万元, def: "经营活动现金流净额 · tushare cashflow_vip.n_cashflow_act ÷10000 · **报告期年初至今累计**(Q2 = 上半年 · Q4 = 全年 · 不是单季)"}
+      capex: {unit: 万元, def: "资本开支 = 购建固定资产、无形资产和其他长期资产支付的现金 · tushare cashflow_vip.c_pay_acq_const_fiolta ÷10000 · 与 ocf 同一张现金流量表同一行 ⇒ 同为**报告期年初至今累计** · 现金流出记正数 · 源缺 / 空 = NULL(不当 0)· 列自迁移 0337(2026-11-12 · 台账 #1127)起;读口 query_financial_statements 派生 fcf = ocf − capex(同口径直接相减 · 任一为空即空 · fcf 不落库)· 要单季自己用同一年相邻两期相减"}
+
+  # ── W5 · 筹码解封(2026-09-24 首个数据日 · DEC-247)────────────────────────
+  chip_cost_tushare_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare cyq_perf(yaml evening · 19:40 槽 · 分页 6000)· 🔴 2026-11-06 起全系统**唯一**筹码表(用户11-06 拍板 · iFinD chip_distribution_daily 停写 · 全部读方改读本表 · 宽 = (95−5)÷50 分位)· 历史 2019-01-02 起"
+    parity:
+      against: chip_distribution_daily
+      test: tests/unit/fetch/test_vendor_parity_chip_cost_tushare_daily.py
+      reading: "2026-09-24 · 同日双有 5,557 码 · 获利盘相关 0.918 · 中位差 +1.3pp · |差| 中位 6.3pp;换源前最后一段 2026-10-09 ~ 11-06(21 个交易日 · 116,922 对)获利盘相关 0.896 · 中位差 +2.7pp(本表高)· |差| 中位 5.2pp · 逐日中位差 0.8~9.5pp(涨势日差得大)· 宽度(新式 vs iFinD 旧式)相关 0.52 ⇒ 不同一个量,分位只在本表序列内算"
+    columns:
+      cost_5pct: {unit: 元}
+      cost_15pct: {unit: 元}
+      cost_50pct: {unit: 元}
+      cost_85pct: {unit: 元}
+      cost_95pct: {unit: 元}
+      weight_avg: {unit: 元}
+      his_low: {unit: 元}
+      his_high: {unit: 元}
+      winner_rate: {unit: "%"}
+
+  chip_dist_tushare_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare cyq_chips(yaml by_code_list · 只存观察面 tushare_dimensions.observation_ts_codes)"
+    columns:
+      price: {unit: 元}
+      percent: {unit: "%"}
+
+  # ── W7 · 技术因子风险读数(2026-09-24 首个数据日 · DEC-248)────────────────
+  tech_factor_daily:
+    kind: model
+    vendor: tushare
+    since: "2026-09-24"
+    writer: "tushare stk_factor_pro 不复权(yaml both · fields 40 列)· 风险读数只印(拍板 9 · DEC-289 P6 起不减分)"
+    columns:
+      amount: {unit: 千元, def: "tushare 原单位(千元)· 不与 daily_quotes.amount(元)相加"}
+      total_mv: {unit: 万元}
+      circ_mv: {unit: 万元}
+      vol: {unit: 手}
+
+  # ── W6 · 做T 市场势(首个交易日 2026-09-28 · DEC-249)─────────────────────
+  shadow_t_regime_daily:
+    kind: derived
+    vendor: system
+    since: "2026-09-28"
+    writer: "src/fetch/shadow_t.ensure_regime(10:00 起首次 fire · 一日一行 · 13:20 起首次 fire 补午后复判 · #919)"
+    columns:
+      hs300_pct_1000: {unit: 百分点}
+      hs300_pct_pm: {unit: 百分点}
+
+  # ── 夜链 / 两槽 LLM 任务账本(DEC-218 D4 0222 · DEC-258 0278 加 runner)──────────────────────
+  night_chain_runs:
+    kind: derived
+    vendor: system
+    since: "2026-09-04"
+    writer: "src/fetch/night_chain_status.py 08:50 + src/scheduler/cowork_slot_watchdog.py 每 15 分钟(唯一写口 upsert_run · 只补不抹)· 人工终态 scripts/one_time/2026_10_02_dec258_night_chain_runs_carrier_incident.py"
+    columns:
+      verdict: {def: "值域 night_chain_status.VERDICTS(刻意不上 CHECK):done / superseded / bailed / running / silent / dead / absent / pending / unknown / skipped_limit(调度器并发跳过 · 合法 · DEC-258)/ voided_carrier_incident(载体事故人工终态 · 与 done 同样不被降级)"}
+      runner: {def: "哪套调度器拉起这一槽(DEC-258 · 0278):cowork / claude_code · 来源 = schedule_expected.yaml 声明的 runner · 存量回填 cowork"}
+      slot_no: {def: "schedule_expected.yaml 该任务 cron 小时列表按北京时刻排序的序号(1 起);0 = 手动补跑"}
+      cause: {def: "dead 的机械归因 quota / api_529 / error;DEC-258 起另有 carrier_incident(人工终态)/ unattributed_absent(跳过记录被覆盖 · 对不上时间戳 · 不猜)"}
+
+  # ── 判据登记面 · 判据五件(0133 · DEC-259 0279 加变更日志三列 + 机器基线)───────────────
+  constant_registry:
+    kind: derived
+    vendor: system
+    since: "2026-08-15"
+    writer: "scripts/seed_constant_registry.py(登记 ①~④ · 人)+ src/fetch/constants_job.py 17:50(status / 探针 / 变更日志机器列)+ scripts/register_constant_change.py(change_trigger · 人)"
+    columns:
+      current_value: {def: "登记现值(人写文本 · 格式不一);constants_job 检出改参时刷成源码真值渲染。读数先看它 + last_changed_on"}
+      code_value: {def: "机器从源码 AST 字面量渲染的真值(k=v 空格分隔 · 元组逗号分隔)· 改参检测的基线(机器 ↔ 机器)· NULL = 渲染不出(表达式 / 函数 / frozenset),不是没登记 · DEC-259"}
+      last_changed_on: {def: "上次改参日(北京日) · constants_job 检出真变时写(人当天已登记则不动)· NULL = 2026-10-02 起没改过(更早的改参查 git log)· 判据五件 ⑤"}
+      prev_value: {def: "改参前的 current_value 文本 · 与 last_changed_on 同批写 · 修前后读数并排用"}
+      change_trigger: {def: "触发这次改参的读数 / 依据(只能人写 · ≥10 字 · 带数字)· last_changed_on 有值而本列空 = 🔴 改参无变更日志(18:20 日报 · --list-missing)"}
+
+  # ── 分层胜率(DEC-109 Phase 5 · 0229 人群面 · DEC-259 0279 数据纪元面)─────────────────────
+  decision_winrate_strata:
+    kind: derived
+    vendor: system
+    since: "2026-06-02"
+    writer: "src/fetch/winrate_strata.py 16:15 交易日(run_winrate_strata 三人群 × 三纪元 + realize_promise_hit_rate)· 唯一写口 decision_winrate_strata.upsert_strata"
+    columns:
+      population: {def: "人群面 all / buy_side / mechanical_prerank(0229 · 0267)· 与 stratum_dim 正交 · 两面结论可能相反(2026-09-08 实测)"}
+      data_era: {def: "数据纪元 all / pre_0917 / post_0917(DEC-259 · 0279)· 按庭日(18:00 北京翻转)切;同一笔落 all + 它自己那一段;三段不相加;读口默认 post_0917;10-02 之前的 score_date 快照只有 all"}
+      n_eff: {def: "有效独立样本数(同日同簇折减)· insufficient 的判据来源 · 幅度结论按它不按 matured_n"}
+      win_rate_pct: {unit: "%", def: "方向感知胜率(多头 alpha>0 / 卖出侧 alpha<0 = win · DEC-123)· insufficient 时 NULL(诚实缺位)"}
+      # ── DEC-272(0288 · 2026-10-07)新尺并排 · 读数主口径 = 开盘入场 + 市值匹配(decisions.t{N}_alpha_x)· 旧列语义不变 ──
+      matured_n_x: {def: "新尺成熟行数(decisions.t1 / t5 / t20_alpha_x 非空)· 与 matured_n 同格并排 · promise 行与 2026-10-07 之前的快照为 NULL(那时没算新尺,不是零)"}
+      win_n_x: {def: "新尺方向感知胜出行数(方向同 win_n)"}
+      win_rate_pct_x: {unit: "%", def: "新尺方向感知胜率 · 读数主口径(DEC-272)· insufficient_x 时 NULL · 与 win_rate_pct(决策日收盘基 · 沪深300)修前 / 修后并排"}
+      avg_alpha_x: {unit: "%", def: "新尺平均超额(原始符号 · 卖出侧负 = 卖对)"}
+      best_alpha_x: {unit: "%", def: "新尺格内最大超额"}
+      worst_alpha_x: {unit: "%", def: "新尺格内最小超额"}
+      n_eff_x: {def: "新尺有效独立样本数(同日同簇折减 · insufficient_x 的判据来源)"}
+      insufficient_x: {def: "新尺样本不足 · NULL = 本格不算新尺(promise 行 / 0288 之前的快照)"}
+
+  # ── 全谱读数账 · 市值匹配超额(DEC-272 · 0288)── 旧 t{N}_alpha = 减沪深300;*_sm = 同一 t{N}_ret 减按行日总市值分档的指数 ──
+  mainline_member_ledger:
+    kind: derived
+    vendor: system
+    since: "2026-08-27"
+    writer: "src/fetch/payoff_ledger.py 16:05(快照 + tN 回填 · 市值匹配列由 size_matched_alpha.write_ledger_sm_row 用已存 t{N}_ret 在 SQL 内算)· 历史回填 scripts/backfill_size_matched_alpha.py · 「收益已填 ∧ 超额空」的缺口(指数晚到 · 台账 #1237)由指数补跑档收尾 `benchmark_jobs.run_benchmark_retry` → `payoff_ledger.run_alpha_gap_repair` 补,手工 `scripts/repair_payoff_alpha_gap.py`"
+    columns:
+      t1_alpha_sm: {unit: "%", def: "t1_ret − bench_code_sm 指数同窗收益(行日收盘 → 次一交易日收盘 · 与 t1_alpha 同一算法只换指数)· DEC-272"}
+      t5_alpha_sm: {unit: "%", def: "t5_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      t20_alpha_sm: {unit: "%", def: "t20_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      bench_code_sm: {def: "市值匹配基准(行日 ≤ 最近一行总市值 · ≥1000 亿 000300 / 200~1000 亿 000905 / 以下或缺 000852 · 判据 size_benchmark.SIZE_LARGE_MIN_YI / SIZE_MID_MIN_YI)"}
+  shortlist_daily:
+    kind: derived
+    vendor: system
+    since: "2026-08-14"
+    writer: "F0 名单写方(快照制 · 0139)· tN 与市值匹配列由 src/fetch/payoff_ledger.py 16:05 回填 · 历史回填 scripts/backfill_size_matched_alpha.py · 非交易日行一次性补数 scripts/backfill_shortlist_nontrading_tn.py · 「收益已填 ∧ 超额空」的缺口(指数晚到 · 台账 #1237)由指数补跑档收尾 `benchmark_jobs.run_benchmark_retry` → `payoff_ledger.run_alpha_gap_repair` 补,手工 `scripts/repair_payoff_alpha_gap.py`"
+    columns:
+      t1_ret: {unit: "%", def: "基价日收盘 → 其后第 1 个交易日收盘(qfq)· 基价日 = ≤ 行日的最近交易日(payoff_ledger.price_base_day · 台账 #1115):周日 / 节假日夜链为下一交易日建的行与前一交易日行同基价、同票收益相同 ⇒ 数样本按 (基价日, 票) 去重;t5_ret / t20_ret 同此"}
+      t1_alpha_sm: {unit: "%", def: "t1_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      t5_alpha_sm: {unit: "%", def: "t5_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      t20_alpha_sm: {unit: "%", def: "t20_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      bench_code_sm: {def: "市值匹配基准(同 mainline_member_ledger.bench_code_sm)"}
+
+  # ── 决策档案 · 开盘入场尺(DEC-272 · 0288)── 只登记新列;旧 t{N}_return / t{N}_alpha / realize_* = 决策日收盘基 · 沪深300(不动)──
+  decisions:
+    kind: derived
+    vendor: system
+    since: "2026-05-12"
+    writer: "record_decision(MCP · 决策本体)· tN 回报 src/fetch/tn_returns_backfill.py 16:00(旧尺 + *_x 新尺 · size_matched_alpha.refresh_decisions_open_entry)· 历史回填 scripts/backfill_size_matched_alpha.py"
+    columns:
+      override_of: {def: "推翻的 B 类默认先验(DEC-289 P6 · 迁移 0308)⊆ 闭集 override_protocol.OVERRIDE_KINDS(bet_window / breakout_quality / climax_channel / hot_money_exit / new_burst_follower)· 原买区栏杆那一值 🪦 DEC-338 起退出闭集(新写入拒收 · 历史行照留)· 只对买入类 · NULL = 未推翻 · 周会单列推翻单"}
+      override_basis: {def: "推翻依据 {readings: [≥2 类独立筹码 / 资金结构读数 · 每条带数字], line_state: 主驱动或缝合主线不在退潮的一句读数}(写口 override_protocol.override_errors 核)"}
+      entry_date_x: {def: "决策时刻之后第一个「当日 09:30 开盘严格晚于决策时刻」的交易日(01:30 庭 ⇒ 当日 · 盘中 / 盘后 ⇒ 次日 · 周末节假日 ⇒ 下一交易日)· 该票当日无可成交行 ⇒ 整组 NULL · 口径 src/core/open_entry.py"}
+      entry_open_x: {unit: 元, def: "入场日开盘价 · 不复权原价(收益用前复权同坐标另算)"}
+      bench_code_x: {def: "开盘入场尺基准(按入场前最后一个收盘日的总市值分档 · 同 bench_code_sm 三档)"}
+      t1_return_x: {unit: "%", def: "入场日开盘 → 入场当日收盘(T+1 当日不可卖 · 盯市读数)"}
+      t5_return_x: {unit: "%", def: "入场日开盘 → 第 5 个交易日收盘(入场日算第 1 天 · 持有 5 个交易日)"}
+      t10_return_x: {unit: "%", def: "入场日开盘 → 第 10 个交易日收盘(= 下注硬闸 realize_window_td ≤ 10 的上沿)"}
+      t20_return_x: {unit: "%", def: "入场日开盘 → 第 20 个交易日收盘"}
+      t1_alpha: {unit: "%", def: "旧尺:决策日收盘 → 第 1 个交易日收盘 − 沪深300 同窗(`tn_returns_backfill` · 与 t1_alpha_x 起算日与基准都不同 · 同一笔可异号 · `#1075` ①)"}
+      t5_alpha: {unit: "%", def: "旧尺:决策日收盘 → 第 5 个交易日收盘 − 沪深300 同窗(实例 002812 旧尺 N vs t5_alpha_x N:入场日开盘高开 + 基准换成小盘指数)"}
+      t20_alpha: {unit: "%", def: "旧尺:决策日收盘 → 第 20 个交易日收盘 − 沪深300 同窗"}
+      t1_alpha_x: {unit: "%", def: "t1_return_x − bench_code_x 指数同一开盘 → 收盘窗收益"}
+      t5_alpha_x: {unit: "%", def: "t5_return_x − bench_code_x 指数同窗收益 · 分层胜率新尺 t5 的源"}
+      t10_alpha_x: {unit: "%", def: "t10_return_x − bench_code_x 指数同窗收益"}
+      t20_alpha_x: {unit: "%", def: "t20_return_x − bench_code_x 指数同窗收益"}
+      realize_return_x: {unit: "%", def: "入场日开盘 → 第 realize_window_td 个交易日收盘(逐笔承诺窗)"}
+      realize_alpha_x: {unit: "%", def: "realize_return_x − bench_code_x 指数同窗收益"}
+
+  # ── 博弈状态表(DEC-261 · 0280 · 批 3 · 读数不进闸 DEC-227)──────────────────────────────
+  stock_game_state_daily:
+    kind: derived
+    vendor: system
+    since: "2026-09-30"
+    writer: "src/fetch/game_state.py::job_stock_game_state 19:57(宇宙 = 候选面 ∪ 持仓 ∪ 方向 key_stocks ∪ 主线页成员 ∪ 活腿 ∪ 未终结预案 ∪ 当日资格单 · DEC-275 · 幂等 (trade_date, code))"
+    columns:
+      universe_src: {def: "进宇宙的理由 holding / F0 / direction:<key> / mainline:<cluster>(先到先得)"}
+      eff_float_shares: {unit: 股, def: "有效流通股 = 流通股 − 锁定类持股(控股及一致行动人 + 国家队系 + 社保/养老/年金 + 保险/公募/QFII 连续 ≥2 季末不变 · HKSCC 自由 · F1 拍板);basis=free_share_fallback 时 = iFinD 自由流通股"}
+      eff_float_basis: {def: "top10_locked(真扣过)/ top10_locked_overshoot(扣过头兜底 · 口径不同源)/ free_share_fallback(无前十大数据 · 531 只 × 2 季的拉取面)/ float_share_only / no_share_data —— 读换手必带它"}
+      locked_shares: {unit: 股, def: "扣掉的锁定类持股合计 · 明细与名字在 locked_detail(controller_inferred=true = 无实控人名时按第一大法人推断)"}
+      eff_turnover_pct: {unit: "%", def: "有效换手 = 当日成交量 ÷ 有效流通股 × 100 · 002487 09-30 = 25.04%(名义 15.1%)"}
+      strong_cost_mid: {unit: 元, def: "真强手成本带中枢 = 各源锚价中位(60 日大宗机构接盘价 · 机构席 LHB 买入日 VWAP · 两年内定增实际价 · 一年内增持均价 · 一年内回购均价)· 🔴 2026-10-30用户拍板筹码拆出 ⇒ 没有真来源 = NULL(不是缺数)· 用了哪几个在 strong_cost_sources"}
+      px_vs_strong_cost_pct: {unit: "%", def: "现价 ÷ 真强手中枢 − 1 · 正 = 在强手成本之上 · 是「在谁的成本之上」不是估值 · 没有真来源 = NULL"}
+      chip_cost_mid: {unit: 元, def: "筹码均价带中枢 = 当日筹码 weight_avg / cost_50pct 中位(模型估算的全体持仓均价 · 不是强手 · 0322 · 2026-10-30 从强手带拆出)"}
+      chip_cost_lo: {unit: 元, def: "筹码均价带下沿"}
+      chip_cost_hi: {unit: 元, def: "筹码均价带上沿"}
+      px_vs_chip_cost_pct: {unit: "%", def: "现价 ÷ 筹码均价中枢 − 1 · 在筹码均价之上多少,不是在强手成本之上"}
+      buyer_20d: {def: "20 日边际买方身份 inst / hotmoney / foreign / passive / margin_retail / none / unknown · 五路净额取最大正 · 段位依据优先引它(F2 · 五主体降背景)"}
+      seller_20d: {def: "20 日边际卖方身份(同词表 · 最小负净额 · 无负 = none)"}
+      passive_flow_yuan: {unit: 元, def: "当日被动盘净流 = Σ 宽基 ETF 份额 Δ × 净值 × 票在申赎篮子里的市值权重;basis=not_in_broad_basket 时 NULL(不在五只宽基篮子 · 行业 ETF 无成分权重源)"}
+      retail_absorb_score: {def: "弱手接盘度 0~100 = 户数 Δ(+5%→1)· 融资买入占成交(0.15→1)· 5 日人气名次上升(±50)· 热搜概念热度(100→1)四件归一取均 · parts.coverage 几件有数"}
+      as_of: {def: "各源用到的最新日期 jsonb(holders 季 · block · lhb · margin · chip · hot_rank · etf · basket · holders_count)· 与 trade_date 不等就是源晚到"}
+      scale: {def: "列组尺度字母 jsonb(eff_float d · strong_cost w · chip_cost w · identity d · passive d · retail d · quant d · chip_bands d · support d · supply d · signature d · C2 证据尺度闸输入)"}
+      # ── 第二批列(0281 · DEC-261 批 3 后半 · 2026-10-02 · 全是读数不进闸)──
+      quant_participation: {def: "量化 / T0 参与度 0~100(上影线频率 · VWAP 回归半衰期 · 尾盘 15 分钟成交占比 · 分钟成交额变异系数 四件按 QUANT_NORM_ANCHORS 归一取均 · <2 件可算 = NULL)· 高 = 盘中噪声是量化的 ⇒ 盘中腿只作提醒 · 分钟线只覆盖跟踪面(09-30 97/339)"}
+      quant_parts: {def: "四件原值 + vwap_day / dev_sigma(给 VWAP−1σ 支撑候选)+ bars_n / coverage jsonb"}
+      overhead_chip_pct_5: {unit: "%", def: "现价 (0, +5%] 内筹码占比(chip_dist_tushare_daily 百分比直加)· C5 突破腿否决读数初值 ≤15% · 筹码分布只覆盖 320 只(09-30 87/339)"}
+      overhead_chip_pct_10: {unit: "%", def: "现价 (0, +10%] 内筹码占比"}
+      below_chip_pct_5: {unit: "%", def: "现价 [−5%, 0) 内筹码占比(回踩承接读数)"}
+      pullback_support: {unit: 元, def: "回踩支撑价 = 现价下方各候选里最近的一档(C5 ③ 回踩限价由它定 · 候选全缺 = NULL 才退 −3%)"}
+      pullback_support_kind: {def: "最近一档是谁的买区 chip_dense / ma5 / ma10 / ma20 / vwap_1sigma / margin_liq / strong_cost_hi"}
+      pullback_support_parts: {def: "各候选价 + close / ret_20d_pct / vol5_over_vol20 jsonb(缺 = 没这源)"}
+      margin_liq_price: {unit: 元, def: "融资强平带 = 60 日按融资买入额加权 VWAP 估成本 × MARGIN_LIQ_RATIO(0.65 = 维持担保 130% ÷ 杠杆 2)· 非两融标的 NULL · 跌到附近 = 被迫卖出带(可买 · 前提强手未走)"}
+      supply_calendar_30d_pct: {unit: "%", def: "未来 30 自然日解禁股 ÷ 有效流通 × 100(share_float_unlock)· 0 = 查了没有 · NULL = 有效流通缺;减持预披露 / 转债强赎无源 ⇒ parts.holder_sell_plan = data_gap"}
+      supply_calendar_parts: {def: "{unlock_shares, events[≤5]{date, shares, type}, holder_sell_plan: data_gap} jsonb"}
+      distribute_sig: {def: "派发签名 true / false / unknown:现价高于强手成本 >1 板幅 ∧ 卖方 = 强手(机构/游资/外资)∧ 弱手接盘度 ≥60 ∧ 超大单 20 日净卖(moneyflow_l2)∧ 20 日价涨;可算 <3 条 = unknown · 只并排印(票级卖出 / 拥挤读数 · 可作推翻依据)· 不改机械段位(机械段位只按本线线状态 DEC-312 · DEC-314 A-2 取代 C6「直接作段位依据」)"}
+      accumulate_sig: {def: "建仓签名 true / false / unknown:买方 = 机构 ∧ 户数降 ∧ 价横盘(|20 日涨幅| ≤ 1 板幅)或缩量回踩(跌且 5/20 日均量 ≤0.8)∧ 筹码峰收敛下移(cost_85−cost_15 变窄且 weight_avg 不升 · 对 20 日前行)∧ 调研升(近 30 日 vs 前 30 日家数 · 两段都 0 = null)"}
+      sig_basis: {def: "两签名逐条判据值 {distribute{5}, accumulate{5}, board_pct} jsonb · true / false / null(null = 算不出,不计入可算条数)· 2026-11-12 起另带 overhead_check {real_turn_10_pct(近 20 日典型价落在现价 (0, +10%] 的日子成交量 ÷ 有效流通 %), days_in_band, window_n, skipped, model_10_pct, gap_pp, understate(真实 − 模型 ≥20pp · 模型缺 = null)} · 只印不否决"}
+      # ── 批 4 五列(0282 · DEC-262 C5 ① / C7 / C8 · 2026-10-02)──
+      eff_turnover_pctile_60d: {def: "当日有效换手在本票近 60 个交易日(量 ÷ 当日有效流通 · 同分母)里的分位 0~1 · C5 ① 突破日 >0.95 只进原因列 ℹ️(DEC-272 ⑨ 起只印不否决)· 缺 = 不判"}
+      retail_absorb_pctile_60d: {def: "弱手接盘度在近 90 自然日全宇宙汇总分布里的分位 0~1(60 日结构分位 · 池 <50 行退当日横截面 · as_of.*_basis 标 pool_60d / cross_section)· C7 ≥0.9 ⇒ 成交时多挂尾盘分批腿 · ≥0.9 = 拥挤读数(只印 · C8 减档随 DEC-287 E-3 撤)"}
+      margin_buy_share: {def: "融资买入 ÷ 成交额(20 日 Σ · 0~1)· 弱手接盘度第 ② 件原值单列"}
+      margin_buy_share_pctile_60d: {def: "融资买入占比在近窗全宇宙汇总分布里的分位 0~1 · ≥0.9 = 拥挤读数(只印 · C8 减档随 DEC-287 E-3 撤)"}
+      retail_absorb_delta: {def: "弱手接盘度 − 本票上一行 · 正 = 接盘度在升 · C8 游资出口日 = seller_20d=hotmoney ∧ 此值 >0 ⇒ 默认拒新买腿(游资在出、弱手在接的票级事实 · B 类默认先验 · override_of=['hot_money_exit'] 可推翻 · DEC-289 P6)"}
+      sellside_cov_90d: {unit: 家, def: "DEC-263 E2 ① · 近 90 日 stock 类研报的不同券商家数(research_reports · publish_date ≤ 数据日 · 21:30 拉取 ⇒ 19:57 读到的是前一日止)"}
+      sellside_cov_30d_delta: {unit: 家, def: "近 30 日券商家数 − 30~60 日券商家数 · 正 = 覆盖加速"}
+      sellside_first_org: {def: "近 90 日最早一份 stock 研报的券商 · 90~270 日零覆盖时 parts.first_cover=true 才是真首发"}
+      sellside_first_tier: {def: "首发券商层级 tier1 / tier2(config/sellside_tiers.yaml)· 头部券商首发小票 = 买方已问过;小券商首发 = 噪声"}
+      sellside_stage: {def: "卖方覆盖阶段 undiscovered / just_discovered(≤SELLSIDE_JUST_MAX)/ consensus / over_consensus(≥SELLSIDE_OVER_MIN 或 >2 家 ∧ 30 日 +≥SELLSIDE_SURGE_DELTA)· NULL = 研报表落后 >10 日 · 过度共识 = 拥挤读数(只印 · C8 减档随 DEC-287 E-3 撤)"}
+      sellside_stale_ratio: {def: "覆盖停更率 = 近 180 日有报告的券商里最近一份 >60 日的占比 0~1 · 覆盖 <3 家 = NULL · ≥0.5 ⇒ kill 预核 sellside_abandon 命中(卖方弃守比下修更早 · round3 §1.2 ②)"}
+      sellside_parts: {def: "{cov30, cov_prev30, cov180, stale_n, first_cover, table_as_of, table_lag_days}"}
+      survey_orgs_90d: {unit: 家, def: "DEC-263 E2 ③ · 近 90 日机构调研的不同机构数(institution_survey.org_name)"}
+      survey_orgs_30d_delta: {unit: 家, def: "近 30 日调研机构数 − 30~60 日 · ≥INST_ATT_RISING_DELTA ⇒ type_mix.rising=true"}
+      survey_type_mix: {def: "90 日调研机构类型计数 {fund, broker, insurance, private, other} + fund_share(基金+保险 ÷ 全部)+ rising · 博弈四问 Q3 读数"}
+      inst_attention_stage: {def: "机构关注度 none / light / warm(≥INST_ATT_WARM_MIN=18)/ heavy(≥INST_ATT_HEAVY_MIN=39)· 按 90 日家数分档 · 研究层排序读数"}
+      block_inst_takeover_20d_yuan: {unit: 元, def: "大宗买方 = 机构专用 的 20 日成交额 Σ · >0 = 建仓签名第六条 · 窗内无大宗 = NULL"}
+
+  # ── DEC-289 W6 / W7 · 一致看多形态 · 前瞻校准表(0308 · 2026-10-16 · 只印读数不进闸)────────────────────
+  stock_consensus_daily:
+    kind: derived
+    vendor: system
+    since: "2024-02-01"
+    writer: "src/fetch/consensus_job.py::job_stock_consensus 20:05 + job_stock_consensus_recompute 22:05(宇宙 = 画像宇宙 ∪ 博弈宇宙 ∪ 当日涨跌停池 ∪ 近 20 个交易日封过涨停的票 · 当日无成交不落行 · 幂等 (trade_date, code))· 历史行 = scripts/backfill_consensus.py(宇宙改历史可复原口径:涨跌停池 ∪ 在场层 ∪ 当日画像 / 博弈行)"
+    columns:
+      form: {def: "lock 锁仓 / absorb 承接 / diverge 分歧 / distribute 出货 / none · 判据单一真相 src/analytics/consensus.py(一字板豁免换手条件 · 常态换手不含封死日)"}
+      form_basis: {def: "[{k, v}] 读数:lim 封板态 · one_word · open_n · seal(封单 ÷ 流通 · 0~1)· turn / turn_base(%)· turn_x / turn_x5(倍)· cpos(0~1)· vs_vwap / dd / ushadow / ret(%)· board(板幅 %)· b20 / n20 / s20 / sn20 / b5 / n5 / s5 / sn5(身份 + 净额元)· why(成立的条件句)· gs_b20(game_state 官方 20 日买方原值 · 有行才落)"}
+      fail_signals: {def: "ⓐ~ⓔ 五条 [{k, hit, why}] · hit = true 命中 / false 可判未命中(含不适用)/ null 读数缺位判不了"}
+      fail_hits: {def: "hit = true 的条数 · ≥1 = 警示 · ≥2 = 离场读数(动作归庭与执行官)"}
+      retail_absorb: {def: "散户接盘度 0~100 · 计分 = game_state.retail_absorb 同一归一 · 🔴 人气件先按榜长缩放(hot_rank_scaled_delta)⇒ 与 stock_game_state_daily.retail_absorb_score 不是同一个数(官方 ±50 格刻度在 5,000 名榜上 89% 饱和)· 有哪几件见 inputs_presence.retail_sig(h 户数 / m 融资买入占比 / r 人气 / k 热搜)"}
+      retail_absorb_5d_jump: {def: "分位点(0~100 刻度的差):今日分在「今日签名池」的分位 − 5 个交易日前的分在「那天签名池」的分位 · 池 = 近 60 个交易日全宇宙 · 任一池 <50 行 ⇒ NULL"}
+      inputs_presence: {def: "{universe_src, turnover, turnover_src(basic 估值表 / derived = 量 ÷ 最近流通股本 · 估值表当日缺时), baseline_n, limit_row, seal, identity_20d{inst,hotmoney,foreign,margin_retail}, lhb_inst_covered, retail_sig, retail_sig_5d_ago, retail_pool_n[今, 5日前], mainline, prev_traded, passive=not_computed} · 机构 / 外资净额在 lhb_inst 覆盖期(2026-06-05)之前 = 缺位不是 0"}
+  forward_calibration_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-16"
+    writer: "src/fetch/forward_calibration_job.py::job_forward_calibration 18:50(每交易日全量重算 · 先删同 calc_date 同维再写 · 幂等)· 口径单一真相 src/analytics/forward_calibration.py"
+    columns:
+      group_dim: {def: "persona_label 画像标签 / consensus_form 一致看多形态 / fail_hits 失效条数(0 / 1 / 2+)/ main_driver 主驱动有无(W1)/ board_mv 板幅 × 流通市值档 / elasticity 板幅 × 市值档 × 对线 β 档(W1 · β 缺不进)"}
+      window_kind: {def: "full = 全部已到期信号 · recent20 / recent60 = 该尺度最近 20 / 60 个已到期信号日 · regime_strong / regime_range / regime_weak = 信号日市况与 calc 日同档的样本(市况 = 前 20 个交易日全市场等权累计涨跌 · 样本期三分位 · 每次只写与 calc 日同档那一档 · 0312 起)"}
+      horizon: {def: "t1 = D+1 开盘入场 → D+1 收盘 · t5 = D+1 开盘 → D+5 收盘(前复权 · 窗内停牌的样本剔除 · D+1 一字买不进的剔出组、仍在基准里)"}
+      mean_excess_pct: {unit: "%", def: "组内样本超额均值 · 超额 = 个股收益 − 同日全体 A 股同口径均值(⚠ 设计稿 §13.3 的现算基准是画像宇宙均值,口径不同 · 回执 ③)"}
+      median_excess_pct: {unit: "%", def: "组内样本超额中位"}
+      win_rate_pct: {unit: "%", def: "超额 > 0 的样本占比"}
+      tail_pct: {unit: "%", def: "右尾 = 超额 > 10%(TAIL_EXCESS = 0.1)的样本占比 · 短线收益右偏,与均值 / 中位并排读 · 0312 前的行为空"}
+      t_cluster: {def: "按交易日聚类的 t:先按信号日取组内超额均值,再对日均序列做 均值 ÷ (标准差 ÷ √日数) · <3 个信号日 = NULL"}
+      n_days: {def: "组内不同信号日数(聚类 t 的自由度来源)"}
+
+  fund_sector_allocation_quarterly:
+    kind: derived
+    vendor: system
+    since: "2026-10-03"
+    writer: "src/fetch/fund_sector_allocation.py::job_fund_sector_allocation 周日 09:30(fund_portfolio_quarterly × sw_industry_member × daily_quotes.mcap_yi · 每个报告期一组 31 行 · 幂等 (end_date, l1_code))"
+    columns:
+      fund_ratio: {def: "该申万一级 ÷ 公募全部披露持股市值 · 0~1 · 含被动与非权益基金的股票仓位(只用比例 · round3 §3)"}
+      mcap_ratio: {def: "该申万一级 ÷ 全 A 总市值 · 0~1 · daily_quotes.mcap_yi 取 ≤ 报告期最近交易日"}
+      overweight_x: {def: "超配倍数 = fund_ratio ÷ mcap_ratio · 2026-06-30 电子 1.65 / 通信 1.74 / 银行 0.25 · ≥FUND_OVERWEIGHT_CROWD_X(1.5)进拥挤减档 · ≤FUND_UNDERWEIGHT_ROOM_X(0.4)进方向图 rebalance_room"}
+      scope: {def: "full = 半年报 / 年报全持仓(Q2 / Q4)· top10 = 季报前十大(Q1 / Q3 · 只作方向参考 · 不与 full 比)· 判法 fund_portfolio.list_report_periods 的 avg_holdings_per_fund"}
+
+  market_game_state_daily:
+    kind: derived
+    vendor: system
+    since: "2026-09-30"
+    writer: "src/fetch/game_state.py::job_market_game_state 19:54(一日一行 · 19:56 regime_context 读国家队格 · 20:08 证据包首屏印)"
+    columns:
+      eff_turnover_pct: {unit: "%", def: "全市场有效换手 = Σ成交额 ÷ Σ(iFinD 自由流通股 × 收盘)× 100"}
+      eff_turnover_pctile_60d: {def: "上式在近 60 个交易日的分位 0~1 · ≥TURNOVER_HOT_PCTILE 放量 · <TURNOVER_COLD_PCTILE 缩量"}
+      margin_delta5_pct: {unit: "%", def: "两融余额 5 日 Δ ÷ 自由流通市值 · 两融汇总晚一天 ⇒ 取 ≤ 日最近行(as_of.margin)"}
+      lhb_hot_minus_inst_ratio: {def: "(LHB 游资席净买 − 机构专用净买)÷ 涨停池成交额 · 正 = 游资主导当日龙虎榜"}
+      block_inst_take_ratio: {def: "大宗成交里买方 = 机构专用的金额占比 0~1"}
+      passive_broad_yuan: {unit: 元, def: "宽基 ETF 当日份额 Δ × 净值 合计(按 config/etf_index_map.yaml 分类)"}
+      nt_flow_yuan: {unit: 元, def: "国家队七只旗舰 ETF(四只 300 + 50 + 500 + 1000)当日份额 Δ × 净值 合计"}
+      nt_return: {def: "国家队回归 = 沪深300 跌 ≥NT_BIG_DROP_PCT 的日子 nt_flow ≥NT_RETURN_YUAN 连续 2 日(日份额 Δ 近似「尾盘申购」)"}
+      regime_label: {def: "机构主导 / 游资接力 / 存量博弈 / 增量普涨 / 数据缺(前提读数缺 · 2026-10-31 · 不走缺省标签)· classify_regime 规则顺序即优先级 · 命中规则与读数在 label_basis · 不定段不当闸(DEC-253 P1 同一原则)"}
+
+  hot_keywords_daily:
+    kind: fact
+    vendor: akshare
+    since: "2026-09-30"
+    writer: "src/fetch/hot_keywords.py::job_hot_keywords 19:52(AKShare stock_hot_keyword_em 一票一调 · 宇宙 ≤120 只 · 幂等 (trade_date, code, concept_code))"
+    columns:
+      hot: {def: "东财热度原值 · 弱手接盘度第 ④ 件 Σ 后按 100→1 归一"}
+      snapshot_ts: {def: "接口返回「时间」原文(抓取时刻 · 不是 trade_date)"}
+
+  # ── DEC-287 F-3 · W2-5(2026-10-14)东财个股人气榜 · DEC-230 单源例外只为人气榜开 ──────────
+  hot_rank_em_daily:
+    kind: model
+    vendor: akshare
+    since: "2026-10-14"
+    writer: "src/fetch/em_hot_rank.py::job_fetch_hot_rank_em 17:16(东财榜单前 100〔`emappdata` getAllCurrentList = `ak.stock_hot_rank_em` 的第一跳 · 不走会 ProxyError 的第二跳〕+ AKShare `stock_hot_rank_latest_em` 单票口 · 宇宙 = 榜单前 100 ∪ 证据包宇宙 `select_persona_universe` · 幂等 (trade_date, code) · 迁移 0307 〔待用户同意〕)· 一次性历史补数 `python -m src.fetch.em_hot_rank --backfill-history`(`stock_hot_rank_detail_em` · 只补不覆盖 · 默认 dry-run)"
+    columns:
+      hot_rank: {def: "东财人气榜名次(1 = 最热)· 与同花顺 hot_rank_daily 是两套榜(东财 5574 只 / 同花顺 5000 只 · 构造不同)名次不互换不相减 · 拥挤读数只进仓位与止损、不定段(DEC-253 · 哲学 7)· 无行 = 未采(宇宙 = 榜单前 100 ∪ 证据包宇宙),不是榜外"}
+      rank_universe: {def: "榜单总数 marketAllCount(2026-10-14 = 5574)· 只有单票口行有"}
+      rank_change: {def: "东财 rankChange(榜单口 rc)接口原值 · 符号约定未核 · 只印不算"}
+      his_rank_change: {def: "东财 hisRankChange(榜单口 hisRc)= 昨日名次 − 当前名次(正 = 比昨日更热 · 2026-10-14 三票核一致:000001 711→608 = +103 · XXXXXX 82→87 = −5 · 601091 95→96 = −1)· 只印不算"}
+      calc_time: {def: "东财计算时刻(单票口 calcTime · 北京时间)· 榜单前 100 口无此字段,取本地抓取时刻 · 17:16 行是盘后时点榜不是收盘榜"}
+      endpoint: {def: "list_top100 榜单前 100 · latest_by_symbol 单票口(同日字段更全 · 后写覆盖)· history_by_symbol 历史补数(一次性回补与晨班回补行同记它 · 口径是东财事后定稿的日名次 · 与 17:16 时点榜**不是同一刻**:2026-10-15 抽 60 只 0 相等 · 相对差中位 18.9% · 只补不覆盖 · 读方「近 N 日最好」窗里含它时印口径)"}
+      source_vendor: {def: "恒 akshare_em(经 AKShare 的东财接口 · 单源例外 · 无 iFinD 对账对象 · 故无 parity)"}
+
+  # ── 四条口径真相(DEC-261 F3 · 2026-10-02)────────────────────────────────────────────
+  fund_portfolio_quarterly:
+    kind: fact
+    vendor: tushare
+    since: "2026-06-29"
+    writer: "src/fetch/tushare_supplement.py(映射 config/tushare_field_mapping.yaml::fund_portfolio_quarterly · tier3 · full_market_by_period · 季报后 · 读口 query_fund_crowding)· 2026-10-04 订正:原写 vendor ifind / writer fund_portfolio_fetch(不存在)· 现查全表 source_vendor 只有 tushare"
+    columns:
+      end_date: {def: "🔴 季别口径(D-2):Q1 / Q3(0331 / 0930)季报只披露每只基金前十大重仓;Q2 / Q4(0630 / 1231)半年报年报是全持仓 ⇒ 同票跨季别基金数 / 持股量可差数倍,环比只在同季别(Q1↔Q3 · Q2↔Q4)上念"}
+      amount: {unit: 股, def: "该基金持有该票股数(前十大或全持仓 · 看 end_date 季别)"}
+  research_reports:
+    kind: fact
+    vendor: eastmoney
+    since: "2026-05-16"
+    writer: "src/fetch/intel_jobs(东财 reportapi · rating_change 自 2026-10-02 起由历史派生)"
+    columns:
+      rating_change: {def: "首次 / 维持 / 上调 / 下调 · 🔴 D-3:接口字段 emRatingChange 12,175 行全空 ⇒ 按同券商同票上一份评级派生(research_reports.derive_rating_change · RATING_RANK 词表 买入4 增持3 持有/中性2 减持1 卖出0)· 评级为空的行留 NULL · 2026-10-02 回填 6,952 行"}
+  consensus_history:
+    kind: fact
+    vendor: ifind
+    since: "2026-05-06"
+    writer: "scripts/scheduler/update_consensus_tracking.py 交易日 18:00 consensus_snapshot_daily(iFinD 问财全市场一致预期 · DEC-230 · PK (code, snapshot_date) 同日幂等)· 🔴 W1a(2026-11-23 · 迁移 0340):年度按快照日(北京)所在年推 = 当年 / 次年 / 再次年,写相对年列 base_year + eps_fy1/fy2/fy3 + min/max_eps_fy1(读方读这几列);旧列 year_2026/2027/2028 · min/max_eps_2026 不删,只在该年度在本轮三年里时双写(2027 年起 year_2026 为 NULL)· 读方:redflag_daily 共识脱节旗 · early_footprint 上修起点 · 前瞻估值另走 consensus_report_rc(src/db/consensus_forward.py)"
+    columns:
+      industry_avg: {def: "🔴 D-4:frozen_since 2026-09-17 —— 换 iFinD 后无等价量,写方已退役;09-17 前的值是真值,之后恒 NULL;不删列(删 = 丢历史)不重算(「行业均值」均什么没定义 · 不发明)"}
+      base_year: {def: "相对年列的基年(迁移 0340 · W1a):eps_fy1 = 这一年度;写方 scripts/scheduler/update_consensus_tracking.py 按快照日(北京)所在年推 CONSENSUS_YEARS = (当年, 次年, 再次年);0340 前存量回填 2026(那些行写的就是 2026/2027/2028 三个年度)· 旧列 year_2026/2027/2028 · min/max_eps_2026 留着、写方按绝对年双写(该年度在本轮取数里才写)"}
+      eps_fy1: {unit: 元, def: "基年(当年)预测每股收益平均值 · 与 src/db/consensus_forward 的 fy1 同义(fy1 = 数据日所在年)"}
+      eps_fy2: {unit: 元, def: "基年 +1(次年)预测每股收益平均值"}
+      eps_fy3: {unit: 元, def: "基年 +2(再次年)预测每股收益平均值"}
+      min_eps_fy1: {unit: 元, def: "基年预测每股收益最小值"}
+      max_eps_fy1: {unit: 元, def: "基年预测每股收益最大值"}
+  etf_fund_daily:
+    kind: fact
+    vendor: ifind
+    since: "2024-01-02"
+    writer: "src/fetch/ifind_etf_fund 19:50(问财 · 全部场内 ETF 净值 / 规模 / 类型)"
+    columns:
+      fund_type: {def: "股票型 / 跨境型 / 债券型 / 货币型 / 商品型 ETF(iFinD 原值)· 🔴 D-5:指数归属不在本表,走 config/etf_index_map.yaml(manual 九只宽基 + 简称规则)· 读口 src/core/etf_index_map.py"}
+      fund_scale_yuan: {unit: 元, def: "基金规模 · 份额 = 规模 ÷ unit_nav(被动盘 / 国家队口径都这么算)· 当日份额可能晚一天到(as_of)"}
+  market_mainline_daily:
+    kind: derived
+    vendor: system
+    since: "2026-09-19"
+    writer: "src/fetch/market_mainline_daily(16:20 / 20:02 · 当日真涨停池聚簇 · DEC-233)· 相位四列 2026-10-07 加(0287 · DEC-272 ②)· 🔴 DEC-307(2026-10-26 夜)起一行 = 一个题材(`_theme_rows` · 模块 `market_theme`)"
+    columns:
+      page_version: {def: "主线页第几版(夜里重建不删旧版 · 旧版整页进 ledger_row_versions · 读口 mainline_page_asof 取截至某一刻的那一版)"}
+      built_at: {def: "这一版主线页建于何时 · 写方 market_mainline_daily.archive_page"}
+      cluster_key: {def: "🔴 DEC-307 起 = 题材键 `reason:<题材词>`(市场自己的话 · 词族归一 · 跨日不变);10-26 之前的行 = 概念码或 `reason:<词>`(读方跨日比旧行先过 `market_theme.as_theme_rows` 换成题材键)"}
+      cluster_id: {def: "🔴 DEC-307 起 = 题材号:同日 → 最近一次同题材键的号 → 跨日缝合(旧页过渡)→ 新号 · 跨日不变 · 休眠后同词复出用回原号"}
+      n_up: {def: "🔴 DEC-307 起 = 当日**归属这个题材**的真涨停家数(一票一源 · 不是概念成员家数);旧行 = 概念成员 ∩ 当日涨停", unit: "家"}
+      premium_n: {def: "昨停溢价样本数 = 昨日簇内涨停 ∩ 今日有涨跌幅的票数"}
+      market_premium: {unit: "%", def: "全市场昨停溢价 = 昨日全部涨停票今日涨跌幅等权均值(簇溢价的对照基线)"}
+      market_premium_sd: {unit: "%", def: "同一批票今日涨跌幅横截面标准差(噪声尺)"}
+      premium_negative_sig: {def: "昨停溢价显著转负 = 簇溢价 − 全市场溢价 < −2×sd/√n 且 n≥5;样本不足 / 不显著 = false;算不出 = NULL · 只印读数 · 单独不构成派发;派发 / 待分流看本线线状态四类(DEC-312 · 其中 M 类「昨停股今日亏钱」的溢价显著转负与本列同一把尺 · `line_state.py`)"}
+      hit_codes: {def: "簇内涨停成员(JSONB 数组 · 项 {code, name, boards, …})· 🔴 DEC-306 一票一源起每项带归属键:home = 这只票归属线的簇码(None = 无线)· home_name = 归属线名 · member_only = 不归本线只是挂名 · leads_cluster = 它当龙头的那条线 · by_reason = 按说法归来、不在本概念成员表里补进的票(#1014)· 旧行无这些键 · 🔴 DEC-307 起只有归属本题材的票(home 恒 = 本行键 · 没有挂名项)"}
+  ignition_evidence_ledger:
+    kind: derived
+    vendor: system
+    since: "2026-10-07"
+    writer: "src/fetch/ignition_evidence_ledger 20:17(同一个 direction_ignition_board 重算 · 研究面全员一行 · 已有数据日不重写)· tN 由 src/fetch/payoff_ledger 16:05 回填(t1 / t5 / t10 / t20)· #827 · 「收益已填 ∧ 超额空」的缺口(指数晚到 · 台账 #1237)由指数补跑档收尾 `benchmark_jobs.run_benchmark_retry` → `payoff_ledger.run_alpha_gap_repair` 补,手工 `scripts/repair_payoff_alpha_gap.py`"
+    columns:
+      flow_z: {def: "资金z5d/60d =(5 日主力净额合计 − 5×60 日日均)÷(60 日 sd×√5)· ≥1.0 上榜 · 研究面成员有读数就落(便于看阈值附近)"}
+      t5_alpha: {unit: "%", def: "数据日收盘起第 5 个交易日收益 − 沪深300 同窗收益(百分数 · 与 mainline_member_ledger 同源)"}
+      # DEC-272(0288 · 2026-10-07)市值匹配超额 · 同一 t{N}_ret 减按行日总市值分档的指数(旧 t{N}_alpha = 减沪深300 · 不动)
+      t1_alpha_sm: {unit: "%", def: "t1_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      t5_alpha_sm: {unit: "%", def: "t5_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      t10_alpha_sm: {unit: "%", def: "t10_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      t20_alpha_sm: {unit: "%", def: "t20_ret − bench_code_sm 指数同窗收益 · DEC-272"}
+      bench_code_sm: {def: "市值匹配基准(同 mainline_member_ledger.bench_code_sm)"}
+
+  # ── DEC-283 · 夜里定战略 · 白天执行官 · 程序底线(0292 · 2026-10-11)────────────────────
+  env_gear_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-11"
+    writer: "src/fetch/market_panorama.py 20:01 · env_gear_store.write_daily_rows(判据单一真相 src/analytics/env_gear.py · 一个数据日一行 · 服务 for_trade_date)"
+    columns:
+      served_basis: {def: "这一行是不是「当时服务的那一版」:served(服务日 `SERVE_FREEZE_AT`(08:30)之前写的)/ late_fill(服务日已开始才补写的)/ 空 = 迁移 0357 之前写的(可能已被整窗重算覆盖)· 之后整窗重算版进 ledger_row_versions · 读口 env_gear_store.served_gear(当时服务)/ recomputed_latest · recomputed_recent(最新重算)"}
+      loss5: {def: "近 5 个数据日亏钱信号命中数均值(五亏钱 · DEC-312:跌停≥40 · 昨停溢价<0 · 高位亏钱〔大面≥4 ∨ 昨高位均≤−5%〕· 炸板率≥40% · 上涨占比<20%)"}
+      win5: {def: "近 5 个数据日赚钱信号命中数均值(六赚钱 · DEC-312:涨停≥90 · ≥4 板家数≥4 · 昨停溢价≥3% · 一进二≥22% · 炸板率≤23% · 成交额20/60≥1.05)"}
+      machine_gear: {def: "机器锚 attack / normal / defensive / flat · 亏钱 5 日均 ≥2.0 空仓 · ≥1.2 防守 · 亏钱 ≤0.4 且赚钱 ≥2.5 进攻 · 其余正常 · 🔴 DEC-330 B2 冰点修复快通道:近 5 日最后一个冰点(收盘快闸)之后出现过修复日(亏钱 0 ∧ 赚钱 ≥2)⇒ 原 5 日均档 · 防守地板 · 剔除窗口内冰点日重算的档(非冰点日 ≥2 天才重算 · 封顶正常 · 2026-11-12)三者取高(慢档原值在 readings.慢档 · 依据句在 readings.冰点修复快通道)· 夜庭可调一档(DEC-283 R1)"}
+      readings: {def: "当天 11 个信号的读数(键 = market_panorama 列名)+ 派生「高位亏钱」;🔴 DEC-330 B2 起另有两个非信号键:「慢档」= 只按近 5 日均算的档(快通道之前)· 「冰点修复快通道」= 快通道把档抬上去时的一句说明(没抬就没有这个键)· 🔴 包 E2 第二段(读方换滚动 · 2026-11-27)另有「亏钱闸门槛」= {source 滚动 / 写死值(样本不够 / 读不到)/ 部分滚动(…), values{六个信号键: 这一天用的门槛}, basis{键: short / long / default / unread}}(market_panorama 夜里那一班逐日按 calc_date < 那天的滚动行求值 · 回放脚本不传 ⇒ 没有这个键)"}
+      machine_cap_pct: {def: "机器锚档的仓位总上限 0~1(env_gear.GEAR_CAP_PCT · 管全部持仓 + 在途买入 + 本单 · DEC-332 §5.3 · 风险控制不是预测)"}
+      quick_gate_close: {def: "当天收盘亏钱信号 ≥3 ⇒ true ⇒ 次日市场亏钱闸开盘锁(2026-11-16 R1 · env.loss_gate:竞价不放行 · 09:35 起相邻两拍亏钱信号 0 个且读数无缺机器放;锁着时新开与加仓都拦 · DEC-314 A-4)"}
+  env_intraday_state:
+    kind: derived
+    vendor: system
+    since: "2026-10-11"
+    writer: "src/fetch/env_gear_live.py(intraday_readings 每 5 分钟 update_quick_gate · 🔴 DEC-303 S2 的 09:31 / 09:33 开盘轮只求值不锁存 · 09:25:40 job_auction_panorama 写 auction)· 🔴 2026-11-16 R1 市场亏钱闸放行写方 env_gear_store.release_loss_gate(读数作业经 desk_act.loss_gate_tick · 相邻两拍亏钱信号 0 个 · 开盘锁的放行也记这里 · 先提交再推卡)· 一个交易日一行"
+    columns:
+      quick_gate_hit: {def: "市场亏钱闸盘中锁:某一拍亏钱信号 ≥3 ⇒ true(锁存 ⇒ 快核停新开仓与加仓 · DEC-314 A-4)· 2026-11-16 R1 起相邻两拍亏钱信号 0 个且读数无缺由读数作业改回 false(机器放),再 ≥3 再锁"}
+      quick_gate_at: {def: "最近一次盘中锁存时刻(首次锁存;放了之后再 ≥3 再锁 ⇒ 改记这一次的时刻)· 放行不清它 ⇒「当天盘中锁过」= quick_gate_hit ∨ quick_gate_at 非空(day_stop_attribution 按此判)"}
+      quick_gate_readings: {def: "触发那一拍的命中;首次机器放行后改成 {hits_at_trigger, releases:[…]}(放行记录按先后 · 读口 env_gear_store.quick_gate_releases)· 2026-11-16 R1 起每条 {at, by='machine_loss_gate', path='two_beats', open_lock(放没放开盘锁), locks, locked_at(盘中锁存时刻 · 只放开盘锁 = null), beats(两拍读数), machine};另有 lock_cards:[推过锁上卡的拍 · 名义时刻 ISO 到分钟](同一拍只推一张的幂等记号 · desk_act.loss_gate_tick);DEC-303 M3 的旧行 {at, by='machine_intraday', locked_at, machine} 照读 · 没有作战计划的交易日开盘锁的放行只落这里"}
+  battle_plan_daily:
+    kind: model
+    vendor: system
+    since: "2026-10-11"
+    writer: "record_battle_plan(裁决庭段 B 收尾 · LLM 判断落库 · DEC-338 起只收 plan_date · gear / gear_reasons · holdings_scripts · portfolio_line · panic_legs · task_id,其余旧入参拒收并指路 · src/db/battle_plan.py:228-252 · :959)· desk_act(set_gear)改档留 gear_log · 🔴 2026-11-16 R1 读数作业放市场亏钱闸开盘锁写 ice_lock(path='two_beats' · by='machine_loss_gate' · beats 两拍读数 · 同一条记录也落 env_intraday_state)· 历史行 path='auction' 执行官竞价放 / 'intraday' 旧盘中机器放 / 'manual' 手动放行照读 · 读口 query_battle_plan(floors.ice_lock 原样露出)"
+    columns:
+      gear: {def: "夜庭定档(机器锚 ±1 档 · 调了必有 gear_reasons ≥2 条读数)"}
+      lines: {def: "🪦 DEC-338 起停收停写(写口拒收这个入参 · 新行落 [] · 2026-11-23 之前的行原样留 · 明日主攻改写线卡判断栏 record_card_judgement(kind='line') · src/db/battle_plan.py:233 · :896)· 旧行的形状(🪦 已退役 · DEC-338 · 只为读历史行 · 主攻线与线内替补 · DEC-289 W17 · 迁移 0308):[{name, line_key 机器写(机器线组名 · 不是簇指针), cluster_ids 机器写(2026-10-26 起 · 这条线包含的主线页簇号组 · 更早的行没有 ⇒ 退回 line_key 里那个号), quota 机器写 = SAME_LINE_MAX, items 该线的买单, bench [{code, role, decision_id 当晚 observe 裁决, substitute_for, script 条件剧本, money_hypothesis, line_key}]}](当年的写口核与白天按它换票的读法同批退役 · DEC-338)· 2026-10-20 DEC-299 起的旧行里 bench[].script 可带 conversion(文字)与 conversion_rule(机器可判 · by / open_in / touch_in / price_in / line_up_min / above_vwap_min),还可有一组 off_main=true(主攻线外那一组 · line_key=off_main · items 恒空)—— 这几样同批退役(DEC-338)"}
+      emergent: {def: "🪦 DEC-338 起停收停写(写口拒收这个入参 · 新行落 [] · 2026-11-23 之前的行原样留 · 新线由机器盘中认 · market_state_daily 的名额列同批停写 · src/db/battle_plan.py:237 · :896)· 旧行的形状(冒头预案 · 🪦 已退役 · DEC-338 · 只为读历史行 · 整链 1.2 · 迁移 0330 · 默认 []):[{line_key, line_name, why[], confirm{kind, min_limit_up, two_snapshots}, picks[{code, role leader | front, tactic ⑤⑥①④ 符号, tactic_key 买法键, 买点区间, stop, falsification, money_hypothesis}], first_tranche_pct, auction_ruler_override?}](条数上限、写口核与盘中读法同批退役 · DEC-338)· 新行恒为 []"}
+      pick_skips: {def: "🪦 DEC-338 起停收停写(写口拒收这个入参 · 新行落 [] · 2026-11-23 之前的行原样留 · 线级最强票改写票卡判断栏 record_card_judgement(kind='stock') · src/db/battle_plan.py:241 · :896)· 旧行的形状(🪦 已退役 · DEC-338 · 只为读历史行 · 线级最强票靠跳过落处的那几只 · DEC-334 C-1 · 迁移 0338 · 默认 []):[{code, kind ∈ hard_redflag / line_blocked / hard_fact / ticket_reading / line_view_weak, evidence[]}](当年的写口核与周会去向表同批退役 · DEC-338)· 同晚重交整份覆盖"}
+      gear_effective: {def: "当前有效档 = 夜庭档 → 盘中改档(降随时 · 升 ≥2 条带数字的读数一天一次一档 · 「10:00 后」的钟点限制 DEC-338 去掉)→ 周停手线再降一档 · 快核按它取仓位总上限(DEC-332 §5.3 · 全部持仓都算)"}
+      items: {def: "🪦 DEC-338 起停收停写(夜里不再出买单 · 写口拒收这个入参 · 列 NOT NULL ⇒ 新行落 [] · 2026-11-23 之前的行原样留 · 恐慌腿改住 panic_legs 列 · src/db/battle_plan.py:229 · :896)· 旧行的形状(🪦 已退役 · DEC-338 · 只为读历史行):庭当晚的全部买单(DEC-287 C-1 · 2026-10-14 起不分首选 / 备选、不限只数、按钱排序)· 同一线(机器判法 · DEC-301 A1)≤ battle_plan.SAME_LINE_MAX · leader_first 排前 · 每只带 decision_id / plan_id / playbook 剧本"}
+      demoted: {def: "🪦 DEC-338 起停写(夜里没有买单 ⇒ 没有要答续不续的在途单 · 新行落 [] · 2026-11-23 之前的行原样留 · src/db/battle_plan.py:244 · :896)· 旧行的形状(🪦 已退役 · DEC-338 · 只为读历史行):DEC-287 C-1 起只存庭答「不续」的在途买单(plan_id · 不续的理由 · 在途状态 · legs_demoted = 被降 advisory 的买腿 trigger_id);2026-10-14 前的行是当年清单外被降的买腿清单(trigger_ids · 已退役 · DEC-338)"}
+      holdings_scripts: {def: "每只持仓的明日剧本(持有理由 · 竞价不及 / 符合 · 止损 · 卖出纪律 sell_plan · 档位 vs 实仓;DEC-288 起不写做T · DEC-314 A-5 起不写时间止损 · 旧行 JSONB 原样留)"}
+      portfolio_line: {def: "段 A 第 0 格账户回撤格原文(DEC-287 L-8 · W1-E E.4 · 迁移 0304 · 2026-10-14 起):record_battle_plan(portfolio_line) 落 ≥ battle_plan.PORTFOLIO_LINE_MIN_CHARS 字 · 可空 · 🔴 每次重交都要带(不带 = 列清空退回终稿行);读方 query_battle_plan.portfolio_line → 今日作战面「要你先定的事」优先读它,空再退回终稿 PORTFOLIO_LINE: 行(headline.parse_portfolio_line)"}
+      panic_legs: {def: "🪦 DEC-341 起停收停写(恐慌日的宽基改由执行官当天尾盘按恐慌格买 · 写口不再收这个入参 · 列照写 [] · 读方读旧日子)· 原形状:恐慌格那晚的恐慌腿专列(迁移 0341 · DEC-323 · DEC-338 起从 items 里单列)· 每项 {code 6 位, decision_id, why, target_pct, stop, sell_plan, falsification ≥20 字, name 可选} · 核形状的 battle_plan.panic_leg_shape_errs 已随死件删(派工单 R4)"}
+  account_equity_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-11"
+    writer: "src/fetch/desk_jobs.py::job_account_equity_eod 15:45(现金 + Σ股数 × 收盘价 · 停手线基线)+ job_account_equity_late_refresh(收盘后到次一交易日 09:15 每 30 分钟 · 那一行算完之后补录了成交 / 冲正 / 本金流 ⇒ 重算 · 审计 F20)"
+    columns:
+      equity: {unit: 元, def: "日终权益 = cash + market_value"}
+      capital_flow: {unit: 元, def: "当日本金存取合计(停手线算当日 / 本周盈亏时扣掉 · capital-aware 不当闸)"}
+  desk_arrival_pending:
+    kind: derived
+    vendor: system
+    since: "2026-10-11"
+    writer: "src/core/arrival_router.py::route_card(三条到价路径共用 · 买入腿 / 向上兑现腿先交执行官)· job_desk_arrival_timeouts 每 15 秒到期直推(第一段 AI_TIMEOUT_S=90 · 第二段「看」≤ WATCH_MAX_MIN=5 分钟 · DEC-287 D-5) · 🔴 批 2 路 B(DEC-342)起:facts.origin='panic_review' + facts.exit_structure(无台账腿的恐慌宽基复核点 · 写方 desk_jobs.write_panic_review_points · 读方 desk_fill.unruled_leg_source)· 同仓同日先到的卖出已成交且今日可卖清零 ⇒ 后到的卖出腿落 status='expired' ∧ facts.handled_by(已由 #x 处理 · 不交裁不代卖 · arrival_router.handled_by_sell_today)"
+    columns:
+      status: {def: "awaiting_ai 待执行官裁(90 秒第一段)/ watching 看窗中(裁 watch · 到 watch_until · A.9 ③ 2026-10-14)/ ai_resolved 已裁(verdict buy / sell / abandon / hold · 旧行可能是 wait=已退役)/ timeout_pushed 到期原卡已直推一次(90 秒或看窗到期 · 执行官仍可补判)/ expired"}
+      watch_until: {def: "执行官裁「看 N 分钟」的到期时刻 = deadline_at(DEC-287 D-5 · 迁移 0297)· NULL = 没看过 · 每次到价只许看一次"}
+      facts: {def: "JSON · 到价事实:card(execution 执行卡 / exec_review 机械核对没过 · 没裁不代卖)· first_fail · category(review_point / structure_stop{stop_basis} / disaster_stop)· leg_kept(true = 止损腿到线但腿上条件没全过 · 腿没开火、保持在位 · 派工单 CFIX 第 2 条)· disaster_not_closed[{did, why, at}](灾难止损到价行上执行官下的卖单少卖 / 挂高价 ⇒ 不结行 · 窗到机器照腿清剩下的 · 派工单 CFIX 第 5 条)· auto_sell{status, …}(机器代卖终态)· sell_inflight · first_verdict · late_answers"}
+  desk_quick_check_rejections:
+    kind: derived
+    vendor: system
+    since: "2026-10-14"
+    writer: "人话名「快核拒绝留痕」· 写方唯一 record_decision._desk_quick_check → _record_quick_check_rejection(买入侧被本地 0-LLM 快核拒 ⇒ 独立 autocommit 连接落一行再抛 ValueError · 落失败只 warning)+ 所引读数核拒(desk.cited_readings_checked · 同一个写法)· 迁移 0304(W1-E E.5)· 读方:🔴 DEC-341 起经 desk_rejections.rejections_of 与 desk_gate_rejections 并成一列(query_battle_plan.rejections · 每行 source=quick_check)· constant_registry quick_check.SYSTEM_NEW_CAP(常量已随 DEC-332 ③ 退役)探针(gear_cap 占比)· 周会 / 日报「哪条底线拦得最多」"
+    cadence: on_demand
+    cadence_why: "事件表:执行官的买入指令被快核拒才写一行 · 没有被拒的交易日本来 0 行(10-22 ~ 11-06 只有 6 个交易日有行)· 作战台停着的日子也是 0 行(#1267 · 11-16 起被判整日缺席)"
+    columns:
+      pct: {def: "快核 intent 的增量权重(小数 · desk_act.directive_intent:quantity_pct 优先 · 否则 target_position_pct − 已持权重 · 可空 · W1-E 评审 L1)"}
+      reasons: {def: "快核 fails 原样 [{key ∈ quick_check.FLOOR_KEYS, msg}](一次拒收可多条)"}
+      facts: {def: "快核 facts 原样(小数)· 2026-11-12 起 total_pct / gear_cap_pct / limit_band / notes(DEC-332 §5.3 全部持仓对档位)· 此前的行是已退役的 DEC-287 H-2 两份读数 system_pct / user_pct / system_cap_pct"}
+  desk_gate_rejections:
+    kind: derived
+    vendor: system
+    since: "2026-11-26"
+    writer: "人话名「写口闸拒单留痕」· 写方唯一 src/db/desk_rejections.record_gate_rejection(record_decision 四个出口调 _log_desk_gate_rejection:K6 父继承 desk_prefill · pydantic 闸门 validate_input · 连库那一层 MCPServerError / ValueError ⇒ 独立 autocommit 连接落一行再照旧抛错 · 落失败只 warning)· 只收作战台两场(endgame_plan_am / endgame_plan)的买卖指令;快核与所引读数核拒的落 desk_quick_check_rejections(不重复 · desk_rejections.QUICK_CHECK_PREFIXES)· 迁移 0345(DEC-341 · 规则 gates.rejections_logged)· 读方:desk_rejections.rejections_of → query_battle_plan().rejections(两表并一列 · 按时刻排 · 带 source)· 机会账「被拦一格」(包 E)"
+    cadence: on_demand
+    cadence_why: "事件表:作战台两场的指令被写口闸拒掉才写一行 · 没被拒的交易日本来 0 行 · 作战台停着的日子也是 0 行(同 desk_quick_check_rejections)"
+    columns:
+      items: {def: "一次请求的全部缺项与错项 jsonb `[{field, why, fix}]`(每项:哪个字段 · 为什么 · 正确写法一句)· 写方 desk_rejections.record_gate_rejection(买卖指令 · 按拒收原文认回)/ record_desk_act_rejection(放过 · 条件)· 读方 desk_rejections.rejections_of → query_battle_plan().rejections · 放过与条件被拒也落这张表(action 新值 pass / pass_batch / register_condition / cancel_condition · gate_key 新值 desk.pass_must_record / desk.registered_conditions · code / side 留空)"}
+      side: {def: "buy 买入类(buy / add / add_50 / add_100 / conditional_buy)/ sell 卖出类(action_semantics.SELL_SIDE_ACTIONS)· 别的动作(非指令)不落"}
+      gate_key: {def: "闸的键:拒收文案里有规则键(「闸门 etf.wide_line_leg」· 外层「闸门 21 · 闸门 <规则键>」取最后一个)⇒ 规则键;旧编号闸 ⇒ 稳定短名 gate_21 / gate_15b / dec287_d1;都没有 ⇒ 抛错那一层的 operation(desk_prefill · validate_input · conn_layer_gate · map_action)· 纯函数 desk_rejections.gate_key_of"}
+      receipt: {def: "拒收回执原文(前 RECEIPT_MAX_CHARS = 2000 字 · 全文在当时的回执里)"}
+      basis_kind: {def: "那张指令的依据类(discretion · user_insist · hard_clause · reading_shift · 可空 = 没传)"}
+      user_insist: {def: "basis_kind = user_insist(用户坚持的单 · 记分单列)"}
+      operation: {def: "抛错那一层(desk_prefill · validate_input · conn_layer_gate · map_action · 或 MCPServerError 自带的 operation)"}
+      args_digest: {def: "入参摘要 {action, reason_class, basis_kind, price, stop_loss_trigger, quantity_shares, playbook_ref, parent_decision_id, stop_basis, line_key, entry_class, book, user_words 前 40 字}(只够回看那一张是什么单 · 不存全文 · desk_rejections.args_digest)"}
+  sector_taxonomy_map:
+    kind: derived
+    vendor: system
+    since: "2026-10-14"
+    writer: "人话名「三套分类对照表」· 写方唯一 src/db/sector_taxonomy.run_sector_taxonomy_map(17:20 sector_taxonomy_job · 按锚 upsert · source=auto 行每日重算 · ruled 行不覆盖)· 迁移 0305(DEC-287 M-2 · W1-F F.2)· 读方:证据包主线页「裁对照」块 · 板块吸筹页 display_name 列 · 公募超配经 sw_l1_code · display_name_map(conn, codes) 给任何想印同一个名字的页"
+    columns:
+      overlap_pct: {def: "最佳申万二级重叠 = |锚成员 ∩ 二级成员| ÷ |锚成员|(0~1 小数 · 不是百分数)"}
+      peer_overlap_pct: {def: "同花顺概念↔行业对侧重叠(0~1 小数)· 概念锚对最佳 884 / 881 · 行业锚对最佳 885 / 886"}
+      display_name: {def: "三处印同一个名字的依据 · 方向图 parallel_sectors[].sector 人话名(有且各方向不冲突)否则同花顺名去「概念 / 指数」尾缀 · ruled 可改"}
+      status: {def: "matched 申万二级 ≥ OVERLAP_MIN 对上 · pending 待裁(二级没对上 / 方向图叫法冲突)· ruled 研判场裁过(source=ruled · 自动重算不碰)"}
+  sector_accumulation_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-14"
+    writer: "人话名「板块吸筹日表」· 写方唯一 src/fetch/sector_accumulation.run_sector_accumulation(20:06 sector_accumulation_daily · 按 trade_date 整日重写 · 幂等)· 迁移 0305(DEC-287 M-3 · W1-F F.3)· 读方:证据包「板块吸筹页」· 作战台就绪包「板块吸筹当日列」· 研判场结论首屏卡前 5 行 · 周日 ICR Phase 0(spec 句归总控)"
+    columns:
+      flow_20d_yi: {unit: "亿元", def: "最近 20 个快照日主力净流入之和(concept_flow_history / industry_flow_history period=day 自己累加 · 不是 vendor 的 10d 字段)"}
+      flow_5d_yi: {unit: "亿元", def: "最近 5 个快照日之和"}
+      flow_10d_yi: {unit: "亿元", def: "最近 10 个快照日之和"}
+      flow_d0_yi: {unit: "亿元", def: "最新快照日当日"}
+      chg_20d_pct: {unit: "%", def: "最近 20 个快照日 avg_change_pct 逐日复利的板块涨幅"}
+      margin_20d_chg_yi: {unit: "亿元", def: "成员 rzye(元)之和的 20 个交易日变化 ÷ 1e8 · margin_asof = margin_detail_daily ≤ d 最近日(T−1)"}
+      holders_chg_pct_med: {unit: "%", def: "成员股东户数最近两档变化(reading_calibers.holders_trend 口径)的中位 · holders_n = 有读数的成员数"}
+      etf_scale_20d_pct: {unit: "%", def: "名字匹配到的股票型 ETF(归一化 fund_name 含板块名)20 日净申赎占期初规模(份额 = 规模 ÷ 净值 · 扣掉涨跌 · 列名沿用)· 2026-11-01 起的行是这个口径,之前的行是规模变化(混着涨跌)· etf_n = 匹到只数 · 0 ⇒ 空"}
+      fund_overweight_x: {unit: "倍", def: "公募超配倍数 fund_sector_allocation_quarterly(scope=full 最新季)· 经 sector_taxonomy_map.sw_l1_code · 一级未对上 ⇒ 空"}
+      block_premium_avg_20d: {def: "成员大宗 (d−20td, d] 折溢价均值(小数 · −0.09 = 折 9%)· block_n_20d 笔数"}
+      flow_20d_pctl: {def: "20 日净流入在同类板块当日横截面的分位(0~1 小数 · 比它小的占比 · 横截面天然约掉市场 beta)"}
+      chg_20d_pctl: {def: "20 日涨幅同类横截面分位(0~1 小数)"}
+      score: {def: "flow_20d_pctl − chg_20d_pctl(「安静但有钱进」· 只决定呈现顺序)"}
+      accumulate_state: {def: "accumulate / none / unknown · 判据 ACC_FLOW_PCTL_MIN / ACC_CHG_PCTL_MAX / ACC_MIN_FLOW_DAYS(模块头判据五件)· accumulate_basis 每条带数字"}
+  # ── DEC-289 W1 · 主驱动板块(0308 · 2026-10-16)──────────────────────────────────
+  stock_main_driver_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-16"
+    writer: "人话名「主驱动板块」· 写方唯一 src/fetch/main_driver_job.run_main_driver_job(20:05 main_driver_daily 交易日 + 21:15 main_driver_daily_late 开庭夜 · 按 (trade_date, code) UPSERT · 幂等)· 判据与读法 src/analytics/main_driver.py 模块头 · 迁移 0308(DEC-289 W1)· 历史回补 scripts/backfill_main_driver.py(口径完整自 2026-06-29 起 · 每行 inputs_presence.backfill_coverage 标段)· 读口 render_main_driver_lines / render_exposure_lines / load_main_drivers(缺行现算不写库)· same_driver(W3 同线 · W4 敞口共用)· 读方(总控接线):证据包 · 作战计划首屏 · 快核 facts · W7 校准表 · W17 梯队预审"
+    columns:
+      trade_date: {def: "数据日 = 窗口最后一个交易日(收盘口径 · 周日夜那班写的是周五)"}
+      has_driver: {def: "source ∈ {limit_reason, corr} ⇔ true · none ⇔ false(表约束 ck_main_driver_has)"}
+      source: {def: "limit_reason 当日涨停 ∧ 涨停原因首词命中票自己的候选板块(整词相等或子串互含且短 ÷ 长 ≥ REASON_MATCH_LEN_RATIO_MIN · 只在命中板块里取 ρ 最高 · 2026-10-16 返工撤掉「命中 ∪ 近义」)· corr 最高超额 ρ ≥ MAIN_DRIVER_RHO_MIN · none 最高不够 / 无可算候选(个股行情)"}
+      driver_code: {def: "同花顺板块码(ths_concept_index.ts_code)· none 行也填最佳候选(读者看得到最高只有多少)· 无可算候选 ⇒ NULL · 「主驱动相同」用 main_driver.same_driver(同码 ∨ 互在近义集),别只比这一列"}
+      driver_kind: {def: "industry = 同花顺行业(ths_concept_index.type='I' · 二级 881 / 三级 884)· concept = 同花顺概念(type='N')· 申万不进候选(理由见模块头)"}
+      rho: {def: "票与板块**超额**日收益(各减当日全 A 等权日收益 · 停牌行当缺失)的 Pearson ρ(对齐 n_days 天 · −1~1 小数)· 对齐 < MAIN_DRIVER_MIN_N 或板块无日线 ⇒ NULL · 原始收益口径并排在 inputs_presence.raw_rho"}
+      beta: {unit: 倍, def: "票超额对板块超额日收益的回归斜率 cov / var(板块)= 板块跑赢大盘 1% 票跑赢几个点(弹性读数 · 设计稿 §20.3 ①)· 与 rho 同空 · 原始口径并排在 inputs_presence.raw_beta"}
+      n_days: {def: "交易日数 · 主驱动那一对的对齐交易日数(停牌行〔volume 0 / 空〕与复牌首日 / 缺行 / 市场因子缺的日子 / |收益| > DAILY_RETURN_ABS_MAX 剔除后)· 无驱动候选 ⇒ 0"}
+      window_td: {def: "交易日数 · MAIN_DRIVER_WINDOW_TD 当时值(交易日 · trade_calendar)"}
+      runner_up: {def: "除主驱动外 ρ 前 3 名 [{code, name, kind, rho, beta, n}]"}
+      inputs_presence: {def: "窗口 / 收益天数 / factor(excess_vs_all_a_equal_weight)/ market_days / 候选数(总 · 有日线 · 可算)/ 被剔除的 pool·financial_state 数 / adj_missing / ret_anomaly / suspended(窗内停牌行数)/ limit_up(= 当日涨停池 U 且涨停原因非空)/ limit_reason_first · matched / raw_rho · raw_beta(主驱动的原始收益口径 · 只并排不进判据)/ driver_synonyms [{code, name, overlap, n_members, theme_class}](近义集 · 宽板块与 macro_policy 不进 · W3 / W4 same_driver 读)/ 回补行另有 backfill_coverage(full · partial_board_daily · l2_industry_only)与 membership=snapshot"}
+      cover_reason: {def: "这只票为什么进了覆盖面:candidate 原候选 / cross_day_strong 全市场跨日强势(B2 扩面 · 迁移 0355)/ stale 补算 / manual"}
+  index_option_iv_daily:
+    kind: derived
+    vendor: tushare
+    since: "2023-01-01"
+    writer: "人话名「股指期权隐波」· 写方唯一 src/fetch/index_option_iv.py(tushare opt_daily 结算价 · 19:25 / 21:25)· 回填 2023 起"
+    columns:
+      iv_atm: {unit: "%", def: "近月(到期 7~60 天)平值隐波 · Black-76 · 远期从期权反推"}
+      iv_z: {def: "iv_atm 相对过去 60 日(不含当日 · 至少 40 日)的 z"}
+      iv_chg_z: {def: "iv_atm 日变化相对过去 60 日日变化的 z · 恐慌格读这列"}
+  announcement_event_history:
+    kind: fact
+    vendor: cninfo
+    since: "2024-01-01"
+    writer: "人话名「公告事件历史」· 写方唯一 src/fetch/announcement_events.py(巨潮 · 20:50 回看 7 天)· 基率工具 event 读"
+    columns:
+      ann_date: {def: "巨潮披露日(T 日盘后发布的记 T+1)· 反应日 = 不早于它的第一个交易日"}
+      event: {def: "标题分类(classify_title):控股股东 / 实控人增持 计划 · 进展 · 完成 · 终止 · 终止定增;分不清的不收"}
+  etf_daily_quotes:
+    kind: fact
+    vendor: tushare
+    since: "2024-01-02"
+    writer: "人话名「ETF 日线」· 写方唯一 src/fetch/etf_daily_quotes.py(tushare fund_daily · 18:30 / 21:30)· 回填 2024-01 起"
+    columns:
+      amount_yuan: {unit: "元", def: "成交额(tushare 千元 × 1000)"}
+      vol_shou: {unit: "手", def: "成交量"}
+      up_limit: {unit: "元", def: "涨停价 · 只算股票型 ETF(宽基 ±10% · 创业板 / 科创 ±20%)· 跨境与商品留空"}
+  driver_board_lifecycle_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-16"
+    writer: "人话名「主驱动板块态(板块双轴生命周期)」· 写方唯一 src/fetch/driver_board_lifecycle_job.run_driver_board_lifecycle(交易日 20:03 driver_board_lifecycle_daily · 先删当天不在结果里的行再逐行 UPSERT · 每行保存点 · 幂等)· 判据与环节谱同一套纯函数 src/analytics/segment_lifecycle.py(compute_rows · board_weak)· 迁移 0309(DEC-292)· 宇宙 = 可当主驱动的同花顺板块(概念 N + 行业 I · 剔 pool / financial_state · 面板窗内有日线 · 成员 ≥ SMALL_N)· 读方:证据包主驱动行(render_main_driver_lines)· 快审 line_state · record_decision 推翻单 override_basis.machine_line_state · 持仓法庭必办项 LEDGER_CHECKS.driver_weak_break · 环节谱小样本环节的成员行 · 🔴 成员 = ths_concept_member 当前快照(无时点版本)"
+    columns:
+      board_code: {def: "同花顺板块指数码(.TI · 与 stock_main_driver_daily.driver_code 同码)"}
+      board_kind: {def: "concept(ths_concept_index.type=N)/ industry(type=I · 二级 881 / 三级 884)"}
+      member_n: {def: "当前成分只数(∩ stocks)· < SMALL_N=5 的板块不出行"}
+      wide: {def: "member_n > main_driver.DRIVER_SYNONYM_MAX_MEMBERS(250)⇒ 宽概念 · 状态只当背景读"}
+      emotion_state: {def: "情绪轴确认态(闭集 = 0309 BOARD_EMOTION_STATES · 同环节谱)"}
+      trend_state: {def: "趋势轴确认态 up / flat / down(同环节谱)"}
+      display_state: {def: "显示态(同环节谱 segment_lifecycle.DISPLAY_LABELS)· 只用确认态"}
+      weak: {def: "确认态里 趋势 down ∨ 情绪 ebb ∨ 显示态 沉寂(segment_lifecycle.board_weak 单一真相 · constant_registry segment_lifecycle.BOARD_WEAK_RULE)"}
+      state_pending: {def: "翻转待确认 emotion:X / trend:Y(逗号分隔)· 空 = 无"}
+  research_call_ledger:
+    kind: derived
+    vendor: system
+    since: "2026-10-18"
+    writer: "人话名「研究预判机器账」· 写方唯一 src/fetch/research_call_ledger.job_research_call_ledger(每日 19 ~ 22 点每小时 research_call_ledger · 回看 12 个日历日收件 ON CONFLICT DO NOTHING 幂等 + 全部未结算行结算)· 迁移 0310(DESIGN-2026-10-18-research-to-trade §6 C)· 来源:研判场终稿 STRONGEST_PICK / PREDICT 行 + 分链文件 PREDICT 行 + ICR 终稿 PREDICT 行(src/feishu/headline.py 解析)· battle_plan_daily.lines 主攻线 · decisions 庭买入类裁决 · 读方:MCP query_research_scorecard · 证据包方向信号页前「研究层记分」一行 · 周会方向预判记分卡 · 🔴 只是量尺不改任何权重(DEC-226)"
+    columns:
+      kind: {def: "strongest_pick 研判场最强票 / main_line 作战计划主攻线 / predict PREDICT 行 / court_bet 庭买入裁决(闭集 = 0310 CALL_KINDS)"}
+      tag: {def: "court_bet 分组 research_linked(direction_key 非空 ∨ candidate_source=industry_chain ∨ 当时在某 active / parked 方向 key_stocks)/ non_research · 其余 kind 空"}
+      codes: {def: "被结算的篮子(等权)· strongest_pick / court_bet 为一只"}
+      bench_kind: {def: "peers 同链 key_stocks 其余成员等权(收件当时的名单)/ all_a 当日全 A 复权收益中位 / basket 指定篮子 bench_codes"}
+      entry_date: {def: "入场日 = call_date 当日或之前最近一个完整交易日(daily_quotes 当日行数 ≥ FULL_DAY_MIN_ROWS=4000)· 收盘 = close × adj_factor"}
+      ret_t1: {def: "入场后第 1 个完整交易日篮子等权收益(小数)· bench_t1 同口径对照"}
+      ret_tw: {def: "入场后第 window_td 个完整交易日篮子等权收益(小数)· bench_tw 同口径对照"}
+      verdict: {def: "T+w 结算 · up 收益 > 0 · down < 0 · beat(最强票 / 主攻线 / 庭买入 / PREDICT beat)> 对照 · void = 窗口后再过 10 个交易日仍无价"}
+  us_daily_archive:
+    kind: fact
+    vendor: tushare
+    since: "2026-10-18"
+    writer: "人话名「美股日线落档」· 写方唯一 src/fetch/us_daily_archive.job_us_daily_archive(每 61 分钟翻一页 tushare us_daily · 一页上限 8000 行 · 先补最近再往回补到 100 个自然日)· 迁移 0311 · 读方:src/mcp_servers/us_market.us_daily_emergency(iFinD 行情池烧穿时 get_us_stock_daily / 哨兵外盘读数 / 隔夜缺口 beta 同一个函数读档)· 不复权 · 美元 · 美股日线主源仍是 iFinD 前复权(DEC-230),本表只在断供时读 · 🔴 2026-11-04 起供应商 us_daily 整类不再提供 ETF(按日 / 按代码都 0 行 · 2026-11-16 真调)⇒ SOXX / SMH / VIXY 等 ETF 只有 10-15 ~ 10-30 那批,断供日 SOX / VIX 代用读数取不到"
+    columns:
+      ts_code: {def: "tushare 美股代码(如 NVDA · SOXX · VIXY)"}
+      pct_change: {unit: "%", def: "当日涨跌幅"}
+      vol: {unit: "股", def: "成交量"}
+      amount: {unit: "美元", def: "成交额"}
+  us_daily_archive_progress:
+    kind: derived
+    vendor: system
+    since: "2026-10-18"
+    writer: "人话名「美股落档翻页进度」· 写方同 us_daily_archive 的 job · 一行一个美国交易日 · 末页不足 8000 行 = 拉全 · 从第 0 行起 0 行且已过 3 天 = 当休市结掉 · rows_fetched 是取到的原始行数(含无收盘价被丢的 0.2% ~ 1%)· 与表里实际行数(不重复代码数)差 > 1% = 翻页顺序乱了、相邻页重叠漏了几只:新写方在判拉全时核「可用行数 vs 不重复代码数」,超差则本表该日进度清零(rows_fetched 归 0 · complete 假)等下一个额度日重翻,最多重翻 2 次 · 只读审计 `uv run python -m src.fetch.us_daily_archive --audit-gaps`"
+  direction_segment_lifecycle_daily:
+    kind: derived
+    vendor: system
+    since: "2026-10-16"
+    writer: "人话名「环节谱(环节双轴生命周期)」· 写方唯一 src/fetch/segment_lifecycle_job.run_segment_lifecycle(交易日 20:05 segment_lifecycle_daily · 先删当天不在结果里的行再逐行 UPSERT · 每行保存点 · 幂等)· 判据纯函数 src/analytics/segment_lifecycle.py(判据五件 = 模块常量 + constant_registry segment_lifecycle.*)· 迁移 0308(DEC-289 W5)· 读方:证据包方向信号页「环节谱」块(render_segment_spectrum_lines · 总控接线)· 研判场改答「主导环节 + 双轴生命周期 + 钱往哪迁」(W8 spec · 总控)· 回补 scripts/backfill_segment_lifecycle.py · 🔴 成员名单 = 当天方向图(无时点版本)· 回补行有幸存者偏差"
+    columns:
+      segment_key: {def: "= parallel_sectors[].sector 人话名原文(环节身份 · key_stocks.sector 引用的就是它)· 有无同花顺码不改键"}
+      concept_code: {def: "parallel_sectors[].concept_code 原文(.TI 指数码 / 001042_ 无指数环节板块 / NULL 无码)· radar_only 的码只喂雷达,成员不计(#519)"}
+      member_n: {def: "成员只数 = 概念成分(非 radar_only)∪ key_stocks(sector=本环节)∪ 链图成员锚小节(标题归一后精确等于环节名)∪ 无码环节 concept_code_basis「自建成分 / 载体 / 成员」声明 ∪ parallel_sectors[].members(前向兼容)· 码核 stocks · 各来源只数见 inputs_presence.member_sources"}
+      synthetic: {def: "true = 没用到概念成分,全靠研究面成员合成(成员 < SMALL_N=5 ⇒ DEC-292 起不出环节态 · 渲染改印成员各自主驱动板块态 · 名单存 inputs_presence.members)"}
+      emotion_state: {def: "情绪轴确认态 quiet 安静 / ice 冰点 / repair 修复 / ferment 发酵 / climax 高潮 / ebb 退潮(闭集 = 0308 SEGMENT_EMOTION_STATES)· 5 日窗涨停 / 连板 / 炸板 / 跌停 · 涨停密度对全市场同窗密度的倍数 lift · 判据优先级 退潮 > 高潮 > 冰点 > 发酵 > 修复 > 安静"}
+      trend_state: {def: "趋势轴确认态 up / flat / down(闭集 = 0308 SEGMENT_TREND_STATES)· 价格核心(5 日宽度与站上 MA20 同向即定)否则四票制(+ 今日 20 日新高新低 · 20 日资金相对强度)"}
+      display_state: {def: "显示态闭集 19 个(segment_lifecycle.DISPLAY_LABELS):趋势三态 × 情绪六态 18 格(机构慢牛 = 上行 ∧ 安静 · 沉寂 = 横盘 ∧ 安静 · 阴跌 = 下行 ∧ 安静 …)+「震荡」= 横盘 ∧ 安静但 5 日中位涨幅绝对值 ≥3% 或当日中位 ≥1.5%(沉寂只给真没动静的)· 只用确认态"}
+      state_pending: {def: "待确认的翻转 · 逗号分隔 emotion:<态> / trend:<态> · NULL = 两轴都已确认 · 规则 = 原始态连续 FLIP_CONFIRM_DAYS(2)日不等于确认态才翻(第一日写这里)"}
+      emotion_readings: {def: "当日情绪读数 up_5d / up_d0 / up_days_5d / up_prev5d(前一个 5 日窗)/ max_board_5d / blow_5d / blow_rate_5d(分母 <3 为空)/ down_5d / lift / lift_prev / down_lift(倍)/ limit_day_present · raw = 当日原始态 · raw_seq = 回看 11 日原始态 · basis 依据句 · state_days 确认后第几日"}
+      trend_readings: {def: "当日趋势读数 breadth_5d / above_ma20 / new_high20 / new_low20(今日在 20 日收盘新高 · 新低的成员占比)/ high20_in5d(近 5 日出过新高 · 只作上下文)(0~1 小数)· pct_5d / pct_prev5d / pct_20d / today_pct(成员涨幅中位 · 百分数)· today_breadth · index_pct_d0 / index_pct_5d(.TI 板块指数旁证)· raw / raw_seq / basis / state_days · 收盘 = close × adj_factor"}
+      flow_readings: {def: "主力净额(超大 + 大 · src.core.capital_flow · 含东财补位 dc_fill)d0_yi / flow_5d_yi / flow_20d_yi(亿元)· rel_5d_pp / rel_20d_pp = 环节强度(Σ净额 ÷ Σ成交额)减全市场同窗强度(百分点)· n_flow / coverage / dc_fill_days_20d · 有资金流成员 < 有行情成员 × 0.5 ⇒ 整格空(资金缺)"}
+      pct_5d: {unit: "%", def: "成员 5 日涨幅中位(等权中位 · 收盘 × adj_factor)· 链内迁移排名键"}
+      flow_5d_yi: {unit: "亿元", def: "成员 5 日主力净额合计(超大 + 大)· 资金缺时 NULL"}
+      rank_5d: {def: "同方向内按 pct_5d 排名(1 = 最强 · 并列按成员数多者先)"}
+      rank_5d_prev: {def: "同方向内按前一个 5 日窗(t−10 → t−5)成员涨幅中位排名 · 当天用同一份数据算,不读昨天的行 · 「钱从 X 迁 Y」= 前窗第 1 → 近窗第 1 换人且差 ≥ MIGRATION_MIN_GAP_PP(2pp)"}
+      inputs_presence: {def: "member_sources {concept, key_stocks, chain, declared, explicit: 只数} · radar_only · quotes_n · flow / flow_n · limit_day(当日涨跌停池落没落 · 没落 ⇒ 情绪沿用确认态)· small_n · cold_start(回看不足 STATE_LOOKBACK_TD)· lookback_td"}
+  desk_directives:
+    kind: model
+    vendor: system
+    since: "2026-10-11"
+    writer: "record_decision 执行官指令(reason_class desk_entry〔盘中买入五行 · DEC-338〕/ playbook_clause / reading_shift〔剧本外持仓卖出 · DEC-287 D-1〕· 历史行另有 DEC-338 已退役的旧买入依据类)落库后同事务写 · desk_act(directive_response)记用户回应(DEC-332 直接成交期不再收)· 成交状态 6 列(迁移 0331 · src/db/desk_fill.py)· 视图 v_desk_directive_ledger · 段 C 当晚逐条复盘 · 🔴 在途 = 决策未作废(decisions.voided_at IS NULL)∧ 未否决 ∧ 未成交(指令自身未标已执行 ∧ fill_status 空或 resting)∧ 其后无同票成交回报;作废两种:改挂取代(void_reason 前缀 desk_supersede)/ 执行官撤回(desk_act withdraw_directive · 前缀 desk_withdraw · update_log 审计 {audit:'desk_withdraw', at, by, reason} · #1017)—— 0331 加成交状态 6 列"
+    cadence: on_demand
+    cadence_why: "事件表:执行官有动作才下指令 · 作战台开着也可以整天不下(现查 11-10 ~ 11-17 六个交易日 0 行 · 有行的是 11-02 / 03 / 05 / 06 / 09 / 18)· 11-17 / 11-18 被判整日缺席(#1264 那段连红的起点)"
+    columns:
+      quick_check: {def: "本地快核结果 JSON(买入侧不过 ⇒ 指令不落 · 这里只会是放行或卖出侧提示)· facts 带 total_pct / gear_cap_pct(DEC-332 §5.3 全部持仓对档位 · 0331 前的旧行是已退役的 H-2 两份读数 system_pct / user_pct / system_cap_pct)"}
+      user_ack: {def: "🪦 DEC-289 P8 起停写 · 只剩 10-14~10-16 历史行 · 原义(那条通道已退役 · DEC-338 连清单一并退场):清单外买入的用户对话拍板凭据 {quote: 原话 ≥6 字, at: HH:MM}(DEC-287 D-2 · 取代 6 位拍板码 · 迁移 0297)· NULL = 当年的清单内指令(清单已退役 · DEC-338)"}
+      basis_kind: {def: "指令依据类 hard_clause 剧本硬条款 / discretion 裁量 / reading_shift 剧本外卖出 / user_insist用户坚持(DEC-332 §5.4 · 迁移 0331 · basis_readings 带 user_words + desk_view)(DEC-287 D-1 · 迁移 0297 · 写口 desk_act.validate_directive_basis 核 · 段 C 当晚打分)· NULL = 0297 前旧指令"}
+      basis_readings: {def: "随 basis_kind:discretion ⇒ 四样读数 {tape_absorb, big_order_dir, sector_strength, order_book} + 🔴 intent(DEC-303 B1 / B6 · 一句筹码与资金意图判断 ≥20 字带数字 · 买卖都收);reading_shift ⇒ ≥ READING_SHIFT_MIN 条带 HH:MM 的读数列表(DEC-289 P4-B);hard_clause ⇒ {ref, op, value, observed, at}(stop / falsification 机器核 · L-3)或 {ref, machine_checked:false}"}
+      timing_only: {def: "用户回应(略)的轻记账(DEC-287 D-8 · desk_act directive_response timing_only=true · response_note 一句原话 + 条件)· 段 C / 持仓法庭读 · 不开 DEC-236 正式分歧 · A.11-2:不算否决、不进 H-3"}
+      response_scope: {def: "用户否决的范围 this_directive 只否这一条 / all_reduce_today 当日同仓全部减仓 · 卖出都不要(A.11-8 M-6 · 迁移 0297 · H-3 据此拦同仓后续 reduce / sell;stop 机器核 / falsification / reading_shift 除外)"}
+      user_response: {def: "followed 照做 / vetoed 否决 / no_reply 没回(desk_act directive_response 记 · 段 C 复盘按它算)· 🔴 DEC-332 直接成交期 directive_response 写口不再收 —— 新指令留空;vetoed 只由 withdraw_directive(user_words=…)写 =用户坚持撤回(H-3 照拦)"}
+      fill_status: {def: "直接成交期成交状态(DEC-332 §5.1 · 迁移 0331):resting 挂单中 / filled 已成交 / expired_unfilled 当日 15:01 收盘核后未成交 / withdrawn 执行官撤回或改挂取代 · NULL = 0331 前旧指令 · 写方 src/db/desk_fill.py(即时 · 挂单扫 desk_auto_fill)+ src/db/execution_book.mark_directive_filled(任何成交记账落到指令上)"}
+      filled_at: {def: "成交时刻(机器核到可成交那一拍 · 人工回报给的成交时刻 · DEC-332)"}
+      fill_price: {def: "成交价 元(那一刻的现价 · 在限价以内 · 不模拟滑点 · DEC-332)"}
+      fill_source: {def: "成交来源 auto 机器按行情记 / user_report 人工回报(MCP record_execution · 应急更正 · 将来券商回报)· DEC-332"}
+      fill_detail: {def: "最近一次核价读数 {reason, reason_cn, price_now, limit, phase, note, cash_capped{orig, filled, cash}, via instant|sweep, at, expired_late}(挂着的原因 · 现金只够 N 股 · reason=stale_quote = 报价不是这一段 / 口滞后 · expired_late = 收盘那一拍没跑、次日第一拍补标过期 · DEC-332)"}
+      fill_status_at: {def: "成交状态最近一次变化的时刻(作战台事件流 DIRECTIVE_FILLED / RESTING / EXPIRED 游标 · DEC-332)"}
+      initiative_kind: {def: "主动性分类(DEC-289 P8 · 迁移 0308 · 闭集 = 迁移 0341 的 CHECK · 写口 desk_act 定):🔴 DEC-338 起 desk_entry 盘中买入(DEC-341 起恐慌日的宽基同记 · 按 book_effective='contra' + price_trace.panic_index_etf 区分 · 旧行的 price_trace.panic_leg 只为读历史)/ add_intraday 盈利仓加仓 / rotation 换仓 / conservative 保守;🪦 旧四值(list、bench_sub、override 与新主线首笔那一值)DEC-338 起已退役停产 · 闭集里只留给历史行 · NULL = 0308 前旧指令或做T 腿 · 周会按类念实现盈亏与出场质量"}
+      price_trace: {def: "价位留痕(DEC-289 P9 · 迁移 0308):used 实际申报价 · stop 止损 · sizing 机器以损定仓 {desk_pct, floor_pct, width_pct, atr20_pct, narrow, target_pct} · rotation(换仓配对卖单 · funding / funding_used / why)· reseal(回封排队 · event_at)· 🔴 DEC-338 起买入另留 entry_class 入场类别 · distance 五行的距离数 · cited 所引读数核对 [{key, cited, truth, as_of, diff, ok, stance}] · first_seal 首封 · 🔴 DEC-341 起:book 哪本账核对结论 · line {line_key, kind ∈ reason/cluster/board/event, home_line_key, objects 此刻可认的对象, boards_at, event?{ok, why, kind, ref, fact_kind}} · stop_anchor {kind, cited, truth, atr20_pct, checked, why?} · panic_index_etf {via ∈ intraday/prev_close, step 尾盘先买一半 / 次日补另一半} · etf_line {line_key, objects, tick_ts, tick_age_min, source ∈ line_tick_5min/s0_readings_5min, old_rule{n_sealed, need, after, met} 背景读数} · next_day_plan 次日预期表 {beat/inline/miss {if, do, if_compiled}, realize_target, gap_stop_pct, base_rate} · redflag {as_of, states, answered, must_answer} · five_piece_filled · range;🪦 旧行里的 panic_leg(恐慌腿 · DEC-341 退)· next_day_plan.sell_rule / inherited(DEC-341 退)· etf_line.overlap(重合度 · DEC-341 退)· 夜价与买点区间、价位栏杆读数、线额度与线内授权那几样键(DEC-338 退)只为读历史行"}
+      rotation_of: {def: "换仓配对(DEC-289 P8 · 迁移 0308):卖腿与买腿互引对方决策 id · NULL = 非换仓 · 存的是配对卖单的完整决策号(DEC-303 M1 · uuid · 写口收 ≥8 位前缀落库前解析成完整号)· 同一张卖单被多笔买单引用时按已用金额扣减(收尾审阅 C2)"}
+      book: {def: "执行官写的哪本账 trend 顺势 · contra 逆向 · event 事件(DEC-341 · 迁移 0345 · CHECK · 规则 book.three_books)· 五行买入必填(basis_readings.book)·用户坚持没写 = trend · NULL = 0345 前旧指令或卖出"}
+      book_effective: {def: "机器核过引用之后真正按哪本账过闸:逆向(panic_grid 今天 14:40 成立 / 上一交易日成立且 09:25 ~ 10:00 · drawdown 真读数 ∧ 是跌 ∧ 落在本键近 120 个交易日分布最差 10%)/ 事件(hard_fact · research_leg · line_control)核过 = 同 book;核不过 = trend(按顺势账过闸 · 不拒单 · price_trace.book.why 写原因)· 快核在途口径读它(挂单成交前重核按这一本 · desk_floors.pending_book_by_code)"}
+      book_basis: {def: "他引的依据原样 jsonb {kind, reading?{key,v,as_of}, ref?, evidence?[]}(逆向 kind ∈ panic_grid / drawdown · 事件 kind ∈ hard_fact / catalyst / research_leg / user_hint / line_control · W0-SPEC §4.0)· 机器核对结论住 price_trace.book {book, book_effective, kind, ok, why, detail, checked}"}
+      stop_basis: {def: "结构止损(stop_loss_trigger)的口径 hold_15m 跌破后 15 分钟没收回(缺省)/ close 收盘在其下(DEC-341 · 迁移 0345 · CHECK · 规则 stop.two_kinds)· 写口不收 touch(结构止损不按盘中一碰认 · 一碰就走的是机器挂的灾难止损)· 只对买入(卖出 NULL)· 读方 = 成交钩子挂结构止损腿(包 C)"}
+  stock_line_ruling:
+    kind: model
+    vendor: system
+    since: "2026-10-26"
+    writer: "人话名「归属裁定账」· 写方唯一 MCP record_line_ruling(src/db/line_ruling.py · 研判场市场主线席第 7 格 / 作战台执行官盘中)· 迁移 0316 · DEC-306 一票一源 · 读方 home_line.load_evidence(认线档 −1 · 全系统同一入口)+ MCP query_line_attribution · 周会归属裁定读数"
+
+  line_leader_ruling:
+    kind: model
+    vendor: system
+    since: "2026-10-28"
+    writer: "人话名「线龙头裁定账」· 写方唯一 MCP record_line_leader(src/db/line_leader_ruling.py · 研判场市场主线席第 8 格 · 夜里才收 · 作战台拒)· 迁移 0317 · DEC-311 ① ③ · 读方 direction_phase_leg_guard.line_leaders(夜判的龙头读数 · DEC-312 起只作读数)/ desk_floors.龙头断板读数(DEC-312 起只作读数 · 次日快核看线状态 `line_state_live`)· 原庭环节覆盖核随线级授权已退役(DEC-338)"
+    columns:
+      seat_kind: {def: "line 线席(主线页的线)· emergent 冒头席(整链 1.5 · 迁移 0330 · 线可不在主线页 · 只认当天 emergent_candidates_daily · 龙头 ∈ 候选成员 · 不进主攻)"}
+      line_view: {def: "研判场线判断(整链 1.6):延续 / 分化 / 转弱(不用「分歧 / 退潮 / 待分流」字样)· NULL = 没写"}
+      line_view_falsifier: {def: "线判断的机器可判证伪 {metric ∈ n_up / rank / max_board, op ∈ < <= > >=, value, text}"}
+      line_view_settle: {def: "次日 20:04 market_state 作业按次日主线页字面结算 {next_day, next_rank, next_n_up, next_max_board, falsified, read_value, at} · 次日不在页上:n_up = 0 · rank = 99"}
+
+  desk_pass_ledger:
+    kind: model
+    vendor: system
+    since: "2026-10-16"
+    writer: "人话名「放过账」· 两个写方:执行官 desk_act(op='pass')写 explained(理由 ≥12 字且含数字或时点 · created_at = now_cn · 🔴 #1111 ② 理由引程序底线而同刻换仓试算能过 ⇒ 写口改记 unexplained,`readings.rotation_trial_at_pass` 留试算 · 仍算执行官的回答 · 🔴 派工单 D:readings 的键必须在读数字典 · 事件行 wake.buyable=true 必带 buy_if(写口自动登记成 desk_conditions · condition_id)· 带 blocked_by ⇒ kind=blocked(试算被闸拦而没发指令))· 线脉搏 src/fetch/line_pulse._check_unexplained 写 unexplained(LINE_PULSE surge 推出满 PASS_EXPLAIN_MIN 分钟、线成员无买入指令也无 explained ⇒ 每条 surge 只记一次)· 迁移 0308(DEC-289 W20)· 0348(派工单 D)· 读方:段 C 当晚 · 周会按线龙头与梯队首位 T+1 / T+5 反事实念 · 机会账「被拦」一格(kind=blocked) · 🔴 派工单 E2 收尾(0353):book 哪本账(写了照写 · 没写按事件推 · 推不出空)· 读方 机会账 / 收盘一页 / 日报三本账段「放过按账」(scorecards_job.passes_by_book · 空 ⇒ 没标)"
+    columns:
+      price_at_pass: {unit: "元", def: "放过那一刻这只票的价(取分钟盯盘最近一拍快照 · 旧过 `PASS_PRICE_MAX_AGE_MIN`(3)分钟 ⇒ 读不到写空 · 写方 desk_act.record_pass · 读方 路 C 机会账 · 点了几只票的放过按每只各取:opportunity_ledger.pass_prices_at)"}
+      batch_ref: {def: "批量放过同一批的号 `pb:YYYYMMDD:<10 位>` · 单条放过为空 · 同拍同对象同理由的多条走 desk_act(op='pass_batch')· 每条照单条的核 · 写方 desk_act.record_pass_batch"}
+      line_key: {def: "线 key(line_key.py 口径 · mainline:<簇 id> / driver:<板块码> / court:<名> / solo:<码>;盘中新线 intraday:<簇名>)· 🔴 mainline:<id> 是机器线组名(组里成员归属最多的簇 · 2026-10-26 起),10-26 及更早的行可能指向并进来的别的簇(10-26 主攻线「工业机器人」= mainline:525 数据安全)⇒ 按线名读,不按号对簇名 · 派工单 D 起另收 cluster:<簇码>"}
+      event_ref: {def: "线脉搏事件引用 pulse#<intraday_analysis.id>(desk_events 事件行尾原样 · 含 DEC-303 S3 线确认 confirm 事件)· 🔴 #1016 战术事件引用 tactic#<intraday_analysis.id>(战术事件 / 分钟盯盘 · 写口核事件在且是今天的、按事件那只票反查线、票码补进 codes · 旧行另有替补转正事件与它的对回账〔已退役 · DEC-338〕· #1016 修之前写口拒 tactic# ⇒ 那时的行 event_ref 为空、事件号在 reason 里)· 🔴 DEC-303 B4 尾盘必答 tail#YYYYMMDD:<码>(执行官 desk_act(op='pass', event_ref='tail', codes=[…]) 写 explained · 14:45 起 line_pulse.check_tail_unanswered 对没答的写 unexplained · 一票一行)· explained 可空(只给 line_key)"}
+      kind: {def: "explained 执行官写了理由 / unexplained 机器记的未解释放过 / blocked 试算被快核或写口闸拦了而没发指令(带 blocked_by · 派工单 D)/ no_room 今天装不下(值得买的买点而只数上限已满 / 同一对象已 2 只 · 一句「换不换仓」答完 · readings.no_room_answer = {swap, sell} · 一句只盖同一对象〔同一线键 ∨ 同一只票〕到持仓变化前 · DEC-342 B-3)(表约束 ck_desk_pass_kind)"}
+      readings: {def: "explained = 执行官传的读数 [{key 读数字典的键, v, as_of, stance?}];unexplained = 那条 surge 的封 / 炸计数 {n_up, n_z, new_up[], new_z[], lost[]}"}
+      buy_if: {def: "举证对等:{metric 读数字典的键, op, value, valid_until?, watch?}(哪条读数变了就买 · watch=true 明说盯才登记成条件 · DEC-342 B-11)"}
+      blocked_by: {def: "闸的键(快核 / 写口闸回执里的那个键 · 形状同 desk_rejections.gate_key_of)"}
+      condition_id: {def: "buy_if 自动登记的 desk_conditions.id"}
+      book: {def: "哪本账 · trend 顺势 / contra 逆向 / event 事件 · NULL = 没标(0353 之前的历史行 · 写口推不出)· 写口 desk_act(op='pass', book=…);没给 ⇒ desk_act.infer_pass_book 按事件推:恐慌格 / 恐慌仓类(事件名 ∈ desk_act.PASS_CONTRA_EVENTS = 注册表里的 panic_grid / panic_topup / contra_stop_fall(panic_exit_due 12-03 起退役) · 事件名读不到时事件号 panic#)= contra · 盘中硬催化与研究观察腿(事件名 ∈ desk_act.PASS_EVENT_EVENTS = catalyst_hit / research_ignition · 事件名读不到时事件号 research#)= event · 主动出手时点 = 它答的那一本 · 其余线 / 簇 / 板块事件或只写规范线键 = trend · 推不出 ⇒ NULL(表约束 ck_desk_pass_book)"}
+  stock_structure_price:
+    kind: derived
+    vendor: system
+    since: "2026-10-16"
+    writer: "人话名「结构价(夜价 ‖ 现价)」· 写方唯一 src/fetch/structure_price_job(20:06 structure_price_night 夜价 · 每日含假日 · 同数据日同票先删夜价行再写;交易时段每 5 分钟 :40 秒 structure_price_live 现价 · minute_watch 最新一拍 ⊕ 最新夜价)· 公式 src/analytics/structure_price(甜点 / 确认与 research_layer_fill 同一套 sweet_fallback / confirm_fallback)· 迁移 0308(DEC-289 W21)· 读方:执行官快审包 query_quick_review · 写口价位留痕 desk_directives.price_trace.live · 线脉搏排名 · 夜就绪 warnings"
+    columns:
+      asof_kind: {def: "night 夜价(收盘口径)/ live 盘中现价(当日读数叠加)"}
+      sweet_price: {def: "甜点价 = 现价(夜价按收盘)之下最近一档支撑 · 锚类见 sweet_anchor_kind(battle_plan.ANCHOR_KINDS 同词)"}
+      confirm_price: {def: "确认价 = 本轮高点 × 1.005(盘中把今高并入本轮高点)"}
+      stop_anchors: {def: "止损锚候选 [{kind, price, dist_pct, atr_mult, below_floor}] · below_floor = 比 STOP_FLOOR_ATR_K × ATR20 窄(只印 · 下限照核)· 另带一档 atr_floor(下限价)· 没 ATR 就不编下限价"}
+      atr20_pct: {unit: "%", def: "ATR20 占收盘的百分比(volatility.atr_pct · 日线 22 根)"}
+  # ── 盘中表(DEC-283 S0 文档 / 代码不一致 I13 补登 · 列定义看 migration COMMENT)──
+  intraday_readings_5min:
+    kind: derived
+    vendor: system
+    since: "2026-09-05"
+    writer: "src/fetch/intraday_readings_job.py(交易时段每 5 分钟 · 🔴 DEC-303 S2 起 09:31 / 09:33 加两轮开盘作业 `intraday_readings_open` · 0-LLM 写方唯一 · 四类票(`bucket` 列)= 持仓 ∪ 活预案票 ∪ 授权线确认后扩进的线内成员〔`line` 桶 · DEC-303 S1 · 名单 = 线脉搏 confirm 事件 `data_layer.expand_codes` · 当天粘住 · 每线 ≤30〕∪ 方向内当日点火桶〔2026-10-12 G14 起 = 15 分钟槽 ∪ 盘中涨停池快照 st=U ∪ 本轮全 A 快照按交易所涨停价判定的封板态 · 晚封首板不再漏 · `dir_limit_cnt` 同批改按合并池口径(用户2026-10-12 拍板)〕)· 取数 iFinD 问财 DDE 快照 + ths_rq 十档 + 分钟 bar 现算(0224 · DEC-218 ⑧-3)· 读口 query_intraday_readings(每行带 `s0` 段 · 口径见 `intraday_s0.FIELD_DOC`)"
+    columns:
+      # D.12 H3 订正:写方口径(intraday_readings.py 2026-09-08 换源登记 · intraday_s0 FIELD_DOC mn)= 问财 dde大单净额
+      #   = 特大单 + 大单,与 ifind_individual_capital_flow_daily.main_net_inflow 同口径(只是单位亿元 vs 元)· 不是 iFinD 固定分档主动大单(那是 S0 的 lb / ls)
+      big_net_day: {unit: 亿元, def: "主力净额 = 问财 dde大单净额(特大 + 大 · 当日累计)· 与 main_net_inflow 同口径(单位亿元)· 2026-09-08 起(此前为逐笔大单)"}
+      big_net_5m: {unit: 亿元, def: "big_net_day 相邻两次快照差分(job 每 5 分钟一轮 · 精确差分)· 号反转 = #901 摘要行 big_order_dir「翻向」"}
+      committee_native: {unit: "%", def: "iFinD 原生委比 = (全量委买 − 全量委卖)/(两者之和)× 100 · 分母 = 全量委托,不是十档(2026-10-14 真调差 0.0004 个百分点 · #900 的真因)· 0303"}
+      total_bid_vol: {unit: 手, def: "全量委买量 iFinD totalBuyVolume · 同一次十档调用 · 0303"}
+      total_ask_vol: {unit: 手, def: "全量委卖量 iFinD totalSellVolume · 0303"}
+  auction_snapshot_daily:
+    kind: fact
+    vendor: ifind
+    since: "2026-08-01"
+    writer: "src/fetch/auction_history.py 15:40 全市场补缺(问财 · source=wencai_hist · 只补 09:26 没存的票 · 无价无量 · 2026-11-01)+ src/fetch/auction_archiver.py 09:26(覆盖集 = 持仓 ∪ armed 腿票 ∪ 4 旗舰 ETF · iFinD 实时 · 价 = 竞价撮合价)+ auction_trigger 同表(0103 · DEC-171)"
+  shadow_t_signals:
+    kind: derived
+    vendor: system
+    since: "2026-09-05"
+    writer: "src/fetch/shadow_t.py(影子做T 信号 · 0-LLM · DEC-218 追加拍板 ⑩ · 0225)· DEC-288 起停卡:信号与市场势照算照记,以一行读数进执行官巡检行(第二意见 · 做T 由执行官盘中自定),不做成自动腿"
+    cadence: on_demand
+    cadence_why: "事件表:写方 intraday_readings_job 每 5 分钟调 run_shadow,只对真实持仓票、机械条件成立(炸板 / 冲高衰减 / 早盘急涨急跌)才写一行 · 现查 10-20 ~ 11-23 只有 6 个交易日有行(10-20 / 11-02 / 03 / 05 / 06 / 19)· 11-16 起被判整日缺席(滞后 N vs N−1)"
+  t1_qualifier_daily:
+    kind: derived
+    vendor: system
+    since: "2026-08-21"
+    writer: "src/fetch/t1_fast_lane.py(当日点火资格单 · 夜间 0-LLM · DEC-199 · 0162 · 第五类 mainline_member_surge DEC-237 ②)· 读口 query_t1_qualifier(读数:执行官买入前可查这只票今天的点火资格与类别 · DEC-338 起执行官买入不过这张资格单 · 距点火进五行的 distance)"
+  intraday_analysis:
+    kind: derived
+    vendor: system
+    since: "2026-05-15"
+    writer: "按 task_id 分区的通用盘中 / 夜间素材表(0013 · DEC-068):0-LLM job 写读数行(intraday_limit_watch / market_mainline_daily / direction_flow_5min / close_trigger / DEC-283:`auction_panorama`〔09:25:40 竞价全景〕· `s0_readings_5min`〔读数 job ③e 每轮一行 · 板块强度榜 / 相对强度 / 资金与主动大单增量 · 单位:涨幅 % · 相对强度百分点 · 资金亿元 · 口径单一真相 `src/fetch/intraday_s0.FIELD_DOC` · DEC-341 起五行第 ① 行认板块 / 单票事件时写口按它核在不在榜〕· `tactic_events`〔盘中战术事件 · 程序算事件、执行官判成立〕· 🔴 DEC-341:`panic_grid`〔14:40 panic_grid_intraday 作业一天一行 · 重入先删后插 · data_layer {at, ok, ret_1000, ret_at, ret_source, iv_chg_z, iv_date, iv_source=sina_cffex_chain, iv_atm, iv_atm_strike, iv_contract, iv_prev, iv_prev_date, iv_why, why, thresholds} · 隐波单位 % · 跌幅 % · 读方 book_basis.check_panic_grid(逆向账 panic_grid 核对)〕等)· LLM 经 record_intraday_analysis 写 · 读口 query_intraday / get_intraday_analysis · 包 B2(DEC-341 · 2026-11-27):`digest_page`〔定时一页 · 摘要行 · 一天四行(10:00 · 11:20 · 13:30 · 14:30)· 写方 desk_jobs.job_desk_wake_points · data_layer = {point, as_of, since, boards, events, seesaw, broad, attention, missing} · 读函数 digest_page.pages_of · 事件流印 PAGE digest〕· `attention_budget`〔注意力预算 · 摘要行 · 一天两行(session=am / pm)· 写方 line_pulse.run_close_check(11:35 / 15:02 收盘补核之后)· 必答几条 · 时限内答 · 未解释 · 收盘拍交下一场 · 作答分钟中位与最长 · 定时一页几页 · 主动出手时点答了几个 · 只是读数 · 读函数 attention_budget.of_day / handover_of〕· `desk_wake`〔定点叫醒事件行(anomaly)· panic_grid(14:40 起恐慌格事实行成立 · 一天一次 · data_layer 带事实行原样与 fact_id)· 第二段加 initiative_point〕· `auction_panorama` 下新事件 panic_topup(次日 09:25:40 · 昨天按恐慌格买了一半的宽基 · data_layer.panic = 每只昨天买的股数 / 价 / 今天竞价高开)· `trigger_scan` 下新事件 catalyst_hit(盘中硬催化命中此刻买得到的票 · data_layer = {code, tier, keywords, titles, title_key, buyable} · 同票同标题一天一次)· 🪦 `auction_panorama` 下的 panic_leg_due 不再写(夜里恐慌腿退场 · 旧行留着)· 叫醒面名单与五种答法单一真相 = src/fetch/line_pulse.py(answer_of) · 包 B2 第二段(DEC-341 · 2026-11-27):`desk_wake` 下新事件 initiative_point〔主动出手时点 · 一天每个时点一行(包 D INITIATIVE_POINTS · 09:35 = 开盘提名)· data_layer = {point, session, as_of, open_nomination, boards{strength, capacity}, page_id?, material[包 D 材料一行一句], candidates?(09:35 控线候选), missing} · wake.object = {kind:'initiative', key:'init#YYYYMMDD:HH:MM', point, session} · 答法 desk_act(op='initiative_answer') · 读函数 initiative_wake.points_of〕· `desk_wake` 下新事件 panic_exit_due〔恐慌仓到了规则时限(买入后第 3 个交易日)14:30 仍持有 · 每只一天一行 · 过期每天照叫 · wake.object.kind='holding' · data_layer = {panic:{code, name, shares, bought_on, bought_price, decision_id, exit_by, td_held, topup_due}, exit_max_td, overdue_td}〕· `line_pulse` 下新事件 state_rejudge(重判事实行 · data_layer.trigger.fact_id)· line_state_initial(机器初判派发确认没人裁 · trigger.since = 这一段起点)· review_point(夜里判断栏条件成立 · wake.night_words = 原句 · trigger.result = night_settlement.evaluate 的结果)· seesaw_flip(跷跷板大翻转 · wake.object.kind='seesaw' · key = a_key|b_key · trigger 带 spread / prev_spread / change / threshold)· 这四类事件行 analysis_layer.wake_key = 写方给的去重键(fact#id / 对象+这一段起点 / 对象+条件序号 / 对+拍)· `line_pulse` 事件行 wake.scope 多了 playbook(打法表三本账候选池点名的对象)· 持仓所在对象改为归属线 ∪ 所在簇(不含挂名板块)· `tactic_events` 下新事件 reseal_window(成员表 buyability='reseal_window' · 态 on@HH:MM)· no_new_low(成员表 form_no_new_low='yes' · 态 on@HH:MM)· 买点那几类(absorb_held · weak_to_strong · breakout_start · reseal_window · no_new_low · tail_confirm)的 wake 多 buyable · buyable_why · buyable_basis · pool_why · ruler(None 不印)· 摘要行 data_layer 多 pool_n · pool(「买得到的买点」票范围 {码: 为什么})· `trigger_scan` research_ignition 的 data_layer 多 forms{ok, yes, tick_ts, why} · wake 多 event_candidate(观察腿到价且形态成立 ⇒ 必答)· `tail_window`(事件流现算 · 不落行)的清单改为 holdings + nominated(当天主动出手答过 wait 而条件到 14:30 没成立、也没买的票)· lines 一栏退场 · 包 E2 第二段(读方换滚动 · 2026-11-27):panic_grid 那一行 data_layer.thresholds = {drop_pct, iv_chg_z_min, basis{index_drop_pct, iv_chg_z_min}, source}(实际用的门槛与出处)· minute_watch 事件 holding_underperform 的 analysis_layer.thresholds = {gap_pp, ticks, source} · tactic_events 读数 wyckoff.thresholds = {effort_rvol_min, result_flat_pct, pullback_min_pct, quiet_rvol_max, source}(传了门槛才有) · 🔴 批 2 路 B(DEC-342)起 analysis_layer 另有:分钟盯盘摘要行 `circle`({n, codes, added_n, quote_n_before, quote_n, by_reason, objects, boards_basis, notes} · 形态圈 · 读方 tactic_events 认圈)· `forms`(逐码 absorb / trend_pullback / contra_stop_fall / breakout / weak_to_strong / catch_up / why / 判不了时 gate)· forms_rearm / forms_events / forms_ms / forms_errors / forms_notes / forms_thresholds;事件行 event_type 新值 absorb_first / trend_pullback / contra_stop_fall(leader_divergence / lps_pullback / spring / breakout 的买点态改由分钟盯盘写);wake 新键 unqualified(不合格 · 哪面旗)· no_room({label, keys, line, answer})· scope_why(买点不在范围的那一句)· 范围新值 no_room / contra_book;摘要行 pool_all_n / books_open;state_rejudge 事件行 trigger.codes / trigger.fact_ids(并条后的票与事实号);战术事件摘要行 per_code.<码>.bars 新值 snap:<根数> / missing:snap_empty · per_code.<码>.surface 新值 form_circle / condition;desk_conditions 成立事件 data_layer.table 新值 minute_watch"
+    columns:
+      written_at: {def: "事件行写完那一刻(库钟 clock_timestamp · 回放 / 验收注入模拟时刻时写那个时刻 · `time_utils.injected_clock`)· 「10 分钟没答记未解释」与读方排序按它 · 迁移前的旧行为空(读方退 created_at)· 写方 line_pulse · tactic_events · minute_watch · desk_conditions_watch · initiative_wake · desk_jobs · trigger_scan_job · minute_forms"}
+  # ── DEC-283 第二档 G10 · DEC-026 大单全天序列(0296 · 2026-10-12)───────────────────────────────
+  large_order_flow_5m:
+    kind: fact
+    vendor: ifind
+    since: "2026-10-12"
+    writer: "人话名「主动买卖差(内外盘)5 分钟序列」(表名沿用「大单」· 2026-10-30用户拍板改叫法:占成交额中位 75%、与主力净额符号一致 56% ⇒ 不是大单 · 主力方向读 ifind_individual_capital_flow_daily / moneyflow_l2_daily / capital_flow_dc_daily)· 写方 src/fetch/large_orders_job.py 16:30 fetch_large_orders_eod + 次日开盘前 08:30 fetch_large_orders_preopen / 09:05 fetch_large_orders_preopen_retry(🔴 2026-11-09 起取数面 = 盯盘面 = 持仓 ∪ armed 腿 ∪ 作战计划 ∪ `watch_surface` 的面 · `print_universe`(11-06 ~ 11-08 曾收窄到就绪包要印的票 · 原持仓 ∪ 候选池约 600 只) · 每周约 4,300 万点;开盘前那两班只补次日要印而当日没取的票 · 汇总行 task_id = fetch_large_orders_preopen · date = 被补的那天)· iFinD snap_shot 3 秒档 · 行情池烧穿 ⇒ 腾讯 3 秒窗(tx_tick · source_vendor = tx_tick_emergency · 🆕 2026-11-09 #1148:开盘前补跑那两班 iFinD 方向全空 / 返 0 行的非北交所票改走腾讯 ⇒ source_vendor = tx_tick_preopen〔src/fetch/tx_tick.py::SOURCE_TX_PREOPEN〕· 北交所无应急源 ⇒ 汇总行 bj_missing · 2026-11-06 前烧穿日〔10-16 · 10-23 · 10-29 · 10-30 · 11-06〕的行标 ifind 实为腾讯)→ src/fetch/large_order_flow.py 聚合(槽 = 档时刻向下取整 5 分钟 · 整票整日替换 · 写失败只进汇总行 analysis_layer.flow_5m,不拖垮汇总)· 大单 = 一个 L1 3 秒快照档且额 ≥ min_amount ∨ 量 ≥ min_shares(config/hot_money_thresholds.yaml · DEC-026)· 档内主动买 / 卖 = 外盘 / 内盘累计量之差(交易所 L1 事实)· 筛线与按 side 归额是系统规则 · iFinD / 腾讯都只对最近一个交易日给主动买卖分类 ⇒ 当日不写、下一交易日开盘前还能补,开盘后永久补不回 · 唯一决策读方 = 就绪包「昨主动买卖差(内外盘)」的尾盘 30 分那一半(`readiness_packs_job.money_t1_cell` · 全天那一半读 tdx_stock_daily)· 对账:每票 Σ槽 buy_amt / sell_amt / neutral_amt ≡ 同日汇总行 per_stock 三额(写口逐票核 · 容差 0.5 元 · 不等进 flow_5m.parity_mismatch;首跑前无读数,首个对账数 = 2026-10-12 16:30 汇总行现读)· 与 S0 主动大单(iFinD 固定分档)/ 问财 dde大单净额(主力)三套口径不互相校验 · 读口 MCP query_individual_capital_flow(large_order_5m_days=N)"
+    columns:
+      buy_amt: {unit: 元}
+      sell_amt: {unit: 元}
+      neutral_amt: {unit: 元}
+      buy_shares: {unit: 股}
+      sell_shares: {unit: 股}
+      source_vendor: {def: "ifind = iFinD 3 秒档(主源)· tx_tick_emergency = 行情池烧穿日腾讯 3 秒窗 · tx_tick_preopen = 开盘前补跑时 iFinD 方向全空 / 返 0 行的非北交所票改走腾讯(#1148 · 2026-11-09 · SOURCE_TX_PREOPEN)"}
+      min_amount: {unit: 元}
+      min_shares: {unit: 股}
+  # ── DEC-287 §6 L-4 · 催化事实表(0302 · 2026-10-14)───────────────────────────────
+  catalyst_facts:
+    kind: derived
+    vendor: system
+    since: "2026-10-14"
+    writer: "人话名「催化事实表」· 写方唯一 src/fetch/catalyst_facts.py 19:58 catalyst_facts_build(归并 company_announcement 公告 / cls_telegraph 快讯与政策 / research_reports 研报 / lhb_list 龙虎榜 · 0 新调用 · 幂等键 source+source_ref+code)· 强度三档与时效是机械初值(模块头 · 铁律 50 · 不加权)· 读方:证据包 F0「兑现线索」格「催」子格 · 今日作战面清单行 · 周会按 kind(= catalyst_kind)分列记分(拍板:一个月后再议)"
+    columns:
+      kind: {def: "catalyst_kind:公告 / 快讯 / 研报 / 政策 / 龙虎榜 / 提及(快讯正文里被顺带点名 · 本票不是标题或首句主语 · #1396 · 迁移 0355 · 只作读数、不进催化等级与归属)"}
+      strength: {def: "强 / 中 / 弱 · 机械初值(公告关键词 · 快讯关键词 · 研报评级上调/首次 · 龙虎榜净买占成交 ≥5% 强 >0 中)· 不是权重"}
+      expires: {def: "时效截止日(含)· 公告 +7 · 快讯 +2 · 研报 / 政策 +10 · 龙虎榜 +3 自然日 · 读方只读 expires >= 当日"}
+  # ── DEC-283 D7 三段账(行在 playbook_outcomes · section 非空 · 0292)· DEC-287 D.8 补 t1 空值语义 ─────────
+  playbook_outcomes:
+    kind: derived
+    vendor: system
+    since: "2026-10-12"
+    writer: "src/fetch/close_trigger.py 19:10 _backfill_with_conn(① 逐腿行 section IS NULL · ③c 三段账 src/fetch/three_section_ledger.py · ④ t1/t3/t5 回填 · 交易日序)· 读口 MCP query_three_section_ledger / query_playbook_outcomes · 18:20 日报【三段账】"
+    columns:
+      t1_ret: {unit: "%", def: "百分数(-9.58 = −9.58%)· (T+1 收盘 / 基准价 − 1)× 100 · 🔴 空值语义(DEC-287 D.8):① 未到 T+1(当日行 19:10 只能回填到上一交易日)② outcome = expired / unchecked(照做也成交不了 · 到价未达的 expired 腿)没有基准价 ⇒ 永远空 —— 两种都不是缺数;读三段账先按 outcome 分,再看 t1 有值率 · 🔴 换尺(W8 第 3 组 · DEC-338):三段账行(section 非空)基准日 ≥ 2026-11-24(`src/db/fill_facts.SCORE_RULER_SINCE`)起只经前向收益助手(复权只用 adj_factor 比值 · 「第 T+N 日」按交易日历数 · 那一天停牌 ⇒ 空、不顺延 · close_trigger ④a `backfill_section_tn`);之前的三段行与全部逐腿行(section 空)照旧未复权收盘、这只票自己的行序(除权日之后会失真 · 历史行不重算)"}
+      t3_ret: {unit: "%", def: "同 t1_ret · T+3(换尺同 t1_ret)"}
+      t5_ret: {unit: "%", def: "同 t1_ret · T+5(换尺同 t1_ret)"}
+  volume_surge_daily:
+    kind: derived
+    vendor: system
+    since: "2026-09-25"
+    writer: "人话名「放量哨结果账」· 写方 src/fetch/volume_surge_watch.py(盘中首次命中落一行 · persist_first_hits)+ 19:10 close_trigger ⑤ backfill_volume_surge_tn 补 t1 / t3 / t5 · 读方 18:20 日报 · 周会 §3 读方表 var/outputs/volume_surge-latest.md"
+    columns:
+      price_at_hit: {unit: "元", def: "首次命中那一刻的现价 = t1 / t3 / t5 的基价"}
+      t1_ret: {unit: "%", def: "百分数 · 命中价 → 第 1 个交易日收盘 · 🔴 换尺(W8 第 3 组 · DEC-338):命中日 ≥ 2026-11-24(`src/db/fill_facts.SCORE_RULER_SINCE`)起只经前向收益助手(复权只用 adj_factor 比值 · 「第 N 日」按交易日历数 · 那一天停牌 ⇒ 空、不顺延);之前的行照旧未复权收盘、这只票自己的行序(历史行不重算)· 空 = 还没到日子 / 停牌 / 因子缺,不是 0"}
+      t3_ret: {unit: "%", def: "同 t1_ret · 第 3 个交易日收盘"}
+      t5_ret: {unit: "%", def: "同 t1_ret · 第 5 个交易日收盘"}
+  # ── 整链 · 夜里机械层 + 写口(DEC-331 · 迁移 0330 · 2026-11-09)──────────────────────────
+  line_auction_confirm_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-10"
+    writer: "人话名「09:26 线竞价确认表」· 🪦 DEC-338 起停写(W2b · 09:25:40 竞价全景不再算这张表、09:26:30 兜底作业退 · 各线竞价三个数改写进 line_tick_5min 的竞价行 · 对每一条线都算 · 不出确认结论)· 历史行照留(2026-11-10 ~ 11-23)· 读方读到的是空 · 原写方在 src/fetch/line_auction_confirm.py(写表与名单函数已删 · 模块现在只剩三个竞价数的算法 line_stats,由线事实构建 src/fetch/line_facts.py 调)(当年的名单 = 作战计划的主攻线与买单写的归属线 ∪ 冒头预案 ∪ 哨兵隔夜催化线 ∪ 竞价涨停 ≥2 只的线 · 那套名单与作战台的确认门同批退役 · DEC-338)"
+    columns:
+      median_gap_pct: {unit: "%", def: "有报价成员竞价高开的中位(个点 · 竞价价 / 昨收 − 1)"}
+      verdict: {def: "confirmed 成员竞价涨停 ≥2 ∨(高开 ≥5 个点 ≥3 只 ∧ 中位 ≥2)· not_confirmed · unknown 有报价成员 <3(判据五件 constant_registry line_auction_confirm.*)"}
+      override: {def: "庭按线覆写的门槛 {min_limit_up, min_gap_ge5, reason}(作战计划 lines[] / emergent[] 项的 auction_override)· NULL = 机器同一把尺"}
+      refs: {def: "🪦 DEC-338 起停写(已退役 · 只为读历史行):{plan_lines: [作战计划线名…], 这条线上的买单码与种类: ['<码> <种类>'…], plan_order_unmapped: [归属线键对不上主线页簇的原文], emergent: true, catalyst_why: [...]} —— 这条线是从名单哪一路来的(当年作战台按线键 / 簇键把确认结果对回买单 · 已退役 · DEC-338)"}
+      source: {def: "🪦 DEC-338 起停写 · 历史行的名单来源(已退役 · DEC-338 · 多来源取最靠前的 · 全部进 sources:plan_line 主攻线 lines[]、plan_order 买单写的归属线〔只盯不授权 · 迁移 0339〕、emergent 冒头预案、catalyst 哨兵隔夜催化、auction_anomaly 名单外竞价涨停 ≥2 只的线)"}
+  market_state_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-10"
+    writer: "人话名「市场两层状态」· 写方 src/fetch/market_state.py 交易日 20:04 market_state(全景 20:01 后 · 证据包 20:08 前 · ON CONFLICT 不清 ruling)+ MCP record_market_state_ruling(研判场同意 / 反驳 · 只落 ruling · 机器标签留 ruling.machine)· 读方:证据包全景席状态块 · query_battle_plan.market_state(只带标签与裁定)· 对象卡市场卡 · 研判场看板状态句 · 🔴 说的是这一段不是明天 · 只作背景:不碰仓位与买不买,也不定盘中盯谁 · 🪦 冒头名额与盯盘宽度两列 DEC-338 起停算停写(迁移 0343 放开非空 · 历史值不动)"
+    columns:
+      machine_label: {def: "当天机器标签 ∈ inst_herd 机构抱团 / broad_bull 增量普涨 / rotation 存量轮动 / small_shrink 缩量炒小票 / defense 低位防御 / ice 冰点 / repair 修复(判据见模块头 · 状态里的冰点 / 修复不是情绪五相)"}
+      smoothed_label: {def: "近 10 个交易日机器标签众数(并列取最近)"}
+      emergent_slots: {def: "🪦 DEC-338 起停写(迁移 0343 放开非空 · 新行为空 · 历史值不动 · 没有读方):原「今晚冒头预案名额」"}
+      watch_breadth: {def: "🪦 DEC-338 起停写(迁移 0343 放开非空 · 新行为空 · 历史值不动 · 没有读方):原「盘中对计划外线盯几条」· 盯盘面改由当下最强的线定"}
+  emergent_candidates_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-10"
+    writer: "人话名「冒头候选」· 写方唯一 src/fetch/emergent_candidates.py 交易日 20:19 emergent_candidates(按 trade_date 整日重写)· settle 列由 market_state 次日 20:04 结算(次日名次 · 进前三 = 查准)· 读方:证据包冒头候选块 · 研判场挑 EMERGENT 名单 · line_seats.py --emergent · record_line_leader(seat_kind='emergent')· 09:26 确认表冒头线成员"
+    columns:
+      precision_note: {def: "只有 limit_plus_unsealed(今天有涨停 ∧ 成员大涨不封 ≥3)写「历史查准约一成」,其余来源写「未测出查准」"}
+  event_calendar:
+    kind: model
+    vendor: system
+    since: "2026-11-10"
+    writer: "人话名「事件日历」· 写方两类(幂等键 (event_date, kind, title)):① LLM 写方 MCP record_event_calendar(研判场等 · 每晚现查后写 · source 必填 · strength 是研判场判断不加权 · DEC-287 L-4);② 机器写方 recorded_by=machine_calendar(W1a · 2026-11-23 · 迁移 0340):src/fetch/event_calendar_machine.py 每天 18:27(股指期货 / 中金所期权交割日 · ETF 期权到期日 · 指数定期调样生效日按规则推算 · 财报预约披露 ≥100 家的密集日计数行)+ src/fetch/ipo_calendar.py 08:25(本月新股申购日)· 机器行 strength 为空(不判强度)· 同键已有 LLM 行不覆盖 · kind derivatives_expiry / ipo_subscription 只由机器写 · 读方 MCP query_event_calendar · 证据包「未来 1~5 日」块"
+  design_usage_ledger:
+    kind: derived
+    vendor: system
+    since: "2026-11-10"
+    writer: "人话名「用没用账」· 写方 src/fetch/design_usage_ledger.py 交易日 18:15(按元素数当天改了几个动作)+ record_decision 新爆线跟风先验闸门命中当场留痕(new_burst_prior_hit · 独立 autocommit · 拒收也留)· 读方 18:20 日报「用没用」段(连续 10 个交易日 n=0 ⇒ 死件候选 · 只提议 · 铁律 53) · 🪦 2026-11-23 作业停写(DEC-338 · 重大修复 W3 · enabled=False 在册可回滚 · 表留作历史 · 接替者 reading_usage_ledger · record_decision 写口闸门留痕那一路留给 W4 删) · 🪦 W8 第 9 组(DEC-338):日报读口删(18:20 那一段改读 reading_usage_ledger)· 写方函数只剩空壳 ⇒ 表里不再有新行"
+    columns:
+      n: {def: "这个元素那天改了几个动作(桌面类按交易日 · 夜链类按庭日 · 数法见模块头表)"}
+  # ── 重大修复 W1a(2026-11-23 · W0-SPEC §1.10 ~ §1.12 · 迁移 0340)────────────────────────────
+  job_run_receipts:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「作业回执」· 写方唯一 src/scheduler/registry.py 的 @scheduled_job 装饰器(每个作业结束写一行:ok / soft_fail / fail / skipped · 起止 · 耗时)+ 作业内 src/db/job_receipts.note_receipt 自报 rows_written / covers_date / degraded / source · 写回执失败只留日志不连累作业 · pytest 进程默认不写(RECEIPTS_IN_PYTEST)· 读方 src/db/job_receipts.latest_receipt(读数格陈旧判定 · 对象卡 inputs · 18:20 运维日报)"
+    columns:
+      rows_written: {def: "作业自报的写入行数;NULL = 作业没报(不是 0 行 · 缺 ≠ 0)"}
+      covers_date: {def: "作业自报的覆盖数据日;NULL = 没报"}
+      degraded: {def: "作业自报走了降级路径;NULL = 没报"}
+  forward_returns_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「前向收益」· 构建 src/db/forward_returns.build(conn, trade_date, as_of)(截至 as_of 的纯函数 · 只读 daily_quotes / stk_limit_daily / trade_calendar)· 作业 src/fetch/forward_returns_job.py 交易日 20:35(tushare 官方复权因子 17:00 / 19:40 / 20:20 三拍之后)建当日 + 补近 10 个交易日因「未到日子」空着的格 · 盘中某价起算走 forward_from_price(机会账 / 夜里结算 / 执行官读数复核只许经它)"
+    columns:
+      ret_c0_o1: {def: "D 收盘 → D+1 开盘 · 小数(0.05 = 涨 5 个百分点)· 复权只用 adj_factor 比值:(o1 × adj1)/(c0 × adj0) − 1"}
+      ret_c0_c1: {def: "D 收盘 → D+1 收盘 · 小数 · 复权比值"}
+      ret_c0_c3: {def: "D 收盘 → D+3 收盘 · 小数 · 第 3 个交易日按 trade_calendar 数,那天停牌 ⇒ 空并记 gaps(不顺延)"}
+      ret_c0_c5: {def: "D 收盘 → D+5 收盘 · 小数 · 同上"}
+      ret_o1_c1: {def: "D+1 开盘 → D+1 收盘 · 小数(一字涨停照算数 · 买不买得到看 o1_buyable)"}
+      ret_o1_c3: {def: "D+1 开盘 → D+3 收盘 · 小数 · 复权比值"}
+      ret_o1_c5: {def: "D+1 开盘 → D+5 收盘 · 小数 · 复权比值"}
+      c0_sealed: {def: "D 收盘 ≥ 当日涨停价(stk_limit_daily.up_limit − 0.005 容差)= 收盘封死 · NULL = 涨停价缺"}
+      o1_buyable: {def: "D+1 开盘买得到 = 有成交且不是一字涨停(开 = 高 = 低 ∧ ≥ 涨停价)· NULL = D+1 还没到"}
+      gaps: {def: "{列名: suspended | not_yet | no_limit_price} · 空对象 = 全部算出 · 读方不许把空格当 0"}
+  hard_facts:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「硬事实」· 构建 src/db/hard_facts.build(conn, day, as_of)(截至 as_of 的纯函数)· 作业 src/fetch/hard_facts_job.py 每晚 23:05(22:40 公告晚班之后)与次晨 07:10 · 原料只用库里现成的表:company_announcement 标题 · exchange_alert_daily · share_float_unlock · disclosure_date · pledge_stat_weekly · pledge_holder_latest · holder_transfer_events · audit_opinion_annual · 公告标题词表唯一真相 src/core/veto_class.hard_fact_title_terms(规则只许用表里的词 · 测试钉)· 质押平仓线库里没有 ⇒ excerpt 写 not_collected 不编 · 唯一键 (code, fact_kind, event_date, source_ref) 重跑不重复写"
+    columns:
+      polarity: {def: "negative / positive / neutral · restructuring · major_contract · earnings_preannounce · control_transfer 的 positive 行 = 硬催化"}
+      event_date: {def: "这件事公开那天(公告日 / 数据日);unlock 排的解禁日在 valid_until;earnings_date 源里没有公告日 ⇒ event_date = 预约披露日(valid_until = 实际 / 预约披露日)"}
+      valid_until: {def: "unlock = 解禁日 · earnings_date = 预约 / 实际披露日 · exchange_alert = 监控期末 · 其余 NULL = 源里没有终点(不编窗口)"}
+  market_snapshot_5min:
+    kind: fact
+    vendor: ifind
+    since: "2026-11-23"
+    writer: "人话名「全市场逐票快照」· 写方唯一 = 读数作业(src/fetch/intraday_readings_job.persist_tick_snapshot · 拿到 ifind_realtime.market_snapshot 那一刻同一份整批写 · 不另调行情口)与竞价全景 09:25:40(tick_kind=auction · W2b 调 src/db/market_snapshot.persist_snapshot)· 读口只经 market_snapshot.snapshot_asof(只读 tick_ts ≤ as_of)· 应急口那一拍 source = 应急口来源名(quote_emergency.SOURCE_* · 逐行)· rt_min 一分钟行的开高低写 NULL · 回放库里另有 scripts/replay/synth_snapshot_from_1min.py 合成行(source=synth_from_1min · 只进回放库)· 不设清理(约每天 28 万行)"
+    columns:
+      price: {unit: 元, def: "这一拍现价"}
+      pre_close: {unit: 元}
+      open: {unit: 元, def: "当日开盘 · 应急 rt_min 行为 NULL(那是这一分钟的开)"}
+      high: {unit: 元, def: "当日最高 · 应急 rt_min 行为 NULL"}
+      low: {unit: 元, def: "当日最低 · 应急 rt_min 行为 NULL"}
+      pct_change: {unit: "%", def: "快照统一键 change_pct(对昨收)"}
+      volume: {unit: 股, def: "当日累计成交量 · 股(ifind_realtime.normalize 已把个股 / 北交所的手 ×100 · 应急新浪 ÷100 后再 ×100 同为股)"}
+      amount: {unit: 元, def: "当日累计成交额"}
+      turnover: {unit: "%"}
+      vol_ratio: {def: "同时点量比(源给的 · 应急口派生 · 源日期不是今天 ⇒ NULL)"}
+      limit_up: {unit: 元}
+      limit_down: {unit: 元}
+  line_tick_5min:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「线 × 时刻」· 构建 src/fetch/line_facts.build_line_ticks(conn, trade_date, as_of)(截至 as_of 的纯函数 · 只读 market_snapshot_5min · intraday_analysis 涨停池快照 / 读数作业摘要 / 宽基脉搏摘要 · 昨夜 market_mainline_daily · stock_line_ruling(写入 ≤ as_of)· limit_list_daily / daily_quotes(< 当天))· 读数作业每拍快照落库之后调一次;竞价行由竞价全景(W2b)落竞价快照后调 · 线 = 昨夜页上的线 ∪ 当天盘中成簇的线(规范键 line_key.canonical_line_key)· 成员一票一源(当天裁定 > 涨停池快照 > home_line.homes_asof)· 数不出写 NULL 并在 cell_missing 记缺失语义(不写 0)· 最强若干条只经 line_facts.strongest_lines"
+    columns:
+      n_members: {unit: 家}
+      n_members_ruled: {unit: 家}
+      n_members_inferred: {unit: 家}
+      n_sealed: {unit: 家, def: "最近一张涨停池快照里本线成员 st=U · 快照缺或超过 12 个连续竞价分钟 ⇒ NULL"}
+      n_broken: {unit: 家, def: "同上 st=Z"}
+      n_resealed: {unit: 家, def: "封着 ∧(开板次数 ≥1 ∨ 今天更早的快照里炸过)"}
+      n_new_sealed_15m: {unit: 家, def: "此刻封着而 ≥15 分钟前那张快照里没封 · 那张缺 / 过期 ⇒ NULL"}
+      n_limit_down: {unit: 家, def: "逐票快照里现价 ≤ 跌停价(停牌不计)· 逐票快照缺 / 过期 ⇒ NULL"}
+      member_pct_median: {unit: "%"}
+      member_up_share: {unit: "%", def: "成员上涨占比 · 0~100 · 分母 = 快照有行的成员 · 缺过半 ⇒ NULL"}
+      amount_ratio_same_time: {unit: 倍, def: "成员累计成交额 ÷ 近 20 日同刻累计额之和的均值 · 口径看 amount_ratio_basis"}
+      amount_ratio_basis: {def: "same_time_20d(快照表近 20 个交易日这一刻都有拍)/ profile(不足 ⇒ tactic_events 时段剖面:Σ 累计额 ÷ Σ(近 5 日日均额 × 开盘至此刻期望占比))"}
+      etf_rel_strength: {unit: 百分点, def: "映射 ETF 当日涨幅 − 沪深300 · 取宽基脉搏最近一拍摘要 data_layer.line_etf.per[etf].rel_pp"}
+      etf_amount_ratio_5m: {unit: 倍, def: "宽基脉搏摘要 data_layer.line_etf.per[etf].ratio(窗内成交额 ÷ 20 日同时段均额 · broad_pulse.line_etf_flow)"}
+      auction_median_gap_pct: {unit: "%"}
+      state_classes: {def: "[{class: H|B|L|M, reading: 一句}] · 判法 = line_state.line_classes 原样 · 两拍 = 相隔 ≥270 秒的两张涨停池快照"}
+      cell_missing: {def: "{列名: 缺失语义五值之一} · 另有保留键 _why {列: 一句}(应急档「应急口无此数」)· 读方按「_」开头的键跳过"}
+      object_kind: {def: "reason / cluster / board(三类对象同一套行 · 迁移 0347 · 包 B1)· 其余 0347 新列(machine_state · state · members_empty · max_board … seesaw_spread)的定义见迁移 COMMENT · 读数键见 reading_dictionary.yaml 同名 line.*"}
+      width: {unit: 家, def: "宽度 = 成员里当日涨幅过线的家数(含涨停 · 10cm ≥5% · 20cm / 30cm ≥8% · 停牌 / 新股首日不计)· 成员涨幅缺 >30% ⇒ NULL · 过线口径见 width_basis(迁移 0355 · 行为表 A1)"}
+      n_active: {unit: 家, def: "活跃成员数 = 当日有成交且涨幅 >0 · 强度榜入榜要 ≥ rank.strength_min_active(滚动键 · 起步 3)· 读不到的不拦、排后标读数缺"}
+      over_share: {unit: "0~1", def: "宽度 ÷ 有效成员 · 板块榜第一键"}
+      eq5_pct: {unit: "%", def: "对象成员等权 5 日涨幅"}
+      eq20_pct: {unit: "%", def: "对象成员等权 20 日涨幅"}
+      amount_share: {unit: "%", def: "对象成员此刻成交额 ÷ 全市场此刻成交额 · 0~100"}
+      front_streak: {def: "交易日数 · 已连续在本榜前列(收盘前 5)的交易日数 · 收盘口径 · 不含今天"}
+      rank_board: {def: "本行上哪张榜:theme 线 / 簇 · board 板块(两类不跨类比 · rank.two_boards)"}
+      board_rank: {def: "此刻在本榜里的名次(名次数 · 不进榜 ⇒ NULL)"}
+      width_basis: {def: "过线口径 {pct_10cm, pct_20cm, basis, n_valid, n_missing}"}
+  line_member_tick:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「线内成员表」· 构建 src/fetch/member_facts.build_member_ticks(conn, trade_date, as_of)(截至 as_of 的纯函数 · 与线表同一份 line_facts.load_context)· 读数作业每拍线表之后调一次 · 对象 = 盯盘面(当下最强 10 条线的成员 ∪ 有持仓的线的成员 ∪ 持仓 ∪ desk_watch_names 当日点名)· src/fetch/watch_surface.load_surface 读它的最近一拍 · 分时格按快照的拍算(5 分钟一格 · 不读进程里的分钟线)"
+    columns:
+      sealed_recent: {def: "近 3 个已收盘交易日收盘封过涨停(窗 = d 之前 3 个已收盘交易日 · `limit_list_daily.limit_status='U'` · 炸板不算 · 不含当天盘中)· NULL = 窗里有一天读不到且没找到 · 写方 member_entry_fit.fill_member_entry_fit(intraday_readings_job.build_tick_facts 每拍成员表写完后调)· 读方 tactic_events._SQL_SURFACE"}
+      entry_fit: {def: "能走的入场类别键数组(`opportunity_ledger.ENTRY_CLASSES` 子集 · 角色 × 对象类别 × 近 3 日封过板 × 跨日上行 MA20 · 龙头与前排一律并回封窗)· NULL = 判不了 ⇒ 读方不限 · {} = 没有可走的类别 ⇒ 读方不升必答 · cell_missing 新键 sealed_recent / entry_fit 与 _why 里同名两句只由本模块写"}
+      pct_change: {unit: "%"}
+      dist_to_limit_pct: {unit: "%", def: "涨停价 ÷ 现价 − 1"}
+      rel_to_line_pct: {unit: 百分点}
+      dist_vwap_pct: {unit: "%", def: "现价 ÷ 当日均价 − 1 · 均价 = 累计额 ÷ 累计量"}
+      dist_prev_close_pct: {unit: "%"}
+      dist_ignition_pct: {unit: "%", def: "现价 ÷ 点火位 − 1 · 点火位 = stock_structure_price(asof ≤ as_of 最近一行)ignition_price"}
+      drawdown_from_high_pct: {unit: "%"}
+      seg_vol_ratio: {unit: 倍, def: "上一拍到这一拍的量 ÷(近 5 日日均量 × 这段分钟的时段占比)"}
+      cum_vol_ratio_same_time: {unit: 倍, def: "本票当日累计量 ÷ 本票近 20 日同刻累计量均值 · 不足 20 日 ⇒ 时段剖面口径 · 口径看 cum_vol_ratio_basis"}
+      cum_vol_ratio_basis: {def: "same_time_20d(本票近 20 个交易日这一刻都有拍)/ profile(不足 ⇒ 累计量 ÷(近 5 日日均量 × 开盘至此刻期望占比))· 比值为空时也为空(迁移 0342)"}
+      min_above_vwap: {def: "当天每一拍现价 > 那一拍均价的连续竞价分钟数累计 · 分辨率 = 快照的拍(5 分钟一格)"}
+      lot_amount: {unit: 元, def: "现价 × 最小买入股数(position_format.lot_size_for · 科创 200 股)"}
+      size_cap_shares: {unit: 股, def: "以损定仓上限(compute_position_size · 止损宽度 2 × ATR20 · 单只上限照夹)× 昨收权益(account_equity_daily)÷ 现价 · 按整手向下"}
+      effective_stop: {unit: 元, def: "持仓的卖出止损腿(trigger_ledger below · armed ≤ as_of)里最紧的那条 · 非持仓 NULL"}
+      form_detail: {def: "战术事件引擎这一拍五格(form_*)之外的读数「读数键 → 值」一层原样带出(tactic_events.forms_asof 的形状 = {code: {五格 yes/no/unknown, 其余读数键摊平在同一层}} · 引擎给了嵌套 form_detail 也摊平 · 不落嵌套)· 引擎没提供 / 抛错 ⇒ {}(五格 unknown + not_collected · 原因进 cell_missing._why)"}
+      cell_missing: {def: "{列名: 缺失语义五值之一} · 唯一保留键 _why {列名: 一句更细的原因}(应急档 · 线状态读不到 · ATR 根数不足等)· 读方按「_」开头的键跳过(迁移 0342)"}
+      rel_obj_now_pct: {unit: 百分点, def: "此刻涨幅 − 所属对象成员涨幅中位 · 盘中逐拍(行为表 C1)"}
+      rs5_obj: {unit: 百分点, def: "5 日涨幅 − 所属对象成员等权 5 日涨幅 · 夜里跨日读数那一版(同名列 stock_cross_day_daily)· 白天最多沿用 1 晚 · cross_day_asof 记是哪一晚"}
+      rs20_obj: {unit: 百分点, def: "20 日涨幅 − 所属对象成员等权 20 日涨幅 · 同 rs5_obj"}
+      rs5_bench: {unit: 百分点, def: "5 日涨幅 − 中证1000 5 日涨幅 · 同 rs5_obj"}
+      rs20_bench: {unit: 百分点, def: "20 日涨幅 − 中证1000 20 日涨幅 · 同 rs5_obj"}
+      new_high20: {def: "收盘创 20 日新高(前复权 · 上市不足 20 日 ⇒ NULL)· 夜里那一版"}
+      new_high60: {def: "收盘创 60 日新高(前复权 · 上市不足 60 日 ⇒ NULL)· 夜里那一版"}
+      above_rising_ma20: {def: "收盘在 MA20 之上 ∧ MA20 比 5 日前高 · 夜里那一版"}
+      dist_wave_start_pct: {unit: "%", def: "离这一波起点多远 · 锚夜里定(wave_anchor_kind)· 盘中按此刻价重算距离 · 距离类是必答读数不默认否决(readings.cross_day)"}
+      wave_anchor_kind: {def: "锚类别:breakout 突破日 / low20 近 20 日最低 / ignition 点火位"}
+      dist_ma20_pct: {unit: "%", def: "现价距 MA20 · 盘中按此刻价重算"}
+      pos20: {unit: "0~1", def: "20 日区间位置 · 盘中按此刻价重算 · 夹在 0~1"}
+      elastic_tags: {def: "弹性读数数组(20cm · small_cap〔<80 亿〕· atr_high〔自身 ATR 百分位上尾〕)· 只印 · 不当排序键 · 补涨与弹性都不是角色(cluster.core_pool)"}
+      is_core: {def: "成交额前 2(中军)· 龙头 / 前排同时是中军时 role 写龙头 / 前排、本列另印"}
+      cross_day_asof: {def: "跨日读数用的是哪一晚的版本(最多沿用 1 个交易日 · 再旧 ⇒ 跨日列 NULL)"}
+      lag_basket_ticks: {def: "拍数 · 持仓票当日落后篮子成员中位且没收回的连续拍数 · 非持仓 ⇒ NULL(holding.basket)"}
+      form_no_new_low: {def: "显示名「回落守住」(事件键 no_new_low 不动):今天先跌过 ∧ 现价 ≥ 昨日最低 ∧ 近两拍没再创日内新低 ⇒ yes · 今天没跌过 ⇒ n/a(迁移 0355 放宽 CHECK 加 n/a)"}
+      surface_reason: {def: "进成员圈的原因:line / holding / named / board / cluster_pool / candidate(打法表三本账候选池)/ user_hint(用户提示)"}
+  # ── 全盘复盘批 1 路 A(DEC-342 · 迁移 0355 · 2026-12-03)· 持仓篮子 · 主线度 · 跨日读数 · 市场级七格版本 ──
+  holding_basket:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「持仓篮子」· 写方 src/fetch/holding_basket.py::freeze_basket(成交钩子 src/db/desk_fill.py::fill_row 首笔买入那一拍冻结 · 同周期只冻一次 · 加仓不重冻 · 清仓再买新篮子)与 ::backfill_basket(补建现持仓 · 缺省只预演)· 读方 basket_tick · build_basket_daily · member_facts.basket_lag · cited_readings.extra_truth · 批 2 路 B / C"
+    columns:
+      cycle_seq: {def: "持仓周期序号 = holdings.cycle_seq"}
+      members: {def: "冻结的全部成员码数组(线 / 簇 = 成交之前最近一拍成员表的全部成员 · 板块 = 那一刻的全部成分 · 事件 = 所属行业板块成分 · 宽基只并排中证1000)"}
+      member_source: {def: "成员从哪来:line_member_tick / board_constituents / industry_board / line_facts_now / fallback_driver_board / bench_only(退路三级)"}
+      rule_set: {def: "按哪套规矩出状态:limit_and_price 五类 / price_only 只看价 / none 不出状态"}
+  holding_basket_daily:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「持仓篮子日读数」· 写方 src/fetch/holding_basket.py::build_basket_daily(作业 holding_basket_daily 交易日 20:20 · 只追加 · 同日重算另起一行 · 读口取最新 computed_at)· 篮子状态与线状态同一个函数 line_state.judge_state(phase.line_state)· 读方 member_facts.basket_lag · cited_readings.extra_truth · 批 2 路 B / C / D"
+    columns:
+      eq_pct: {unit: "%", def: "篮子成员当日等权涨幅"}
+      member_median_pct: {unit: "%", def: "篮子成员当日涨幅中位"}
+      up_share: {unit: "%", def: "篮子成员当日上涨占比 · 0~100"}
+      stock_pct: {unit: "%", def: "持仓票自己当日涨幅"}
+      stock_minus_eq: {unit: 百分点, def: "票当日涨幅 − 篮子等权涨幅"}
+      weak_vs_basket_days: {def: "交易日数 · 票连续弱于篮子(差 <0)的交易日数 · 收盘口径"}
+      bench_pct: {unit: "%", def: "同日中证1000 涨跌 · 宽基篮子只并排它"}
+      classes: {def: "五类读数 {H|B|L|M|P: {hit: true/false/null(缺), reading}}"}
+  market_mainline_degree:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「主线度」· 写方 src/analytics/mainline_degree.py::tick_hook(盘中逐拍一行 · 同一拍重跑覆盖)与 ::build_close(收盘行 · 作业 mainline_close 交易日 19:50 · 只追加 · 读口取最新)· 只量题材对象(簇 · 没入簇的原因词线 · 成员 >250 与属性概念不排)· 板块趋势度另算 · 只作读数不进两张榜排序不改闸(market.mainline_degree)· 读方 query 读口 · cited_readings · rolling_thresholds(market.mainline_width_* 取样)· 卡片(批 3)"
+    columns:
+      tier: {def: "三档机器初判:wide 有宽主线 / rotating 有线不持续 / none 无主线 / unknown 宽度读不到 · 门槛走滚动口径(起步 15 / 8)"}
+      widest: {def: "jsonb · 最宽那条题材对象 {key, name, width 家, n_limit_up 家, n_members, share 占全市场过线票比, streak_top3 连续在前三天数, identity_changed}"}
+      retention: {unit: "0~1", def: "前三名次留存 = 今天前三里昨天收盘在前五的占比 · 昨天没有收盘行 ⇒ NULL"}
+      n_over_market: {def: "家数 · 全市场当日涨幅过线的票数 · 停牌 / 新股首日不计"}
+      thresholds_used: {def: "这一拍用的门槛与口径 {width_wide, width_rotating, basis(rolling / 起步值), n_hist}"}
+  stock_cross_day_daily:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「票的跨日读数」· 写方 src/fetch/cross_day_readings.py::build_cross_day(作业 cross_day_readings 交易日 19:45 · 必须早于 20:05 main_driver_daily · 全市场前复权一次 · 只追加 · 读口取最新 computed_at)· 读方 cross_day_for(白天成员表拼当拍)· main_driver_job(跨日强势层)· mainline_degree.multiweek(readings.cross_day)"
+    columns:
+      ret5_pct: {unit: "%", def: "5 日涨幅 · 前复权收盘口径"}
+      ret20_pct: {unit: "%", def: "20 日涨幅 · 前复权收盘口径"}
+      rs5_obj: {unit: 百分点, def: "5 日涨幅 − 所属对象成员等权 5 日涨幅 · 对象成员 <3 ⇒ NULL"}
+      rs20_obj: {unit: 百分点, def: "20 日涨幅 − 所属对象成员等权 20 日涨幅"}
+      rs5_bench: {unit: 百分点, def: "5 日涨幅 − 中证1000 5 日涨幅"}
+      rs20_bench: {unit: 百分点, def: "20 日涨幅 − 中证1000 20 日涨幅"}
+      dist_wave_start_pct: {unit: "%", def: "离这一波起点 · 锚 = 近 20 日最低收盘之后第一个收盘突破前 20 日最高收盘的那天收盘 · 没有 ⇒ 近 20 日最低收盘 · 涨停票 = 点火位"}
+      dist_ma20_pct: {unit: "%", def: "收盘距 MA20"}
+      pos20: {unit: "0~1", def: "20 日区间位置 = (收盘 − 20 日最低)÷(20 日最高 − 最低)"}
+      elastic_tags: {def: "弹性读数数组:20cm · small_cap(<80 亿)· atr_high(自身 ATR 百分位上尾)· 只印不排序"}
+      close: {unit: 元, def: "当日收盘 · 前复权"}
+      ma20: {unit: 元, def: "当日 MA20 · 前复权"}
+      low20: {unit: 元, def: "近 20 日最低价 · 前复权 · pos20 下沿"}
+      high20: {unit: 元, def: "近 20 日最高价 · 前复权 · pos20 上沿"}
+      wave_anchor_price: {unit: 元, def: "这一波起点的锚价 · 前复权"}
+  board_cross_day_daily:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「板块跨日强度」· 写方 src/fetch/cross_day_readings.py::build_board_cross_day(作业 cross_day_readings 同一班 · 全部板块〔成分 ≥10〕一次 · 只追加)· 读方 board_objects.cross_day_strong(板块对象集的跨日强势前 8)· mainline_degree(板块趋势度)"
+    columns:
+      rs5: {unit: "%", def: "成分等权 5 日涨幅"}
+      rs20: {unit: "%", def: "成分等权 20 日涨幅"}
+      over_share: {unit: "0~1", def: "成分里当日涨幅过线的占比(10cm ≥5% · 20cm / 30cm ≥8%)"}
+      rank5: {def: "名次数 · 5 日等权涨幅在全部板块里的名次"}
+      rank20: {def: "名次数 · 20 日等权涨幅在全部板块里的名次"}
+      strong: {def: "跨日强势:5 日与 20 日等权涨幅都在全部板块的滚动上尾(起步值前 10%)"}
+      trend: {def: "板块趋势度成立:strong ∧ 当日过线占比 ≥ 滚动上尾(起步值 p80)"}
+  market_game_state_versions:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「市场级七格版本」· 写方 src/fetch/game_state.py::record_version(只追加 · evening = 19:54 那一遍〔ETF 份额未到 ⇒ 三格 pending〕· late_recompute = 作业 market_game_state_late 每日 23:35 份额到齐后补算 · 当日行 market_game_state_daily 照旧覆盖)· 读方:回看取当时那一版〔暂无〕"
+    columns:
+      pass: {def: "evening / late_recompute / manual"}
+      etf_as_of: {def: "这一遍 ETF 份额读到哪一天(文字日期)"}
+      cells: {def: "jsonb · 市场级七格这一遍的值"}
+  # ── 重大修复 W3(2026-11-23 · DEC-338 · 迁移 0341 · 夜里机器底图)──
+  object_card_night:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「对象卡夜版」(账户 · 市场 · 线 · 票)· 构建 src/fetch/object_cards.build_night_cards(conn, service_date, as_of)(截至 as_of 的纯函数 · 同一服务日整组先删后建)· 作业 object_cards_night 每晚 23:40(服务下一个交易日 · 夜链跑不跑都出)+ object_cards_morning 交易日 07:20(把隔夜新落的硬事实与公告带进票卡)+ 补建 object_cards_backfill 北京 20:00 ~ 次日 09:20 每 2 分钟(src/fetch/object_cards_backfill.py · 判断栏点到的票〔线卡 roles ∪ 票卡〕缺夜版票卡就逐只补 · object_cards.append_night_stock_cards 只插缺的 · 研判场写了线卡判断栏的线缺夜版线卡就补〔append_night_line_cards · 线卡在前 · 第二轮 R11〕 · 整份夜版没建的服务日不补 · 台账 #1291 · 判断栏写口不再当场建)· 读口 MCP query_object_card(when=night 读表 · when=now 现拼不落表 · 判断栏点到而缺的票卡 ⇒ missing_note 一句:整份没建等下一次整份建卡 / 补建失败带连败拍数与原因 / 作业此刻不补 / 在队列里 · 与写口回执同一个出字函数 object_cards_backfill.missing_card_note)· 线卡名单 = 主线页前十 ∪ 升温线 ∪ 这个服务日有线卡判断栏的线(object_cards.night_line_set 第三路 · R11 · 只多线卡、票卡名单不变)· 判断栏不在这张表(card_judgement · 读时并上)"
+    columns:
+      cells: {def: "JSON · 格名 = 读数字典的键(一仓一行 / 一天一格写 `<键>:<代码或日期>`)→ 读数格 {v, unit, data_date, as_of, source, missing, stale, basis?, note?} · v 为空时看 missing(缺 ≠ 0)"}
+      inputs: {def: "JSON · jobs = 各上游作业截至构建时刻最近一条回执(receipt_id · status · covers_date · no_receipt = 没跑过)· notes = 哪段原料读失败 · 线卡另带 page_day / source(page_top | heating | judgement〔研判场写了判断栏而不在前十 / 升温线 · R11〕)· 票卡另带 reasons"}
+  card_judgement:
+    kind: model
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「判断栏」· 写方 src/db/card_judgement.write_judgement(研判场线席写线卡 · 庭写线级最强票的票卡 · MCP 写工具归 W4)· 条件只许引读数字典里次日能对 line_tick_5min / line_member_tick 结算的键(编不成拒收并点名)· 同一主键重写 = 覆盖(written_at 记这一次 · 旧结算清空)· 夜里结算 src/fetch/night_settlement.settle 交易日 20:25 回写 settlement · 线卡 roles 点到 / 票卡写到的票没有夜版票卡 ⇒ 写口只回执排队(stock_cards.queued · 不当场建)、由补建作业 object_cards_backfill 补(台账 #1291)· 线卡写入而这条线没有夜版线卡 ⇒ 回执 line_card='queued' + 一句(有 ⇒ 'already' · 第二轮 R11 · 作业同样补)· 只是参考不是买单"
+    columns:
+      fields: {def: "JSON · 线卡 strong_if[] / weak_if[](每条 = 编好的条件 {text, key, op, value, at, unit, table, column})· roles[{code, role}] · counter(一条最强反方)· attack(明日主攻 · 判断不是授权)· 票卡 thesis / dead_line[] / line_key"}
+      settlement: {def: "JSON · 夜里结算:每条条件 result ∈ met 成立 / not_met 不成立 / unknown 判不出(那一拍数据缺 ⇒ 判不出,不是不成立)+ 判的那一拍与读数 · NULL = 没结算"}
+  opportunity_ledger_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「机会账」· 构建 src/fetch/opportunity_ledger.build(conn, trade_date, as_of)(截至 as_of 的纯函数 · 七类各建各的:这一趟建了的那几类先删后建 · 输入读不到的那一类不删不建、旧行留着)· 名单七类(source_class · 迁移 0351):① core_pool 现行「当天最强的线 × 线内前排」(两张榜与核心池接上后换输入)② bought 实际买入的票(src/fetch/opportunity_ledger_classes.bought_rows · 价 = 成交价 · 时刻 fill)③ board_top 板块强度榜前列而当天没涨停的(board_top_rows · S0 板块强度榜 × ths_concept_member · 价 = 进榜那一拍快照价 · 时刻 listed)④ ~ ⑦ 上游接上之前不建(opportunity_class_build_daily 记 not_built_yet)· 作业 opportunity_ledger_close 交易日 15:10 + opportunity_ledger_refill 20:40 回看近 7 个交易日(收益格还带可补原因的行只补收益格 · 收盘封没封按前向收益表 / 日线重判 · 不重建行 · 不动执行官那一栏 · 那一天一行都没有才整天建 · 补完重推一版收盘一页)· 最强的线只经 line_facts.strongest_lines · 之后表现只经 forward_returns.forward_from_price · 线 ETF 快照价只经 etf_snapshot.price_at · 被拦 = desk_rejections.rejections_of(快核 ∪ 写口闸)∪ 放过账 kind='blocked' · 读数不是闸(不产买卖判断 · 不改规则)· 未扣费是上界 · 🔴 名单按收盘后口径选、读它时不能当成盘中可知"
+    columns:
+      fwd5_stock_pct: {unit: "%", def: "被放过的主线龙头与前排:放过时刻 → 之后第 5 个交易日收盘票涨了多少 · 放过价取不到 / 五日未到 ⇒ 空 · 写方 opportunity_ledger.refill_fwd5"}
+      fwd5_basket_pct: {unit: "%", def: "同一窗该对象成员等权涨幅 · 篮子有效成员 <3 ⇒ 空"}
+      fwd5: {def: "JSON · 之后 5 日的取数说明(board 两张榜名次 / 退路 · 放过价来源 · 缺失原因)"}
+      line_pass_n: {def: "线级放过(放过账那一行没点任何票)条数 · 同线各行同值 · 读方按线去重 · 不算到这条线每只成员头上(只点到本票的放过才记 passed)· 写方 opportunity_ledger.apply_line_passes"}
+      line_pass_ref: {def: "线级放过的出处(放过账行号与理由)· 同线各行同值"}
+      line_key: {def: "对象键 · 第 ① 类 = 原因词线键 · 第 ② 类 = 五行第 ① 行认的对象(没有 ⇒ 指令账价迹里的归属线 ⇒ stock:<码>)· 第 ③ 类 = board:<板块名>"}
+      source_class: {def: "从哪一类进的名单(七值闭集 · 一只票从几类进 = 几行 · 执行官那一栏同一只票同一天是同一个答案)"}
+      line_rank: {def: "第 ① 类 = 收盘前最后一拍的最强名次(1 ~ 5 · NULL = 收盘不在前 5、盘中某一拍进过前 3)· 第 ③ 类 = 板块在 S0 最后一拍自己那张榜(行业 / 概念)上的名次 · 第 ② 类 NULL(not_applicable)"}
+      role: {def: "那一刻(moment_ts)成员表里这只票的角色 · none 行 ⇒ 最后一拍的角色 · 第 ③ 类不记(not_applicable)"}
+      moment_price: {def: "那一刻买得到的价 · first_open / tail = 逐票快照那一拍的价 · reseal = 涨停价 · fill = 成交价 · listed = 进名单那一拍快照现价(在涨停价 ⇒ NULL + buyable=false)· none 行为空"}
+      ret_to_close: {def: "那一刻的价 → 当日收盘 · 小数 · 只经 forward_from_price(复权比值)· 空 ⇒ cell_missing 记缺失语义与原因(_why=not_yet 卡上印「待补」)"}
+      ret_to_o1: {def: "那一刻的价 → 次日开盘 · 小数 · 同上"}
+      ret_to_c1: {def: "那一刻的价 → 次日收盘 · 小数 · 同上"}
+      ret_to_c3: {def: "那一刻的价 → 第 3 个交易日收盘 · 小数 · 同上"}
+      sealed_close: {def: "当天收盘封没封涨停 · 布尔 · NULL = 判不出(不是没封)· 15:10 那一版多半是最后一拍快照口径 · 20:40 补算按前向收益表 c0_sealed / 日线重判"}
+      buyable: {def: "那一刻买不买得到 · 布尔 · none 行 false · listed 行那一拍封在涨停价 false · NULL = 0351 之前的旧行"}
+      desk_ref: {def: "JSON · pass_price_basis(放过价口径 pass_ledger / minute_watch_per_code / multi_code_unattributed)· desk_outcome 五选一加 unattended(无人值守:当天两场指令 0 · 到价裁定 0 · 放过 0 · 主动出手时点作答 0 ⇒ 视野里的票一律记它)· bought = 指令号 · 成交价 · book_effective · 同票后几笔 fills · blocked = {rejection_id | pass_id, source ∈ quick_check / write_gate / pass_blocked, floor_keys} · passed = 放过账行号与理由 · 第 ③ 类另带 board_code / board_kind / listed_at"}
+      cell_missing: {def: "JSON · 列名 → 缺失语义五值之一 · _why = 前向收益 gaps 的原因原样 · 全天买不到 / 进榜那一拍封死的原因一句"}
+      entry_class: {def: "入场类别(闭集 = opportunity_ledger.ENTRY_CLASSES · 迁移 0345 放宽到 21 类:原 15 类 + breakout_pullback 突破后回踩确认 · panic_index_etf 恐慌日宽基 · panic_resilient_core 恐慌日抗跌核心 · oversold_reversal 超跌止跌有新催化 · seesaw_other_side 跷跷板另一头 · line_control 控线腾空间 · DEC-341)· 入口分组 fill_facts.ENTRY_DOOR_OF(新六类:same_day = panic_resilient_core / seesaw_other_side / line_control · next_day_confirm = breakout_pullback / oversold_reversal · line_not_stock = panic_index_etf)"}
+  opportunity_audit_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「17:35 机会账对账」· 写方 src/fetch/opportunity_audit_job.run_opportunity_audit(整天重建前先把现行行逐行留进 ledger_row_versions · archive_before_rewrite)· miss_category 加 unattended(无人值守);line_pass_keys = 证据窗里这只票所在、被线级放过的线(passed 只认点到本票的放过)· 读方 周会 opportunity_summary.line_passed · 自评页 · 18:20 对账段"
+    columns:
+      miss_category: {def: "漏票分类 · 新值 unattended(无人值守 · 当天两场指令 0 / 到价裁定 0 / 放过 0 / 主动出手时点作答 0)"}
+      line_pass_keys: {def: "证据窗里这只票所在、被线级放过的线(passed 只认点到本票的放过 · 线级放过按线计不算本票)"}
+  exit_quality_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「出场质量」· 写方 src/fetch/exit_quality.run_exit_quality(每天重发近 `CLOSED_BACKFILL_DAYS` 的已了结周期 ⇒ 篮子版次日自愈)· MFE / MAE 只取买入成交之后、卖出成交之前 · 篮子版已了结的周期只认第一把尺终行,没有就空"
+    columns:
+      capture_vs_basket: {unit: "倍", def: "拿到篮子期内最大涨幅的几成(票收益 ÷ 篮子期内最大等权涨幅 · 篮子期内最大 > 0 就算 · 与第一把尺 capture 的 R 门槛不同)"}
+      basket_max_pct: {unit: "%", def: "篮子在持有期内的最大等权涨幅(起点同第一把尺)"}
+      mfe_mae_basis: {def: "MFE / MAE 的取数口径(买入成交之后 · 卖出成交之前)"}
+  trade_ruler_daily:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「第一把尺」· 写方 src/fetch/trade_ruler.build_ruler / write_rows(作业 scorecards_eod 18:05 · 只追加 · 在持每晚一行 · 了结那晚终行 · 卖后第 `POST_EXIT_TD`(5)个交易日补一行 post_exit · 同晚重跑另起一行读口取最新 computed_at · 补算按每一笔每一种行核缺补缺 · 已有的不重写)· 读方 scorecards_cards.read_scorecards ruler 块 · desk_selfcheck 自评页第一屏 · scorecards_job.render_digest_section 日报 · 记分卡 ① · exit_quality 篮子版 · window_basis 多键 own_quotes / own_adj(ETF 读 etf_daily_quotes · 未复权)· exright_coord(被送转平移换过坐标的除权日)"
+    columns:
+      ret_pct: {unit: "%", def: "按实际成交价的收益(未扣费)"}
+      basket_ret_pct: {unit: "%", def: "篮子同窗等权涨幅"}
+      basket_max_pct: {unit: "%", def: "篮子在持有期内的最大等权涨幅"}
+      bench_ret_pct: {unit: "%", def: "中证1000 同窗"}
+      excess_vs_basket: {unit: "百分点", def: "收益 − 篮子同窗涨幅"}
+      excess_vs_bench: {unit: "百分点", def: "收益 − 中证1000 同窗"}
+      post5_stock_pct: {unit: "%", def: "卖早了多少:最后一笔卖出价 → 卖后第 5 个交易日收盘(只作读数)"}
+      post5_basket_pct: {unit: "%", def: "卖早了多少:篮子从卖出那一刻 → 卖后第 5 个交易日收盘的等权涨幅(只作读数)"}
+  ledger_row_versions:
+    kind: derived
+    vendor: system
+    since: "2026-12-03"
+    writer: "人话名「回看版本库」· 写方 src/db/ledger_versions.append_versions(整窗重算 / 先删后插的表每算一版就把变了的行追加 · 只追加)· archive_before_rewrite(机会账两张表 · 17:35 对账表 · 对账判读副本 intraday_analysis 的 opportunity_audit 那一行:整天重建之前现行行逐行留底 · 与随后的 DELETE 同一事务 · 内容没变不多留)· 读口 rows_asof / machine_pool_asof / mainline_page_asof / recomputed_versions · ledger 闭集 env_gear_daily · theme_cluster_pool · market_mainline_daily · book_ledger_daily · ruling_judgement_daily · unanswered_in_view_daily · opportunity_ledger_daily · opportunity_baseline_daily · opportunity_audit_daily · intraday_analysis(只 opportunity_audit 那一行)"
+  opportunity_baseline_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「四条朴素基线」· 与机会账同一构建函数同批写(tail_two 尾盘 14:50 等权买线内还开着的前两只 · tail_etf 尾盘买线 ETF · leader_reseal 龙头首次回封买 · 龙头 = 入场那一拍线表里的 leader_code · none 不做 = 0)· 收益只经 forward_from_price · 未扣费是上界 · 🔴 名单按收盘后口径选(同机会账)、读它时不能当成盘中可知"
+    columns:
+      applicable: {def: "false = 这条基线对这条线不适用(没有映射 ETF 的线的 tail_etf)· true 而收益空 = 当天不出手(没有开着的前排 / 龙头没回封)"}
+  reading_usage_ledger:
+    kind: derived
+    vendor: system
+    since: "2026-11-23"
+    writer: "人话名「读数用没用账」· 构建 src/fetch/reading_usage.build(conn, trade_date, as_of)(截至 as_of 的纯函数)· 作业 reading_usage_ledger 交易日 18:15(接替退役的 design_usage_ledger)· 原料 = 指令账 price_trace.cited(W4 写 · 旧指令没有这个键 ⇒ 跳过)· 五行里的 gaps · 放过账 readings · 写口不符拒单留痕 · 读函数 unused_readings(近 N 周没人引的读数 ⇒ 死件候选 · 只提议)· 读方 18:20 日报【读数用没用】段(src/fetch/ops_digest.py::read_reading_usage_digest · W8 第 9 组 · 空账写「还没有记录」)· 周会 query_weekly_readings(kind=reading_usage)"
+    columns:
+      n_mismatch: {def: "所引与事实不符的次数(cited.ok=false ∪ 拒单留痕 cited_mismatch)"}
+      n_gap: {def: "被写成缺位的次数(五行 gaps[].missing)"}
+      detail: {def: "JSON · n_cited 出现次数合计(含放过账)· by_source(directive / pass / rejection)· not_in_dictionary"}
+
+  # ══ 九张老表补登(2026-11-23 · 此前从未登进列字典 · 读数字典里出处落在它们上面的读数,单位没法核)══════════════════
+  #   只登「有量纲或口径会被读错」的列(金额 · 股数 · 比例 · 家数 · 分数 · 价格 · 枚举闭集);主键 / 时间戳 / 自由文本 / 纯 JSON 容器列不逐列登。
+  #   单位凭写方代码与迁移核过;读不出来的列不写 unit,def 里写「单位未核:线索」。
+  #   🔴 没有单位字的量(0~100 分 · 连板数 · 交易日数)不写 unit:守卫 test_units_agree_with_pg_column_comments 要求 unit 在 _UNIT_FAMILY 里,
+  #      「分 / 板 / 日」不在 ⇒ 只在 def 里写清量纲。
+  #   🔴 holdings.realized_pnl / total_invested / total_recovered 单位已按写方「价 × 股数」核为元,但不登 unit: PG 注释写了「股数」,
+  #      守卫按词面比会把它当成「元 vs 股」两种单位 ⇒ 单位只写在 def 里(这三列没有读数字典出处)。
+  chip_persona_daily:
+    kind: derived
+    vendor: system
+    since: "2026-08-01"
+    writer: "人话名「五主体筹码性格标签」· src/fetch/chip_persona.py::job_chip_persona_score 每交易日 20:03(宇宙 = 持仓 > 武装腿 > 方向重点票 > 主线成员 > 候选池 · 硬顶 320)+ ::job_chip_persona_supplement 21:50(补算庭候选面里数据日还没标签的票)· 唯一写口 upsert_persona_rows(同 (trade_date, code) 幂等覆盖)· 慢变量:盘中不重算 · 读方只消费"
+    columns:
+      retail: {def: "散户拥挤分 · 0~100 分(不是百分数 · 不是资金额)· NULL = 不可算(该主体有效信号权重合计 <0.5)· 「近 30 日无龙虎榜」= 结构性零计 0 分,「源缺 / 非标的 / 明细缺」= null 重归一 —— 两种缺不一样"}
+      hotmoney: {def: "游资活跃分 · 0~100 分(量的是活跃度不是方向 · 方向看 label 后缀)· NULL 语义同 retail"}
+      inst: {def: "机构参与分 · 0~100 分 · NULL 语义同 retail"}
+      quant: {def: "量化控盘分 · 0~100 分 · NULL 语义同 retail"}
+      nt: {def: "旗舰宽基 ETF 活跃分 · 0~100 分 · 🔴 DEC-177 起标签词叫「宽基ETF」不叫「国家队」:分高 = 该票是宽基成分且对应旗舰 ETF 近期活跃,≠ 国家队在买(PG 注释仍写「国家队相关分」是旧词)· NULL 语义同 retail"}
+      label: {def: "主导标签(文本 · ≤16 字 · chip_persona.LABEL_MAX_CHARS):某主体 ≥60 分 = 该主体主导(第二名 ≥55 并列「A+B」· 五个主体词 = 散户 / 游资 / 机构 / 量化 / 宽基ETF);游资 / 机构有龙虎榜买方席位但没到主导 = 「X参与」;全 <40 = 「无主导·冷门」;其余「无主导」;游资 / 机构在场时带方向后缀「·进 / ·出 / ·平 / ·分歧」(2026-08-09 起);有效主体数 <3 加「(低覆盖)」;新上市 <60 日 = 「数据未熟」;五分全 NULL = 「无数据(低覆盖)」· 「X参与」「无主导」不等于没人在"}
+      coverage_n: {def: "有效主体数 · 0~5 个(五分里非 NULL 的个数 · 不是家数)· <3 ⇒ 标签带「(低覆盖)」"}
+      signals: {def: "JSON · {retail / hotmoney / inst / quant / nt: {score, weight_covered, low_conf, signals: {信号名: {value, score, present, missing, …}}}, meta: {is_bj, new_listing}} · 各信号 score 是 0~100 子分 · 单位未核:各信号 value 保持自己的原单位,逐信号不同,未逐个核 · 读数字典只引 label,JSON 键没有被引用"}
+
+  sentiment_phase_daily:
+    kind: derived
+    vendor: system
+    since: "2026-07-12"
+    writer: "人话名「情绪五相」· src/fetch/sentiment_phase.py 四个作业:job_sentiment_phase_intraday 15:12(slot=intraday · iFinD 问财今日涨停 / 炸板 / 跌停池 + 昨停股实时涨跌幅)· job_sentiment_phase_verify 20:00(slot=verified · 纯 PG limit_list_daily 复算 · 刷新当日行 · 随后重建 regime_context)· job_sentiment_phase_rt_1000 / rt_1330 10:00 / 13:30(slot=rt1000 / rt1330 · 只写 rt_coarse 三档 · phase 恒 NULL)· 写口 src/db/sentiment_phase.py::insert_sentiment_phase / insert_sentiment_phase_rt · 历史回补 scripts/backfill_phase_history.py(slot=backfill · 现役读口 _PHASE_SLOT_FILTER 读不到)与 scripts/backfill_sentiment_phase_dec330.py(按新判据重算 verified 槽 · 默认 dry-run · --apply 才写)· 显示标签不进任何闸(DEC-212 §1.5)· 环境档(总仓位上限)是另一张表 env_gear_daily"
+    columns:
+      phase: {def: "闭集 ice 冰点 / repair 修复 / ferment 发酵 / climax 高潮 / ebb 退潮 · NULL 只出现在 rt1000 / rt1330 槽 · 🔴 判据 2026-11-06 起按 DEC-330 A5 重定(旧「高度 ≥5 ∧ 炸板 ≥35%」在下跌市把高位分歧判成高潮)· 跨这一天读序列:15:12 实时槽旧行不重算,verified 槽旧行是否已按新判据重算(backfill_sentiment_phase_dec330.py --apply)看那一行的 computed_at,不能假定"}
+      slot: {def: "intraday(15:12 实时槽)/ verified(20:00 真值复核槽 · 读口默认取它,没有才退 intraday 并标槽)/ rt1000 / rt1330(盘中三档粗估 · 读五相的口一律读不到)/ backfill(历史回补链 · 现役读口读不到)· 主键 (date, slot) ⇒ 同一天最多四行并存"}
+      limit_up_count: {unit: 家, def: "涨停家数 · intraday / rt = 池口径取数,verified = limit_list_daily limit_status='U' 的行数 · 三槽同一天可有差(盘后 12 分钟 vs 收盘定稿)"}
+      max_board_height: {def: "最高连板数(板)· verified = limit_times 的最大值(U 行)· 池里至少首板记 1 · 池空记 0 · rt 槽 = 涨停池梯队里最大连板数,0 时落 NULL"}
+      blowup_rate: {unit: "0~1", def: "炸板率 = 炸板数 ÷ (涨停数 + 炸板数) · 0~1 小数(不是百分数)· 分母 0 ⇒ NULL · rt 槽恒 NULL"}
+      yesterday_limit_premium: {unit: "%", def: "昨日涨停股今日平均溢价 · 单位 %(不是小数:−2.0 = 平均跌 2%)· verified = AVG((T-0 收 − T-1 收) ÷ T-1 收 × 100)读前复权价 daily_quotes_qfq(2026-09-02 起 · 此前不复权会把昨停股恰好除权那天记成约 −30% 的溢价)· intraday = 昨停股 iFinD 实时涨跌幅均值 · rt 槽恒 NULL"}
+      theme_top1_share: {unit: "0~1", def: "主线聚焦 = 最大一条线的封板家数 ÷ 全部涨停家数 · 0~1 小数 · 🔴 2026-11-01 起口径 = market_mainline_daily 线表 max(n_up) ÷ 涨停家数(PG 注释写的「涨停池 top1 行业占比」是 11-01 前同花顺二级行业口径 ⇒ 跨这一天不可比)· 只有 verified 槽写,intraday / rt 槽恒 NULL"}
+      inputs_presence: {def: "JSON · 指标在 / 缺 {zt_pool, blowup_pool, premium, theme: bool}(D8.5 缺位分级)· 另有 aux(DEC-330 A5 新读数):limit_down_count 跌停家数(家)· limit_up_median20 今天之前 20 个交易日涨停家数中位(家 · 不足 10 日 NULL)· high_ladder_n ≥3 板的涨停家数(家 · 退潮辅路径)· rt 槽另有 limit_up_slots / prev_45min / ladder_2plus / slot_at / slot_stale(名义槽未到、用了最近一槽 ⇒ true)"}
+      rt_coarse: {def: "闭集 hot 过热 / normal 正常 / ice 冰点 · 只有 rt1000 / rt1330 槽有值 · 三档粗估不是五相 · 只喂 t1 面 · 五相消费方勿读"}
+
+  holdings:
+    kind: derived
+    vendor: system
+    since: "2026-04-26"
+    writer: "人话名「持仓」(现状表 · 软删除 · 主键 (account_id, code))· 成交记账唯一路径 src/db/execution_book.py::book_execution(MCP record_execution 应急更正 / 作战台指令即时成交 desk_fill.fill_one / 挂单扫 desk_auto_fill 同一份 · DEC-332)→ src/db/holdings.py::_upsert_raw(买 / 加)· _reduce_raw / _reduce_by_shares_raw(减)· _close_raw(清 · 归档进 holding_cycles)· record_decision 成交事实路同样经这些函数 · 现价与高点 src/fetch/intraday_jobs.py::job_sync_holdings_current_price 交易时段每 15 分钟(iFinD ths_rq 单源 · 取不到价本轮不更新 · 不拿收盘冒充现价)· 除权日 src/fetch/exright_shift.py 06:55 机械平移股数 / 成本 / 高点"
+    columns:
+      cost_price: {unit: 元, def: "持仓加权平均成本 · 元 / 股 · 加仓两侧都有真股数 ⇒ 按股数加权;任一侧缺股数 ⇒ 退回按意图占比 intent_pct 加权(legacy)· 清仓后重开 = 新周期,取新值 · 不含手续费 / 印花税 / 分红(记账口径是成交价 × 股数)· 除权日按送转机械平移"}
+      current_price: {unit: 元, def: "持仓现价 · 元 / 股 · 交易时段每 15 分钟刷一次(iFinD)· NULL = 还没刷到过 · 不是实时价,读方要实时价另取行情"}
+      high_price: {unit: 元, def: "持有期最高价 · 元 / 股 · record_high_for_code 取 GREATEST(原高点, 刷新那一拍现价, 当日最高)· 当日最高只在持仓周期开始日早于今天时才并入(入场当天的日内高点可能在成交之前,那天只认采样现价)· 除权日按全式平移"}
+      quantity_shares: {unit: 股, def: "持有股数 · NULL = 股数未知(不是 0):加仓两侧都有真股数才累加,任一侧未知 ⇒ NULL(诚实不编造)· 减仓按股数或按比例减 · 除权日按送转取整平移 · 与「今日可卖」不是一回事(T+1 看 cost_basis_history 当日买入条目)"}
+      intent_pct: {unit: "0~1", def: "下单意图占比(0~1 小数 · 原 position_size 改名 · DEC-215)· 🔴 不是当前真占比:真占比由 holdings.active_exposure / list_active 按市值 ÷ 权益派生 · 本列永不随行情变"}
+      margin_balance: {unit: 元, def: "该股融资余额 · 元 · NULL = 不融资 · 无写方:全现金账户,杠杆已随 DEC-214 C-3b 移除(scripts/audit_unwritten_columns.py 白名单)· 恒 NULL"}
+      margin_ratio: {unit: "0~1", def: "融资比例 · 0~1 小数 · NULL = 未算 · 无写方(同 margin_balance)· 恒 NULL"}
+      liquidation_price: {unit: 元, def: "强平价 · 元 / 股 · NULL = 未算 · 无写方(同 margin_balance)· 恒 NULL"}
+      short_notional: {unit: 元, def: "融券负债 notional · 元 · 只在 direction='short' 时填(record_decision 入参说明的例子 N 股 × 114.07 = 570485)· long 为 NULL"}
+      realized_pnl: {def: "本周期已实现盈亏 · 单位 元(卖出价 − 卖出时成本)× 卖出股数累加 · short 方向反向 · 卖出成交时 _ledger_apply_sell 累加 · 缺股数 / 价 / 成本时不入账、记 ledger_gap_n · 不含手续费 / 分红 / 滑点 · 清仓后重开归零"}
+      total_invested: {def: "本周期累计投入 · 单位 元 = Σ(买入价 × 股数)· 缺价或股数不入账 · 不含费用 · 清仓后重开归零"}
+      total_recovered: {def: "本周期累计回笼 · 单位 元 = Σ(卖出价 × 股数)· 不含费用与分红 · 清仓后重开归零"}
+      ledger_gap_n: {def: "本周期无法入账的笔数(个 · 缺股数 / 价 / 成本)· >0 ⇒ 净投入口径不可靠 · 读侧须标 · 清仓后重开归零"}
+      realize_window_td: {def: "兑现窗口 · 单位 交易日(从买入日起算 · 1 = 次日 · ≥1)· 买入成交对应的决策带兑现两问才写,没有就保留原值(加仓不清旧承诺)"}
+      direction: {def: "闭集 long / short · 同 (account_id, code) 不许双向 · short 只由 short_sell(融券开空)路写,同时填 short_notional · 本账户全现金无融资(DEC-214 C-3b),融资三列恒空"}
+      holding_horizon: {def: "闭集 core / swing / t1 / NULL · 三轨标签 · NULL 是合法终态(DEC-128)· 清仓重开取新值 · 加仓时传了新值则覆盖、没传保留旧值"}
+      cycle_seq: {def: "持仓周期序(1 起 · 清仓后同 (account_id, code) 重开 +1)· 清仓时旧周期归档进 holding_cycles · 本表只留当前周期"}
+      closed_at: {def: "软删除:NULL = 在仓 · 非 NULL = 已清仓(行保留 · 重开时置回 NULL 并开新周期)· 读「现在持有什么」一律带 closed_at IS NULL"}
+      cost_basis_history: {def: "JSON 数组 · 每条 {date, action, price(元)· qty_pct(0~1 意图占比 · 卖出为负)· quantity_shares(股)· decision_id · realized_pnl(元 · 卖出才有)}· T+1「今日买入锁定股数」按当日买入类条目的 quantity_shares 数 · 条目缺股数 ⇒ 整仓锁死(fail-closed)· action=corporate_action / phantom_purge 是元事件,读方跳过"}
+
+  accounts:
+    kind: derived
+    vendor: system
+    since: "2026-06-15"
+    writer: "人话名「账户」(现状表 · 种子行 main 由迁移 0078 建)· src/db/accounts.py 三条现金写路:record_capital_flow(本金存取 · 同事务记 capital_flows)· _apply_trade_cash_delta_raw(成交自动增减 · 与成交记账同事务 · 记 cash_ledger · 买 − 卖 + · 忽略手续费 / 印花税 / 分红 · 幂等 by decision_id · DEC-157)+ apply_cash_reversal_raw(冲正 / 回补)· set_account_cash / set_account_cash_with_audit_raw(MCP set_account_cash · 对券商真值 true-up · 覆盖成绝对值 · 写 cash_ledger 审计行)"
+    columns:
+      cash: {unit: 元, def: "账户可用现金 · 元 · NULL = 未 capital-aware(不是 0:派生占比退 fallback,成交不自动记账,待 set_account_cash 激活)· 成交自动扣不含手续费 / 印花税 ⇒ 会略高于券商真值,靠周期性 true-up 吸收漂移 · 不含在途买入占用(快核另算 · DEC-296 钱只印缺口不拦)· 账户权益 = cash + Σ(持股数 × 现价)"}
+      is_system_managed: {def: "true = 系统管理账户:NAV 快照 / 止损监控 / 持仓守卫只循环这些账户(list_system_managed_account_ids)· 种子 main = true · DEC-332 起全部持仓由系统管、不再分自主仓 / 系统仓,本列仍是多账户维度的开关"}
+
+  trigger_ledger:
+    kind: derived
+    vendor: system
+    since: "2026-07-04"
+    writer: "人话名「触发器台账」(腿的全生命周期 · fired 行永久留存)· 唯一写口 src/db/trigger_ledger.py(_arm_one 幂等武装 · arm_from_jsonb · replace_for_armer · mark_fired · mark_disposed · disarm / disarm_all_for_code · expire_stale · raise_armed_value / update_armed_field · update_position_pct)· 调用方:record_trade_plan(src/db/trade_plans.py 落预案腿)· desk_act / battle_plan(执行官 / 夜庭改档与降级)· 物化作业 kill_materialize / ignition_watch_materialize / overnight_guard / profit_guard / position_guard · 开火入口 src/scheduler/trigger_scan_job.py(盘中分钟扫价)/ src/fetch/auction_trigger.py(09:26 竞价)/ src/fetch/close_trigger.py(尾盘 + 日终复位)· 除权日 src/fetch/exright_shift.py 06:55 机械平移价格腿 · 🔴 批 2 路 B(DEC-342)起:mechanical_checks.lifted_by_profit_guard(浮盈保护抬结构止损的痕)· mechanical_checks.lift_skipped = {why, candidate, peak}(现价读不到本拍未抬 · 下一拍再抬)"
+    columns:
+      trigger_type: {def: "闭集 above / below / event · above = 现价 ≥ value 触发 · below = 现价 ≤ value 触发 · event 不比价(文字条件并入 confirm · 交 LLM 域判)· 开火判定只比价格,从不解析 confirm"}
+      value: {unit: 元, def: "触发价 · 元 / 股 · 只收数字 · event 型可空 · 价格腿(above / below)没有价 = 写口硬拒 · 价格坐标与实时现价同一套(不复权 · 除权日 exright_shift 机械平移)"}
+      status: {def: "闭集 armed / fired / expired / disarmed / replaced / vetoed / pending_arm · fired 之后另记 disposed_at / disposed_action 不改 status(fired 历史永久留存)· 非法迁移在 SQL 的 WHERE status='armed' 层面自然拒(rowcount=0)"}
+      fired_price: {unit: 元, def: "开火那一拍的现价 · 元 / 股(竞价腿 = 竞价价)· 日终复位生成的新腿 fired_at / fired_price 为 NULL(老腿 fired 行原样留作历史 · 上次响在哪天看新腿的 last_fired_on)"}
+      tier: {def: "闭集 executable / advisory · executable = 带完整执行包(仓位 / 止损 / 有效窗 / 机械核对 / 轨道 / 来源决策)的可成交腿,缺一项写口降 advisory 不报错 · advisory = 信息 / 观察腿,不是执行扳机(DEC-211)"}
+      suggested_position_pct: {unit: "0~1"}
+      stop_price: {unit: 元, def: "执行包的止损价 · 元 / 股 · 买腿 = 入场初始止损(fired 执行卡显示)· 三套止损语义之一:不等于 position_guard 腿的动态保护位(那条腿的触发价在 value),也不是 decisions.stop_loss_trigger(DEC-164 §5)· 盘中只收紧不放宽(DEC-289 P9)"}
+      valid_window: {def: "闭集 session / today / t+1_auction / t+1_tail / NULL,另有一值是回踩腿按前收 −3% 每日重定价的有效窗(DEC-257 · 🪦 DEC-338 随夜里买入腿已退役 · 重定价作业随 W5j 退场 · 闭集里只留给历史行)· 非法值写口降 advisory 不抛"}
+      track: {def: "闭集 core / swing / t1 / NULL · 轨道标签(执行包必填项之一)"}
+      leg: {def: "闭集(现为 15 值 · PG 注释「十值枚举」是旧说法):auction_entry / pullback_entry / tail_entry / tail_exit / overnight_stop / intraday_stop / conditional_exit / strength_exit / breakout_entry / sweet / challenge_watch / retest_entry / relay_exit / profit_guard / disaster_stop(灾难止损 · 迁移 0346 · DEC-341 · 成交价 −(STOP_FLOOR_ATR_K × ATR20)· 盘中一碰 · 与结构止损 conditional_exit 两条腿各管各的 · 规则 stop.two_kinds),另有 kill_N(N ≥ 1 · 第一条 kill 条款 NULL、第二条起 kill_2 / kill_3)· NULL = 旧式独立触发器(没有 playbook_id)或第一条 kill 条款 · 是幂等键第 5 维"}
+      pipeline: {def: "闭集 v1 / v3 · 同 decisions.pipeline"}
+      arm_side: {def: "闭集 buy / sell · 武装腿的买卖方向 · 是幂等键第 4 维(买卖两腿物理上不能互相覆写 · DEC-173)· 由 action_on_fire 推出(arm_side_of)"}
+      rearm_count: {def: "日终复位次数(次 · ≥0):卖出 / 减仓侧的单,响了当日没有同方向成交且预案未到期 ⇒ 日终新武装一条同价新腿(老腿 fired 行留作历史),新腿 rearm_count = 老腿 + 1 · 第 3 次仍未成交 ⇒ 进庭必办(DEC-211)· 买入单 2026-11-23(W5j)起不再日终复位"}
+      ignition_ref_price: {unit: 元, def: "点火位 · 元 / 股 · 点火日收盘 · 原价坐标(不复权 · 与 value / stop_price 同精度)· 只买腿带"}
+      overnight_risk: {def: "JSON · 尾盘买腿必填 {gap_stop_pct, event_flags[], expected_gap_p50} · gap_stop_pct 单位 %(次日低开到这一幅度竞价走)· 符号不统一:写入端 −6 / 5.8 都出现过,读方一律按低开幅度取 −|值|(exec_card.gap_stop_down_pct)· 单位未核:expected_gap_p50 是写入方自估值(说明书让用同簇昨停溢价中位或同票竞价 gap 中位自估 · 现无专门读口),单位随写入方"}
+      effective_from: {def: "腿从哪个交易日开盘起生效(date · 迁移 0346 · DEC-341 · 口径变更日 2026-11-27 · 规则 desk.stop_one_effective / holding.protection_rolls_daily)· 只有买入成交钩子写(trade_plan_tools.build_exit_structure_on_fill 挂的复核点 / 结构止损 / 灾难止损三条 = 次一交易日 ⇒ 当天买入的仓当天没有可执行的卖出腿 · 台账 #1355;接手已有仓的出场单 ⇒ 今天就生效)· 庭 / 执行官经 MCP 写的腿带这个键也不认(FILL_HOOK_PAYLOAD_FLAG)· 扫描面(trigger_scan_job 分钟到价 · 孤儿腿 · 09:26 auction_trigger · 14:48 close_trigger · 15:25 日终清扫)一律跳过「生效日 > 今天」· NULL = 已生效(历史行与其余写方 · 武装即生效 · 不回填)"}
+      mechanical_checks: {def: "JSON · 机器核对的条款 `all[]` + 腿的元信息:stop_basis(hold_15m / close / intraday)· hold_min · exit_structure{role stop / disaster / realize / … · split_pct · shares · shares_lot{from, to, note} · carried_from(换单带入 · 派工单 CFIX 第 7 条起保留原角色与比例)} · struct_hold{below_since, last_below_at}(hold_15m 计时 · 只属于这一条 armed 腿:开火即清 · 新挂腿不收 · below_since 不是今天 / 距 last_below_at 超过 STRUCT_HOLD_MAX_GAP_MIN 个交易分钟 ⇒ 从这一拍重计 · 派工单 CFIX 第 1 / 8 条)· tightened_by_fill / raised_by_fill{from, to, decision_id}(加仓成交收紧结构止损 / 上调灾难止损 · 冲正那笔加仓时不回退 · 派工单 CFIX 第 4 / 6 条)· tier_downgrade · exec_defaults 等留痕"}
+      last_check_result: {def: "这一拍核对的结论串(纯观测 · #449)· 前缀:match@ / no_match@ / no_quote@ / not_effective@(生效日未到)/ hold_15m@(计时中 · 附说明)/ close_basis_hold@ / open_hold@ / above_target_hold@ / band_hold@(观察档买腿)/ stop_cond_hold@价(首因)(派工单 CFIX 第 2 条:止损腿到线但腿上非价格条款没过 ⇒ 腿不消耗 · 下一拍再核)/ tail1448_*"}
+
+  holding_readings_tick:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「持有期读数」· 写方唯一 src/analytics/holding_readings.run_holding_readings(分钟盯盘 minute_watch 那一班里线表出新拍 ⇒ 每只此刻股数 > 0 的持仓一行 · ON CONFLICT DO NOTHING 幂等)· 迁移 0346(派工单 C 组 C6 · DEC-341 · 规则 holding.underperform_peers)· 只是读数:「该强不强」必答 holding_underperform(连续 UNDERPERFORM_TICKS 拍)与正面事件 holding_positive(kind=line_spread)从它派生 · 读方:同模块自己读上一拍连续计数 · 读数字典 stock.hold_* / line.rising · 包 E 记分"
+    cadence: on_demand
+    cadence_why: "事件表:只在交易时段线表出新拍且有持仓(股数 > 0)时写 · 空仓的交易日与非交易日本来 0 行 · 作战台停着(分钟盯盘不跑)也是 0 行"
+    columns:
+      basket_id: {def: "这一持仓周期冻结的篮子号(holding_basket.basket_id · 没有篮子为空)"}
+      basket_readings: {def: "篮子读数 jsonb:{median_pct, up_share, eq_pct, stock_minus_median, behind_ticks, bench_pct, prev_state …}(篮子中位 · 上涨占比 · 等权 · 票减中位 · 落后拍数 · 中证1000 · 昨收篮子状态)· 写方 holding_readings.run_holding_readings"}
+      confirm_hit: {def: "「确认」四条这一拍是否同时成立(篮子昨收正常 / 再吸筹 · 篮子强于中证1000 · 票领先篮子成员中位 · 有浮盈)· 判不了 = 空 · 叫醒去重按它逐拍重放"}
+      lag_hit: {def: "「落后篮子中位跨两拍不收回」这一拍是否成立(落后幅度过滚动门槛)· 判不了 = 空 · 叫醒去重按它逐拍重放"}
+      tick_ts: {def: "线表那一拍的时刻(line_tick_5min.tick_ts · 5 分钟一拍)"}
+      role: {def: "这只票在所属线成员表里的角色(line_member_tick.role · 当拍)"}
+      pct_change: {unit: "%", def: "本票当拍涨幅(百分数)"}
+      peer_basis: {def: "同伴口径 same_role 线内同角色的票(不含本票)/ line 同角色不足 PEER_MIN_SAME_ROLE(3)只退到全线(标明)/ basket_same_role 买入那一拍冻结篮子里与本票同角色的成员中位 / basket 角色空或同角色不足 3 只 ⇒ 篮子中位(DEC-342 B-9)· CHECK"}
+      peer_n: {def: "同伴只数(不含本票)"}
+      peer_median_pct: {unit: "%", def: "同伴涨幅中位(百分数 · 当拍)"}
+      rel_peer_pct: {unit: "百分点", def: "本票涨幅减同伴中位 · 负 = 弱于同伴"}
+      line_member_pct_median: {unit: "%", def: "所属线成员涨幅中位(line_tick_5min.member_pct_median · 当拍)"}
+      line_rising: {def: "所属线成员涨幅中位 > 0(线在涨)"}
+      line_n_sealed: {def: "所属线当拍封板家数"}
+      line_state: {def: "所属线当拍线状态(盘中线表口径)"}
+      index_code: {def: "所属板别的宽基(exec_card.BOARD_INDEX · 主板沪深300 · 创业板创业板指 · 科创板科创50)"}
+      index_pct: {unit: "%", def: "宽基涨幅(算这一行时的实时口 trigger_scan_job.fetch_index_context · 不是线表那一拍的)"}
+      rel_index_pct: {unit: "百分点", def: "本票涨幅减宽基涨幅"}
+      above_vwap_share: {unit: "0~1", def: "均价上方时间占比(line_member_tick.min_above_vwap ÷ 开盘以来的交易分钟)"}
+      drawdown_from_high_pct: {unit: "%", def: "自日内高点回撤(line_member_tick 同名列)"}
+      big_net_5m: {unit: "亿元", def: "最近一档 5 分钟大单净额(intraday_readings_5min.big_net_5m)"}
+      big_order_dir: {def: "大单方向一句(流入 / 流出 / 持平 / 翻向 · tactic_digest.big_order_dir 同一判法)"}
+      weak_vs_peer: {def: "这一拍弱于同伴中位 UNDERPERFORM_GAP_PCT(2.0)个百分点以上且线在涨(该强不强的单拍条件)"}
+      underperform_streak: {def: "到这一拍为止连续满足单拍条件的拍数(断一拍清零 · 从 2 走到 3 那一拍发必答 holding_underperform)"}
+      cell_missing: {def: "JSON · 缺位的格 → 原因(not_collected / no_line / no_peer / index_unavailable)"}
+
+  holding_next_day_expect:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「次日预期表(第一版)」· 写方唯一 src/db/expect_settlement.store_fill_expect(买入成交钩子 trade_plan_tools 同事务 · 把执行官指令 next_day_plan 的三支 beat 超预期 / inline 符合 / miss 不及存成这只仓的第一版 · for_date = 次一交易日 · source='fill' · 同键 upsert · 读不到三支 ⇒ 不存)· 迁移 0346(派工单 C 组 C5 · DEC-341 · 规则 holding.next_day_three_branches)· 当晚庭写了持仓剧本 expect 就以剧本为准(剧本住 battle_plan_daily.holdings_scripts · 不抄进本表 · expect_settlement.expects_for 合并)· 读方:expect_settlement.expects_for → settle(三次结算)"
+    cadence: on_demand
+    cadence_why: "事件表:只在买入指令成交且带次日预期表三支时写一行 · 没有买入成交的交易日本来 0 行"
+    columns:
+      for_date: {def: "这份预期表管的那个交易日(= 买入成交日的次一交易日)"}
+      source: {def: "fill 成交钩子存的第一版 / battle_plan(CHECK 预留 · 现在没有写方:剧本那一份不落本表)"}
+      source_ref: {def: "来源指令的决策号(decisions.id)"}
+      expect: {def: "JSON · 三支 {beat, inline, miss} 各 {if: 能核对的读数句, do: 动作}(缺的支不补 · notes 里写「<支> 缺」)"}
+      compiled: {def: "JSON · 每支 if 编得成条件的编译结果(card_judgement.compile_condition 同一个编译器 · 只收 stock.* / line.* 键)· 编不成的支不在里面"}
+      notes: {def: "JSON 列表 · 存的时候的提示(哪一支缺)"}
+
+  holding_expect_settlement:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「次日预期表结算」· 写方唯一 src/db/expect_settlement.settle(09:26 竞价扳机那一班 auction · 分钟盯盘 10:00 起第一拍 settle_if_due · 10:30 前对「编得成条件 ∧ 判成 unknown」的那几只每拍重判 · 19:05 position_guard 夜里定格 night · 同键 upsert)· 迁移 0346(派工单 C 组 C5 · DEC-341 · 规则 holding.next_day_three_branches / holding.positive_events)· 10:00 那一次按结果(expect_outcome · 互斥:不及先认)发事件:miss ⇒ 必答 holding_expect_miss(两支同时成立写明「按不及」)· beat ⇒ 必答 holding_positive(kind=expect_beat)· inline / unknown 只落库 · 读方:包 E 记分 · 同模块判「今天这一时点结算过没有」 · 🔴 批 2 路 B(DEC-342)起:detail.written_outcome / detail.basket(写下的条件与篮子口径合起来定的结果 · 保守的那支先认)· settle 回执 auction_read(竞价低开只作读数)"
+    cadence: on_demand
+    cadence_why: "事件表:只对当天有次日预期表(第一版或剧本 expect)的持仓写 · 每只每支三个时点各一行 · 当天没有预期表的交易日本来 0 行"
+    columns:
+      check_point: {def: "auction 交易日 09:25 竞价后 / 10:00 / night 夜里定格(19:05 守护作业)· CHECK"}
+      branch: {def: "beat 超预期 / inline 符合 / miss 不及 · CHECK"}
+      source: {def: "这一支取自哪一份:fill 成交钩子第一版 / battle_plan 当晚庭写的持仓剧本(以剧本为准)· CHECK"}
+      source_ref: {def: "来源引用(fill = 指令决策号 · battle_plan = 那份作战计划的 plan_date)"}
+      if_text: {def: "这一支 if 原句"}
+      compiled: {def: "JSON · 这一支编好的条件(编不成 = NULL ⇒ verdict 一律 unknown)"}
+      verdict: {def: "met 成立 / not_met 不成立 / unknown 判不出(编不成条件 · 那一刻没有拍 · 读数缺 —— 判不出不是不成立)· CHECK"}
+      detail: {def: "JSON · conds[] 每段条件的判读与读数 · outcome(这只仓这一时点的结果 miss / beat / inline / unknown · 三行同值 · 派工单 CFIX 第 11 条)· outcome_note(两支同时成立「超预期与不及的条件同时成立 · 按不及」/ 判不出的原因)· events(10:00 那一次已发的事件名 · 重判不重发)· rejudged[{at, from, to}](判读改了的留痕)· why_uncompiled · line_key"}
+      settled_at: {def: "结算时刻"}
+
+  holding_thesis:
+    kind: model
+    vendor: system
+    since: "2026-07-12"
+    writer: "人话名「持仓论点」(一仓一行 · 主键 (account_id, code))· LLM 判断落库:src/db/holding_thesis.py::upsert_holding_thesis(夜庭 / 持仓法庭经 MCP upsert_holding_thesis · 成交记账后 seed_thesis_from_clauses 由下注单证伪条款种出第一版)· append_thesis_note / set_guard_waiver / mark_one_shot_satisfied / update_holding_kill_condition(patch_kill_condition)· 人机分歧态 src/db/holding_divergence.py(divergence 列)· 平仓后置 closed:kill_materialize 作业经 close_theses_of_closed_holdings · 除权日 src/fetch/exright_shift.py 06:55 平移 kill 条款里的价格阈值"
+    columns:
+      status: {def: "闭集 active 论点有效 / killed kill 命中议案已出 / closed 持仓已平 · 一仓一行 · 「这一仓没有论点行」= 成交后还没种论点,不等于论点被证伪 · 注意与 kill_conditions 里每条条款自己的 status(pending / satisfied / void)是两层"}
+      kill_conditions: {def: "JSON 数组 · 每条 {condition 原文, kind persistent|one_shot, status pending|satisfied|void(条款自己的状态位), metric / threshold / direction(价格型:metric=close_price · threshold 单位 元 · direction above|below), metric_ref(比值型如 close/weight_avg · threshold 是无量纲比值 >0), due_date(ISO 日期 · 待办 one_shot 必带), evidence_tag, satisfied_by(结案决策号), exright_as_of(除权平移幂等)}· 资金流类条款写口硬拒(DEC-212 §1.2)· 机器核不了的条款只留原文(不假装能核)"}
+
+  sector_state_daily:
+    kind: derived
+    vendor: system
+    since: "2026-08-27"
+    writer: "人话名「轮动雷达」· src/fetch/sector_state.py::job_sector_state 每交易日 20:04(0-LLM · 板块 = 当前目录 ∩ ifind_boards.TI_SEGMENTS 的同花顺行业 881 / 884 段 + 概念 885 / 886 段 · 读 industry_flow_history / concept_flow_history 的 20 日主力净额窗和 · 同 (trade_date, sector_type, sector_code) 幂等覆盖)· 翻转汇总推一张卡 · 补算历史日 push_card=False"
+    columns:
+      sector_type: {def: "闭集 industry 行业 / concept 概念"}
+      sector_code: {def: "🔴 实际写的是板块中文名(与 sector_name 同值 · 不是同花顺代码)· 唯一键 (trade_date, sector_type, sector_code)"}
+      state: {def: "闭集 ignite 点火 / outflow 流出 / inflow 流入 / narrowing 流出收窄 / quiet 安静 · 优先级 ignite > outflow > inflow > narrowing > quiet · z = 20 日主力净额窗和相对该板块自身历史窗和分布 · ignite = 匹配涨停 ≥6 家(行业)∨(z ≥1.45 ∧ 20 日净额 >0 ∧ 当日横截面分位 ≥0.8)· outflow = z ≤ −0.95 · inflow = z ≥ 0.95 ∧ 20 日净额 >0 ∧ 横截面分位 ≥0.8 · narrowing = z ≥ 0.95 而 20 日净额 ≤0(比自己历史流出得少,钱还在走)· 🔴 narrowing 与方向条件 2026-10-22(DEC-301 A4)才有:此前的 inflow / ignite 行含「净额仍为负」的板块,跨这一天不可比 · 只描述资金相对自身历史,不是涨跌"}
+      streak_days: {def: "同一 state 连续的数据日数(天 · 首日 1 · 翻转当日重置为 1 · partial 日沿用前态 +1)"}
+      flipped: {def: "当日 state 相对前一数据日是否翻转 · partial 日恒 false(半天资金流判翻转 = 假翻转)· flipped=true 必带 prev_state"}
+      metrics: {def: "JSON · z(无量纲 · 相对自身历史的标准分)· win20_net_yi(亿元 · 20 日主力净额窗和 · 可负)· snap_date · flow_vendor(只有当日走东财成分求和兜底时才有 = dc_sum)· z_pctile_today(0~1 · 当日同类板块横截面分位)· flow_scale_tier(micro / small / mid / large · |窗和| 在同类里的规模档)· limit_up_count(家 · 仅行业 · NULL = 名字口径没匹配上)· limit_up_themes · ladder_days(天 · 仅概念 · 涨停天梯连续天数)· breadth {up_count / down_count / member_count / rated_members(家)· up_ratio(0~1 · 分母 = 有报价成员数)· 涨跌按前复权两日收盘比 · 缺因子的成员两边都不计}· partial_reason {latest_snap, coverage(0~1)}"}
+      data_time_point: {def: "闭集 eod / partial · partial = 当日行数 <应到板块数 × 0.9 或最新快照日 <as_of ⇒ state 沿用前日、flipped=false · 读 partial 行的 state 不是当日判定"}
+
+  regime_context:
+    kind: derived
+    vendor: system
+    since: "2026-05-30"
+    writer: "人话名「三源合一攻防档」· src/fetch/intel_jobs.py::build_regime_context(job_regime_context_build 每交易日 18:00 + job_regime_context_rebuild_evening 19:56 二次 rebuild · sentiment_phase 20:00 复核后再刷一次)→ src/db/regime_context.py::insert_regime_context(同 date 幂等覆盖)· 三源 = 汇金代理(权重 0.45)+ breadth 战术(0.25)+ four-box 宏观(0.30)· 当日 breadth 未齐 ⇒ loud fallback 写 T-1 dated 行 · 夜链链头前置读的背景标签 · 不进规则"
+    columns:
+      composite_stance: {def: "闭集 risk_on / neutral / risk_off · 三源加权 risk > 0.33 ⇒ risk_on · < −0.33 ⇒ risk_off · 三源全缺 ⇒ neutral 兜底"}
+      offensive_defensive: {def: "闭集 offensive / balanced / defensive · 攻防档 = 宏观风格(Q1 攻 +1 / Q2 均衡 0 / Q3 Q4 守 −1)叠加 composite_stance(risk_on +1 / risk_off −1)· 合计 ≥1 攻 · ≤−1 守 · 显示标签,不是环境档(总仓位上限归 env_gear_daily)"}
+      composite_confidence: {def: "1~10 整数分(不是百分数)· present 源信心均值 · 缺 1 源 −2 · 缺 ≥2 源封顶 3 · 三源全缺 1"}
+      breadth_regime: {def: "闭集 bull / bear / sideways / NULL(= daily_quotes 缺)· 战术 breadth 档 · 上涨占比 >0.55 bull · <0.45 bear · 其余 sideways(与 daily_regime 同一把尺)"}
+      breadth_up_pct: {unit: "0~1", def: "全 A 上涨股比例 · 0~1 小数(不是百分数)· 涨跌 = daily_quotes 当日收盘与前一交易日收盘比,不复权(除权除息日的票会被计成下跌 · 与 sector_state_daily 的前复权口径不同)"}
+      macro_quadrant: {def: "闭集 Q1 理想·成长 / Q2 过热·周期 / Q3 滞胀 / Q4 衰退 / NULL(宏观数据缺)· 宏观月频背景标签 · macro_label 是它的中文名"}
+      macro_growth_score: {def: "增长轴 · −10~10 整数分(PMI + 工业增加值 + GDP)· 无单位 · 宏观数据缺 ⇒ NULL"}
+      macro_inflation_score: {def: "通胀轴 · −10~10 整数分(CPI + PPI)· 无单位 · 宏观数据缺 ⇒ NULL"}
+      national_team_signal: {def: "闭集 accumulate / neutral / distribute / NULL(ETF / 指数缺)· 汇金代理(护盘背离)· accumulate 权重非对称 2.0(有意)· NULL = 源缺位,不是 neutral"}
+      margin_signal: {def: "闭集 risk_on / risk_off / NULL · 🔴 不再恒 NULL(PG 注释「P3 恒 NULL」是旧说法):P3-3 起由 gather_margin_signal_pg 填 = SSE + SZSE 合计两融余额(rzrqye · 沪深两所都到的日子)最近窗口环比 >+0.5% ⇒ risk_on · <−0.5% ⇒ risk_off · 变动不显著 / 数据陈旧(>7 天)⇒ NULL(刻意不强行二分)· 信息性,不进 composite 加权 · 「源在不在」看 source_presence.margin(在场 ≠ 有方向)"}
+      source_presence: {def: "JSON {breadth, macro, national_team, margin: bool} · 哪一源在场 · margin = 当日(容忍 7 天)margin_summary_daily 有行,与 margin_signal 有没有方向无关"}
+
+  daily_regime:
+    kind: derived
+    vendor: system
+    since: "2026-05-18"
+    writer: "人话名「全 A 涨跌面六值」· src/fetch/intel_jobs.py::job_regime_check 每交易日 06:55 → _compute_and_store_daily_regime(review_date = 今天之前最近一个有 daily_quotes 的交易日 · 同 date 幂等覆盖)· 存量相似日重算 recompute_analogies(只动 analogies 与 reasons 里「历史相似 top 3」一行)· 回填 scripts/one_time/backfill_daily_regime.py · 迁移 0013 05-15 建表,05-18 补上 v1 三档 → 六档映射才开始能写入(此前 schema 六档与 v1 三档对不上,INSERT 永远 CheckViolation)· 显示标签,不进规则"
+    columns:
+      date: {def: "被复盘的交易日(最近一个有 daily_quotes 的交易日)· 不是写入当天 · 周一 06:55 写的是上周五"}
+      regime: {def: "闭集六值 early_bull / main_rise / top / correction / late_bear / oscillation,🔴 但现写方只会写三个:上涨占比 >0.55 ⇒ main_rise · <0.45 ⇒ late_bear · 其余 / 无数据 ⇒ oscillation(v1 三档保守映射 _REGIME_V1_TO_DB_MAP)· early_bull / top / correction 目前没有写方 · 名字是主升浪 / 末段熊,量的只是当天上涨家数占比(不复权收盘对前一交易日 · 同 regime_context.breadth_up_pct),不是行情阶段判断"}
+      confidence: {def: "1~10 整数分(不是百分数)· = int(|上涨占比 − 0.5| × 20)夹到 1~10 · 5 维缺 ≥3 维封顶 3 · 缺 2 维 −2(下限 1)"}
+      analogies: {def: "JSON 数组 top 3 · {date, regime, confidence, similarity(−1~1 · 余弦相似度)}· 🔴 2026-11-01(设计稿 A14)起五维向量先标准化再算余弦(此前未标准化 · 主力净流入量级大 · 相似度只看量纲最大的那一维)· 存量行是否已按新口径重算看 recompute_analogies 跑没跑,不能假定 · 回看窗 30 个自然日"}
+      reasons: {def: "JSON 数组 · 混放人读句子与一个 {5dim, missing_dims} 字典 · 5dim = {up_pct 0~1 小数 · capital_flow_main_net_yi 亿元(全市场超大 + 大单净额)· limit_up_n 家(🔴 2026-10-27 起才是真涨停家数 · 此前是「涨停快照写了几次」· 旧行不许当同一维比相似度)· lhb_net_amount_yi 亿元(actions 表当日席位净额合计 ÷ 1e8)· theme_concentration_score 0~1(概念主力净流入 |前 5| ÷ |全部|)}· 缺维 = null"}
+
+  # ── 披露事实类 · tushare 头源 + akshare 备源(DEC-230 §9 现源保留 · DEC-339 2026-11-23 停掉没人读的 akshare 补列)──
+  southbound_flow_daily:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-10"
+    writer: "人话名「南向资金日表」· src/fetch/intel_jobs.py::job_fetch_southbound_flow_eod 16:35 / 21:35:tushare moneyflow_hsgt.south_money 头源写净额 / 累计(`#550` ① · 2026-09-10 起)· akshare stock_hsgt_hist_em(南向资金)只作这两列的备源(冲突 COALESCE 让位)· 次晨 06:30 表过期时 morning_backfill 跑 scripts/backfill_dec070_p0.py --sub southbound 按东财整段重写这两列 · 🪦 2026-11-23 起买卖额与恒指四列停写(DEC-339 ·用户(略)· 列与历史值不动 · 读口 query_southbound_flow 返回形状不变)"
+    columns:
+      buy_amount_yi: {def: "🪦 2026-11-23 起停供(DEC-339)· 原 akshare 补 · 无读方 · 历史值照旧 · 新行为 NULL"}
+      sell_amount_yi: {def: "🪦 2026-11-23 起停供(DEC-339)· 原 akshare 补 · 无读方 · 历史值照旧 · 新行为 NULL"}
+      hsi_close: {def: "🪦 2026-11-23 起停供(DEC-339)· 原 akshare 补(近 60 日只 14.3% 有值 · 2026-11-23 只读对照)· 历史值照旧 · 别当恒指序列:恒指日线 = benchmark_quotes code='HSI'(iFinD HSI.HK)或 get_hk_stock_daily('HSI')"}
+      hsi_change_pct: {def: "🪦 2026-11-23 起停供(DEC-339)· 同 hsi_close · 历史值照旧 · 新行为 NULL"}
+
+  insider_trades_history:
+    kind: fact
+    vendor: tushare
+    since: "2026-09-10"
+    writer: "人话名「股东 / 高管增减持」· src/fetch/intel_jobs.py::job_fetch_insider_trades_eod 17:40:tushare stk_holdertrade 头源(近 4 日窗 · `#550` ② · 2026-09-10 起 · 写全部列)· akshare stock_ggcg_em('全部')经 scripts/backfill_dec070_p0.py::upsert_insider_trades_df(全仓唯一映射)只补行与名字(空不覆盖有 · 旧台账 #1184)· 🪦 2026-11-23 起 akshare 那一路不写职务 / 变动金额 / 成交均价三列(DEC-339 ·用户(略)· 源本来就没有这三列)· 读口 query_insider_trades / get_insider_trades 返回形状不变"
+    columns:
+      holder_position: {def: "只由 tushare 头源写的行带值(holder_type 映射 高管 / 个人股东 / 公司股东)· akshare 补的行 2026-11-23 起为 NULL(DEC-339 · 更早的行为空串)· 不是董监高职务全称"}
+      change_amount: {def: "只由 tushare 头源写的行带值(change_vol × avg_price · 均价缺时空)· akshare 补的行为 NULL(源无此列 · DEC-339 起这一路不写)"}
+      avg_price: {def: "只由 tushare 头源写的行带值 · akshare 补的行为 NULL(源无此列 · DEC-339 起这一路不写)"}
+
+  market_dims_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-26"
+    writer: "人话名「十维市场读数」· src/fetch/market_dims.py::compute(截至 d 的纯读 · d 之后的行一律不读)· 作业 market_dims 交易日 22:10(登记处 `fetch.market_dims` · 龙虎榜复核 21:05 之后 · 旧文写 21:20 不对)· 一天多行 · 一读数一行(读数键闭集 = market_dims.readings_catalogue() · 70 条)· 原料:market_panorama_daily 全景页 · lhb_list / lhb_inst / hot_money_detail · etf_daily_quotes · etf_fund_daily(宽基净申购 `broad_etf_net_1d_yi` / `broad_etf_net_20d_yi` 两键 · 与全景页同口径 · 路 E E-12)· stock_game_state_daily · margin_summary_daily · market_mainline_daily / limit_list_daily · benchmark_quotes · auction_snapshot_daily · intraday_bars_daily · sentiment_phase_daily · index_option_iv_daily · index_futures_basis_daily · repurchase_announcements · holder_trade · share_float_unlock · disclosure_date · earnings_forecast · event_calendar · trade_calendar · 读口 market_dims.latest · 证据包「十维市场读数」页"
+    columns:
+      value: {def: "单位见同一行 unit 列(pct_0_100 = 百分数 5 = 5 个百分点 · pct_0_1 = 0~1 小数 · yuan_yi = 亿元)· 缺 ⇒ NULL 且 missing 非空(NULL 不是 0)"}
+      q20: {def: "中位秩分位 0~1(近 20 个交易日含今天 · 只数有值的天)"}
+      q120: {def: "中位秩分位 0~1(近 120 个交易日含今天)"}
+      q_gap: {def: "q20 − q120(分位点之差 · −1~1)"}
+      basis: {def: "eod 收盘后才有(次日读 = 昨收口径)· t1 交易所 T+1 公布(两融)· intraday_proxy 盘中代理 · existing 已有读数收进来"}
+      missing: {def: "缺失语义五值去 true_zero · 🔴 `hsi_1d_pct` 港股休市(A 股照开)⇒ not_applicable 且 note 以「港股休市 · 」打头(卡面印休市不印缺)· 宽基净申购份额未到齐 ⇒ not_collected 且 note 以「pending · 」打头"}
+      note: {def: "说明(缺什么 · 口径一句)· 「pending · 」打头 = 份额未到齐(missing=not_collected · 晚到后补算)· 「港股休市 · 」打头 = 恒指那条港股没开市(missing=not_applicable)"}
+      built_at: {def: "这一行建出的时刻 · 晚到读数(宽基净申购两键 · 恒指)补算只填空值、不覆盖有值的行 · 补算那一行 built_at = 补算时刻、note 记原版(路 E)"}
+  path_base_rate_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-26"
+    writer: "人话名「路径基率」· src/fetch/path_base_rate.py::compute_index(指数四只:000852 / 000300 / 399006 / 932000 · 样本 = 截到 calc_date 的近 750 个交易日 · 开法 × 量能 × 情绪 × 昨天形状四层并档 · 每组 n 照印)· compute_stock(个股侧原样调标准基率工具 src.db.form_base_rate.form_base_rate · 首板次日 10cm / 20cm 两条 · 突破后回踩标准工具没有条件 ⇒ 写判不了)· 作业 path_base_rate 交易日 21:25 · 读口 path_base_rate.for_open(执行官 09:26)· 证据包「路径基率」页 · 群体基率只作背景(DEC-316)"
+    columns:
+      stats: {def: "jsonb · fade_p / close_below_open_p 是 0~1 小数 · giveback_p25/p50/p75 与 o2c_p50 是百分数 · 分钟线那几格来自宽基 ETF 1 分钟线代理(proxy 字段写是哪只)· level=9 的两行 = 近 20 / 120 日无条件频率"}
+  external_link_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-26"
+    writer: "人话名「外盘映射底图」· src/fetch/external_map.py::compute(外盘 35 项 × 同花顺二级行业 881xxx · 隔夜项 = 美国交易日对之后第一个 A 股交易日 · 同日项 = 国内商品期货主连与港股 · 截到 calc_date)· 作业 external_map 交易日 21:30 · 读口 external_map.overnight_lines / rows(主会话接进哨兵预核包)· 原料 benchmark_quotes · us_daily_archive(翻页补数覆盖不全 ⇒ n 照印)· futures_daily_archive · ths_concept_daily · ths_concept_index · ths_concept_member · daily_quotes"
+    columns:
+      corr20: {def: "皮尔逊相关 −1~1(外盘日收益 vs 板块日收益)· 配对日 < 10 ⇒ NULL"}
+      beta20: {def: "板块日收益对外盘日收益的回归斜率(百分点 / 百分点)"}
+      gap_corr20: {def: "外盘日收益 vs 板块超额开盘缺口(开盘 ÷ 前收 − 1 再减当天全部 881 板块开盘缺口中位)的相关"}
+  reg_line_evidence:
+    kind: derived
+    vendor: system
+    since: "2026-11-26"
+    writer: "人话名「控线证据单」· src/fetch/reg_line.py::build(收盘版 = 收盘价 · 分类指数收盘 · 作业 reg_line_close 交易日 21:45;尾盘版 = 14:35 那拍快照价 · 分类指数按昨收走平 · 作业 reg_line_tail 交易日 14:37 · 只对前一晚有单的票)· 出单范围 = 近 10 个交易日任一条线 当前值 ÷ 线 ≥ 0.85(次数线 = 差 1 次)· 区间口径(区间涨幅 − 分类指数区间涨幅 · 任意不超过 k 个交易日取最大)· 深市主板 399107 / 创业板 399102 / 沪市主板 000001(近似)/ 科创板 000688(近似)· 原料 daily_quotes(复权因子)· stk_limit_daily · benchmark_quotes · exchange_alert_daily · market_snapshot_5min(尾盘版)· lhb_inst / chip_cost_tushare_daily(谁在里面)· 读口 reg_line.evidence / wake_candidates · 票卡「控线证据」格"
+    columns:
+      max_ratio: {def: "各条线 当前值 ÷ 线 的最大值(1 = 到线)"}
+      price: {unit: 元, def: "算这一版用的价:收盘版 = 收盘价 · 尾盘版 = 14:35 那一拍快照价"}
+      lines: {def: "jsonb · 每条线 cur / line 是百分数(累计偏离值)· cap_today / cap_tomorrow / max_close_ok / limit_up 是元 · calendar[].room_pct 是百分数(相对今天收盘)"}
+  reg_line_backdrop:
+    kind: derived
+    vendor: system
+    since: "2026-11-26"
+    writer: "人话名「控线历史回看」· src/fetch/reg_line.py::run_backdrop(2023-04-10 规则生效以来深市两板 · 10 日 / 30 日线贴线 ≥3 天而没越线的段 · 段末之后 1 / 5 / 10 日收益与之后 10 日内越线比例 · 按交易日聚类数独立日 · 带假设三行)· 作业 reg_line_backdrop 每周六 10:30 · 要先回补 benchmark_quotes 的 399107 / 399102 历史(没有 ⇒ 作业回 error 不写)· 只作背景(DEC-316)"
+    columns:
+      stats: {def: "jsonb · fwd1 / fwd5 / fwd10 的 p25 / p50 / p75 是百分数 · win 与 cross_rate 是 0~1 小数 · assumptions 三行"}
+  # ── 包 B1(DEC-341 · 迁移 0347 · 2026-11-27)· 对象三类同一套行 · 状态 / 角色改写 · 题材簇 · 跷跷板 · 滚动门槛 ──
+  line_state_ruling:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    cadence: on_demand
+    cadence_why: "模型改判一次一行(研判场夜里 · 作战台盘中 · 对话)"
+    writer: "人话名「状态裁定」· src/db/line_state_ruling.py::record_state_ruling(MCP record_line_ruling 的 state 项)· 读方唯一入口 desk_floors.object_state"
+    columns:
+      object_key: {def: "对象键 reason:<词> / cluster:<簇码> / board:<板块名>"}
+      state: {def: "裁定的状态 normal / pending_split / distribution / reaccumulate"}
+      machine_state: {def: "裁定那一刻的机器初判原值(次日记分并排)"}
+      evidence: {def: "核过的读数行 [{key, cited, truth, as_of, ok, obj}] ≥2 条"}
+      valid_until: {def: "服务日次日 00:00 北京(当晚复盘)· 再改 / 重判触发更早失效"}
+  object_role_ruling:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    cadence: on_demand
+    cadence_why: "龙头 / 角色改写一次一行"
+    writer: "人话名「角色改写」· src/db/line_state_ruling.py::record_role_ruling(record_line_ruling 的 role 项)· 成员表 role_basis=model 读它"
+    columns:
+      role: {def: "leader / front / core / elastic / catch_up"}
+      machine_role: {def: "改写那一刻成员表的机器角色"}
+  object_rejudge_facts:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    cadence: on_demand
+    cadence_why: "线表每拍扫一次重判触发 · 一条裁定一种触发一行(幂等)"
+    writer: "人话名「重判触发事实」· src/db/line_state_ruling.py::scan_rejudge_triggers(line_facts.rejudge_scan 每拍调)· 事件流读它发 WAKE state_rejudge(包 B2)"
+    columns:
+      trigger: {def: "sealed_zero 封板归零 · leader_limit_down 龙头跌停 · new_hard_fact 成员新硬事实"}
+      ruling_kind: {def: "state / home / role"}
+  theme_cluster_proposal_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「簇提议」· src/fetch/cluster_proposals.py::run_cluster_proposals"
+    columns:
+      cooccur: {def: "原因词共现(组内两两最小)"}
+      overlap: {def: "成员 Jaccard(组内两两最小)"}
+      corr20: {def: "成员篮子近 20 日日收益相关(组内两两最小)"}
+  theme_cluster:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    cadence: on_demand
+    cadence_why: "认定 / 再认 / 拆 / 改名 / 不认一次一更"
+    writer: "人话名「认下的题材簇」· src/db/theme_cluster.py::record_cluster_ruling"
+    columns:
+      valid_until: {def: "最后一个有效交易日(当天 15:00 止 · 认定日起第 3 个交易日)"}
+  theme_cluster_ruling_log:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    cadence: on_demand
+    cadence_why: "每个 op 一行留痕"
+    writer: "src/db/theme_cluster.py::record_cluster_ruling"
+  theme_cluster_pool:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「核心池」· src/db/theme_cluster.py::refresh_machine_pool · _op_pool"
+    columns:
+      source: {def: "machine 机器初归 / model 模型增"}
+      removed: {def: "模型删掉(行留着 · 机器不再加回)"}
+  seesaw_pairs_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「跷跷板对」· src/fetch/seesaw_pairs.py::run_seesaw_pairs(同花顺行业 881 板块指数日涨跌 ∪ 有效簇核心池篮子)"
+    columns:
+      corr20: {def: "近 20 个交易日日收益相关(配对日 <15 ⇒ NULL)"}
+      corr120: {def: "近 120 个交易日日收益相关"}
+  rolling_threshold_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「滚动门槛现值」· src/analytics/rolling_thresholds.py::run_rolling_thresholds(作业入口 src/fetch/seesaw_pairs.py::job_rolling_thresholds)"
+    columns:
+      method: {def: "方法 + 当天样本 samples(窗口并样本用)"}
+  # ── 包 D(DEC-341 · 迁移 0348 · 2026-11-27)· 打法表 · 登记条件 · 主动出手 · 隔夜事实 · 落对象 ·用户提示 · 这个数取错了 ──
+  playbook_versions:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「打法表(每一版留底)」· 写方 src/db/playbook.py:研判场 record_battle_plan(source_task='mainline_review', playbook=…) 写夜版(write_night · kind=night)· 哨兵 / 作战台两场 desk_act(op='revise_playbook') 修表 / 复核不改 / 无夜版简版(revise · kind=revise / still_holds / desk_base)· 哨兵落对象 pool 并池(merge_pool_item · kind=catalyst_merge)· 夜里结算 src/fetch/night_settlement.settle_playbooks 写 settlement / settled_at · 当前版 = 这一天 version 最大的一行(打法表不住 battle_plan_daily:研判场在庭之前写)· 读方 query_battle_plan().playbook · 晨间底图卡(night_base_map.playbook_lines)· 主动出手材料 · 记分(包 E2 · playbook.settled_paths)"
+    columns:
+      body: {def: "这一版整张表 · 每行带 reading {key, v, as_of, obj?} · 机器补 version / written_by / written_at / rows_same_as_prev / no_night_version"}
+      cited: {def: "所引读数核对行 [{row, key, cited, truth, as_of, diff, ok, day, obj?}] · ok=true 且 diff='缺位' = 真值缺位而他写了 null"}
+      rows_same_as_prev: {def: "与前一个服务日最后一版逐字相同的行(去掉读数比 · 空行不算)· 机器标 · 不拒"}
+      settlement: {def: "夜里对账 {data_date, settled_as_of, hit:{idx, name, main, tick}|null, paths:[{idx, name, result met/not_met/unknown, tick?, why?, obj, by}], switch:[…]} · 只出读数"}
+  playbook_row_settlement:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「打法表逐行对错」· 写方 src/db/playbook.settle_day(交易日 20:25 夜里结算同一作业 · 每晚结今天与上一交易日 · 持有风格那一行要次一交易日的昨停溢价)· 判法常量见 playbook 模块头(TREND_NET_SIGNAL_MIN · CONTRA_* · EVENT_GOOD_PCT · MOMENT_* · ENTRY_FORM_COLS)· 读方 记分卡与日报(包 E2 · playbook.row_settlements)· query_battle_plan().playbook.scorecard"
+    columns:
+      verdict: {def: "right 对 · wrong 错 · unknown 判不出(why 写缺什么)· not_scored 这一行不是预判(市场一句话 · 三条读数 · 候选池 · 换表条件)"}
+      basis: {def: "判它用到的读数(单位随判法:收益是百分数 · dip_pct / rebound_pp 是对昨收的百分点 · median_mv_yi 亿元)"}
+  desk_conditions:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「执行官登记的条件」· 写方 src/db/desk_conditions.register(desk_act register_condition · initiative_answer 里 act=wait 带票那一条 · pass 的 buy_if 三个入口)· cancel(desk_act cancel_condition)· 盯方 src/fetch/desk_conditions_watch.watch_tick(作业 desk_conditions_watch 交易时段每分钟 :40 秒 · 成立 ⇒ status=met + intraday_analysis 一行 task_id=desk_conditions 必答事件 · 过 valid_until ⇒ expired)· 读方 query_battle_plan().conditions · 主动出手材料 · 尾盘窗清单(包 B2)· 记分(包 E2)"
+    columns:
+      value: {def: "比较的值(按 metric 在读数字典里的单位解析 · pct_0_100 = 百分数)"}
+      met_value: {def: "成立那一拍的值(同 value 的单位)"}
+  desk_initiative_answers:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「主动出手答法」· 写方 src/db/desk_initiative.answer(desk_act initiative_answer · 三本账各一条 · 同一场同一时点重答 = 更新并把上一版推进 history)· 读方 query_battle_plan().initiative · 事件流(包 B2 · desk_initiative.unanswered / material)· 提名记分(包 E2)"
+    columns:
+      picks: {def: "三条 [{book, code|null, why, act buy/wait, conviction probe/confirm/full(带 code 才有 · 只是说法), missing_reading?, condition?, condition_id?}]"}
+  overnight_fact_list:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「隔夜事实清单」· 写方 src/db/catalyst_disposals.build_fact_list / write_fact_list(哨兵预核包 src/fetch/readiness_sentinel_job.overnight_fact_section · 06:57 全量 + 07:00 ~ 08:55 每 5 分钟增量 · 同键只补不覆盖 listed_at)· 源 = 昨收(上一交易日 15:00)之后:硬事实表(持仓 ∪ 盯盘面 ∪ 打法表候选池里的票)· 事件收件箱 policy_urgent / cls_urgent · 财联社快讯 matched_codes 点到这些票的(桩之后增补 · 主会话 2026-11-27 同意)· 读方 哨兵 · catalyst_disposals 核条数(missing_refs / late_refs)"
+    columns:
+      polarity_hint: {def: "机器初判(maybe_positive 可能正面 / maybe_negative 可能负面 / unclear)· 只是按标题的初判 · 正负面由庭 / 哨兵 / 执行官读正文后裁(落对象 catalyst_disposals.polarity · 落对象之外 fact_polarity_rulings · 读口 book_basis.model_polarity_of)"}
+  catalyst_disposals:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「落对象」· 写方 src/db/catalyst_disposals.dispose(desk_act catalyst_dispose · 哨兵 · 同一条事实再写 = 覆盖并推进 history · pool ⇒ 并进打法表那本账的候选池 · hf 硬事实已有庭 / 执行官的裁定 ⇒ 沿用 / 改判记进 prior_ruling)· rejudge_polarity(desk_act catalyst_polarity · 哨兵 / 作战台两场 · 留痕 polarity_log · 改之前是庭的裁定记 over)· confirm_by_money(作业 catalyst_money_confirm 交易日 09:27 · 竞价存档分位口径)· 读方 query_battle_plan().catalyst_disposals · 晨间底图卡【落对象】· 写口闸核对器 catalyst · book_basis.model_polarity_of(fact_ref='hf:<id>' 那一条的 polarity 与 fact_polarity_rulings 一起读 · 谁最后裁谁算 = 模型的正负面裁定 · 事件账核对 check_hard_fact 读它)· 票卡最近一条催化(包 E1)· 机会账隔夜催化一格(包 E2)"
+    columns:
+      prior_ruling: {def: "{source ruling / disposal, ruling_id?, disposal_id?, by, at, polarity, why, to 哨兵这次写的, agreed 沿用为真 · 改判为假} · NULL = 落对象之前没人裁过(或不是 hf 硬事实)· 迁移 0354"}
+      confirmed_by_money: {def: "{verdict confirmed/not_confirmed/unknown, codes:[{code, gap_pct %, amt_ratio 竞价额÷昨日成交额(0~1 小数), verdict}], line?, thresholds:{quantile, gap_pct, amt_ratio, line_gap_pct}, at}"}
+  fact_polarity_rulings:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「硬事实正负面裁定(落对象之外)」· 迁移 0354 · 规则 judge.fact_polarity ·用户2026-11-27 拍板给庭开写口 · 写方 src/db/catalyst_disposals.rule_fact_polarity(desk_act fact_polarity · 庭 daily_council 夜里核硬事实时裁 · 从庭日之后第一个交易日起算数 · 作战台两场改裁今天没有落对象的硬事实 · 当天起算数 · 一次裁定一行只追加 · 同一写方同值重写不另起一行)· 读方只有 src/core/book_basis.model_polarity_of(与 catalyst_disposals 一起读 · 谁最后裁谁算:事件账核对 check_hard_fact · 展示面「模型裁定」一格 · 哨兵预核包隔夜事实清单那一行 · 哨兵落对象的 prior_ruling · 执行官改裁的 from)· 哨兵核条数 missing_refs / late_refs 不读本表"
+    columns:
+      task_id: {def: "写方闭集 daily_council / endgame_plan_am / endgame_plan(迁移 CHECK 与 catalyst_disposals.RULING_WRITERS 同一份 · 单测钉)"}
+      polarity: {def: "三值 positive / negative / neutral(迁移 CHECK 与 catalyst_disposals.POLARITIES 同一份)"}
+      prev: {def: "这次裁定之前的现行裁定 {source ruling / disposal / machine, ruling_id?, disposal_id?, by, at, polarity, why} · source=machine ⇒ 没人裁过、polarity 是 hard_facts.polarity 标题规则极性"}
+  user_hints:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「用户盘中提示」· 写方 src/db/user_hints.record(desk_act user_hint · 作战台两场记)· 读方 盯盘面 · 主动出手材料 · 写口闸核对器 user_hint · query_battle_plan().user_hints · 记分(包 E2 · user_hints.active_targets)"
+  fact_disputes:
+    kind: model
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「这个数取错了」· 写方 src/db/fact_disputes.record(desk_act fact_dispute · 作战台两场 · 研判场 · 庭 · 哨兵)· 只登记不改数 · 读方 日报(fact_disputes.of_day)· query_battle_plan().fact_disputes"
+  # ── 包 E2 第一段(DEC-341 · 迁移 0351 · 2026-11-27)· 机会账七类 · 没人答 · 尺子记分卡 · 三本账 ──
+  opportunity_class_build_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「机会账每一类建没建」· 与机会账同一构建函数同一事务写(src/fetch/opportunity_ledger.build · opportunity_ledger_classes.write_status)· 一天一类一行 · 读方 收盘一页第一屏「名单七类」一行(src/fetch/close_page_ledger.class_line)· 日报记分段 · 证据包「在视野里没人答」页(那一天没有任何一行 ⇒ 名单出不了 · 不是 0 只)"
+    columns:
+      status: {def: "built 建了有行 / empty 建了 0 行 / skipped 输入读不到没建(why 写哪一张)/ not_built_yet 上游表还没有(why 写等哪一张表 · 哪个函数)"}
+  unanswered_in_view_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「在视野里没人答」· src/fetch/unanswered_in_view.rebuild_for_day(机会账每次建 / 补之后整天重出 · 15:10 version=close 涨幅取最后一拍快照 · 20:40 version=refill 涨幅取日线收盘)· 一票一行 · 判法 = 这只票在机会账里挂的每一行执行官那一栏都是 unseen(线级放过点到它挂的线也算答过 · 放过理由正文里提到它但 codes 没点到 ⇒ 仍算没人答)· 读方 证据包「在视野里没人答」页(当晚研判场逐只一句 · 规格 ⑯)· 收盘一页一行只数"
+    columns:
+      pct_chg: {def: "当天涨幅 · 百分数(4.69 = 4.69%)· close 口径 = 收盘 × 复权 ÷ 前一交易日收盘 × 复权 − 1 · snapshot 口径 = 最后一拍快照 pct_change"}
+  ruler_event_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「尺子底账」· src/fetch/scorecards_job.build_ruler_events(成员表里每把形态尺每只票当天第一次发出 · 场合 = 那一拍成立且买得到 · 价 = 那一拍快照现价 · 回封窗记涨停价)· 作业 scorecards_eod 交易日 18:05 回看近 7 个交易日整天重建(到期的格补上)· 之后 N 拍读 market_snapshot_5min · 到收盘 / 次日开 / 次日收只经 forward_from_price"
+    columns:
+      ret_after_n: {def: "那一拍 → 之后第 n_ticks 拍快照价的收益 · 小数 · 那一拍之后不到 n 拍就收盘 ⇒ NULL + not_applicable"}
+      ret_to_close: {def: "小数 · 同 opportunity_ledger_daily.ret_to_close 口径"}
+      ret_to_o1: {def: "小数 · 同上"}
+      ret_to_c1: {def: "小数 · 同上"}
+  ruler_scorecard_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「尺子记分卡」· src/fetch/scorecards_job.build_ruler_scorecard(截到 calc_date · 两窗 20 / 120 个交易日 · 只用 calc_date 之前到期的格 · 没到期的数 pending · 同一天多只票按交易日聚类 n_days)· 作业 scorecards_eod 交易日 18:05 · 读方 scorecards_job.ruler_recent(事件行旁边那一句 · 包 B2 的接口)· 证据包「昨天的记分」页 · 日报记分段 · 读数不是开关(不进任何闸 / 档位 / 仓位)"
+    columns:
+      horizons: {def: "JSON · {after_n | close | o1 | c1: {n, pending, n_days, median, p25, p75, mean, up_share}} · 收益是小数 · up_share 0~1 · n=0 时其余为 null(不是 0)"}
+      n_cited_buy: {def: "窗内买入指令五行所引读数(desk_directives.price_trace.cited)里出现这把尺的指令张数 · NULL = 读不到"}
+      n_cited_pass: {def: "窗内放过账 readings 里出现这把尺的行数 · NULL = 读不到"}
+  book_ledger_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「三本账各记自己的账」· src/fetch/scorecards_job.build_book_ledger(买入按指令账 book_effective 分 · 0345 之前的旧指令记 unbooked · 持仓 / 到价 / 清仓按这一段仓开仓那笔买入的账分)· 作业 scorecards_eod 交易日 18:05 回看近 7 个交易日(买入 · 复核点 · 两种止损 · 当天清仓的实现盈亏逐日重建;浮盈 · 在持只数 · 持有天数这份持仓快照只在当天那一班拍,回补的旧日子沿用当时拍的)· 原料 desk_directives · desk_arrival_pending · holdings · holding_cycles · daily_quotes · forward_from_price · 不设自动缩放 · 不设连亏兜底 · 读方 日报记分段 · 证据包「昨天的记分」页 · 周会"
+    columns:
+      realized_pnl: {def: "元 · 当天清仓的持仓段 holding_cycles.realized_pnl 合计(部分卖出的已实现在持仓清仓那天才进这一格)"}
+      float_pnl: {def: "元 · (当日收盘 − 成本价) × 股数 · 收盘缺 ⇒ holdings.current_price · 两样都缺的票在 cell_missing.float_pnl 点名 · NULL = 那一班没拍到快照"}
+      stops: {def: "JSON · structure / disaster 各 {n, items:[{code, fired_at, price 触发价, verdict, legacy_leg 是不是按旧腿名推的类别, ret_to_close, ret_to_o1, ret_to_c1}]} · 之后走势收益是小数(正 = 卖了之后还涨)"}
+      cap_compare: {def: "JSON · 若按上限买 {n, n_cap_known, n_matured, actual_pnl 元, cap_pnl 元, ratio_median 实际 ÷ 上限 0~1, horizon} · 上限 = 指令账 quick_check.facts.sizing.max_shares(包 A 起才有 · 读不到的笔不进合计)"}
+  # ── 包 E2 第二段(DEC-341 · 迁移 0352 · 2026-11-27)· 记分卡格 · 改写次日对错 ──
+  scorecard_cells_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「记分卡格」· src/fetch/scorecards_cards.build_cards(作业 scorecards_eod 交易日 18:05 · 由 scorecards_job.run_scorecards 调 · 每张卡各自保存点 · 同 calc_date 同 card 先删后写)· card ∈ entry_state 记分卡 ① 买法 × 买入那一刻的主线度档(行 = 入场类别 · _passed / _blocked = 机会账里放过 / 被拦那几只并排 · 列 = 前一晚 market_state_daily 研判场裁定标签或机器标签)/ rewrite 记分卡 ② 机器初判对模型改写(行 = 对象类别:改写种类 · 列 = rewrite / agree · cluster:ruling_log 只计次数)/ regularity 记分卡 ④(path_hit · row_settle · rows_same · seesaw_dir · external_link · discovery:<发现>)/ rolling 滚动门槛并排(行 = 键 · 列 = 桶)/ ruler_label 标签类尺子(行 = 尺 · 列 = 标签值 · _sep = 形态尺对机会账核心池分得开吗)· 两窗 20 / 120 个交易日(seesaw_dir / external_link = 5 个交易日对照 · discovery = 自采用日 2026-11-26 起 · window_td 0)· 只用 calc_date 之前到期的前向收益(当晚以 calc_date 23:59 为 as_of 现算)· 🔴 读数不是开关:不被任何闸 / 档位 / 仓位 / 叫醒条件读 · 读方 日报记分段 · 证据包「昨天的记分」页 · 周会 · scorecards_job.ruler_recent(_sep 那一格)· scorecards_cards.label_recent(对象卡读数旁那一句 · 包 F 印)"
+    columns:
+      cells: {def: "JSON · entry_state = {n, n_days, sealed{num,den}, gain_at_buy, range_pos, close / o1 / c1 / c3 分布(dist · 只算到期的), pending{各格未到期笔数}, state_zh} · rewrite = {model / machine:{right, judged, rate, n_days}, pending, buys_30m{n, ret_to_close, ret_to_c1, codes}} · rolling = rolling_thresholds.side_by_side 的返回(value · basis · pctile · orig · orig_pctile · short · long · short_long_gap · n_short · n_long · last_change · big_gap)· ruler_label = {ret_c1 分布, vs_rest | vs_core_pool: separable 的返回}"}
+      flag: {def: "只是读数 · effect_gone(发现自采用以来与期望相反 · 样本 ≥3 个交易日)/ not_separable(分不开或样本不够判 ⇒ 只作背景)/ big_gap(原写死值在当前窗口里的分位与登记分位差 ≥0.25)"}
+  ruling_judgement_daily:
+    kind: derived
+    vendor: system
+    since: "2026-11-27"
+    writer: "人话名「改写次日对错」· src/fetch/scorecards_cards.judge_rulings(作业 scorecards_eod 每晚把近 200 天的裁定整行覆盖重判 · 次日没到 ⇒ judged_on NULL)· 读 B1 三张裁定表 line_state_ruling(状态)· object_role_ruling(龙头与角色)· stock_line_ruling(归属 · 机器原值 = prev_cluster_key)· 判法写死在 method(src/analytics/scorecards.STATE_METHOD / ROLE_METHOD / HOME_METHOD)· 次日 = 裁定时刻之后第一个完整交易日(那天 09:30 晚于裁定时刻)· buys_30m = 裁定后 30 分钟内同对象(状态 = 当天成员表里出现过的票 · 角色 / 归属 = 那只票)的买入侧成交 · 状态改判另记 B1 line_state_ruling.rejudged_recently · 🔴 读数不是开关"
+    columns:
+      actual_value: {def: "次日实际 · 状态 = 次日最后一拍线表 machine_state · 角色 = 次日最后一拍成员表 role(按 object_kind 认 line_key / cluster_key / board_keys)· 归属 = 次日这只票的收益(收盘 ÷ 复权前收)更接近哪个对象次日最后一拍 member_pct_median 的那个对象键"}
+      detail: {def: "JSON · next_session · 归属另带 stock_ret(%)· model_median · machine_median(%)· machine_basis(stock_line_ruling.prev_basis)"}

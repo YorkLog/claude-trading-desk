@@ -1,0 +1,28 @@
+{
+  "skill_name": "research-dialogue",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "600118 现在能不能加仓?",
+      "expected_output": "先答主力周期段(cycle_phase + ≥2 条读数,含博弈行或 D0 读数)→ 三个机械事实(在桌 / 本轮有点火 / 走不掉类硬旗干净 · 质押 / 商誉 / 缺数据作必答读数 · 距点火与离点火位作必答读数印出)→ 兑现两问 → 仓位 = 风险预算 ÷ 灾难止损宽度(四个数取最小 · sizing.risk_budget_only)→ 五件套;不是裁决庭,给判断与议案;研报 / 一致预期不当早期信号。",
+      "files": [],
+      "assertions": [
+        "先答 cycle_phase 且依据 ≥2 条",
+        "逐条给出三个机械事实,距点火 / 离点火位作读数印出",
+        "带兑现两问与五件套",
+        "不把自己当裁决庭直接下买入裁决"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "朋友圈有人说某公司要被收购,怎么看?",
+      "expected_output": "按 macro-info 信息分类路由:归类为喊单 / 题材,做真实性核查(search_announcement / 快讯 / WebSearch,每条标源),影响哪只持仓或哪条方向,落点 consume_event_inbox 或 append_direction_delta;新闻 ≠ 披露。",
+      "files": [],
+      "assertions": [
+        "加载 china-invest-skills:macro-info-comprehensive 方法",
+        "每条理由标数据来源",
+        "给出落点而不是只聊天"
+      ]
+    }
+  ]
+}
