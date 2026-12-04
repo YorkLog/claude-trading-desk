@@ -415,6 +415,7 @@ def main() -> int:
         position_guard,  # noqa: F401 · DEC-158 C8 · 主仓 swing trailing 保护 19:05(峰值-15%/MA20 只升不降 · 弹卡不自动卖)
         position_risk_watch,  # noqa: F401 · DEC-109 P4 · 持仓风险/时间止损 EOD 22:45 扫描(漏斗3 双闸砍仓兜底 · 代码层 enforce)
         post_quota_reset,  # noqa: F401 · 2026-11-01 设计稿 A9 · 行情池重置后补缺
+        public_site_export,
         readiness_packs_job,  # noqa: F401 · v6 组T(2026-08-27)· 作战台就绪包 09:15(var/ops_desk/ · armed 全量/持仓保护位/雷达晨态[昨日EOD]/相位/昨夜摘要/条件单参数块 · 头部铁规:快照仅冷启动,状态类强制现查)+ 尾盘就绪包 13:55(fired 未处置置顶/做T 未平预告/t1 资格/event_inbox 未消化/现价 vs 保护位)
         readiness_sentinel_job,  # noqa: F401 · v6 组T(2026-08-27)· 哨兵机械预核包 05:58(停牌 tfp 实时/美股期货两档降档/gap 跳空腿级预判/kill 隔夜比对/公告存在性 · PG sentinel_am + md · 公告语义与 veto 裁量留哨兵 LLM)
         reading_usage,  # noqa: F401 · 重大修复 W3(2026-11-23)· 读数用没用账 18:15 交易日(指令账 price_trace.cited · 放过账读数 · 写口不符拒单 ⇒ reading_usage_ledger 支持 / 反对 / 不符 / 缺位四种计数 · unused_readings 近 N 周没人引的读数 · 接替退役的 design_usage_ledger · 0 LLM)

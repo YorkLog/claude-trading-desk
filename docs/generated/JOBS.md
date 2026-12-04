@@ -1,7 +1,7 @@
-# 本地 0-LLM job 注册表(在册 286 · 启用 283 · 停用 3)
+# 本地 0-LLM job 注册表(在册 287 · 启用 284 · 停用 3)
 
 > 🤖 **机器生成 · 请勿手改** —— 改了下次跑就没了。
-> 生成命令 `uv run python scripts/gen_system_map.py` · 生成时刻 2026-12-04 18:05
+> 生成命令 `uv run python scripts/gen_system_map.py` · 生成时刻 2026-12-04 23:58
 > 判断性内容(为什么这么设计 / 边界在哪)写在 `docs/MAP-*.md`,不写这里。
 
 
@@ -296,6 +296,7 @@
 | 5 分钟 | `health_check` | `src.scheduler.runtime_jobs` |
 | 15 分钟 | `mcp_health_check` | `src.scheduler.mcp_health_check` |
 | 30 分钟 | `p0_now_scan` | `src.fetch.p0_now` |
+| 20 分钟 | `public_site_export` | `src.fetch.public_site_export` |
 | 3660s | `us_daily_archive` | `src.fetch.us_daily_archive` |
 
 ## 已停用(在册 · 不注入 scheduler · `enabled=False` 改回 `True` 即回滚)
