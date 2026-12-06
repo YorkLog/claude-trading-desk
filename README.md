@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="claude-trading-desk · 用 Claude 组一支短线交易团队" width="100%">
+  <img src="docs/assets/banner.png" alt="York笔记 · 记点真东西。用 Claude 组一支短线交易团队" width="100%">
 </p>
 
 <h1 align="center">claude-trading-desk</h1>
