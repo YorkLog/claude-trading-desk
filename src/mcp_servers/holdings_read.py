@@ -564,7 +564,7 @@ SELECT
     COALESCE(cyc.archived_cycles, 0) AS archived_cycles,
     COALESCE(cyc.archived_gap_n, 0) AS archived_gap_n,
     -- ⚠️ DEC-173 §4.3 hard ratchet **连带必办项** · 保护腿在位性:「无保护」原本是看不见的,
-    -- ISSUE-15(先河环保 14pct 仓零保护)就是这么漏的;击穿后不再重挂 ⇒ 必须让它一眼可见。
+    -- ISSUE-15(某股 Npct 仓零保护)就是这么漏的;击穿后不再重挂 ⇒ 必须让它一眼可见。
     -- (注释里不写 pct 符号:本 SQL 走 psycopg 参数化,裸 pct 符号会被当占位符前缀而报
     --  incomplete placeholder —— 首跑实测踩到,留此一行防复发)
     guard.armed_value AS guard_armed_value,
@@ -583,7 +583,7 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT SUM(hc.realized_pnl) AS archived_realized, COUNT(*) AS archived_cycles,
            -- ⚠️ DEC-173 A5(ISSUE-24)· 归档周期自己的账缺不缺 —— 缺则它的 realized_pnl=0
-           --   是**未知**不是打平。300502 真核:cycle#1 ledger_gap_n=1、回笼 102 万而投入 0
+           --   是**未知**不是打平。XXXXXX 真核:cycle#1 ledger_gap_n=1、回笼 N 万而投入 0
            --   (ISSUE-G 历史截断),累计报 +0 元会被读成「前一轮打平」= 编造。
            SUM(COALESCE(hc.ledger_gap_n, 0)) AS archived_gap_n
     FROM holding_cycles hc
@@ -2004,7 +2004,7 @@ def _guard_breached_rows(conn: Any, *, limit: int) -> list[dict[str, Any]]:
                    -- 🔴 B2-1(2026-09-08)· B 层**最优承接位**带出来 ——
                    --    下面那条 NOT EXISTS 把「B 层有腿」整仓判绿,而**有腿 ≠ 接住了**:
                    --    真核三只持仓,B 层最优腿分别比 A 层线低 3.8pct / 9.9pct / 8.1pct
-                   --    (300137 10.70 vs 11.13 · 300502 372.30 vs 413.03 · 688008 178.00 vs 193.69)。
+                   --    (XXXXXX N vs N · XXXXXX N vs N · XXXXXX N vs N)。
                    --    ⚠️ **不能改成「B 必须 ≥ ratchet_floor 才算承接」** —— A 层线是被击穿的,
                    --    价格已经跌到它下面,任何还活着的 B 腿必然更低 ⇒ 那条判据会**恒红**
                    --    (正是本文件上一轮踩过的「加 tier 判据把刚治好的病带回来」同型)。

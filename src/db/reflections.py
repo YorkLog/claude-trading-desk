@@ -319,7 +319,7 @@ UNREFLECTED_FAILED_SELECT_SQL = f"""
     -- 而旧排序对这一类有系统性偏盲(t5 越好越排后面)。
     -- LEAST/GREATEST 在 PG 里忽略 NULL(全 NULL 才返 NULL)⇒ 单周期未熟不影响另一周期入队。
     -- ⚠️ DEC-213 §1.4:排序键也要看见回吐,否则「卖得对但卖得晚」进得来却永远排在队尾
-    -- (= F2 那个病换身衣服:艾力斯的 GREATEST(t5,t20) 是负的,200 条 LIMIT 里它永远露不出头)。
+    -- (= F2 那个病换身衣服:某股的 GREATEST(t5,t20) 是负的,N 条 LIMIT 里它永远露不出头)。
     -- GREATEST 在 PG 里忽略 NULL(全 NULL 才返 NULL)⇒ 两个口径谁缺都不影响另一个。
     ORDER BY GREATEST(
                  (CASE WHEN {_SELL_SIDE_ROW}

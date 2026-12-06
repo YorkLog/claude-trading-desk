@@ -6031,7 +6031,7 @@ def _compute_rr_advisory(input_data: DecisionInput, conn: psycopg.Connection) ->
       → 自报 `base_case`(契约首选 · 不用 bull)→ 自报 `target`(庭交易几何别名)
       → 方向地图 key_stocks.target_price → 留 None
       🔴 `#672`:此前链上没有 `realize_target`,庭显式下调的目标被方向图旧价盖掉 ——
-      601208 @09-16 庭传 56.8、回执印「目标 60.0[direction_target] RR=1.83」(真值 1.30);
+      XXXXXX @N-16 庭传 N、回执印「目标 N[direction_target] RR=N」(真值 N);
       002636 @09-11 庭传 84.1、回执按方向图 77.0 算 RR 0.12;002281 @09-17 无 base_case 且不在方向图 ⇒ RR 算不出。
 
     ⚠️ **2026-09-08 订正(`pending_work #237`)**:本行原写「`rr_computed` 进反向证据门
@@ -6538,7 +6538,7 @@ def _realize_vs_entry_gate(
     """🔴 2026-10-07 检查优化官 G1(用户拍板)· 买入类的兑现价 ≤ 入场价 ⇒ 建议侧拒收.
 
     兑现腿 = 「到兑现价卖 50%」;兑现价若不高于入场价,买入次日首扫就卖一半。病源:方向图里「目标 < 甜点」的
-    `below_price` 票(10-07 现查 11 只,如 688028 甜点 114.95 / 目标 51.98)被庭抄进决策目标。
+    `below_price` 票(N-07 现查 N 只,如 XXXXXX 甜点 N / 目标 N)被庭抄进决策目标。
     入场价 = 自报 `entry` → `entry_*` 取最高(与 RR 复算同口径)→ 立即买入(`action='buy'`)退最新收盘;
     条件单没自报入场价 ⇒ 判不出,不猜(成交钩子按成交成本再核一次)。成交回报(人已买)只提示不拒收。
     """

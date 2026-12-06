@@ -203,7 +203,7 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
        -- ⚠️ **两条台账的机理陈述都要订正**:`#475` 写「判据按 decision_id 找载体」——
        --   本文件抬头第 1 点早就写死了「按同票同向而非同 decision_id」,SQL 也确实
        --   `tp.code = d.stock_code`。真根因是**时间锚**,不是匹配键。
-       --   `#480` 写「300137 目标 5.0pct 确实零 armed 预案」= 真缺口 —— 现查 `cff2a76d`
+       --   `#480` 写「XXXXXX 目标 Npct 确实零 armed 预案」= 真缺口 —— 现查 `cff2a76d`
        --   就是 armed 的;那一晚**没有**真缺口,4 条全是噪声。
        --
        -- 判据 = 系统**已有**的「一个预案」身份定义,不另造第二套(`trade_plans.py` :50
@@ -1275,7 +1275,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
             -- 实证 2026-09-09 现查:55 条 armed above 腿里 **53 条是 buy**
             -- (`ignition_watch_materialize` 43 + `research_court` 10),真兑现腿只有 2 条;
             -- 当日 3 行命中里 2 行是买腿(600150 #1947 `breakout_entry` 39.70 ·
-            -- 688008 #1746 点火位观察腿 218.00)。
+            -- XXXXXX #1746 点火位观察腿 N)。
             -- 🔑 判据用**结构**(`arm_side`)不用 armer 白名单:白名单会烂 ——
             -- 换一个武装方(如 position_court)产的真兑现腿就会被静默漏掉,
             -- 而漏报比假红贵(假红看得见,漏报看不见)。
@@ -1285,7 +1285,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
             --   它的价位**定义上**就在 (最新收盘, 单键) 之间,拿它比单键恒假红(09-28 XXXXXX 中继 225 vs 单键 257
             --   每晚复现)。这仍是结构判据(腿名闭集),不是 armer 白名单。
             -- 🔴 2026-10-08:成交钩子建的兑现腿 = 单键 ×(1−ε)(DEC-213 §1.1 限价回让 · ε 落在腿自己的
-            --   `mechanical_checks.exit_structure.epsilon`)⇒ 期望值按腿上的 ε 折算,不复制常量(300890 #2776
+            --   `mechanical_checks.exit_structure.epsilon`)⇒ 期望值按腿上的 ε 折算,不复制常量(XXXXXX #2776
             --   30.9445 = 31.10 × 0.995 被当成分裂 —— 每张成交钩子单都会这样误报)。无 ε 的腿 ⇒ 0 ⇒ 原口径。
             SELECT t.code, t.trigger_id, t.value,
                    COALESCE((t.mechanical_checks->'exit_structure'->>'epsilon')::numeric, 0) AS eps

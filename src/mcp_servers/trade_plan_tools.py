@@ -1425,8 +1425,8 @@ def _protected_position_direction(side: str) -> int:
 
     | trigger | code | arm_side | 原止损 | 展宽后 | 当时现价 |
     |---|---|---|---|---|---|
-    | 1584 | 688008 | sell | N | **N** | N |
-    | 1379 | 300502 | sell | N | **N** | — |
+    | N | XXXXXX | sell | N | **N** | N |
+    | N | XXXXXX | sell | N | **N** | — |
     | 1389/1383 | XXXXXX | sell | N | (更早批次) | — |
 
     227.94 **高于当时现价 221.22** ⇒ 一个「跌到 227.94 就止损」的卖出保护腿,

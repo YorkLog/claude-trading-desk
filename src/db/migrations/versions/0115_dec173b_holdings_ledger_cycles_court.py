@@ -55,7 +55,7 @@ SELECT code, realized_pnl, total_invested, total_recovered, cycle_seq, cycle_ope
 SELECT * FROM holding_cycles ORDER BY code, cycle_seq;
 SELECT count(*) FROM trigger_ledger WHERE court_ruling IS NOT NULL;
 -- 金标准(存量回填脚本跑完后):
--- 688008 → realized_pnl ≈ -287570 / total_invested ≈ 5949091 / total_recovered ≈ 4362819
+-- XXXXXX → realized_pnl ≈ N / total_invested ≈ N / total_recovered ≈ N
 ```
 """
 

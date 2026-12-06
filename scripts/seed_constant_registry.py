@@ -59,7 +59,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "WHERE d IS NOT NULL",
         "🔴 双向:① 季度复跑大样本,系统三买法合并持有 10 日最终赢家不利偏移 p90(两口径取大)> k ⇒ k 偏窄;"
         "两口径都 < k − 0.5 ∧ 随机基线 k − 0.5 不再显著差于 k ⇒ k 偏宽 · "
-        "② 生产庭止损中位长期 < 1.5 ATR(@2026-10-16 现查 90 日 p50 1.22 / p90 1.93 · n=95)不是改 k 的理由 —— "
+        "② 生产庭止损中位长期 < 1.5 ATR(现查的分布)不是改 k 的理由 —— "
         "那是 DEC-228 ① 提示制下庭止损普遍窄于下限,该问的是要不要回到硬下限(报用户)",
         "每季随 scripts/skill_recompute/ 季度重跑同批跑 `uv run python scripts/research/stop_floor_atr_k.py --rebuild "
         "--out docs/audits/evidence/<日期>-stop-floor-atr-k/out.md`(规则写死:Sweeney = 网格中 ≥ 系统三买法合并 H=10 "

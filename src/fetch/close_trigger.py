@@ -295,7 +295,7 @@ _SQL_TAIL_LEDGER_LEGS = """
             -- 并注释承诺「收盘是否真跌破由 14:48 尾盘扳机判」,而本 SQL 只取
             -- t+1_tail ⇒ 承诺的执行者不存在(与 R1-1 shift_anchor 同族:注释声明
             -- 的设计,实现漏了半边)。实证:#1389(XXXXXX 保护腿 · 08-19 收 11.67
-            -- < 触发 11.86 仍 armed)· #1365(688008 保护线同型裸奔)· 全库 8 条。
+            -- < 触发 N 仍 armed)· #1365(XXXXXX 保护线同型裸奔)· 全库 8 条。
             -- 竞价窗腿仍归 09:26 扳机(不取);买入侧腿已由 trigger_scan 方向判
             -- 放行为即时触发(同批修),不进本扳机。python 侧再按
             -- effective_stop_basis 复核(与盘中 gate 同一函数,防口径分裂)。
@@ -303,7 +303,7 @@ _SQL_TAIL_LEDGER_LEGS = """
             -- 🔴 2026-09-02 · PLAN 1.5 / DEC-210(AUDIT-2026-09-02 L3 F-04)· 硬过滤补齐:
             -- 增补支路的**全部目的**是接管「executable 卖出保护腿」的收盘口径判定,
             -- 而原口径只按 stop_basis/stop_price 取,tier 与 arm_side 一个字都没查。
-            -- 实害:#1548 688578 / #1552 300285(advisory · arm_side=buy ·
+            -- 实害:#1548 XXXXXX / #1552 XXXXXX(advisory · arm_side=buy ·
             -- action_on_fire NULL · 带 stop_price)09-01 14:48 被当卖出保护腿求值并
             -- `mark_fired`,卡三(H=执行卡 · 照做级)印「✅【激活】买入」——
             -- 而 688578 的预案两天前刚被庭 `court_dispose`。
