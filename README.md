@@ -100,6 +100,12 @@
 
 ## 支持与交流
 
+**技术交流群（免费 · 飞书）**：聊这套系统怎么搭、怎么分工、怎么防 AI 偷懒，装的时候卡住了也可以来问。群里不聊个股和买卖点。
+
+<a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=840j98e0-5ef3-4830-a3fc-1983fff8c0b8"><img src="docs/assets/qr-feishu-group.png" width="180" alt="飞书扫码加入 York笔记 · AI 技术交流群"></a>
+
+[用飞书打开，加入「York笔记 · AI 技术交流群」](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=840j98e0-5ef3-4830-a3fc-1983fff8c0b8)
+
 装不上、想聊设计取舍、想做定制：发邮件到 **yorkasure@gmail.com**。
 
 如果这套东西帮你少走了弯路，欢迎请我喝杯咖啡：
