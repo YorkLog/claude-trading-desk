@@ -1,4 +1,4 @@
-"""尾盘买单隔夜止损腿 · 0 LLM(DEC-171 设计 `overnight_guard` 写方补齐 · DEC-278 ⑦ · 2026-10-09用户拍板)
+"""尾盘买单隔夜止损腿 · 0 LLM(DEC-171 设计 `overnight_guard` 写方补齐 · DEC-278 ⑦ · 2026-10-09 用户拍板)
 
 ⚠️ DEC-278 ⑦ 钦定(2026-10-09)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-278-checkup-officer-1009-intraday-exec-cap-buy-only-2026-10-09.md

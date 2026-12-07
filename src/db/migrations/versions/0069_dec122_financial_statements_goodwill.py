@@ -4,7 +4,7 @@ Revision ID: 0069
 Revises: 0068
 Create Date: 2026-06-10
 
-⚠️ DEC-122 批8 钦定(2026-06-10 ·用户拍板②"R1 = 方案 A")
+⚠️ DEC-122 批8 钦定(2026-06-10 · 用户拍板②"R1 = 方案 A")
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-122-*.md + docs/FULL-ISSUE-REPORT-2026-06-10.md DSGN-3
 

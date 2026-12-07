@@ -13,7 +13,7 @@
 - 消费方(DEC-212 §1.5 起只剩显示):证据包市场段 · 研判场背景 · 周会读数 · 主线页芯片 ·
   regime_context_build reasons 信息性读入(不进加权)
 
-五相判定(🔴 DEC-330 A5 · 2026-11-06用户(略)· 仍是**显示标签**,不进任何闸 · DEC-212 §1.5):
+五相判定(🔴 DEC-330 A5 · 2026-11-06 用户(略)· 仍是**显示标签**,不进任何闸 · DEC-212 §1.5):
   它判谁 · 量的是谁(铁律 51.1):判的是**全市场短线情绪周期在哪一步** —— 量的是全市场涨跌停家数 · 连板高度 · 昨停溢价 ·
   炸板率 · 高位梯队(≥3 板家数)· 主线集中度,不看任何一只票、不看指数。
   10-22(跌停 55 · 昨停溢价 −1.69%)/ 10-29(跌停 42)旧判据判成「高潮」、10-30(跌停 86)判成「退潮」:旧高潮 = 「高度 ≥5 ∧ 炸板 ≥35%」,
@@ -35,7 +35,7 @@
   显示标签照印进证据包市场段 / 研判场背景 / 周会;它不调仓位、不调档位(总仓上限归环境档 · DEC-283 R1)。
 
 ⚠️ DEC-163 钦定(2026-07-12 · Q4a)· DEC-198 更新(2026-08-21):相位降档链已删 ——
-   🔴 **DEC-212 §1.5 / DEC-210 E-5(2026-09-02用户拍板)· 相位整套退成显示标签**:
+   🔴 **DEC-212 §1.5 / DEC-210 E-5(2026-09-02 用户拍板)· 相位整套退成显示标签**:
    不再调仓位 / 窗口 / 腿型 / 兑现窗。**判定与本表照旧生产**(撤的是消费方不是数据);
    SOFT_GATES §4.05 调制表已整段封存进 `SOFT_GATES_APPENDIX.md`。原文如下(已失效):
    ~~相位只调仓位档 + 卡面警示(SOFT_GATES §4.05),不动执行档;ebb/ice 折半腿次日由~~
@@ -257,7 +257,7 @@ def judge_phase(
                 if other_loss >= CLIMAX_HOLD_LOSS_MAX:
                     return "ebb", [
                         f"退潮:涨停 {zt} · 溢价 {prem:.2f}% 够得上高潮,但炸板以外的亏钱信号 {other_loss} 条 ≥{CLIMAX_HOLD_LOSS_MAX}"
-                        f"({loss_today[1]} · 环境档同一组)⇒ 不判高潮(2026-10-30用户拍板 · 显示标签 · 不调仓位)· {snapshot}"
+                        f"({loss_today[1]} · 环境档同一组)⇒ 不判高潮(2026-10-30 用户拍板 · 显示标签 · 不调仓位)· {snapshot}"
                     ]
             return "climax", [
                 f"高潮:涨停 {zt}≥{zt_need:.0f}(近{ZT_MEDIAN_WINDOW}日中位 {med:.0f} × {CLIMAX_ZT_RATIO})· 溢价 {prem:.2f}%≥"
@@ -314,7 +314,7 @@ def judge_phase(
     if prev_phase == "climax" and loss_today is not None and loss_today[0] >= CLIMAX_HOLD_LOSS_MAX:
         return "ebb", [
             f"退潮:无强信号本应沿用高潮,但当日亏钱信号 {loss_today[0]}/5 ≥{CLIMAX_HOLD_LOSS_MAX}"
-            f"({loss_today[1]} · 环境档同一组)⇒ 不沿用高潮(2026-10-30用户拍板 · 显示标签 · 不调仓位)· {snapshot}"
+            f"({loss_today[1]} · 环境档同一组)⇒ 不沿用高潮(2026-10-30 用户拍板 · 显示标签 · 不调仓位)· {snapshot}"
         ]
     #   🔴 DEC-330 A5:高潮要每天用赚钱效应读数挣来,不靠惯性延续 —— 没再满足高潮、也没有退潮信号 ⇒ 回到发酵
     if prev_phase == "climax":
@@ -571,7 +571,7 @@ def gather_verified_metrics(today: Any) -> tuple[PhaseInputs, dict[str, bool]] |
             h = int(agg["h"]) if agg["h"] is not None else (0 if u_n == 0 else 1)
             ladder3 = int(agg["h3"] or 0)
 
-            # 🔴 2026-11-01(审计 T5 ·用户同意):原按同花顺二级行业数 ⇒ 10-28 机器人 33 / 73 被拆到多个行业,算出 15.1%(线口径 45.2%)。
+            # 🔴 2026-11-01(审计 T5 · 用户同意):原按同花顺二级行业数 ⇒ 10-28 机器人 33 / 73 被拆到多个行业,算出 15.1%(线口径 45.2%)。
             #    判的是「主线聚焦」就量线(铁律 51):最大一条线的封板家数 ÷ 全部涨停 · 线表 16:20 首班就有。
             with conn.execute(
                 "SELECT max(n_up) AS n FROM market_mainline_daily WHERE trade_date = %(d)s",

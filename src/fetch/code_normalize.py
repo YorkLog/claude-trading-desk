@@ -54,9 +54,9 @@ def extract_raw_code(code: str) -> tuple[str, Market]:
     """解析任意支持格式 → (6 位裸码, Market 枚举)
 
     支持输入:
-    - `000001` / `600000`(6 位裸码 · 从首位推市场)
+    - `N` / `XXXXXX`(6 位裸码 · 从首位推市场)
     - `sz.000001` / `sh.600000` / `bj.430017`(BaoStock 风格 · 大小写不敏感)
-    - `000001.SZ` / `600000.SH` / `430017.BJ`(Tushare 风格 · 大小写不敏感)
+    - `000001.SZ` / `XXXXXX` / `XXXXXX`(Tushare 风格 · 大小写不敏感)
 
     返回:
         (raw_6_digit, Market) · 如 ("000001", Market.SZ)
@@ -126,7 +126,7 @@ def _market_from_str(s: str) -> Market:
 def _infer_market_from_raw(raw: str) -> Market:
     """6 位裸码首位/前缀 → 市场(保守规则)
 
-    ⚠️ P1-10(2026-07-19):北交所 920 新号段(920000-920999 · 2024-04-22 上线新股 ·
+    ⚠️ P1-10(N-07-19):北交所 N 新号段(XXXXXX-XXXXXX · N-04-22 上线新股 ·
     2025-10-09 存量 242+6 只全部切换完成 → 现北交所全域 920 码,43/83/87/88 旧号段已清空)。
     '920' 窄前缀判 BJ:900xxx(沪B)/93x(中证指数号段)/999999 保持 raise——LHB 批处理靠
     ValueError 跳非 A 股行的语义不破(反偷懒禁 silent fallback · DEC-036)。

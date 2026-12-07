@@ -106,7 +106,7 @@ mcp__china-invest-external-markets__get_china_macro()                           
 
 **真案例引用**:LLM 真用本 Skill 时 · 必查 `knowledge-base/user_personal_decisions/{{stock_code}}_*/`(D8.3 强制引用 · 防 in-context 偏好微调污染)
 
-**真核 -15% 档反方挑战通用流程**:
+**真核 N 档反方挑战通用流程**:
 
 ```
 浮亏档位触发(-10/-15/-20%)

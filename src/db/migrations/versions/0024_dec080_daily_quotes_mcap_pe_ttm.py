@@ -4,9 +4,9 @@ Revision ID: 0024
 Revises: 0023
 Create Date: 2026-05-24
 
-✅ DEC-080 钦定(用户2026-05-24 周日拍板"按合适顺序一次性全部执行完毕")
+✅ DEC-080 钦定(用户 2026-05-24 周日拍板"按合适顺序一次性全部执行完毕")
    ⚠️ 触发:5/24 报告 reports/2026-05-24_storage_chain_ad_hoc_comprehensive.md
-             8 只票 mcap/PE 错 5-7x ·用户当场抓出 · 投资被误导风险
+             8 只票 mcap/PE 错 5-7x · 用户当场抓出 · 投资被误导风险
 
 ## 真核根因(3-Why 完整 · 详 docs/decisions/DEC-080-*.md)
 
@@ -57,7 +57,7 @@ Create Date: 2026-05-24
 SELECT COUNT(*) FROM daily_quotes WHERE pe_static IS NOT NULL;
 -- 期望:接近原 pe IS NOT NULL count
 
--- 3. 3 新列真核全 NULL(等 Phase C fetch_daily_quotes_eod 5/26 周一 fire 起新写)
+-- 3. 3 新列真核全 NULL(等 Phase C fetch_daily_quotes_eod N 周一 fire 起新写)
 SELECT COUNT(*) FROM daily_quotes WHERE pe_ttm IS NOT NULL;
 -- 期望:0(等 5/26 fire 后非 0)
 ```

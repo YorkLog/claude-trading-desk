@@ -1,14 +1,14 @@
 """decisions 表 PG 访问层(B-3 第 3 批 · alembic 0005)
 
 ⚠️ DEC-023 钦定(2026-04-24)· 决策档案写入流程
-- 真生产写入 =用户在 Claude Desktop 跑 Skill 38/59 输出 → /save-decision → CLI → PG
+- 真生产写入 = 用户在 Claude Desktop 跑 Skill 38/59 输出 → /save-decision → CLI → PG
 - pydantic 验证 + Round 2 F2 硬门(confidence 1-10 / reasons ≥3 / falsification ≥50)
 - 本模块 insert 是脚手架(B-3 第 3 批)· 真校验现走 record_decision MCP 5 闸门(DEC-065 · src/mcp_servers/record_decision.py)
 - 改动需 RFC · 详见 docs/decisions/DEC-023-decision-archive-write.md
 
 ⚠️ DEC-046 D8.4 钦定 · 历史决策档案对照
 - list_recent_by_code 是 D8.4 query_decisions_history 的真数据源
-- 缺历史对照 =用户直接打回(每个 Project Instructions hard-code D8.4)
+- 缺历史对照 = 用户直接打回(每个 Project Instructions hard-code D8.4)
 
 模块定位:
 - L-A9-08 解:Hook_10 连续盈利 helper 真 SQL(load_hook_10_consecutive_wins)

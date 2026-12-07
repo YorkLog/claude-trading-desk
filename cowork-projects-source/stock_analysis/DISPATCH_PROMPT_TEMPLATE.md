@@ -1,12 +1,12 @@
 <!-- 2026-05-30 钦定 · 治本(略)根因 -->
 <!-- 根因:Cowork 手机 dispatch 创建的 dispatch_child 会话「不注入 Project 自定义指令」 -->
-<!--      (实测 2026-05-29:dispatch 002106/000635 systemPrompt 0 含 fan-out 强制令, -->
+<!--      (实测 N-05-29:dispatch XXXXXX/XXXXXX systemPrompt 0 含 fan-out 强制令, -->
 <!--       对比 scheduled evening systemPrompt = 基础 + space 指令 11524 字符) -->
 <!-- 治法:dispatch 是「没有 Layer 1 stub 的 ad-hoc 会话」→ 把引导 stub 塞进 prompt 本体 -->
 
 # 手机 dispatch · 个股深度分析 · 复制模板
 
-> 用法:整段复制到手机 Cowork「股票分析」dispatch,把 `{股票代码}` 换成 6 位代码(如 002106),发送即可。
+> 用法:整段复制到手机 Cowork「股票分析」dispatch,把 `{股票代码}` 换成 6 位代码(如 XXXXXX),发送即可。
 > 只改一个地方:`{股票代码}`。日期由 MCP 自取。
 
 ---

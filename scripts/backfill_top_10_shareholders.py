@@ -20,7 +20,7 @@ UPSERT to shareholders_history(PK code+snapshot_date)
 用法:
     uv run python scripts/backfill_top_10_shareholders.py
     uv run python scripts/backfill_top_10_shareholders.py --include-candidate-pool false
-    uv run python scripts/backfill_top_10_shareholders.py --extra-codes 002496,300442
+    uv run python scripts/backfill_top_10_shareholders.py --extra-codes XXXXXX,XXXXXX
 """
 
 from __future__ import annotations

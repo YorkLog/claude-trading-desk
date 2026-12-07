@@ -8,7 +8,7 @@
 
 原住 `scripts/dec173_backfill_holdings_ledger.py::_replay`(手跑脚本)。🔴 台账 #1126(2026-11-11):
 `void_execution` 冲正后只标 `ledger_gap_n += 1` + CRITICAL「请重跑脚本」⇒ **靠人记得手跑**(铁律 43.2:
-答案是「人记得」就换载体)—— XXXXXX 11-06 冲正后 5 天没人跑,持仓读口这只票 `pnl_pct_net` 一直为空。
+答案是「人记得」就换载体)—— XXXXXX N 冲正后 5 天没人跑,持仓读口这只票 `pnl_pct_net` 一直为空。
 现在冲正写口**同一事务当场**调 `replay_active_raw` 重放这一只票;脚本改从这里导入(同一把尺)。
 
 ## 三条诚实纪律(与 ISSUE-D 病根对称 · 原脚本原样)
@@ -18,7 +18,7 @@
 3. **元事件不是成交**:`phantom_purge`(冲正留痕)/ `corporate_action`(除权平移 · 旧条目已换到新坐标)跳过。
    ⚠️ 2026-11-11 前脚本只跳 `phantom_purge` ⇒ 有除权平移的仓重放会被误记一笔缺口(`corporate_action` 认不出)。
 
-记账口径:价×量加减 · 手续费 / 印花税 / 分红 / 滑点一律忽略(用户2026-08-08 授权简化 · 非精确账)。
+记账口径:价×量加减 · 手续费 / 印花税 / 分红 / 滑点一律忽略(用户 2026-08-08 授权简化 · 非精确账)。
 """
 
 from __future__ import annotations

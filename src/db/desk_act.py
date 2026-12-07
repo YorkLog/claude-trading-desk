@@ -1,18 +1,18 @@
-"""盘中执行官的写口逻辑(DEC-283 D1 · K3 · K6 · R2 · R7 · R9 · D3-2 · D7 · 2026-10-11用户拍板).
+"""盘中执行官的写口逻辑(DEC-283 D1 · K3 · K6 · R2 · R7 · R9 · D3-2 · D7 · 2026-10-11 用户拍板).
 
 `record_decision` / MCP `desk_act` 共用。判据住在别处(快核 `src/core/quick_check.py` · 档位 `src/analytics/env_gear.py` ·
 到价路由 `src/core/arrival_router.py`),本模块只做「按拍板把它们接起来」:
 
 | 动作 | 写口 | 落点 |
 |---|---|---|
-| 买入(新开与加仓 · DEC-338) | `record_decision(task_id=场次, reason_class='desk_entry', basis_kind='discretion', basis_readings=五行)`(不挂父 · 规则键 `desk.buy_five_lines`)·用户坚持 `basis_kind='user_insist'` · 恐慌日的宽基 = 逆向账五行(`book='contra'` · DEC-341 · 买入不再走 `playbook_clause`) | `decisions` 行 + `desk_directives`(`price_trace.cited` · `entry_class` · `distance`)+ 指令卡 · `validate_buy_five_lines` / `desk_buy_checks` 写口核 + 所引读数核对 + 快核 |
+| 买入(新开与加仓 · DEC-338) | `record_decision(task_id=场次, reason_class='desk_entry', basis_kind='discretion', basis_readings=五行)`(不挂父 · 规则键 `desk.buy_five_lines`)· 用户坚持 `basis_kind='user_insist'` · 恐慌日的宽基 = 逆向账五行(`book='contra'` · DEC-341 · 买入不再走 `playbook_clause`) | `decisions` 行 + `desk_directives`(`price_trace.cited` · `entry_class` · `distance`)+ 指令卡 · `validate_buy_five_lines` / `desk_buy_checks` 写口核 + 所引读数核对 + 快核 |
 | 卖出 / 减 / 做T | `record_decision(reason_class='playbook_clause', parent_decision_id=持仓段 A 决策, playbook_ref=持仓剧本条款, **basis_kind** · DEC-287 D-1)` · 剧本外持仓卖出 `reading_shift` | `decisions` 行(指令本体)+ `desk_directives` 薄表(`basis_kind` / `basis_readings`)+ 指令卡 |
 | 指令依据类(🔴 DEC-287 D-1 · 2026-10-13) | `basis_kind='hard_clause'`(剧本硬条款:止损 / 证伪带机器核条件 `hard_condition` · 放弃线 / sell_plan 只核引了哪条 · L-3 · 时间止损已撤 DEC-314 A-5)/ `'discretion'`(买点时机 · 首笔还是观望 · 冲高减多少 · 必带四样读数 `basis_readings` = 分时承接 / 大单方向 / 板块强度 / 十档)/ `'reading_shift'`(剧本外持仓卖出 · `reason_class='reading_shift'` · 带时间戳读数(DEC-289 P4-B 起 ≥`READING_SHIFT_MIN` 条)· 只许卖减) | `validate_directive_basis` 写口核 · 段 C 当晚逐条打分 |
 | K6 父继承(卖出 / 做T) | 同上 | 父 = 持仓剧本(当日缺 ⇒ 回退最近一份 ≤5 个交易日)⇒ 缺的五件套 / 兑现窗 / 依据 / 段位 / 段位依据从父决策继承,本条只给「触发了剧本哪一条 + 读数 + 时点」 |
 | 到价裁定(R9 · DEC-287 D-5 两段窗 · A.9 · 只剩卖出腿) | `desk_act(op='arrival_verdict')`(**看 N 分钟 ≤5** / 暂不卖 · 🔴 `wait` 已退役拒收 · 买入腿的 `abandon` / `watch` DEC-338 起拒并指路 `op='pass'`)· 卖由 `record_decision(arrival_id=…)` 一并裁 | `desk_arrival_pending` · 「看」⇒ `status='watching'`、腿不消耗、到期直推原卡一次 · 只推一张带机械到价事实的卡 |
 | 改档(D3-2) | `desk_act(op='set_gear')` | `battle_plan_daily.gear_effective` + `gear_log` · 三道防护 |
 | 市场亏钱闸(🔴 2026-11-16 R1 · `env.loss_gate`) | **没有执行官动作**:读数作业每拍 `loss_gate_tick`(相邻两拍亏钱信号 0 个 ⇒ 机器放 · ≥3 ⇒ 锁 · 锁放都推卡叫醒执行官)· 旧 `release_ice_lock` 调了只回「已退役」 | `env_intraday_state`(盘中锁存 + 放行记录)· `battle_plan_daily.ice_lock`(开盘锁放行 · 有计划行时) |
-|用户回应(D7 · 🔴 DEC-287 D-8) | `desk_act(op='directive_response', timing_only=true, note='一句原话 + 条件')` | `desk_directives.user_response` + `timing_only`(「认同方向、不认同时点」轻记账 · 段 C 与持仓法庭可读 · 不开 DEC-236 正式分歧)|
+| 用户回应(D7 · 🔴 DEC-287 D-8) | `desk_act(op='directive_response', timing_only=true, note='一句原话 + 条件')` | `desk_directives.user_response` + `timing_only`(「认同方向、不认同时点」轻记账 · 段 C 与持仓法庭可读 · 不开 DEC-236 正式分歧)|
 | 同仓同条款当天去重(🔴 DEC-287 H-3) | 写口核:同 code + 同 playbook_ref + 同交易日,前一条 `user_response='vetoed'` ⇒ 第二条拒收「当天已否决」| `vetoed_same_clause_today` · reading_shift / 止损 stop / 证伪 falsification(新读数)不受限 |
 | 改挂 / 改价(2026-10-23) | 新指令带 `supersedes=<旧指令>`(同票同向 · 同事务) | 旧指令 `decisions.voided_at` + `void_reason='desk_supersede → 新号'` |
 | 撤回自己今天的指令(🔴 #1017 · 2026-10-26) | `desk_act(op='withdraw_directive', decision_id, reason)` | 同一个作废口径 `decisions.voided_at` · `void_reason='desk_withdraw(…)'` + `update_log` 审计 ⇒ 全部在途读方不再算它 · 推「↩ 撤回」卡 |
@@ -108,7 +108,7 @@ DISCRETION_READING_LABELS: dict[str, str] = {
 INTENT_KEY = "intent"
 #: 一句意图判断最少几字(`len()` 口径 · 一句「谁在里面 + 成本带 + 今天是不是同一路资金」写全约 30 字 · 20 拦的是「资金流入」这类空话)
 INTENT_MIN_CHARS = 20
-#: 硬条款里要机器核条件语言的两类(L-3用户拍板:止损 / 证伪机器核;sell_plan 执行官按剧本文本核 —— 买入剧本的放弃线已随 DEC-338 退役)
+#: 硬条款里要机器核条件语言的两类(L-3 用户拍板:止损 / 证伪机器核;sell_plan 执行官按剧本文本核 —— 买入剧本的放弃线已随 DEC-338 退役)
 HARD_MACHINE_REFS: frozenset[str] = frozenset({"stop", "falsification"})
 _HARD_REF_RE = re.compile(r"^(stop|falsification|sell_plan\[\d+\]|auction\.[a-z_]+)$")
 READING_SHIFT_MIN = 1
@@ -399,7 +399,7 @@ def confirm_gate_due(text: str | None, now: datetime) -> str | None:
     """确认门条款(「10:00 前 #917 归属封板 < 8 家」)写的时点还没到 ⇒ 返 'HH:MM';不是确认门 / 时点已过 ⇒ None(纯函数 · DEC-328 ③).
 
     与 `clause_time_not_reached` 不同:那个只认开头、不带「前」的时刻(到点才核的放弃线 · 买入那一半已随 DEC-338 退役);确认门的「10:00 前」恰恰是
-    「到 10:00 为止看线封板到不到数」—— 09:32 线才封 3 家时判「没到」是把还没到的时点当成了结论(11-06 XXXXXX 到价 #60)。
+    「到 N:N 为止看线封板到不到数」—— N:N 线才封 3 家时判「没到」是把还没到的时点当成了结论(N XXXXXX 到价 #60)。
     """
     if not confirm_gate_clause(text):
         return None
@@ -783,7 +783,7 @@ def etf_wide_line_checks(
         )
 
 
-#: 指令区间的方向(设计稿 §G · 11-09用户拍板 ⑤):买 = 一次 / 分两笔 · 卖 = 反抽卖 / 冲高卖
+#: 指令区间的方向(设计稿 §G · 11-09 用户拍板 ⑤):买 = 一次 / 分两笔 · 卖 = 反抽卖 / 冲高卖
 RANGE_DIRECTIONS_BUY: tuple[str, ...] = ("buy_once", "buy_split2")
 RANGE_DIRECTIONS_SELL: tuple[str, ...] = ("sell_rebound", "sell_spike")
 RANGE_DIRECTION_CN: dict[str, str] = {
@@ -862,9 +862,9 @@ _CLAUSE_TIME = re.compile(r"^\s*(\d{1,2})[:\uff1a](\d{2})(?!\s*前)")
 
 
 def clause_time_not_reached(text: str | None, now: datetime) -> str | None:
-    """条款以「HH:MM」开头且现在还没到 ⇒ 返那个时刻(纯函数 · DEC-286 ④ · 2026-10-13用户拍板(略)).
+    """条款以「HH:MM」开头且现在还没到 ⇒ 返那个时刻(纯函数 · DEC-286 ④ · 2026-10-13 用户拍板(略)).
 
-    600851 剧本 `abandon[2]`「10:00 距早盘高点回落 >6%」被 09:32 提前用来撤单,09:47 涨停(执行官事后自认用早了)。
+    XXXXXX 剧本 `abandon[2]`「N:N 距早盘高点回落 >6%」被 N:N 提前用来撤单,N:N 涨停(执行官事后自认用早了)。
     只认**开头**的时刻(「10:00 距早盘高点…」= 到点才核);「电网同波 … 10:00 前翻绿」这类「之前」型不受影响
     (时刻不在开头 · 或紧跟「前」)。
     """
@@ -1306,7 +1306,7 @@ CONVICTION_TIERS: tuple[str, ...] = ("probe", "confirm", "full")
 HOLD_TODAY_WINDOW: tuple[str, str] = ("09:30", "11:30")
 #: `risk.hold_today` 最少几字(且含数字或时点)
 HOLD_TODAY_MIN_CHARS = 12
-#: 🔴 12-03 B-14 · 板块派发确认的必答读数(用户12-03 17:44 · 规则 `phase.line_state` · `gates.default_block_overridable` 只管题材簇
+#: 🔴 12-03 B-14 · 板块派发确认的必答读数(用户 12-03 17:44 · 规则 `phase.line_state` · `gates.default_block_overridable` 只管题材簇
 #:   与原因词线):这笔买入牵涉到的对象里最严的那个是板块派发确认(`desk_floors.object_state_strict`)⇒ 五行第 ① 行必带
 #:   `line.distribution_ack = {object_key: 'board:<名>', why}` —— object_key 点名那块板 · why 一句「已判派发确认 · 为什么还买」
 #:   (≥ 字数 · 带数字或时点 = 引一条当下读数 · 与 `risk.hold_today` 同一把尺);少了 / 写错按缺项拒(B-13 同一个收集器)· 不拦买入本身
@@ -1356,7 +1356,7 @@ FIVE_LINE_FIX: dict[str, str] = {
     "risk.stop_anchor": f"risk.stop_anchor={{kind ∈ {sorted(STOP_ANCHOR_KINDS)}, atr_multiple: (申报价 − 结构止损) ÷ 申报价 × 100 ÷ ATR20%}}",
     "risk.stop_note": "risk.stop_note='止损放在今日低点下方 · 配套小仓'(一句为什么)",
     "risk.conviction": f"risk.conviction ∈ {list(CONVICTION_TIERS)}(只是说法)",
-    "risk.hold_today": "risk.hold_today='10:05 均价 9.82 上方承接 · 破 9.6 减半'(≥12 字带数字或时点)",
+    "risk.hold_today": "risk.hold_today='10:05 均价 N 上方承接 · 破 9.6 减半'(≥12 字带数字或时点)",
     "counter": "counter={reading: {key: 'line.n_broken', v: 2, as_of: '10:05'}, note?}",
     "counter.reading": "counter.reading={key: 'line.n_broken', v: 2, as_of: '10:05'}(反方要一条读数)",
     "distance": "distance={vs_vwap_pct: 1.8, vs_prev_close_pct: 5.3, vs_ignition_pct: 3.1, ignition_td: 2}(数不出写 null 并在 gaps 写缺位)",
@@ -1921,7 +1921,7 @@ def validate_directive_basis(
                 shape_item(
                     "basis_readings",
                     f"reading_shift 每条读数须带时间戳 HH:MM · 缺时间戳:{bad[0][:60]!r}",
-                    "每条以时点开头:'10:42 跌破分时均价 9.80'",
+                    "每条以时点开头:'10:42 跌破分时均价 N'",
                 )
             )
         stamps = [m.group(0) for m in (_READING_TS_RE.search(r) for r in rows) if m]
@@ -2174,7 +2174,7 @@ def dedup_exempt(basis_kind: str | None, playbook_ref: str | None, readings: Any
 def vetoed_same_clause_today(
     conn: Any, *, code: str, playbook_ref: str, trade_date: Any
 ) -> dict[str, Any] | None:
-    """同仓同条款当天用户**最近一次**否决(含 timing_only(略))的前一条指令(DEC-287 H-3)· 没有 ⇒ None."""
+    """同仓同条款当天用户 **最近一次**否决(含 timing_only(略))的前一条指令(DEC-287 H-3)· 没有 ⇒ None."""
     return _one(
         conn,
         "SELECT decision_id::text AS decision_id, responded_at, response_note, timing_only FROM desk_directives "
@@ -2254,7 +2254,7 @@ def clip_reading(text: Any, n: int) -> str:
     """卡面读数截断(纯函数):超长 ⇒ 在第 n 字以内最后一个分隔符处断、加「…」;n 以内没有合适的分隔符
     ⇒ 往后到 2n 以内找第一个;都找不到 ⇒ 原样全印(宁长勿错).
 
-    10-26 实证:按 `[:40]` 硬切,688836 指令卡把「主动大单 … (净 N 亿)」印成「(净 +0」,读起来是净额为零;
+    N 实证:按 `[:40]` 硬切,XXXXXX 指令卡把「主动大单 … (净 N 亿)」印成「(净 +0」,读起来是净额为零;
     「15 分钟新封 6」印成「15 分钟新封 」。全文在 `desk_directives.basis_readings`,卡面是用户看的那一份。
     """
     s = str(text)
@@ -2832,7 +2832,7 @@ def same_way_history(
 ) -> str | None:
     """同票同向指令累计一行(设计稿 C1)· 只加信息,不减卡、不截断 · 只有这一条 ⇒ None.
 
-    从上一次这个方向成交之后算起(近 30 天)。XXXXXX / XXXXXX 10-12 ~ 10-30 各发 30 多条减仓,每张都像第一张。
+    从上一次这个方向成交之后算起(近 30 天)。XXXXXX / XXXXXX N ~ N 各发 30 多条减仓,每张都像第一张。
     """
     side_actions = sorted(_BUY_ACTIONS if action in _BUY_ACTIONS else _SELL_ACTIONS)
     with conn.cursor(row_factory=dict_row) as cur:
@@ -2906,7 +2906,7 @@ def directive_card(
     qty = f" {quantity_shares:,} 股" if quantity_shares else ""
     rng = directive_range(price_trace)
     if rng is not None:
-        # 🔴 设计稿 §G(2026-11-09用户拍板 ⑤):指令给区间 + 方向 · 区间内成交 = 照做(股数按上沿定 · 止损仍是一条线)
+        # 🔴 设计稿 §G(2026-11-09 用户拍板 ⑤):指令给区间 + 方向 · 区间内成交 = 照做(股数按上沿定 · 止损仍是一条线)
         px = f" · {'可下区间' if side == '买入' else '卖区'} {rng['lo']:g}~{rng['hi']:g} · {rng.get('direction_cn') or ''}"
     elif order_style == "counterparty":
         px = f" · 对手价(参考 {price})" if price else " · 对手价"
@@ -3261,7 +3261,7 @@ def timed_clause_watch_cap(
 ) -> tuple[int | None, str | None]:
     """A.11-5 M-2(纯函数):引的放弃条款以「HH:MM」开头且还没到点 ⇒ 返 (可看到该时点的分钟数 ≤ WATCH_MAX_MIN_TIMED_CLAUSE, 'HH:MM');否则 (None, None).
 
-    DEC-286 ④ 写口拒「提前用放弃条款」(600851 10:00 条款 09:32 被用来撤单);退役 wait 之后执行官在那半小时里没有「现在不买」的正当裁定 ——
+    DEC-286 ④ 写口拒「提前用放弃条款」(XXXXXX N:N 条款 N:N 被用来撤单);退役 wait 之后执行官在那半小时里没有「现在不买」的正当裁定 ——
     这条给它:看到条款时点,腿不消耗,到点仍没裁 ⇒ 直推原卡一次。
     """
     from src.core import arrival_router as ar
@@ -3370,10 +3370,10 @@ def arrival_verdict(
 ) -> dict[str, Any]:
     """到价裁定:看 N 分钟(DEC-287 D-5)/ 放弃 / 暂不兑现(买 / 卖 走 `record_decision(arrival_id=…)` 一并裁)· `wait` 已退役.
 
-    🔴 DEC-287 D-5(2026-10-13用户拍板)· `watch`:90 秒第一段里答(略)⇒ 待判行**不结**(🔴 A.9 ③:status
+    🔴 DEC-287 D-5(2026-10-13 用户拍板)· `watch`:90 秒第一段里答(略)⇒ 待判行**不结**(🔴 A.9 ③:status
     awaiting_ai → **watching**)、`deadline_at` / `watch_until` 延到 N 分钟后、**腿不消耗**(`leg_consumed=false` · 到期仍无裁定 ⇒
     15 秒扫描直推原执行卡一次 ⇒ timeout_pushed);每次到价只许看一次;只用于买入腿;原卡已超时直推的不许再看。
-    🔴 A.9 ①(用户2026-10-14 拍板):`wait` 退役 —— 10-13 实证(略)回 `leg_consumed=true` 后 600851 突破腿 / 002441 回踩腿不再响,
+    🔴 A.9 ①(用户 N-10-14 拍板):`wait` 退役 —— N 实证(略)回 `leg_consumed=true` 后 XXXXXX 突破腿 / XXXXXX 回踩腿不再响,
     「看」就是为了不丢那张卡;传 `wait` 拒收并指路 `watch`(历史行的 wait 不动)。
     """
     from src.core import arrival_router as ar
@@ -3382,7 +3382,7 @@ def arrival_verdict(
         raise DeskActError(f"arrival_verdict 只属盘中执行官场次 {sorted(INTRADAY_TASKS)}")
     if verdict in ar.RETIRED_VERDICTS:
         raise DeskActError(
-            f"verdict='{verdict}' 已退役(DEC-287 D-5 ·用户2026-10-14 拍板):90 秒内只收 buy 买 / watch 看 N 分钟(≤{ar.WATCH_MAX_MIN} · "
+            f"verdict='{verdict}' 已退役(DEC-287 D-5 · 用户 2026-10-14 拍板):90 秒内只收 buy 买 / watch 看 N 分钟(≤{ar.WATCH_MAX_MIN} · "
             "腿不消耗 · 到期仍无裁定才直推原卡)/ abandon 放弃 —— 要再看几分钟用 verdict='watch', watch_minutes=N;「等」= 丢扳机"
         )
     if verdict not in ar.VERDICT_LABELS:
@@ -3473,7 +3473,7 @@ def arrival_verdict(
         by=task_id,
         reason=reason,
         playbook_ref=playbook_ref,
-        quick_line=extra_line,  # 卡头附加行(「等」时腿已消耗的提醒 ·用户也要知道机器不会再响)
+        quick_line=extra_line,  # 卡头附加行(「等」时腿已消耗的提醒 · 用户也要知道机器不会再响)
         decision_id=None,
         late=late,
     )
@@ -3826,7 +3826,7 @@ def floor_release_tick(
             f"⛔→🌤 {' · '.join(zh[k] for k in released)}回到线内 @{now:%H:%M} · 恢复新开仓(仍受档位 / 市场亏钱闸 / 线状态约束)",
             [
                 pnl_line,
-                "周停手线按设计:收盘碰到才锁到周末,盘中触及按实时;当日停手线按实时(DEC-320 F ·用户2026-10-30(略))",
+                "周停手线按设计:收盘碰到才锁到周末,盘中触及按实时;当日停手线按实时(DEC-320 F · 用户 2026-10-30(略))",
             ],
             send=send,
         )
@@ -4052,7 +4052,7 @@ def loss_gate_tick(
 
 
 TIMING_NOTE_MIN_CHARS = 6
-#: 🔴 A.11-8 M-6(W0 定)·用户否决的范围(DB CHECK 同此 · 迁移 0297)
+#: 🔴 A.11-8 M-6(W0 定)· 用户否决的范围(DB CHECK 同此 · 迁移 0297)
 RESPONSE_SCOPE_THIS = "this_directive"
 RESPONSE_SCOPE_ALL_REDUCE = "all_reduce_today"
 RESPONSE_SCOPES: tuple[str, ...] = (RESPONSE_SCOPE_THIS, RESPONSE_SCOPE_ALL_REDUCE)
@@ -4073,7 +4073,7 @@ def directive_response(
     🔴 A.11-8 M-6(W0 定):`scope='all_reduce_today'` = 他否的不只这一条,是**当日同仓全部减仓 / 卖出**(10-13 14:33「不考虑减仓」)
     ⇒ H-3 据此拦同仓后续 reduce / sell(stop 机器核成立 / falsification / reading_shift 新读数除外);只对 vetoed ∧ 非 timing_only 生效。
 
-    段 C 与持仓法庭可读;**不开** DEC-236 会拦庭卖出预案的正式分歧。10-13 14:33用户(略)· 14:45 仍发 XXXXXX 减仓指令 ——
+    段 C 与持仓法庭可读;**不开** DEC-236 会拦庭卖出预案的正式分歧。N N:N 用户(略)· N:N 仍发 XXXXXX 减仓指令 ——
     段 C 需要的是「指令发了 · 你否了 · 为什么」这条账,不是再推一张卡。
     """
     if response not in ("followed", "vetoed", "no_reply"):
@@ -4120,7 +4120,7 @@ def directive_response(
         )
     if timing_only and len(str(note or "").strip()) < TIMING_NOTE_MIN_CHARS:
         raise DeskActError(
-            f"timing_only=true 须带 note(≥{TIMING_NOTE_MIN_CHARS} 字 ·用户一句原话 + 他要的条件,如(略)· DEC-287 D-8)"
+            f"timing_only=true 须带 note(≥{TIMING_NOTE_MIN_CHARS} 字 · 用户一句原话 + 他要的条件,如(略)· DEC-287 D-8)"
         )
     # 🔴 2026-11-12 评审:直接成交期里这两类只记账回应**不改变成交事实** —— 已成交(fill_status='filled')的指令只写
     #    timing_only / response_scope / 备注 / 时刻,不置 vetoed(原写法置 vetoed ⇒ `_bought_today` / `_line_first_bought` / 线额度把
@@ -4289,7 +4289,7 @@ def rotation_funding(
 ) -> dict[str, Any]:
     """换仓配对卖单 ⇒ {funding, from_code, why}(DEC-303 M1)· funding = None 表示不享豁免(why 说清为什么).
 
-    卖单须:今天的执行官卖出指令 · 没作废 ·用户没否决 · 卖的是当日计划持仓剧本 `thesis_holds=false` 的仓 ·
+    卖单须:今天的执行官卖出指令 · 没作废 · 用户没否决 · 卖的是当日计划持仓剧本 `thesis_holds=false` 的仓 ·
     申报价 ≤ 现价 ×(1 + `ROTATION_SELL_MARKETABLE_PCT`)。金额 = 股数 × min(申报价, 现价)(宁可算少)。
     🔴 收尾审阅 C10:现价在**买腿落库这一刻**重取(卖单可能几小时前发、一直没成交)· 取不到才退回卖单当时的快核现价。
     🔴 收尾审阅 C2:同一张卖单只能当一次钱 —— 扣掉今天已引用它、没作废没被否的买单金额,剩下的才是本单可用的换仓资金
@@ -4325,7 +4325,7 @@ def rotation_funding(
             "funding": None,
             "why": "配对卖单已被执行官撤回" if withdrawn else "配对卖单已作废(被取代)",
         }
-    # timing_only =「认同方向、不认同时点」:卖还要卖、钱还要换,不算否决(10-30 14:32 300223 改挂单因此丢了豁免)
+    # timing_only =「认同方向、不认同时点」:卖还要卖、钱还要换,不算否决(N N:N XXXXXX 改挂单因此丢了豁免)
     if str(row.get("user_response") or "") == "vetoed" and not row.get("timing_only"):
         return {**sell, "funding": None, "why": "配对卖单被用户否决"}
     # 豁免资格读持仓剧本(当日计划行没有这只 ⇒ 回退最近一份带它的 · 行为表二 · `desk_floors.holding_scripts_asof`)
@@ -5326,7 +5326,7 @@ def desk_buy_checks(
                 ),
             )
     # ④ 止损与股数(DEC-338 · C4):生效止损 = 他写的那条;上限按较宽的宽度算
-    #    🔴 W4d 回修 F1:任何买入(五行 ·用户坚持 · 换仓买腿 · 做T 先买腿上面已另走)都要 申报价 > 止损 > 0;
+    #    🔴 W4d 回修 F1:任何买入(五行 · 用户坚持 · 换仓买腿 · 做T 先买腿上面已另走)都要 申报价 > 止损 > 0;
     #    价或止损缺 ⇒ 写口就拒 —— 快核拿到的买单必有以损定仓的股数上限(`sizing_target_pct` 不许「没算」)
     w: dict[str, Any] | None = None
     if price is None or stop is None:
@@ -5334,7 +5334,7 @@ def desk_buy_checks(
             shape_item(
                 "price / stop_loss_trigger",
                 "买入指令必带 price(申报价)与 stop_loss_trigger(止损)⇒ 申报价 > 止损 > 0"
-                "(以损定仓按这两个数算股数上限 ·用户坚持的区间单给 price_range 也行 · 五行买入要写 price)",
+                "(以损定仓按这两个数算股数上限 · 用户坚持的区间单给 price_range 也行 · 五行买入要写 price)",
                 "price=10.0, stop_loss_trigger=9.3(申报价 > 止损 > 0)",
             )
         )
@@ -5704,7 +5704,7 @@ FLOOR_PASS_TRIAL_MAX = 6
 def floor_pass_rotation_ok(conn: Any, codes: list[str], trade_date: Any) -> list[dict[str, Any]]:
     """理由引底线的放过 ⇒ 同刻按「买 1 手」再试一遍换仓(与 `quick_review` / `query_battle_plan` 同一函数)· 返换仓能过的票.
 
-    🔴 #1111 ②:11-05 两场约 25 条放过写「max_holdings / gear_new_open 拦」一律记 explained,而 XXXXXX 两张整仓清仓单
+    🔴 #1111 ②:N 两场约 25 条放过写「max_holdings / gear_new_open 拦」一律记 explained,而 XXXXXX 两张整仓清仓单
     可配对、15:15 试算三只全过 —— 机器当场对照,能过的那几只本行改记 unexplained(次夜段 C 必答)。
     只读 · 任何一步读坏 ⇒ 这只当没试出来(不把放过账这笔事务拖进 aborted · 不冤枉执行官)。
     """
@@ -6803,10 +6803,10 @@ def withdraw_directive(
     send: Any = None,
     user_words: str | None = None,
 ) -> dict[str, Any]:
-    """执行官撤回自己今天发的一张指令(🔴 #1017 · DEC-332 §5.4 `user_words` =用户坚持撤回):决策标作废(`void_reason='desk_withdraw…'` + `update_log` 审计)⇒ 不再算在途 · 推「↩ 撤回」卡.
+    """执行官撤回自己今天发的一张指令(🔴 #1017 · DEC-332 §5.4 `user_words` = 用户坚持撤回):决策标作废(`void_reason='desk_withdraw…'` + `update_log` 审计)⇒ 不再算在途 · 推「↩ 撤回」卡.
 
     只认今天指令账里的执行官指令(`desk_directives` · 上午场发的下午场也能撤 · 都是执行官)。拒:不在指令账(用户自己的单 /
-    庭的预案)· 不是今天的 · 已作废(被改挂取代 / 已撤回)·用户已否决(本来就不在途)· 已有成交回报(撤不了已成交的)·
+    庭的预案)· 不是今天的 · 已作废(被改挂取代 / 已撤回)· 用户已否决(本来就不在途)· 已有成交回报(撤不了已成交的)·
     换仓配对卖单而它资助的买单还在(先撤买单)。理由 ≥ `PASS_REASON_MIN_CHARS` 字且含数字或时点(与放过同一把尺)。
     同票同向改价 / 改挂仍走 `supersedes`(新指令同事务取代旧的);撤回 = 这张不要了、不发新的。
     """
@@ -6867,7 +6867,7 @@ def withdraw_directive(
             raise DeskActError(f"{did8} 已撤回过({vr[:80]})· 别重复撤")
         raise DeskActError(f"{did8} 已作废({vr[:80] or '被改挂取代'})⇒ 本来就不在途,不用撤")
     if str(r.get("user_response") or "") == "vetoed":
-        raise DeskActError(f"{did8}用户已否决 ⇒ 本来就不在途,不用撤(指令账照记他的否决)")
+        raise DeskActError(f"{did8} 用户已否决 ⇒ 本来就不在途,不用撤(指令账照记他的否决)")
     side = "buy" if str(r["action"]) in _BUY_ACTIONS else "sell"
     if side == "sell" and str(r.get("basis_kind") or "") == "hard_clause":
         # 🔴 #1017 评审 L4:硬条款卖单(止损 / 证伪 / 派发 / 红旗 / 庭写死的卖出档)撤回 = 盘中放松保护 ⇒ 拒(DEC-289 P9 止损盘中只收紧)
@@ -6881,7 +6881,7 @@ def withdraw_directive(
     if nf:
         raise DeskActError(
             f"{did8} 之后已有 {nf} 笔同向成交回报 ⇒ 可能已(部分)成交 · 写口已不算它在途;"
-            "剩下没成交的部分账本里当日 15:00 失效;用户若照它在券商挂过真实委托由他自己撤(现在是记账期 · 真实下单在用户· 要反向操作就新发一张指令)"
+            "剩下没成交的部分账本里当日 15:00 失效;用户若照它在券商挂过真实委托由他自己撤(现在是记账期 · 真实下单在用户 · 要反向操作就新发一张指令)"
         )
     if side == "sell":
         rot = _one(

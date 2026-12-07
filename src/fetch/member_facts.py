@@ -601,7 +601,7 @@ def surface_of(
 ) -> dict[str, dict[str, Any]]:
     """盯盘面(纯函数)⇒ {码: {surface_reason, line_key, why}} · 契约「盯盘面」原文(行为表 D3):
     两张榜上的对象(`objects` = `surface_objects` · 原因词线 ⇒ 全部成员 · 簇 ⇒ 成员线成员与核心池 · 板块 ⇒ 按强度的前排 `BOARD_FRONT_N` 只)
-    ∪ 持仓所在的线 ∪ 持仓 ∪ 打法表候选池 ∪ 执行官点名 ∪用户提示(对象 ⇒ 整体并进 · 票 ⇒ 并票)。
+    ∪ 持仓所在的线 ∪ 持仓 ∪ 打法表候选池 ∪ 执行官点名 ∪ 用户提示(对象 ⇒ 整体并进 · 票 ⇒ 并票)。
     `objects` 不给(旧调用 / 两张榜排不出)⇒ 前 n 条原因词线 ∪ 这一拍建了对象的簇与板块。"""
     holdings = dict(ctx.get("holdings") or {})
     named = dict(ctx.get("named") or {})
@@ -649,7 +649,7 @@ def surface_of(
     for lk in holding_lines:
         for c in sorted(lines.get(lk) or {}):
             out.setdefault(c, {"surface_reason": "line", "line_key": lk, "why": "holding_line"})
-    # 🔴 D3:打法表三本账的候选池(当日最新版 · 含庭追加的线级最强票)·用户提示(当日有效 · 对象 ⇒ 整体并进 · 票 ⇒ 并票)
+    # 🔴 D3:打法表三本账的候选池(当日最新版 · 含庭追加的线级最强票)· 用户提示(当日有效 · 对象 ⇒ 整体并进 · 票 ⇒ 并票)
     for c in sorted(ctx.get("candidates") or []):
         out.setdefault(
             c, {"surface_reason": "candidate", "line_key": home_of.get(c), "why": "playbook"}
@@ -851,7 +851,7 @@ def compute_member_rows(
         [r for r in line_rows if (r.get("object_kind") or "reason") == "reason"],
         min_active=_min_active(conn, t),
     )
-    # 🔴 全盘复盘 12-03 · B1 ② / D3:盯盘面 = 两张榜(强度 · 容量 · 线 / 簇与板块各取前 K)上的对象 ∪ 持仓 ∪ 候选池 ∪ 点名 ∪用户提示
+    # 🔴 全盘复盘 12-03 · B1 ② / D3:盯盘面 = 两张榜(强度 · 容量 · 线 / 簇与板块各取前 K)上的对象 ∪ 持仓 ∪ 候选池 ∪ 点名 ∪ 用户提示
     from src.analytics.rolling_thresholds import current
 
     objs_on_board = surface_objects(

@@ -23,7 +23,7 @@ Create Date: 2026-05-21
 
 `uv run alembic upgrade head` 真核 ship 后:
 - PG rule_engine_logs 真核 0 行
-- 5/22 0:30 CST mirror cron 真核 sync 0 行(DuckDB rule_engine_logs 也清空)
+- N 0:30 CST mirror cron 真核 sync 0 行(DuckDB rule_engine_logs 也清空)
 - DEC-076 P2 治本完成
 
 ## 兼容性

@@ -1,7 +1,7 @@
 """超一线 7 个 · 完整 12 维画像(决策 9 钦定 · WebSearch 2025-2026 实证)
 
 ⚠️ 数据时效:profile 数据严格只取 2025-04 ~ 2026-04(最近 1 年)
-⚠️ 维度 11/12(behavior_pattern / risk_warning)留空 · L3 待用户实盘后填
+⚠️ 维度 N(behavior_pattern / risk_warning)留空 · L3 待用户实盘后填
 
 📊 名单与差异(WebSearch 实证 vs 主方案附录 G line 3364-3371):
 1. 章建平(章盟主)· ✅ 名字一致 · 资金 ~50 亿 · 主炒 AI 算力 / 机器人(寒武纪 49 亿)
@@ -41,7 +41,7 @@ def _profile_zhang_jianping() -> dict[str, Any]:
         "representative_cases": [
             {
                 "year": "2025",
-                "case": "寒武纪重仓持股 ~600 万股 · 一季报参考市值 ~38 亿",
+                "case": "寒武纪重仓持股 ~600 万股 · 一季报参考市值 ~N 亿",
             },
             {
                 "year": "2025",
@@ -84,7 +84,7 @@ def _profile_zhao_laoge() -> dict[str, Any]:
         last_websearch_at=_LAST_WEBSEARCH,
         naming_note=(
             "主方案附录 G 钦定括注'孙卫东' · WebSearch 2025-2026 实证赵老哥本名 = 赵强 · "
-            "孙卫东实为独立游资'古北路' · 是 2 个人 ·用户待后续 RFC 修订附录 G"
+            "孙卫东实为独立游资'古北路' · 是 2 个人 · 用户待后续 RFC 修订附录 G"
         ),
     )
     p["basic_info"] = {
@@ -96,7 +96,7 @@ def _profile_zhao_laoge() -> dict[str, Any]:
         "representative_cases": [
             {
                 "year": "2025-02",
-                "case": "买入润建股份近 7961 万元 · 次日一字板涨停 · 板块龙头",
+                "case": "买入润建股份近 N 万元 · 次日一字板涨停 · 板块龙头",
             },
             {"year": "2025", "case": "龙虎榜买入个股次日上涨概率 100% · 平均涨幅 10%"},
         ],
@@ -203,7 +203,7 @@ def _profile_fang_xinxia() -> dict[str, Any]:
         last_websearch_at=_LAST_WEBSEARCH,
         naming_note=(
             "主方案附录 G 钦定括注'方新村' · WebSearch 2025-2026 实证实际叫方新侠 · "
-            "无'方新村'此人 · 笔误 ·用户待后续 RFC 修订附录 G"
+            "无'方新村'此人 · 笔误 · 用户待后续 RFC 修订附录 G"
         ),
     )
     p["basic_info"] = {

@@ -7,12 +7,12 @@
 而它没有任何机械面告诉它「先裁谁」—— 于是它裁自己看见的前几只,其余无声落地。
 (DEC-338 起庭不再裁候选票;机会对账在视野里的漏票改按执行官那一栏归因 —— 被底线拦 / 看过并放过 / 在视野里没人答 · DEC-340。)
 
-## 治法(用户2026-09-25 拍板 D1(略)· 不重议)
+## 治法(用户 2026-09-25 拍板 D1(略)· 不重议)
 
 每个开庭夜(DEC-240 口径)对**候选面全员**(主线页 hit ∪ surge ∪ leader ∪ 研判场建议 fast_track ∪ 证据包「方向内点火榜」
 ∪ 「方向外机械点火簇」上桌成员)每票落一行 `decisions`:`source='mechanical'` · `action='observe'` · `task_id='court_prerank'` ·
 `candidate_source='mechanical_prerank'` · 免五件套(它不是判断)· **不进胜率分母**(`decision_observations` 视图排除 · 0267)。
-按机械读数排序(`prerank_key` · 纯函数 · 每项都印在 `update_log.prerank.readings`)。🔴 DEC-327 A-1(2026-11-05用户拍板(略)):
+按机械读数排序(`prerank_key` · 纯函数 · 每项都印在 `update_log.prerank.readings`)。🔴 DEC-327 A-1(2026-11-05 用户拍板(略)):
 名次照算、照落 `update_log`,**只进读数**(周会名次桶检验排序有没有区分力);不再有「必裁 top-N」,证据包不印名次;
 庭的必答面只剩 持仓 · 主线龙头留席(本模块 `seat_picks`)· 研判场最强票。
 
@@ -24,7 +24,7 @@ LLM 的 verdict 覆盖同码机械行的语义(庭行是判断,机械行是名�
 record-intraday server 的说明已明写本地 job 不经闸;闸门 12「stock_name 真核」是 MCP 层的 ⇒ 本模块自己从 `stocks.name` 抄名
 落 `source_chain.stock_name`,不留空。幂等键 `court_prerank:<庭日>:<code>` ⇒ 同夜重跑(20:10 / 21:10 / 01:10)只刷新读数与名次。
 
-## 排序键(D1.1 · 每项可为假 · 全部印在行上 · DEC-300 同批 2026-10-20用户拍板(略))
+## 排序键(D1.1 · 每项可为假 · 全部印在行上 · DEC-300 同批 2026-10-20 用户拍板(略))
 
 `(否决档, 派发档, 主线页角色档, D2 资格档, −昨停溢价, 簇名次, code)` 逐项升序:
 - 否决档:红旗 hard flag / no_data ⇒ 9(排最后 · 印 `veto`)· 红旗表 stale / 缺行 ⇒ 8 · 干净 / advisory ⇒ 0;
@@ -46,7 +46,7 @@ record-intraday server 的说明已明写本地 job 不经闸;闸门 12「stock_
 机械段位本身照旧算、照旧印(庭写口的簇级软棘轮基准 · 夜闸 / 派发判定);高潮龙头通道 `CLIMAX_LEADER_CHANNEL_OPEN` 关闭,
 climax 龙头印 `unknown` + 🧯 过热五项(DEC-298 R-3)。
 
-## 主线龙头留席(DEC-270 ④ · 2026-10-04用户拍板(略))
+## 主线龙头留席(DEC-270 ④ · 2026-10-04 用户拍板(略))
 
 排好之后,`seat_picks` 选至多 `MAINLINE_LEADER_SEATS` 只必进 top-N:候选面最高板(≥3 板 · 至多 `SEAT_TOP_BOARD_MAX` 只)
 先,再按同波名次取同波龙头(≤ `SEAT_WAVE_RANK_MAX`);否决 / 派发段不留。自然名次在 N 外的顶掉自然名次最靠后的几只。
@@ -118,7 +118,7 @@ CLIMAX_LEADER_CHANNEL_OPEN = False
 CLIMAX_LEADER_SHADOW = "climax_leader_shadow"
 #: DEC-272 ⑦ · 「过热五项」(数据日收盘可知 · 判据五件登记 `constant_registry` 键 `court_prerank.OVERHEAT_*`):
 #:   封单 / 流通市值 > 1.5% · 换手 > 15% · 量比(当日量 ÷ 前 5 日均量)> 2.2 · 5 日涨幅 > 38% · 距 MA20(含当日)> 37%。
-#:   切点 = 上面 577 笔的上三分位取整;同一批样本踩 0 / 1 / 2 / ≥3 项 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号)。
+#:   切点 = 上面 N 笔的上三分位取整;同一批样本踩 0 / 1 / 2 / ≥3 项 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号)。
 OVERHEAT_FD_RATIO_PCT = 1.5
 OVERHEAT_TURNOVER_PCT = 15.0
 OVERHEAT_VOL_RATIO_5D = 2.2
@@ -244,7 +244,7 @@ def face_from_mainline(
 
     `rows` = 当日行(已按 rank)· 每项带 hit_codes(`[{code,name,boards,wave_rank?,wave_key?}]`)/ first / second / high /
     surge_codes / leader_code …
-    🔴 DEC-257 方案 2(2026-09-29用户拍板(略)· 派发 DEC-307 起按题材行判):角色「龙头」= **同波龙头**(top-12 同波簇的
+    🔴 DEC-257 方案 2(2026-09-29 用户拍板(略)· 派发 DEC-307 起按题材行判):角色「龙头」= **同波龙头**(top-12 同波簇的
     领涨票);不是同波龙头的本行龙头按自己的板位退到 二板 / 高位板 / 首板;当日行没有任何同波读数键 ⇒ 退回概念龙头(旧口径)。
     🔴 DEC-306(2026-10-26 · 一票一源):`homes`(`home_line.load_homes` · 全系统同一份)给了 ⇒
     ① 每只票挂在**自己那条线**上(本行列出、且归本行的票);② 列在别行、而归属线没列它的票(按原因 / 主驱动归来的)⇒ 角色按它
@@ -525,7 +525,7 @@ def outside_high_cluster(r: dict[str, Any]) -> dict[str, Any]:
 
 
 def outside_wave_cluster(w: dict[str, Any]) -> dict[str, Any]:
-    """不在主线页任何一行的同波龙头 ⇒ 候选面「簇归属读数」一格(纯函数 · 2026-09-29用户拍板(略)).
+    """不在主线页任何一行的同波龙头 ⇒ 候选面「簇归属读数」一格(纯函数 · 2026-09-29 用户拍板(略)).
 
     角色 = 龙头(同波认的);**没有簇读数** ⇒ 段位 / 派发 / 高潮通道都不适用:`phase_reading` / `cluster_key` 留空
     (`machine_phase_hint` 返 None 不猜段 · `dist_by_key` 查不到 · `prerank_channel` 不成立),簇名印同波簇。
@@ -595,9 +595,9 @@ def prerank_channel(cluster: dict[str, Any] | None, distribute_why: str | None) 
 
     判据全部能为假:簇未判派发(三判据 / ebb 都没命中)∧ 簇读数 climax ∧ 本票 = 龙头 ∧
     簇名次 ≤ `CLIMAX_LEADER_MAX_CLUSTER_RANK`(证据只在这群上测过)。任一缺读数 ⇒ None(不猜)。
-    🔴 DEC-257 方案 2(2026-09-29用户拍板)· DEC-307:(略)= 本票所在的主线页行(DEC-307 起 = 本票归属的**题材行** ·
+    🔴 DEC-257 方案 2(2026-09-29 用户拍板)· DEC-307:(略)= 本票所在的主线页行(DEC-307 起 = 本票归属的**题材行** ·
     `face_from_mainline` 的归属 · 名次 / climax / 派发都按这一行);「本票 = 龙头」= 本票是**这一行自己的同波龙头**(`is_cluster_wave_leader`:
-    簇内同波名次最前的那只)。只「是某个同波簇的龙头」不够 —— 09-24 干跑:002238 天威视讯在「华」字辈 climax 簇里是
+    簇内同波名次最前的那只)。只「是某个同波簇的龙头」不够 —— N 干跑:XXXXXX 天威视讯在「华」字辈 climax 簇里是
     3 板成员,自己领的是一个 2 家的「数据中心」同波簇;climax 读数属于「华」字辈,不属于它领的那一波,它不是那个簇的龙头。
     同波读数缺(`leader_basis` ≠ wave)⇒ 旧口径:本票在该概念簇的角色 = 龙头。
     """
@@ -625,7 +625,7 @@ GAME_KEYS: tuple[str, ...] = (
     "eff_float_basis",
     "eff_turnover_pctile_60d",
     "px_vs_strong_cost_pct",
-    "px_vs_chip_cost_pct",  # 0322 · 筹码均价与真强手分开印(用户2026-10-30)
+    "px_vs_chip_cost_pct",  # 0322 · 筹码均价与真强手分开印(用户 2026-10-30)
     "retail_absorb_score",
     "retail_absorb_pctile_60d",
     "retail_absorb_delta",
@@ -776,7 +776,7 @@ def line_source_tail(cl: dict[str, Any] | None, data_day: date_type | None) -> s
 def prior_wave_note(streak: Any, in_window: Any) -> str:
     """窗内点火天数多于本波连续天数 ⇒「非首波」一句(纯函数 · 只是读数 · 2026-10-14 监控会话).
 
-    10-13 染料 #398 预裁行印「launch · 第 1 天」,而 15 日窗内已点火 4 天(09-28 起一波 · 价格龙头 301190 +133%)
+    N 染料 #398 预裁行印「launch · 第 1 天」,而 15 日窗内已点火 4 天(N 起一波 · 价格龙头 XXXXXX N)
     ⇒ 研判场照「第 1 天」写主攻 launch。相位判据不动,只让「第 1 天 ≠ 题材第 1 天」在行里看得见。
     """
     try:
@@ -892,7 +892,7 @@ def apply_game_signature(
 ) -> None:
     """票级派发 / 建仓签名**只并排印、不改机械段位**(就地改 `reading` · 纯函数).
 
-    🔴 DEC-314 A-2(2026-10-29用户(略)· 取代 DEC-262 C6「签名直接作段位依据」):
+    🔴 DEC-314 A-2(2026-10-29 用户(略)· 取代 DEC-262 C6「签名直接作段位依据」):
     机械段位只按本线线状态(DEC-312 · DEC-313 线 → 票默认段只是背景);签名(现价 vs 强手成本 · 卖方身份 · 弱手接盘 ·
     超大单 · 20 日涨幅)是票级卖出 / 拥挤读数,照印在依据里、可作推翻依据之一,**不定段**。
     修前:派发签名 true ⇒ 机械段位改 distribute ⇒ 排出必裁名额,庭照抄时写口 `_gate_distribute_signal` 还按「机器已判派发

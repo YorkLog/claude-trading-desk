@@ -6,7 +6,7 @@
 - `etf_fund_daily`(东财 fund_etf_fund_daily_em):改 `src/fetch/ifind_etf_fund.py` 问财单写
 - `macro_leverage_yearly`(macro_cnbs):`src/fetch/macro_leverage_edb.py` iFinD EDB 每月整段重写(逐期同值)
 - `china_macro_monthly`(akshare 宏观四件):CPI / PPI / M2 / GDP 走 `src/fetch/ifind_macro_edb.py`
-期货类(基差 / 生猪)按 2026-09-17用户拍板保持原源。
+期货类(基差 / 生猪)按 2026-09-17 用户拍板保持原源。
 
 用法:
     python scripts/backfill_dec070_p1234.py --sub all

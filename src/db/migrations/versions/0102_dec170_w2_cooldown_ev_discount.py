@@ -4,7 +4,7 @@ Revision ID: 0102
 Revises: 0101
 Create Date: 2026-07-25
 
-⚠️ DEC-170 钦定(2026-07-25 ·用户拍板 U3/U5 + Step 4 设计稿四问全过)· 重大变更需用户当场拍板
+⚠️ DEC-170 钦定(2026-07-25 · 用户拍板 U3/U5 + Step 4 设计稿四问全过)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-170-ashare-adaptation-diagnosis-u1-u5-2026-07-25.md + docs/DEC-170-W2-design-2026-07-25.md
 
 ## 三列语义
@@ -22,7 +22,7 @@ Create Date: 2026-07-25
 
 decisions 3 view(SELECT * 展开存储)· ADD COLUMN 不传播 → 同 migration DROP+CREATE 3 view
 (照抄 0086/0081 模板 · CI test_decisions_view_table_parity 守护)。**expand-only**(纯加列无 drop ·
-老代码不写新列只留 NULL)· 铁律35 三步原子部署:migration → pm2 重启 scheduler →用户重启 Cowork app。
+老代码不写新列只留 NULL)· 铁律35 三步原子部署:migration → pm2 重启 scheduler → 用户重启 Cowork app。
 
 ## 真核现状(2026-07-25 动手前)
 

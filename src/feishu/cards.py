@@ -42,7 +42,7 @@ A-8.5 阶段 3 v3 钦定(RFC 003 v0.3 + DEC-040 v3 + DEC-046):
   飞书 cardkit 文档没列完整 · 必须 smoke test 5 卡片真发后用户视觉对照确认
 - 30KB 卡片上限(JSON 2.0 飞书硬限)对 D 模板三层 + project_action_block 最长内容的实际约束 ·
   必须 smoke test 边界测试
-- B0-12+B0-13 凭感觉项立即落定(用户2026-04-29 钦定):
+- B0-12+B0-13 凭感觉项立即落定(用户 2026-04-29 钦定):
   4 级时效标 emoji ⚡🕐📅🏛️ = R17 钦定原文 · 4 档置信度颜色 🟢🟡⚪⚫ = R16 钦定原文 ·
   emoji 渲染位置 = title 顶部前缀(凭感觉首版 · 月度审计用户视觉反馈触发 RFC 调位置)
 """
@@ -114,7 +114,7 @@ _FRESHNESS_TO_EMOJI: dict[FreshnessGrade, str] = {
 # - >=8 高 · 🟢 绿 · 顶级投资人快速过 · 1 键展开深度
 # - 5-7 中 · 🟡 黄 · 进 Cowork 深度对话(可选)
 # - 3-4 低 · ⚪ 灰 · "可能错杀 / 不对称机会 你判断"
-# - 1-2 极低 · ⚫ 黑 · "原始信号 ·用户自决是否深挖"
+# - 1-2 极低 · ⚫ 黑 · "原始信号 · 用户自决是否深挖"
 
 # urgency → 飞书 header.template 颜色映射(对齐主方案 11B 视觉:急=红 · 一般=蓝 · 低=灰)
 
@@ -155,7 +155,7 @@ _PROJECT_ACTION_BLOCK_DOC = """\
 📌 **Project 操作**
 
 **该新建 还是 打开已有**:[NEW / EXISTING]
-**Project 名**:`<中文 · 跟 PROJECT_NAMING_AUTHORITY.md 7 类对齐 · 如 持仓-001270-*ST铖昌>`
+**Project 名**:`<中文 · 跟 PROJECT_NAMING_AUTHORITY.md 7 类对齐 · 如 持仓-XXXXXX-*ST铖昌>`
 
 ⚡ **粘下面 prompt 进 Project 对话框**(可一键复制):
 

@@ -1,6 +1,6 @@
 """主线页「簇读数 × 角色」次日开盘入场读数 + 高潮龙头通道记分(DEC-253 · 周会读数 · 0-LLM)
 
-## 为什么要这张表(AUDIT-2026-09-27 §3.3 ·用户2026-09-27 拍板)
+## 为什么要这张表(AUDIT-2026-09-27 §3.3 · 用户 2026-09-27 拍板)
 
 - **P3 真开高潮龙头通道**:证据只有 n=13(龙头 · climax 次日开盘入场 t1 +2.93% / 85%)⇒ 通道**单独记分**;
   样本够 `CHANNEL_MIN_N` 后 t5 超额中位 ≤ 0 ⇒ 周会报红(只报不关 · 人在环中);DEC-289 P6 起通道 = 默认先验 · 庭可按推翻协议推翻,本读数是它的校准面。
@@ -379,7 +379,7 @@ def build_score(data: dict[str, Any]) -> dict[str, Any]:
         hm = _home(r)
         leader = str(r.get("leader_code") or "")
         if leader and hm is not None and leader not in hm:
-            # 旧行(DEC-306 前)的概念龙头不归这条线(挂名)⇒ 不当这条线的龙头记(10-23 600178 领机器人簇那一类)
+            # 旧行(DEC-306 前)的概念龙头不归这条线(挂名)⇒ 不当这条线的龙头记(N XXXXXX 领机器人簇那一类)
             leader_member_only += 1
             leader = ""
         if leader:
@@ -410,7 +410,7 @@ def build_score(data: dict[str, Any]) -> dict[str, Any]:
     by_court: dict[str, dict[int, list[float]]] = {
         g: {k: [] for k in HORIZONS} for g in ("bought", "not_bought")
     }
-    # 🔴 台账 #1134 ③(2026-11-11 · 周会 11-08 D2「庭买了的」组连续两周 n0):唯一一张庭买(002724 海洋王 · 数据日 10-21 cb)
+    # 🔴 台账 #1134 ③(N-11-11 · 周会 N D2「庭买了的」组连续两周 n0):唯一一张庭买(XXXXXX 海洋王 · 数据日 N cb)
     #   次日 10-22 开盘即涨停(11.21 = 10.19 × 1.1)⇒ 按本尺「买不进 · 剔除」t1/t3/t5 全空 —— 尺子没错,
     #   但卡面只印 `—` 读不出「是没有票」还是「票在、开盘买不进」。⇒ 每组并排印 张数 · 开盘涨停买不进 · 缺行情。
     by_court_meta: dict[str, dict[str, Any]] = {

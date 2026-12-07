@@ -30,7 +30,7 @@ from src.core.logging import get_logger
 logger = get_logger("fetch")
 
 STOPPED_WRITER_TABLES: dict[str, tuple[str, str]] = {
-    # 2026-11-06 筹码换源(用户11-06 拍板):iFinD 问财筹码两班停用 · 筹码改读 tushare `chip_cost_tushare_daily`(照常对账)
+    # 2026-11-06 筹码换源(用户 11-06 拍板):iFinD 问财筹码两班停用 · 筹码改读 tushare `chip_cost_tushare_daily`(照常对账)
     "chip_distribution_daily": ("src.fetch.ifind_chips", "fetch_ifind_chips"),
 }
 

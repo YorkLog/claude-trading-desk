@@ -55,7 +55,7 @@ _ECOSYSTEM = _PROJECT_ROOT / "ecosystem.config.js"
 # 必须 online 的 pm2 app(与 ecosystem.config.js apps 数组一致)
 REQUIRED_APPS: tuple[str, ...] = (
     "china-invest-scheduler",
-    "china-invest-desk-panel",  # DEC-283 第二档 S3 作战面板(2026-10-12用户拍板进必需进程)
+    "china-invest-desk-panel",  # DEC-283 第二档 S3 作战面板(2026-10-12 用户拍板进必需进程)
 )
 
 # pm2.cmd 真核路径(npm 全局 · windows_pm2_autostart.bat 同源)· node 目录补进 PATH

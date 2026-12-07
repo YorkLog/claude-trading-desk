@@ -213,7 +213,7 @@ block_trade_tracker:
 
   interpretation: "出货信号"
 
-  reasoning: "90 天 8 笔大宗 · 平均折价 7% · 大股东持续出货 · t5 平均 -4% → 反向解读出货"
+  reasoning: "90 天 N 笔大宗 · 平均折价 7% · 大股东持续出货 · t5 平均 -4% → 反向解读出货"
   confidence: 8
   color: 🟡
 

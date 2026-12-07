@@ -237,7 +237,7 @@ def basket_members_for(
         return [], kind, "bench_only", basis
     key = str(object_key)
     #: 成员太少(除本票外不足 `BASKET_MIN_VALID` 只)的线 / 簇篮子不拿来比:落后叫醒与状态都要 ≥3 只有效成员,
-    #: 小篮子冻下去就一直「成员不足」、只剩灾难止损兜底(12-04 收尾核查 B 组 002548 全程一次没叫)⇒ 先试主驱动板块,
+    #: 小篮子冻下去就一直「成员不足」、只剩灾难止损兜底(N 收尾核查 B 组 XXXXXX 全程一次没叫)⇒ 先试主驱动板块,
     #: 主驱动板块也没有才退回这个小篮子(总比只并排中证1000 强)
     small: tuple[list[str], str, str, dict[str, Any]] | None = None
     if kind in ("line", "cluster"):
@@ -871,7 +871,7 @@ def backfill_basket(
     conn: Any, *, decision_id: str, at: datetime | None = None, dry_run: bool = True
 ) -> dict[str, Any]:
     """按那笔首笔买入成交那一拍的成员表补建篮子(只读成员表 · 写一行篮子 · 幂等)· `dry_run=True` 只预演(回滚 · 不写)。
-    `at` 缺省 = 指令的成交时刻(`desk_directives.fill_status_at`)。例:XXXXXX 某股 11-30 11:13:44 成交 ⇒ 11:10 那一拍 `reason:机器人` 的成员。"""
+    `at` 缺省 = 指令的成交时刻(`desk_directives.fill_status_at`)。例:XXXXXX 某股 N 11:13:44 成交 ⇒ N:N 那一拍 `reason:机器人` 的成员。"""
     from psycopg import Rollback
 
     t = at

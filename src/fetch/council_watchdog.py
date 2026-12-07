@@ -244,9 +244,9 @@ def _sentinel_final_present(ymd: str, outputs: Path | None = None) -> bool:
 
 
 def merge_same_side_plans(plans: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """同标同向的活单合成一行(用户2026-09-07 拍板 A · 首夜回执 §5)· 纯函数.
+    """同标同向的活单合成一行(用户 2026-09-07 拍板 A · 首夜回执 §5)· 纯函数.
 
-    定义:**同标 · 同向 · 同目标权重 = 一个预案**,可以挂上下两条互斥腿(XXXXXX:09-03 那张 #1623 below 178
+    定义:**同标 · 同向 · 同目标权重 = 一个预案**,可以挂上下两条互斥腿(XXXXXX:N 那张 #1623 below N
     + 09-07 那张 close 腿 ≥ 178,同一目标 8.0%);唯一索引按 `trade_date` 分席位,所以它们是两行 plan,
     卡上却只该是一行。目标权重不一致才是真冲突 —— 那由 `pending_rulings.same_side_target_conflict` 端进段 C。
     返回每组第一张(按 trade_date 最早)的副本,附 `_n_plans` / `_targets`。

@@ -3,7 +3,7 @@
 设计权衡(见 docs/archive/known_limitations.md L-A7-*):
 
 - stdio MCP 进程由 Claude Desktop 拉起 · 我们这边无法直接 spawn / 重启
-- "挂了自动重启" 在 stdio 模式下实际是:检测异常 → 飞书告警 →用户手动重启 Claude Desktop
+- "挂了自动重启" 在 stdio 模式下实际是:检测异常 → 飞书告警 → 用户手动重启 Claude Desktop
 - A-7 阶段:仅做"软健康检查"(检测 server.py 文件存在 + Claude Desktop 配置中含
   china-invest 4 server 入条)· 不真 spawn 子进程
 - A-8 阶段(飞书接入后):若检测到异常 · 飞书告警让用户处理

@@ -4,7 +4,7 @@ Revision ID: 0041
 Revises: 0040
 Create Date: 2026-06-03
 
-⚠️ DEC-111 U3 追踪结构钦定(北极星升级 批4 · PHASE3 §0.4 D-3用户拍板 备选 B)
+⚠️ DEC-111 U3 追踪结构钦定(北极星升级 批4 · PHASE3 §0.4 D-3 用户拍板 备选 B)
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-111-*.md + docs/proposals/NORTHSTAR_UPGRADE_2026-06-03_PHASE3_DESIGN.md U3
 

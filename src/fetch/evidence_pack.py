@@ -474,7 +474,7 @@ pr AS (
 --    ① 窗内某天两档缺 —— `SUM()` 对 NULL 是**静默跳过**的,缺一天它会交出一个 4 天的和;
 --    ② 这只票总共不足 5 行(新股 / 刚进跟踪面 / 长期停牌)—— `WHERE rn <= 5` 只是取上限。
 --    两种情形下列名都还叫 `main_net_5d`,而那正是「不许把少一天表达成就是这么多」要治的形状
---    (与 1d 撤销回落同源 · 2026-09-02用户授权总控裁定:彻底,不留同形缺口)。
+--    (与 1d 撤销回落同源 · 2026-09-02 用户授权总控裁定:彻底,不留同形缺口)。
 s5 AS (
     SELECT code,
            CASE WHEN count(*) = 5 AND bool_and(main_unified IS NOT NULL)
@@ -540,7 +540,7 @@ LEFT JOIN LATERAL (
 ) db ON TRUE
 -- 🔴 2026-10-31 · 融买占比的分母 = **融资那一天**的成交额(`margin_date` 当日 · 通常 T-1),不是数据日(T)的成交额:
 --    `rzmre`(融资买入额)是 T-1 披露的前一日读数,而 Python 层原来拿它 ÷ 数据日成交额 ⇒ 分子分母错一天
---    (西部实例:印 2.3 实为 5.25 个百分点 · 点火日必低估,因为点火日成交额恰是放量日)
+--    (西部实例:印 N 实为 N 个百分点 · 点火日必低估,因为点火日成交额恰是放量日)
 LEFT JOIN LATERAL (
     SELECT amount FROM daily_quotes q
      WHERE q.code = chg.code AND q.trade_date = chg.margin_date
@@ -733,7 +733,7 @@ LEFT JOIN LATERAL (
 """
 
 # Q6a LHB 30d:上榜次数(去重按日)· 最近上榜日 —— 净买合计不在 SQL 里求(`_apply_counted_lhb` · 台账 #1250 ①)
-# 🔴 2026-11-23:原式 = 最近上榜日 `lhb_list` 各行相加 ⇒ 单日榜与三日累计榜同在时一起加(000595 @11-16 印 98,569,065.04,
+# 🔴 N-11-23:原式 = 最近上榜日 `lhb_list` 各行相加 ⇒ 单日榜与三日累计榜同在时一起加(XXXXXX @N 印 98,N,N,
 #    单日榜实为 1,973,264.22 · 三日榜 96,595,800.82 盖了 11-12 ~ 11-16)⇒ 改按 `lhb_pg.counted_lhb_rows` 只认算数的榜
 _SQL_LHB_AGG = """
 SELECT code, COUNT(DISTINCT trade_date) AS cnt, MAX(trade_date) AS last_date
@@ -770,7 +770,7 @@ WHERE i.side = 'buy'
 _HM_NOT_HOT_SQL = HM_NON_HOT_SQL
 _HM_SEAT_SQL = HM_SEAT_SQL
 # 🔴 2026-11-23(台账 #1250 第三轮 · 主会话定案):派系表**只认人**,金额取龙虎榜明细算数行(`_apply_faction_amounts`)——
-#    派系表一席一日一行、没有榜别列(000595 @11-16 江苏路派系表 +1,899 万 = 三日累计那份 · 单日榜实为 −4,062 万)。
+#    派系表一席一日一行、没有榜别列(XXXXXX @N 江苏路派系表 +1,N 万 = 三日累计那份 · 单日榜实为 −4,N 万)。
 #    本 SQL 只返认出的席位(+ 日期 / 归一席位名 / 画像);派系表有、明细没有那一席 ⇒ 不拿派系表金额兜底 · 记缺位印在读数里。
 _SQL_HOT_MONEY = f"""
 WITH hm AS (
@@ -826,7 +826,7 @@ FROM s
 """
 
 # Q7 筹码分布:最新行 winner_rate/加权成本 + 宽度 250d 分位
-# 🔴 2026-11-06 筹码换源(用户11-06 拍板 · 审计 AUDIT-2026-11-06 §四 A1 / A2):tushare `chip_cost_tushare_daily` 单写;
+# 🔴 2026-11-06 筹码换源(用户 11-06 拍板 · 审计 AUDIT-2026-11-06 §四 A1 / A2):tushare `chip_cost_tushare_daily` 单写;
 #    宽 = (95−5)÷50 分位 · 250 日分位只在 tushare 自己的序列里算(那张表 2019 起 · 与 iFinD 旧宽同日相关仅 0.52 ⇒ 不混序列)
 _SQL_CHIP = f"""
 WITH c AS (
@@ -1228,7 +1228,7 @@ ORDER BY ts_code, org_name, quarter, report_date
 
 _SQL_FWD = _SQL_FORWARD_EPS
 
-# ⭐ DEC-144 票级接全(2026-09-18用户拍板)· 该票在 active 方向里的**系统自测 EPS**(typed · DRIFT-01 票级守卫)。
+# ⭐ DEC-144 票级接全(2026-09-18 用户拍板)· 该票在 active 方向里的**系统自测 EPS**(typed · DRIFT-01 票级守卫)。
 #   票级 `key_stocks[].system_eps_forward` 优先;方向级 `valuation_anchor.system_eps_forward` 带 `code` 的(锚票镜像)次之;
 #   同一只票挂多条方向时取 as_of 最新的一份。
 #   🔴 只供卡面双栏(seg5)与影子对账 —— **永不进 RR / 目标价 / 任何自动数值项**(DEC-144 §5 · EPS_DUAL_COLUMN_SPEC §5)。
@@ -1278,7 +1278,7 @@ SELECT d.code,
 FROM d GROUP BY d.code
 """
 
-# Q1d 前十大流通股东最新一期(私募/机构主体的**真持仓额与环比变动**)· DEC-178 ·用户拍板
+# Q1d 前十大流通股东最新一期(私募/机构主体的**真持仓额与环比变动**)· DEC-178 · 用户拍板
 #
 # 为什么要它:`chip_persona_daily` 的五主体是**打分**不是资金额,而用户要的是
 # 「主力/私募/游资/散户/量化」的**资金主体化**。前十大流通股东给的是真股数 + 真变动。
@@ -1301,7 +1301,7 @@ FROM top10_floatholders_periodic f
 JOIN latest l ON l.code = f.code AND l.ed = f.end_date
 """
 
-# Q1e AH 溢价(2026-08-12用户拍板接进证据包)
+# Q1e AH 溢价(2026-08-12 用户拍板接进证据包)
 # ⚠️ 覆盖面 = 全部 AH 两地上市对(DEC-230 起 iFinD 问财 · 09-16 共 204 对)⇒ 非两地上市票这一行恒空是正常的。
 # ⚠️ 列名是 `code_a` / `code_h`(不是 `code`)· 口径 = iFinD「a股溢价率」(窗口自 2026-05-18 起,切换时整段按 iFinD 重取)。
 _SQL_AH_PREMIUM = """
@@ -2015,11 +2015,11 @@ def build_seg_capital(ctx: dict[str, Any], gctx: dict[str, Any]) -> dict[str, An
         # 而**两融本来就是 T-1** ⇒ 行尾那个戳被读成「融资那半的日期」,
         # 主力1d 于是被当成今天的值。
         # 🔑 一行里若各指标 as_of 不同,**行级戳的归属是不可读的** ——
-        #    实测代价:`600183` 印 +3.96 亿(09-02)而当日真值 −1.86 亿,**符号翻转**;
-        #    `300308` 印 +15.0 亿(09-01)而当日 −14.1 亿 —— 没有当日行的票,`rn=1` 会静默交出上一日/上两日。
-        # 🔴 **滞后就不出 1d 的数**(2026-09-03 深夜 ·用户当场点破)
+        #    实测代价:`XXXXXX` 印 N 亿(N)而当日真值 N 亿,**符号翻转**;
+        #    `XXXXXX` 印 N 亿(N)而当日 N 亿 —— 没有当日行的票,`rn=1` 会静默交出上一日/上两日。
+        # 🔴 **滞后就不出 1d 的数**(2026-09-03 深夜 · 用户当场点破)
         #
-        # 首版我只想「把滞后标出来」——用户一句反问推翻了它:
+        # 首版我只想「把滞后标出来」—— 用户一句反问推翻了它:
         # 「不同口径拿到一起做对比会不会引起结论错误」。**标出来只让它可见,没消除它。**
         # 🔑 真问题是**横截面**:同一列里 195 只是今天、59 只是昨天/前天(今晚 F0 实测),
         #    庭比「谁主力流入最多」就是在**比不同天**。而 1d 是「当日」语义,滞后就是错的。
@@ -2034,7 +2034,7 @@ def build_seg_capital(ctx: dict[str, Any], gctx: dict[str, Any]) -> dict[str, An
         # ⚠️ 代价可承受:主力资金自 DEC-212 §1.3 / E-3 起**只否决不确认**,
         #    且 EOD 主力净流入与**次日**涨跌 ρ=**0.009**(几乎无预测力)⇒
         #    对少数票少一个弱信号,远好过给它们一个**符号可能翻转**的数
-        #    (实测 600183 印 +3.96 亿而当日真值 −1.86 亿)。
+        #    (实测 XXXXXX 印 N 亿而当日真值 N 亿)。
         _as_of, _dd = _iso(segment.get("as_of")), _iso(gctx.get("data_date"))
         if _as_of and _dd and _as_of != _dd:
             segment["main_net_1d"] = None  # JSON 与卡面必须一致(镜像对)
@@ -2510,7 +2510,7 @@ _CHANNEL_HOLDERS = ("香港中央结算",)
 
 
 def _holder_persona_fragment(ctx: dict[str, Any], segment: dict[str, Any]) -> str:
-    """私募 / 机构的**季度真持仓与环比变动**(DEC-178 ·用户拍板)。
+    """私募 / 机构的**季度真持仓与环比变动**(DEC-178 · 用户拍板)。
 
     与同段五主体打分的关系:打分回答「今天谁在场」,这里回答「上季度谁真加了多少」——
     **打分是日频代理,这里是季频真值**,两者并列才知道代理准不准。
@@ -2833,7 +2833,7 @@ def _repeat_bet_diagnosis(rb: dict[str, Any] | None) -> dict[str, Any]:
 def build_seg_valuation(ctx: dict[str, Any], gctx: dict[str, Any]) -> dict[str, Any]:
     """§1.5 估值段(~100 字)· PE/PB/行业相对 + 卖方目标价 · 亏损股只报 PB(档案锚已随 DEC-218 6-C 退役).
 
-    🔴 2026-09-03 · PLAN 5.10:原文写「无档案**硬标「不得进下注单」**」—— 那是闸门 18
+    🔴 2026-09-03 · PLAN N:原文写「无档案**硬标「不得进下注单」**」—— 那是闸门 18
     旧语义,已随 v6 废止(现行下注资格判据 = 机械红旗门 `src.db.redflag_gate`)。
     """
     basic = ctx.get("basic")
@@ -2917,7 +2917,7 @@ def build_seg_valuation(ctx: dict[str, Any], gctx: dict[str, Any]) -> dict[str, 
         else f"行业PE{MISSING_MARK}"
     )
     p3 = NO_ANCHOR_LINE  # DEC-218 6-C:档案估值锚退役 · 目标价只看卖方段(下)与方向地图
-    # AH 溢价(DEC-178 ·用户拍板接进证据包)· 跨市场相对估值 ⇒ 落估值段
+    # AH 溢价(DEC-178 · 用户拍板接进证据包)· 跨市场相对估值 ⇒ 落估值段
     # ⚠️ 全库仅 29 只 AH 两地上市票 ⇒ **绝大多数票这里恒空是正常的**,不是缺口
     ah = ctx.get("ah")
     parts = [p1, p2, p3]
@@ -2986,7 +2986,7 @@ def build_seg_valuation(ctx: dict[str, Any], gctx: dict[str, Any]) -> dict[str, 
                 _bits.append(f"{lbl}{_num(_fw[key], 1)}{suffix}")
         if _bits:
             parts.append("前瞻:" + "/".join(_bits))
-    # ⭐ DEC-144 票级接全(2026-09-18用户拍板)· 系统自测 vs 券商双栏一行(EPS_DUAL_COLUMN_SPEC §3):
+    # ⭐ DEC-144 票级接全(2026-09-18 用户拍板)· 系统自测 vs 券商双栏一行(EPS_DUAL_COLUMN_SPEC §3):
     #   有票级 / 方向级带 code 的 system_eps_forward ⇒ 印 base 隐含 PE + 与券商同财年中位的 gap%;券商覆盖 <3 家标「孤证」
     #   (§4 ⑤ 视觉降权不加分);券商覆盖 <3 家又**没有**系统自测 ⇒ 印「无系统自测」不猜(机械回退 · 数据周日 ICR 才有)。
     #   🔴 永不进 RR —— 这一行是给人看的双栏,不是给几何用的分子分母。
@@ -4298,7 +4298,7 @@ def run_evidence_pack(
     #    表按 (trade_date, code) upsert、不删行 ⇒ 前一班宇宙里有、本班宇宙里没有的票,会带着**前一班的方向页 / 段位**
     #    留在本庭日表里;渲染器按 code 取包(`evidence_pack_render._SQL_PACKS` 读当日全部行)⇒ 这只票若在 F0 上,
     #    庭 / 研判场**静默读到旧包**(读不到会报错,读到旧的不会 · 铁律 43.1)。实测 09-28 00:09 重建:
-    #    深研 23:04 改写方向图后宇宙换掉 39 只,旧行 39 行留在表里,其中 3 只在当晚 F0 上(600354 · 002212 · 300776)。
+    #    深研 N:N 改写方向图后宇宙换掉 39 只,旧行 39 行留在表里,其中 3 只在当晚 F0 上(XXXXXX · XXXXXX · XXXXXX)。
     #    治法 = 一次完整建包把本庭日表里每一行都重写一遍(只增不删:行情照新、方向页照新;正常 20:08 第一遍表里无行 ⇒ 空操作)。
     prior_codes: list[str] = []
     try:

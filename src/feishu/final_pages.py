@@ -93,24 +93,14 @@ BRIEF_HEADER_RE = re.compile(r"^##\s*一分钟看懂(?:\s*[··\-—|].*)?\s*$")
 #: 🔴 接口冻结(主会话 12-03 · 路 F 照这里写规格):行格式 `- 键:一句`(冒号全角半角都收 · 键可加粗)· 键长 1 ~ 24 字 ·
 #:   「一句话」另一行 · 「说明 · <块>」给每块下面那条说明;键名只许加别名、不许删旧键(`BRIEF_KEYS` · `SAY_KEYS`)
 _BRIEF_LINE_RE = re.compile(
-    r"^\s*(?:[-*]\s*)?\**\s*([^:\uff1a*]{1,24}?)\s*\**\s*[:\uff1a]\s*(.+?)\s*$"
+    r"^\s*(?:[-*]\s*|\d{1,3}[.)\u3001]\s*)?\**\s*([^:\uff1a*]{1,24}?)\s*\**\s*[:\uff1a]\s*(.+?)\s*$"
 )
 _SAY_KEY_RE = re.compile(r"^说明\s*[··\-—]?\s*(.+)$")
 
 
 def brief_section(md: str) -> str | None:
-    """`## 一分钟看懂` 整节(不含节头)· 没有 ⇒ None."""
-    lines = str(md or "").splitlines()
-    start = next((i for i, ln in enumerate(lines) if BRIEF_HEADER_RE.match(ln.strip())), None)
-    if start is None:
-        return None
-    end = len(lines)
-    for j in range(start + 1, len(lines)):
-        if lines[j].startswith("## ") or lines[j].startswith("# "):
-            end = j
-            break
-    body = "\n".join(lines[start + 1 : end]).strip()
-    return body or None
+    """`## 一分钟看懂` 整节(不含节头 · 节头变体照认 · #1472 续)· 没有 ⇒ None."""
+    return _find_section(md, ("一分钟看懂",)) or None
 
 
 def parse_brief(md: str) -> dict[str, Any]:
@@ -147,36 +137,62 @@ def headline_of(md: str, brief: Mapping[str, Any]) -> tuple[str | None, str | No
     return None, None
 
 
-_ORD_RE = re.compile(r"^\s*(?:[一二三四五六七八九十]{1,3}|\d{1,2}|[①-⑩])\s*[·、.．:：]?\s*")
+def _heads(md: str) -> tuple[list[str], list[tuple[int, int, str]]]:
+    """⇒ (行, [(行号, 级别, 名字)])· 代码块(``` / ~~~)里的 `#` 行不算节头."""
+    from src.feishu.headline import heading_parts
+
+    lines = str(md or "").splitlines()
+    heads: list[tuple[int, int, str]] = []
+    is_fence = [ln.strip().startswith(("```", "~~~")) for ln in lines]
+    use_fence = sum(is_fence) % 2 == 0  # 没闭合的代码块 ⇒ 不按代码块跳(免得吞掉后面整篇真节)
+    fence = False
+    for i, ln in enumerate(lines):
+        s = ln.strip()
+        if is_fence[i] and use_fence:
+            fence = not fence
+            continue
+        if fence:
+            continue
+        hp = heading_parts(s)
+        if hp:
+            heads.append((i, hp[0], hp[1]))
+    return lines, heads
+
+
+def _find_section(md: str, names: Sequence[str]) -> str | None:
+    """名字以 `names` 之一开头的节原文 · 先找 `##` 级(原口径),找不到再认 `#` / `###` 级
+    (#1472 续 · 节头写成 `### 结论` / `# 结论` 不再整块印「没写」)· 到同级或更高级节头为止 · 没有 ⇒ None."""
+    from src.feishu.headline import name_hits
+
+    lines, heads = _heads(md)
+    for levels in ((2,), (1, 3)):
+        for k, (i, lv, name) in enumerate(heads):
+            if lv in levels and name_hits(name, names):
+                end = next((j for j, lv2, _ in heads[k + 1 :] if lv2 <= lv), len(lines))
+                return "\n".join(lines[i + 1 : end]).strip()
+    return None
 
 
 def md_sections(md: str) -> list[tuple[str, str]]:
-    """`## 标题` 切节 ⇒ [(去序号的标题, 节内原文)](纯函数)."""
+    """`## 标题` 切节 ⇒ [(去序号 / 前缀符号的标题, 节内原文)](纯函数 · 代码块里的 `##` 不切)."""
+    lines, heads = _heads(md)
+    h2 = [(i, name) for i, lv, name in heads if lv == 2]
     out: list[tuple[str, str]] = []
-    cur_t: str | None = None
-    buf: list[str] = []
-    for ln in str(md or "").splitlines():
-        if ln.startswith("## "):
-            if cur_t is not None:
-                out.append((cur_t, "\n".join(buf).strip()))
-            cur_t = _ORD_RE.sub("", ln[3:].strip()).strip()
-            buf = []
-        elif cur_t is not None:
-            buf.append(ln)
-    if cur_t is not None:
-        out.append((cur_t, "\n".join(buf).strip()))
+    for k, (i, name) in enumerate(h2):
+        end = h2[k + 1][0] if k + 1 < len(h2) else len(lines)
+        out.append((name, "\n".join(lines[i + 1 : end]).strip()))
     return out
 
 
 def md_section(md: str, *names: str) -> str | None:
-    """第一个标题以 `names` 之一开头的节原文 · 没有 ⇒ None."""
-    for t, body in md_sections(md):
-        if any(t.startswith(n) for n in names):
-            return body
-    return None
+    """第一个标题以 `names` 之一开头的节原文(节头变体照认)· 没有 ⇒ None."""
+    return _find_section(md, names)
 
 
-_HHMM_LINE_RE = re.compile(r"^\s*[-*]\s*\**\s*((?:[01]\d|2[0-3]):[0-5]\d)\s*\**\s*(.+)$")
+# 列表头认 `- ` / `* ` / `1. ` / `1、` / `1) `(#1472 同型 · 编号列表不再丢)
+_HHMM_LINE_RE = re.compile(
+    r"^\s*(?:[-*]|\d{1,3}[.)、])\s*\**\s*((?:[01]\d|2[0-3]):[0-5]\d)\s*\**\s*(.+)$"
+)
 
 
 def md_timed_lines(text: str | None) -> list[tuple[str, str]]:
@@ -205,11 +221,16 @@ def md_table_rows(text: str | None) -> tuple[list[str], list[list[str]]]:
 
 
 def md_bullets(text: str | None, *, limit: int | None = None) -> list[str]:
-    """节里顶层的 `- ` 条目(去掉 markdown 粗体记号)."""
+    """节里顶层的列表条目(去掉 markdown 粗体记号).
+
+    认 `- ` / `* ` 与编号条目 `1. ` / `1、` / `1) `(#1472 · 终稿常写编号列表,
+    只认 `- ` 会把整块读成 0 条);`1.5 亿` 这类正文因序号后不跟空白不误判。
+    """
     out = []
     for ln in str(text or "").splitlines():
-        if re.match(r"^[-*]\s+", ln):
-            out.append(re.sub(r"\*\*", "", ln[2:].strip()))
+        m = re.match(r"^(?:[-*]\s+|\d{1,3}(?:[.)]\s+|、\s*))", ln)
+        if m:
+            out.append(re.sub(r"\*\*", "", ln[m.end() :].strip()))
     return out[:limit] if limit else out
 
 

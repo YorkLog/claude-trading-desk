@@ -1,4 +1,4 @@
-"""iFinD 行情池烧穿(-4302)时的盘中报价应急口 —— tushare 新浪实时报价(2026-10-15 夜 ·用户拍板(略))
+"""iFinD 行情池烧穿(-4302)时的盘中报价应急口 —— tushare 新浪实时报价(2026-10-15 夜 · 用户拍板(略))
 
 ## 为什么有这个模块
 
@@ -28,13 +28,13 @@ DEC-230 定「盘中报价只走 iFinD `ths_rq` · 取不到不降级」。2026-
 | upperLimit / downLimit | 官方 | tushare `stk_limit` 当日官方价(与 iFinD 5,573 / 5,573 逐位一致)· 取不到 ⇒ 昨收 × `board_rules.limit_pct` 推算 |
 | totalCapital / pe_ttm / pb | PG 上一交易日 × 现价 ÷ 昨收 | 盘中股本 / 利润不变时等比 |
 | bid1..5 / ask1..5 / bidSize / askSize | 新浪五档 | iFinD 实时口只取一档;**十档(L2)无替代** |
-| turnoverRatio | 派生 | 当日累计量(股)÷ PG 上一交易日 `float_share`(股)× 100(10-15 收盘 XXXXXX N vs iFinD N)|
+| turnoverRatio | 派生 | 当日累计量(股)÷ PG 上一交易日 `float_share`(股)× N(N 收盘 XXXXXX N vs iFinD N)|
 | vol_ratio | 派生 | 当日累计量 ÷(前 5 个交易日日均量 ÷ 240 × 已开市分钟)· 09:30 前 / 源日期 ≠ 今天 ⇒ None(扳机量比项按「缺 ⇒ skip」)|
 | chg_5min | 派生 | 进程内价格留样 · 取 4~7 分钟前最接近 5 分钟的那一笔 · 没有留样(进程刚起 / 首轮)⇒ None |
 | committee / mv | — | None(读方本就要处理缺)|
 | tradeStatus | 深市停牌 = 现价 0;**沪市停牌 = 现价 = 昨收、量额全 0**(上一交易日也 0 成交,或开盘满 5 分钟仍 0 ⇒ 停牌 · 见 `sina_to_rq_row`)· 港股 / `rt_min` 行仍按现价 > 0 | — |
 
-## 第二批(同夜 ·用户(略))
+## 第二批(同夜 · 用户(略))
 
 - **港股**:`.HK` 码走 Pro `rt_hk_k`(10-15 夜真调有权限 · 必须 5 位码 `00700.HK` · 4 位返 0 行)⇒ 回填成请求时的码。
   只有当日开高低收 / 昨收 / 量额,无时点(`tradeTime` 空)。
@@ -257,7 +257,7 @@ def sina_to_rq_row(
     mins = trading_minutes(tt) if not idx and (today is None or td == today) else None
     vr = vol_shares / (avg5 / 240.0 * mins) if vol_shares and avg5 and mins else None
     # 停牌判据(10-15 夜对 PG 当日 0 成交票实测):深市停牌 = 现价 0;**沪市停牌 = 现价 = 昨收、量额全 0**
-    # (600825 新华传媒 / 600293 三峡新材)⇒ 量额全 0 时:上一交易日也 0 成交(持续停牌)或今天开盘满 5 分钟仍 0 ⇒ 停牌
+    # (XXXXXX 新华传媒 / XXXXXX 三峡新材)⇒ 量额全 0 时:上一交易日也 0 成交(持续停牌)或今天开盘满 5 分钟仍 0 ⇒ 停牌
     no_trade = not (vol_shares or 0) and not (amount or 0)
     prev_vol = _f((base or {}).get("prev_volume"))
     # 🔴 2026-10-15 夜(监控会话静态核):集合竞价 09:15~09:25 新浪常给「现价 0、买一 / 卖一 = 虚拟撮合价」,

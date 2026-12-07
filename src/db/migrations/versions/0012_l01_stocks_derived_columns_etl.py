@@ -7,7 +7,7 @@ Create Date: 2026-05-12
 加 stocks 表 8 业务衍生字段(全 NULL · 不阻塞现有 r1_physical_filter 退化版 SQL):
 - combined_signal_score · 综合信号分(走 6 因子加权 · TODO ETL ship)
 - consecutive_loss_years · 连续亏损年数(走 financial_statement 真核 net_profit < 0 真核 count)
-- user_special_request ·用户特殊关注(NULL / 'watch' / 'avoid' · 人工标)
+- user_special_request · 用户特殊关注(NULL / 'watch' / 'avoid' · 人工标)
 - avg_daily_amount_yi · 30 天日均成交额(亿)(走 stocks_daily 真核 amount 平均 / 1e8)
 - avg_turnover_rate · 30 天日均换手率(走 stocks_daily 真核 turnover_rate 平均)
 - debt_ratio · 资产负债率(走 balance_sheet 真核 total_liab / total_assets)

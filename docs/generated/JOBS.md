@@ -1,7 +1,7 @@
 # 本地 0-LLM job 注册表(在册 287 · 启用 284 · 停用 3)
 
 > 🤖 **机器生成 · 请勿手改** —— 改了下次跑就没了。
-> 生成命令 `uv run python scripts/gen_system_map.py` · 生成时刻 2026-12-04 23:58
+> 生成命令 `uv run python scripts/gen_system_map.py` · 生成时刻 2026-12-06 18:05
 > 判断性内容(为什么这么设计 / 边界在哪)写在 `docs/MAP-*.md`,不写这里。
 
 
@@ -304,5 +304,5 @@
 | operation | 模块 | 停用依据 + 功能去向 |
 |---|---|---|
 | `design_usage_ledger` | `fetch.design_usage_ledger` | DEC-338(重大修复 W3 · 2026-11-23):用没用账的十个元素(确认表过门 · 冒头槽 · 冒头叫醒 · 新爆线先验 …)都挂在随夜里买单退场的对象上 ⇒ 停写;功能去向 = 读数用没用账 `src/fetch/reading_usage.py`(作业 reading_usage_ledger 交易日 18:15 · 表 reading_usage_ledger · 读函数 unused_readings);表 design_usage_ledger 留作历史;W8 第 9 组起日报改读新账、本作业调的计数函数已是空壳(回滚 = revert 那一组提交) |
-| `fetch_ifind_chips` | `fetch.ifind_chips` | 2026-11-06用户拍板筹码换 tushare cyq_perf 单写(审计 AUDIT-2026-11-06 §3.1② / §3.3 · 这句问财每天实扣行情池 700 万~1,640 万点) ⇒ 首班功能迁到 19:40 `tushare_supplement_evening`(chip_cost_tushare_daily)· 复核班迁到 21:30 `tushare_supplement_late_retry` + 21:40 `tushare_supplement_completeness_retry` · 全部读方改读 chip_cost_tushare_daily · 回滚期至 2026-12-06(改回 True 即恢复) |
-| `fetch_ifind_chips_recheck` | `fetch.ifind_chips` | 2026-11-06用户拍板筹码换 tushare cyq_perf 单写(审计 AUDIT-2026-11-06 §3.1② / §3.3 · 这句问财每天实扣行情池 700 万~1,640 万点) ⇒ 首班功能迁到 19:40 `tushare_supplement_evening`(chip_cost_tushare_daily)· 复核班迁到 21:30 `tushare_supplement_late_retry` + 21:40 `tushare_supplement_completeness_retry` · 全部读方改读 chip_cost_tushare_daily · 回滚期至 2026-12-06(改回 True 即恢复) |
+| `fetch_ifind_chips` | `fetch.ifind_chips` | 2026-11-06 用户拍板筹码换 tushare cyq_perf 单写(审计 AUDIT-2026-11-06 §3.1② / §3.3 · 这句问财每天实扣行情池 700 万~1,640 万点) ⇒ 首班功能迁到 19:40 `tushare_supplement_evening`(chip_cost_tushare_daily)· 复核班迁到 21:30 `tushare_supplement_late_retry` + 21:40 `tushare_supplement_completeness_retry` · 全部读方改读 chip_cost_tushare_daily · 回滚期至 2026-12-06(改回 True 即恢复) |
+| `fetch_ifind_chips_recheck` | `fetch.ifind_chips` | 2026-11-06 用户拍板筹码换 tushare cyq_perf 单写(审计 AUDIT-2026-11-06 §3.1② / §3.3 · 这句问财每天实扣行情池 700 万~1,640 万点) ⇒ 首班功能迁到 19:40 `tushare_supplement_evening`(chip_cost_tushare_daily)· 复核班迁到 21:30 `tushare_supplement_late_retry` + 21:40 `tushare_supplement_completeness_retry` · 全部读方改读 chip_cost_tushare_daily · 回滚期至 2026-12-06(改回 True 即恢复) |

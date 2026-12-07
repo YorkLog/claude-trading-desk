@@ -6,7 +6,7 @@ Create Date: 2026-05-05
 
 ⚠️ Top-Tier-Audit v3 钦定(2026-05-05)· 全脑深度审计 plan v1.0 + Part 7 修复版 ship
    `~/.claude/plans/china-invest-top-tier-audit-2026-05-05.md` Part 3.9 + Part 7
-  用户2026-05-05 当晚 fast-track A 同意 · 跳 RFC 24h 冷静期(plan 已审过)
+   用户 2026-05-05 当晚 fast-track A 同意 · 跳 RFC 24h 冷静期(plan 已审过)
 
    防回归铁律 11:任何"看似冗余"字段删除前必先 grep DEC-* + 读决策档案 + git blame
    不允许凭感觉删任一字段 · 所有字段都对应 plan 具体 alpha 来源

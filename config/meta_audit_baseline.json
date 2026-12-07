@@ -1,5 +1,5 @@
 {
-  "_说明": "铁律 40.4 体积增量触发的基线(DEC-281 · 2026-10-11用户拍板(略))· 每份元文件 = 上一次逐段审计收尾时的字数(len 口径)与日期;涨 ≥ AUDIT_GROWTH_TRIGGER 即触发一次审计;审完跑 `uv run python scripts/audit_meta_files.py --mark-audited <文件>` 刷新该份基线。初值 = 2026-09-18 `#692` 全量 40.4 审计收尾提交 4c5ee026 时的字数(git show 现算)。",
+  "_说明": "铁律 40.4 体积增量触发的基线(DEC-281 · 2026-10-11 用户拍板(略))· 每份元文件 = 上一次逐段审计收尾时的字数(len 口径)与日期;涨 ≥ AUDIT_GROWTH_TRIGGER 即触发一次审计;审完跑 `uv run python scripts/audit_meta_files.py --mark-audited <文件>` 刷新该份基线。初值 = 2026-09-18 `#692` 全量 40.4 审计收尾提交 4c5ee026 时的字数(git show 现算)。",
   "files": {
     "CLAUDE.md": {
       "chars": 15288,

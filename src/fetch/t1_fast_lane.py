@@ -12,7 +12,7 @@
      2026-09-08 立排班时的写方也是 tushare 19:40;09-17 ~ 11-06 中间那段是 iFinD 问财 18:40(已停)。
    ⇒ 原来排 **17:40 的 job 比它自己的输入早两个小时**,于是行戳着 D、
    `winner_rate`/`chip_range_pct` 却是 T−1(10 天回看窗静默回退)。
-   真核 002916 @09-07:榜上获利 14%(= chip 09-04 的值),当日真值 **50.94**(差 36.7pp),
+   真核 XXXXXX @N:榜上获利 14%(= chip N 的值),当日真值 **N**(差 Npp),
    当晚研判场据此写下「极致惜售无派发形状」—— **读数方向相反**。
    ⇒ 后移到 19:50:在 `tushare_supplement_evening`(19:40)之后,
    在 `redflag_daily`(20:05)/ `ignition_cluster_leads`(20:12)/ `evidence_pack_render_late`

@@ -5,7 +5,7 @@
 口径收成一份(`core.reading_calibers`)之后,两页印出来的数仍可以不同 —— 不是算错,是**取数日不同**:
 
 - **距点火**:F0 按**庭日**建 `entry_ctx`;点火榜在非交易日 / 当日点火未落库时重锚到**数据日**
-  (`direction_ignition.latest_ignition_day`)⇒ `#632` 603267 F0「距点火 1td」vs 研判场按榜读 0td。
+  (`direction_ignition.latest_ignition_day`)⇒ `#632` XXXXXX F0「距点火 1td」vs 研判场按榜读 0td。
 - **获利 / 筹宽**:F0(= D0 读数)取 ≤ 包日最近一行筹码;点火榜**钉死数据日**当天,取不到印「—」(`#474`)。
 - **流通 / 封板成本**:F0 读 `t1_gene_daily` 全表最新日;点火榜按票取 ≤ 数据日最近一行。
 

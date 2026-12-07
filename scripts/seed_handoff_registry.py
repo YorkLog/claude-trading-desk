@@ -407,7 +407,7 @@ EDGES: list[dict[str, Any]] = [
         gate_reads_it=False,
         coverage_expect="10 space 全量",
         missing_semantics="not_applicable",
-        calc_method="n/a(载体边 · Claude 原子注入 +用户重启)",
+        calc_method="n/a(载体边 · Claude 原子注入 + 用户重启)",
         answers_question="infra",
         note=(
             "Claude 可原子注入,**但必须用户重启 Cowork 才生效**,且 daemon 内存态会回写。"

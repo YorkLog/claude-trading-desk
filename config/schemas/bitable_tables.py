@@ -74,7 +74,7 @@ OPPORTUNITY_POOL = TableSchema(
     key="opportunity_pool",
     feishu_app_name="中国投资·机会池",
     feishu_default_table_name="候选股池",
-    description="候选股池 ·用户在飞书直接打标签 · 系统读回 PG · 不再推该股同类提醒",
+    description="候选股池 · 用户在飞书直接打标签 · 系统读回 PG · 不再推该股同类提醒",
     fields=[
         FieldDef("股票代码", 1, description="600519 / 000001 / 688256"),
         FieldDef("股票名称", 1, description="贵州茅台 / 平安银行"),
@@ -134,7 +134,7 @@ DECISION_ARCHIVE = TableSchema(
     key="decision_archive",
     feishu_app_name="中国投资·决策档案",
     feishu_default_table_name="决策记录",
-    description="决策完整档案 · Skill 输出 +用户最终决定 + T+5/T+20 浮盈 + 复盘备注",
+    description="决策完整档案 · Skill 输出 + 用户最终决定 + T+5/T+20 浮盈 + 复盘备注",
     fields=[
         FieldDef("决策 ID", 1, description="UUID · 对齐 PG decisions.id"),
         FieldDef(
@@ -211,7 +211,7 @@ TRADERS55 = TableSchema(
     key="traders55",
     feishu_app_name="中国投资·游资 55",
     feishu_default_table_name="游资关注列表",
-    description="55 个游资画像 ·用户关注 / 取关 · 系统读回 PG traders.user_attention",
+    description="55 个游资画像 · 用户关注 / 取关 · 系统读回 PG traders.user_attention",
     fields=[
         FieldDef("游资名称", 1, description="赵老哥 / 方新侠"),
         FieldDef("主席位", 1, description="拉萨团结路 / 方新村"),
@@ -250,9 +250,9 @@ TRADERS55 = TableSchema(
             description="自动同步 PG actions",
         ),
         FieldDef(
-            "最近 1 笔动作",
+            "最近 N 笔动作",
             1,
-            description="格式:2026-04-25 买入 XXXXXX 茅台 1.2 亿(自动同步)",
+            description="格式:2026-04-25 买入 XXXXXX 茅台 N 亿(自动同步)",
         ),
     ],
 )

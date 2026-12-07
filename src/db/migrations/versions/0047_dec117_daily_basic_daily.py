@@ -4,7 +4,7 @@ Revision ID: 0047
 Revises: 0046
 Create Date: 2026-06-05
 
-✅ DEC-117 钦定(2026-06-05 ·用户拍板 Tier1+2+3 全做)· 北极星 tushare 数据接通
+✅ DEC-117 钦定(2026-06-05 · 用户拍板 Tier1+2+3 全做)· 北极星 tushare 数据接通
 
 ## 为什么(daily_basic 升底座级)
 

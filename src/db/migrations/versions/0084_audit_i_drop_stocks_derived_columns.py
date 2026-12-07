@@ -4,7 +4,7 @@ Revision ID: 0084
 Revises: 0083
 Create Date: 2026-06-17
 
-⚠️ 全系统审计 I 组钦定(2026-06-17 ·用户拍板"每周空转 ETL ... 清理")· 重大变更需用户当场拍板 · 不允许凭感觉删除
+⚠️ 全系统审计 I 组钦定(2026-06-17 · 用户拍板"每周空转 ETL ... 清理")· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/FULL_SYSTEM_AUDIT_2026-06-17_REPORT.md §7② + docs/proposals/AUDIT_FIX_EXECUTION_PLAN_2026-06-17.md I 组
    + .claude/rules/development.md 铁律 33(refresh view)/ 铁律 35(expand/contract)
 
@@ -35,7 +35,7 @@ stocks 表 **0 view 依赖**(2026-06-17 真库 pg_depend probe 实证:`views dep
 ## 0 MCP reader → 无需 Cowork app 重启(区别 0078/0083)
 
 这 8 列 0 个 MCP server SELECT(全仓 grep)· 故 contract DROP 不需 Cowork app 重启
-(不同于 decisions 列被 record_decision INSERT)· 仅 scheduler 重启即足(审计 I 组列为批1用户零动作)。
+(不同于 decisions 列被 record_decision INSERT)· 仅 scheduler 重启即足(审计 I 组列为批1 用户零动作)。
 
 downgrade 完整可逆(= 0012 upgrade 原样还原 8 列 + 3 check + 1 partial index)。
 """

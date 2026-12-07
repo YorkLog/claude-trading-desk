@@ -759,12 +759,12 @@ def job_disk_space_guard() -> dict[str, Any]:
 #: 表体积观察线(`#88` 从台账改成日报机器面 · 2026-09-17)· 表名 → 字节上限。
 #: 🔴 2026-10-18 订正(审计 E-13):红旗质押腿早已改读 `pledge_stat_weekly`(`redflag_daily` 注:本表 77.3% 不自洽 · 弃用)、
 #:    控股股东口径读 `pledge_holder_latest`,本表机器读方只剩 MCP `query_share_pledge` 按需现查 ⇒ 原理由「质押喂 hard 红旗 ·
-#:    表失控 = 红旗面失效」已不成立。用户10-18 拍板**维持全量周快照**(源保留 · DEC-230 §9),观察线只作磁盘读数。
+#:    表失控 = 红旗面失效」已不成立。用户 10-18 拍板**维持全量周快照**(源保留 · DEC-230 §9),观察线只作磁盘读数。
 #:    体积实测:398 MB @08-10 → 490 MB @08-30 → 552 MB @09-17 → 708 MB @10-18(周增约 30 MB)。
 TABLE_SIZE_WATCH: dict[str, tuple[int, str]] = {
     "share_pledge_history": (
         1 << 30,
-        "全量周快照留存(用户10-18 拍板维持)· 到线只作磁盘读数 · 机器读方仅 MCP query_share_pledge",
+        "全量周快照留存(用户 10-18 拍板维持)· 到线只作磁盘读数 · 机器读方仅 MCP query_share_pledge",
     ),
 }
 _TABLE_SIZE_WARN_RATIO = 0.8
@@ -1581,7 +1581,7 @@ def invest_summary_line(
 ) -> tuple[str, bool]:
     """日报里投资读数的一行摘要(纯函数 · D.12 H4)· 返 (行, urgent).
 
-    urgent 只认「集中度判不了」(用户08-31 拍板 · 降级时闸不出议案但(略)本身要人处置)与零进零出 ≥3 天;
+    urgent 只认「集中度判不了」(用户 08-31 拍板 · 降级时闸不出议案但(略)本身要人处置)与零进零出 ≥3 天;
     对冲命中照旧只报数不拉红(DEC-190 · 对冲与否归用户)。
     """
     h = hedge or {}
@@ -1675,7 +1675,7 @@ def render_digest(
     # 🔴 DEC-246 W3(2026-09-26)· 八项 tushare 新维度校准读口(`tushare_dimensions.read_calibration`)—— 末尾 keyword 传;
     #    `False` = 调用方没接这段(旧调用点)· None = 接了但没读成(段里印「没读成」)
     w3_dimensions: dict[str, Any] | None | bool = False,
-    # 🔴 `pending_work #340`(2026-09-11用户拍板)· 保护位退让型再到价(不单推 · 并入本段)—— 末尾 keyword 传
+    # 🔴 `pending_work #340`(2026-09-11 用户拍板)· 保护位退让型再到价(不单推 · 并入本段)—— 末尾 keyword 传
     retreat_refires: list[dict[str, Any]] | None = None,
     # 🔴 A6(2026-09-17)· 终稿印的四价有没有落库 —— 同样末尾 keyword 传;`False` = 调用方没接这段(旧调用点)
     final_price_drift: dict[str, Any] | None | bool = False,
@@ -1707,7 +1707,7 @@ def render_digest(
     lines: list[str] = []
     urgent = False
 
-    # ⭐ DEC-204 · 人为停机登记(2026-08-30用户拍板)· **排在告警段之前**
+    # ⭐ DEC-204 · 人为停机登记(2026-08-30 用户拍板)· **排在告警段之前**
     # 理由:它是「本轮告警该怎么读」的前提 —— 有暂停在生效时,夜链状态段里的缺席
     # 是被解释过的沉默,不是「一切正常」。放在告警之后读的人已经先形成了判断。
     # 🔴 暂停本身照常显形(红线 9 禁的是系统层静默;人这一侧的安排必须看得见)。
@@ -1940,7 +1940,7 @@ def render_digest(
     if pool:
         b = pool.get("boxes") or {}
         lines.append(
-            # 🔴 2026-08-18(#206用户拍板③):`cap` 已**不是闸**,只是观测刻度。
+            # 🔴 2026-08-18(#206 用户拍板③):`cap` 已**不是闸**,只是观测刻度。
             #    写「旧刻度」而不是 `120/120`,是不让人以为「到 120 就会有人来清」——
             #    那条路径已整条拆掉,GC 只清真死票(退市/长停)。
             f"──────────\n【候选池构成】{pool['total']} 只(旧刻度 {pool['cap']} · **已非闸**)· "
@@ -2173,7 +2173,7 @@ def render_digest(
     _yo = (ledger or {}).get("user_open") or []
     if _yo:
         lines.append(
-            f"　🟡 **待你拍板 {len(_yo)} 条**(台账 owner =用户· 周会(略)段同列 · 回一句就结)"
+            f"　🟡 **待你拍板 {len(_yo)} 条**(台账 owner = 用户 · 周会(略)段同列 · 回一句就结)"
         )
         for y in _yo[:5]:
             lines.append(f"　　· `#{y.get('id')}` · {y.get('item')}")
@@ -2653,7 +2653,7 @@ def read_issue_verify() -> dict[str, Any]:
     · 要真正读 18:10 的结果,得先有一张 **job 结果持久化表**(现查全库没有:
       只有 `apscheduler_jobs`,无 job_runs 之类)⇒ 修它是新增基础设施,不是改十行;
     · 而 116s 发生在 18:20 的非交易时段、无下游等待、不影响任何买卖判断
-      ⇒ 按用户2026-08-30 判据④(略),现在修它不划算。
+      ⇒ 按用户 2026-08-30 判据④(略),现在修它不划算。
     · **真正的代价是口径**:18:10 job 发的告警与 18:20 卡上的数来自两次独立计算,
       十分钟内判据翻转会让两者不一致。⇒ 若哪天要建 job 结果表(别的需求带出来),
       **本段与 `read_handoff_check` 一起改成真读**,那时收益才对得起成本。
@@ -2959,8 +2959,8 @@ def _retreat_refire_lines(rows: list[dict[str, Any]]) -> list[str]:
 #: 终稿里「四价 a/b/c/d」的印法 —— 甜点 / 确认 / 目标 / 离场(与 key_stocks 四列同序 · 研判场 spec「四价全序」)。
 #: 代码在前 ≤80 字内、**同一行**、中间**不许夹着另一只票的 6 位码**;6 位码前后不许紧邻数字。
 #: 🔴 后两条是首跑真抓到的误报形状(2026-09-17 · 近 12 日终稿):
-#:    「300179 四方达 …⏎- 估值锚:301071 四价 59.6/65.7/74.3/94.2」—— 四价是 301071 的;
-#:    「000912 泸天化甜点 4.73 → null · semiconductor 新增 600667 四价 18.20/…」—— 四价是 600667 的。
+#:    「XXXXXX 四方达 …⏎- 估值锚:XXXXXX 四价 N/N/N/N」—— 四价是 XXXXXX 的;
+#:    「XXXXXX 泸天化甜点 N → null · semiconductor 新增 XXXXXX 四价 N/…」—— 四价是 XXXXXX 的。
 _FINAL_FOUR_PRICE_RE = re.compile(
     r"(?<!\d)(\d{6})(?!\d)(?:(?!\d{6})[^\n]){0,80}?四价\D{0,6}"
     r"(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)"
@@ -3633,7 +3633,7 @@ _USAGE_DIR = ROOT / "var" / "outputs"
 def read_ifind_usage(day: date_type | None = None) -> dict[str, Any]:
     """读 `var/outputs/ifind_usage-<日>.jsonl`(`ifind_http._append_usage_ledger` 逐调用追加)→ 按池与调用方聚合.
 
-    2026-09-18用户:(略)。服务器六池只给分池真值,不给分 job;
+    2026-09-18 用户:(略)。服务器六池只给分池真值,不给分 job;
     本段答「今天哪个 job 在哪个池烧了多少」。文件不在 ⇒ `{"missing": True}`(重启前的调用不记,如实说)。
     """
     d = day or now_cn().date()
@@ -3865,7 +3865,7 @@ def read_unguarded_positions() -> dict[str, Any] | None:
 
 
 def read_pending_ledger() -> dict[str, Any]:
-    """承诺总账五类分布(`pending_work` · migration 0181 · 2026-08-29用户拍板).
+    """承诺总账五类分布(`pending_work` · migration 0181 · 2026-08-29 用户拍板).
 
     🔴 **为什么这一行必须上日报**:此前用户每次看到的都是(略),
     而那 45 条里只有约四分之一是真欠他的 —— 另外三十几条是**日历事件**(还没到)、
@@ -3952,7 +3952,7 @@ def read_pending_ledger() -> dict[str, Any]:
         return {}
 
 
-#: 月末档判据修复生效的月份(R15-1 · 2026-08-17用户拍板)。
+#: 月末档判据修复生效的月份(R15-1 · 2026-08-17 用户拍板)。
 #  在此之前的缺口标 `legacy_gap` **不拉红** —— 旧判据「月末那天正好是周日」
 #  2026 全年只会触发 1 次(仅 05-31),所以 01~07 月的缺口是**判据造成的**,
 #  不是当月漏做。把它们报成今天的故障,只会训练出「这一段一直是红的,不用看」。
@@ -4046,7 +4046,7 @@ def exposure_bucket(row: dict[str, Any]) -> tuple[str, str]:
     XXXXXX 某股(申万 环保设备Ⅲ)与 XXXXXX 某股(印制电路板)两只不同行业的票被算成「同一方向 N」
     = 总仓位 51.16%,② 退化成总仓位。而 #117(2026-08-18 已结)早给了方向内的环节维 `key_stocks[].sector`(现查 82/86 只已标)。
     ⇒ 方向内有环节 ⇒ 「方向 · 环节」;方向内没标环节 ⇒ 方向键;方向外 ⇒ 申万行业(`industry.resolve` · L3 缺则 L2 ·
-   用户2026-08-16 主营口径);
+    用户 2026-08-16 主营口径);
     ETF ⇒ 各自一桶(指数本身已分散);都没有 ⇒ 「(未归属 · 码)」各自一桶(只按单票计 · 回执点名)。
     """
     dk, sector, code = row.get("dk"), row.get("sector"), str(row.get("code") or "")
@@ -4139,7 +4139,7 @@ def read_hedge_triggers() -> dict[str, Any]:
     `#131` 自己的处置里已经写下这句:「若 08-23 周会仍未真算,应把这四条读数改成日报里的一行」。
     🔑 **一个动作若「高频 + 低注意力 + 零机器面」,漏是必然不是偶然** —— 这里不等 08-23。
 
-    ## 只报数,不出建议(用户2026-08-17 明令的同族纪律)
+    ## 只报数,不出建议(用户 2026-08-17 明令的同族纪律)
 
     本函数**不触发任何动作**:不推荐对冲、不进任何闸、不改仓位。
     它只回答「今天这四条命中没有」,让周会与 ad-hoc 有个不依赖记性的读数。
@@ -4152,7 +4152,7 @@ def read_hedge_triggers() -> dict[str, Any]:
        `#117`(2026-08-18 已结)给了 `key_stocks[].sector`(环节维 · 现查 82/86 只已标)⇒ 🔴 2026-11-11 台账 #1137 起
        **按环节算**(`exposure_bucket`:方向内「方向 · 环节」· 方向外按申万行业 · ETF 单列 · `basis='sector_sw'`);
        此前不属任何 active 方向的持仓全进一个桶,11-02~11-08 两只不同行业的票算成「同一方向 51.2%」= 总仓位。
-    ③用户主动提出 —— 机器判不了,恒 `None`。**不许拿一个恒 False 冒充「未命中」**。
+    ③ 用户主动提出 —— 机器判不了,恒 `None`。**不许拿一个恒 False 冒充「未命中」**。
     ④ 首笔期指/期权实盘 —— `decisions` 里 `actually_executed` 真 ∧ 期指代码/期货域。
     """
     out: dict[str, Any] = {"basis": EXPOSURE_ATTRIBUTION_BASIS}
@@ -4191,7 +4191,7 @@ def read_hedge_triggers() -> dict[str, Any]:
         ) as cur:
             _rows = [dict(r) for r in cur.fetchall()]
         # 台账 #1137:桶 = 方向 · 环节 / 方向 / 申万行业 / ETF / 未归属(见 `exposure_bucket`)· 多归属照旧每条各计
-        #   行业 = `industry.resolve` 的 primary(申万 L3 · 缺则 L2 ·用户08-16 主营口径 · 下游不许自己 join 申万表)
+        #   行业 = `industry.resolve` 的 primary(申万 L3 · 缺则 L2 · 用户 08-16 主营口径 · 下游不许自己 join 申万表)
         from src.core.industry import resolve as _industry_resolve
 
         _tags = _industry_resolve(sorted({str(r["code"]) for r in _rows if not r.get("dk")}))
@@ -4236,7 +4236,7 @@ def read_hedge_triggers() -> dict[str, Any]:
 def file_concentration_unjudgeable(
     hedge: dict[str, Any] | None, day: date_type
 ) -> dict[str, Any] | None:
-    """「集中度判不了」⇒ 写进欠账(`weekly_review` §5 ·用户2026-08-31 拍板(略)· 台账 #1137).
+    """「集中度判不了」⇒ 写进欠账(`weekly_review` §5 · 用户 2026-08-31 拍板(略)· 台账 #1137).
 
     此前只在投资读数文件里拉红 + 一句指向 #117(08-18 已结)的提示 ⇒ 欠账里没有它、也没人登 ⇒ 周会六份文件天天「判不了」。
     机器自登 `machine:invest_readings`(同键天天扫到只更新证据 · 销账后再判不了 ⇒ 复发条)· 判得了 ⇒ 不登 · 写不进 ⇒ None(日报照印)。
@@ -4380,9 +4380,9 @@ def read_idle_cash() -> dict[str, Any]:
 
 
 def read_pool_composition() -> dict[str, Any]:
-    """候选池「受保护 n / 凑数 n」+ 覆盖缺口(用户2026-08-16 拍板②).
+    """候选池「受保护 n / 凑数 n」+ 覆盖缺口(用户 2026-08-16 拍板②).
 
-    ##用户的原话与它排除掉的做法
+    ## 用户的原话与它排除掉的做法
 
     「候选池 120 —— **不要按「改成真天花板」做**。52 只凑数票全是早期发现通道产出、
     中位滞留 6 天,硬清等于掐死它。改做:『受保护 n / 凑数 n』进日报观察。」
@@ -4415,7 +4415,7 @@ def read_pool_composition() -> dict[str, Any]:
 
 
 def read_pool_gc_state() -> dict[str, Any]:
-    """周日 GC **真跑结果**(2026-08-30 ·用户(略)问出来的缺口).
+    """周日 GC **真跑结果**(2026-08-30 · 用户(略)问出来的缺口).
 
     🔴 **为什么必须单列一行**:日报此前只报「候选池构成」(总数/受保护/凑数/四箱),
     那回答的是「池里有什么」,**不回答「清理器跑没跑、清了几只」** ——
@@ -4858,7 +4858,7 @@ def run_ops_digest(now: datetime | None = None) -> dict[str, Any]:
             urgency = "urgent"
     except Exception as e:  # noqa: BLE001
         logger.warning(f"ops_digest · 宇宙口径体检渲染失败 · {e}")
-    # 🔴 接线体检段(0173/0174 ·用户2026-08-29 拍板)· append 式 · 降级不毁整卡
+    # 🔴 接线体检段(0173/0174 · 用户 2026-08-29 拍板)· append 式 · 降级不毁整卡
     #    这一行是治本件的**出口②** —— 缺了它,`wiring_registry` 就退化成
     #    「又一个没人天天读的 markdown」,与它要治的那三个部分解药同型(铁律 39.3)。
     try:
@@ -4894,7 +4894,7 @@ def run_ops_digest(now: datetime | None = None) -> dict[str, Any]:
         logger.warning(f"ops_digest · 两源对照段读取失败 · {type(e).__name__}: {e}")
         lines.append(f"⚠️ 盘中读数两源对照段本轮没查成 —— {type(e).__name__}(不是全正常)")
     # DEC-287 L-8:投资读数(对冲四条 · 闲置现金 · 主线名单轮换)全文落文件 · 日报留**一行摘要 + urgent 位**
-    #    (D.12 H4 · W0 定:集中度「判不了 ⇒ 拉红」是用户08-31 拍板 · 不许随换载体丢掉)
+    #    (D.12 H4 · W0 定:集中度「判不了 ⇒ 拉红」是用户 08-31 拍板 · 不许随换载体丢掉)
     try:
         # 第二轮 R13-a:组行 + 写件 = 一个函数(22:5x 净值快照落库后 `invest_readings_after_nav` 用同一个重出当天这份)
         _inv_path, _inv_urgent, _streak = write_invest_readings_file(n.date(), hedge, idle_cash)

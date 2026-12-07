@@ -6,7 +6,7 @@
 (经 _announce_ak_call/wrap_data_source_error 全栈 · 非裸 akshare 直调):
 
 断言 1 · search_announcement days 回溯(P2-12 验证门):
-    601857 days=60 必须 ≥1 行,且最老 publish_date 早于 7 天前——
+    XXXXXX days=60 必须 ≥1 行,且最老 publish_date 早于 7 天前——
     防「只查当天」语义回归(2026-05-03~07-19 旧版 days 形同虚设 · verify_v8 P2-12)。
 
 断言 2 · 熔断连坐回归(MCP-01 验证门):

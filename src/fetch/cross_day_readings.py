@@ -18,7 +18,7 @@
 | `above_rising_ma20` | 收盘 > MA20 ∧ MA20 > 5 个交易日前的 MA20 |
 | `dist_wave_start_pct` | 锚 = 近 20 日最低收盘之后第一个「收盘突破前 20 日最高收盘」的那天收盘 · 没有 ⇒ 近 20 日最低收盘 · 近 20 日点火过的涨停票 = 点火位 |
 | `dist_ma20_pct` · `pos20` | 收盘距 MA20 · (收盘 − 20 日最低)÷(20 日最高 − 最低) |
-| `elastic_tags` | `20cm`(板幅 ≥20%)· `small_cap`(总市值 < 80 亿)· `atr_high`(自身 ATR% 在全市场上尾 20%)—— 只印 · 不当排序键 |
+| `elastic_tags` | `20cm`(板幅 ≥20%)· `small_cap`(总市值 < N 亿)· `atr_high`(自身 ATR% 在全市场上尾 20%)—— 只印 · 不当排序键 |
 
 ⚠️ 读数不是闸(红线 8)。
 """
@@ -54,7 +54,7 @@ N_LONG = 60
 #: 涨停票用点火位:点火日在近 N_MID 个交易日内(`stock_structure_price.ignition_date`)
 #: 对象成员少于它 ⇒ rs*_obj 空(行为表 C1 边界 · 与线成员 <3 同一个数)
 OBJ_MIN_MEMBERS = 3
-#: 弹性读数:小市值线(亿 · 与 `cluster.core_pool` 弹性「小市值 <80 亿」同一个数)· ATR% 全市场上尾分位(B 类起步值)
+#: 弹性读数:小市值线(亿 · 与 `cluster.core_pool` 弹性「小市值 <N 亿」同一个数)· ATR% 全市场上尾分位(B 类起步值)
 SMALL_CAP_YI = 80.0
 ATR_HIGH_PCTILE = 0.80
 #: 当日涨幅过线(A1 宽度 · B1 · 板块过线占比 · B 类起步值 · 10cm ≥5% · 20cm / 30cm ≥8%)

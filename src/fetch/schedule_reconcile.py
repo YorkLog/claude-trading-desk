@@ -108,7 +108,7 @@ def load_expected(
     (旧行为)。写了 = 静态对账按它换算 ⇒ 按 UTC+11 写的任务在 10 月 4 日前实际晚 1 小时是已接受的过渡,
     不当漂移报;DST 提醒卡只列「与新时区不一致」的任务。非法值当没写并 warning。
 
-    pending: true(DEC-171 批2)= 期望已钦定但 Layer2 尚待用户UI 建立:
+    pending: true(DEC-171 批2)= 期望已钦定但 Layer2 尚待用户 UI 建立:
     缺失不报 missing(防上线周末前每日误报);一旦建立即正常对账(自动毕业,
     毕业后应把 yaml 里 pending 标记删掉——哨兵不强制,靠上线 runbook 项)。
     """

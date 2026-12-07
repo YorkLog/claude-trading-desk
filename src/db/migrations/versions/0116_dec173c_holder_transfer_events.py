@@ -7,7 +7,7 @@ Create Date: 2026-08-08
 ⚠️ DEC-173 钦定(2026-08-08)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-173-post-v4-week1-fixes.md §12 A3
 
-## 问题(2026-08-06 dossier_pipeline 实证 · 300776 帝尔激光)
+## 问题(N-08-06 dossier_pipeline 实证 · XXXXXX 帝尔激光)
 
 实控人 2026-07-10 以**询价转让**方式减持 **11.22 亿元**(转让价 146.08)。
 两路减持监控 **双双未返回该笔**:
@@ -28,9 +28,9 @@ Create Date: 2026-08-08
 | ① grep config 全仓 | 无任何询价转让配置 |
 | ② grep scheduled task | 无对应 job |
 | ③ grep keyring | 不需要新凭据(cninfo 免费公开) |
-| ④ grep PG schema | `insider_trades_history`(董监高)/ `holder_trade`(tushare 股东)均不含 · 真查 300776 证实 |
+| ④ grep PG schema | `insider_trades_history`(董监高)/ `holder_trade`(tushare 股东)均不含 · 真查 XXXXXX 证实 |
 | ⑤ 官方文档 | akshare 1131 个函数**无**询价转让接口;tushare 文档同样没有;`stock_hold_change_cninfo` 是**股本结构变动**(可转债转股/限售解禁/股权激励),不是股东间转让 |
-| ⑥ 真测 | ✅ **接得上** —— `ak.stock_zh_a_disclosure_report_cninfo('300776','沪深京','20260625','20260725')` 真返 9 行,其中 **5 行就是这次询价转让全过程**(07-03 计划书 / 07-06 定价 / 07-10 结果+权益变动+核查报告) |
+| ⑥ 真测 | ✅ **接得上** —— `ak.stock_zh_a_disclosure_report_cninfo('XXXXXX','沪深京','20260625','20260725')` 真返 9 行,其中 **5 行就是这次询价转让全过程**(N 计划书 / N 定价 / N 结果+权益变动+核查报告) |
 
 ⇒ 路径 = **公告披露通道**(不是行情类结构化接口)。零新依赖(akshare 已装 · 红线 1 不触)。
 
@@ -97,7 +97,7 @@ def upgrade() -> None:
     op.execute(
         "COMMENT ON COLUMN holder_transfer_events.change_shares IS "
         "'公告标题可解析到的转让股数(股)· 解析不出 = NULL 不推导。"
-        "⚠️ 禁用公告里的持股百分比裸比 —— 分母会因可转债转股/股权激励变动(300776:公告写降至 36.65%,"
+        "⚠️ 禁用公告里的持股百分比裸比 —— 分母会因可转债转股/股权激励变动(300776:公告写降至 N%,"
         "同分母可比实为 39.8419%%→37.8502%%,真实主动减持仅 1.9917pct)'"
     )
 

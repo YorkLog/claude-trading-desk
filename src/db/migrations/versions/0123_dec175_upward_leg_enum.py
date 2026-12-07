@@ -4,7 +4,7 @@ Revision ID: 0123
 Revises: 0122
 Create Date: 2026-08-11
 
-⚠️ DEC-175 钦定(2026-08-11 ·用户当场拍板)· 重大变更需当场拍板
+⚠️ DEC-175 钦定(2026-08-11 · 用户当场拍板)· 重大变更需当场拍板
    施工权威 = docs/decisions/DEC-175-intraday-t-regularization-2026-08-11.md §6.1
 
 ## 为什么有这条(端到端验证抓出来的,不是设计时想到的)

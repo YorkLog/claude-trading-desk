@@ -1,6 +1,6 @@
 """持仓账本七项数据体检(DEC-173 · 0 LLM · 纯 SQL 规则)
 
-⚠️ DEC-173 §4 钦定(2026-08-08 ·用户拍板(略))· 重大变更需当场拍板
+⚠️ DEC-173 §4 钦定(2026-08-08 · 用户拍板(略))· 重大变更需当场拍板
 详见 docs/decisions/DEC-173-post-v4-week1-fixes.md §4 +
      var/cowork_outputs/SYSTEM_FIX_PLAN-20260804.md「新增数据体检项」
 
@@ -17,8 +17,8 @@
 |---|---|---|---|
 | 1 | cycle_truncated   | `first_added_at < min(cost_basis_history.date)` 且无对应归档周期 | XXXXXX · XXXXXX |
 | 2 | ledger_ratio      | 单周期 `total_recovered / total_invested` > 3 或 < N | XXXXXX |
-| 3 | sell_no_shares    | 卖出侧 cost_basis_history 缺 quantity_shares | XXXXXX 全 4 笔 |
-| 4 | horizon_drift     | `holdings.holding_horizon` ≠ thesis / trigger_ledger.track | 600988 |
+| 3 | sell_no_shares    | 卖出侧 cost_basis_history 缺 quantity_shares | XXXXXX 全 N 笔 |
+| 4 | horizon_drift     | `holdings.holding_horizon` ≠ thesis / trigger_ledger.track | XXXXXX |
 | 5 | thesis_missing    | active 持仓无 `status='active'` 的 holding_thesis 行 | XXXXXX |
 | 6 | trigger_contra    | 条件写反:kill 侧方向权重条款挂买入腿 · 或触发与确认方向相反(判据 = `src/db/trigger_lint.py` · 与写入侧闸同源) | #1291 · #1292 · #1293 |
 | 7 | ruling_orphaned   | 卖出侧裁决 ∧ 无 trade_plan ∧ 无 trigger ∧ holdings 未变 | b6b9e0ae · 7d164c20 |

@@ -291,7 +291,7 @@ def load_chunk(conn: Any, codes: list[str], target_from: date, target_to: date) 
             if fs and fs > 0:
                 last_float[c] = fs
             # 🔴 估值表当日缺(10-16 iFinD 配额烧穿:`daily_basic_daily` 周五缺到周一 06:30)⇒ 换手 = 成交量 ÷ 最近一次流通股本 × 100
-            #    (与 iFinD 换手同式:605058 10-15 21,909,172 ÷ 142,929,012 = 15.329% vs 表内 15.3287)· 标 turnover_src=derived
+            #    (与 iFinD 换手同式:XXXXXX N 21,N,N ÷ N,N,N = N vs 表内 N)· 标 turnover_src=derived
             row["turnover_src"] = "basic" if row.get("turnover") is not None else None
             if row.get("turnover") is None and c in last_float and _f(row.get("volume")):
                 row["turnover"] = round(float(row["volume"]) / last_float[c] * 100.0, 4)

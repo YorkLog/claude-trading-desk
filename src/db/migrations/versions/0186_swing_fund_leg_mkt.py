@@ -1,4 +1,4 @@
-"""0186 · 全市场资金确认腿 `swing_fund_leg_mkt`(2026-08-30 ·用户点名(略))
+"""0186 · 全市场资金确认腿 `swing_fund_leg_mkt`(2026-08-30 · 用户点名(略))
 
 ## 它补的洞:资金证据这条腿对 94% 的市场是结构性 no_data
 
@@ -21,7 +21,7 @@
 每日 6,000 行在写,**零读方**。
 
 但**不能混写进主表**:两家的「主力」定义不同 —— 实测同码同日符号会反
-(000009 akshare −525.9 万 vs tushare +672.5 万;000430 +1,594.2 万 vs −198.1 万),
+(XXXXXX akshare N 万 vs tushare N 万;XXXXXX +1,N 万 vs N 万),
 中位比 0.92(同单位、同量级,**不同定义**)。`gap_selfheal.REPORT_ONLY_TABLES` 早就写死了这条纪律:
 「唯一历史源 tushare moneyflow 与现役 em 口径不同…混写会污染 `swing_fund_leg` 的 20 日 z
 ⇒ **污染 z 比缺一天更坏**」。

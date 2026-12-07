@@ -30,15 +30,15 @@ tasks:
   endgame_plan_am: { runner: claude_code, cron: "40 11 * * 1-5", tz: UTC+11, beijing: "08:40", dow: "1-5" }  # DEC-287 C′-4(2026-10-14):补位 09:40 / 10:40 撤
   endgame_plan: { runner: claude_code, cron: "50 14 * * 1-5", tz: UTC+11, beijing: "11:50", dow: "1-5" }  # DEC-287 C′-4(2026-10-14):补位 12:50 / 13:50 撤
   system_maintenance: { runner: claude_code, cron: "10 17 * * *", tz: UTC+11, beijing: "14:10", dow: "*", session: dev }  # DEC-315 新建 · session: dev = 开发会话
-  industry_chain_research: { runner: claude_code, cron: "20 19 * * *", tz: UTC+11, beijing: "16:20", dow: "*" }  # DEC-315:10:00 → 14:20(接在维护会后)· 2026-11-08用户在侧栏挪后 2 小时 → 16:20(维护会跑着时它起跑只是空等,挪开不并发)· 门线 --not-before 同步 16:15
+  industry_chain_research: { runner: claude_code, cron: "20 19 * * *", tz: UTC+11, beijing: "16:20", dow: "*" }  # DEC-315:10:00 → 14:20(接在维护会后)· 2026-11-08 用户在侧栏挪后 2 小时 → 16:20(维护会跑着时它起跑只是空等,挪开不并发)· 门线 --not-before 同步 16:15
   weekly_review: { runner: claude_code, cron: "30 22 * * *", tz: UTC+11, beijing: "19:30", dow: "*" }
 
 # 不对账的任务(存在于某套注册表但 disabled / 已退役 / 一次性测试):
 ignore:
-  # 夜链一比一两条(DEC-260 切换 · 2026-10-03用户拍板 · 注册表 disabled 只停不删 · 段由 night_chain_trunk 产)
+  # 夜链一比一两条(DEC-260 切换 · 2026-10-03 用户拍板 · 注册表 disabled 只停不删 · 段由 night_chain_trunk 产)
   - mainline_review
   - daily_council
-  # 夜链主干 03:30 重试槽(DEC-318 · 2026-10-30用户拍板退役 · 注册表 disabled · 停用日 2026-10-30 · 回滚到期 2026-11-29 · 到期没复活 = 死件 · 周日系统维护会提议删任务与 stub · 铁律 53)
+  # 夜链主干 03:30 重试槽(DEC-318 · 2026-10-30 用户拍板退役 · 注册表 disabled · 停用日 2026-10-30 · 回滚到期 2026-11-29 · 到期没复活 = 死件 · 周日系统维护会提议删任务与 stub · 铁律 53)
   #   10-02 ~ 10-29 运行 25 次、真接手续跑 0 次;主干真死的两夜(10-21 / 10-28)都是周额度用完、它 5 秒跟着失败;又没有「主干还在跑就让路」的判据
   - night_chain_trunk_retry
   # Claude Code 侧 2026-05-10 的一次性测试任务(disabled · 留着无害)

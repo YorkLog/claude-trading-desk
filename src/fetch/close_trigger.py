@@ -140,7 +140,7 @@ def _active_position_sizes(codes: list[str]) -> dict[str, float]:
 
     🔴 PLAN 1.15(DEC-210 · L4 F-03)· 原来直读 `holdings.position_size` 这个**意图列**:
     它是「最后一笔加仓时打算占多少」的累加,**不随行情变**。后果 ——
-    XXXXXX 的 kill⑥「收盘仓位 >14%」对着一个 08-07 之后再没动过的 N,
+    XXXXXX 的 kill⑥「收盘仓位 >14%」对着一个 N 之后再没动过的 N,
     该票涨跌 30% 它都不动 ⇒ 那条纪律闸在结构上**永远不会触发**,
     而持仓法庭的纪律是「无信号 = 维持」⇒ 这只票的集中度风险在庭前永远沉默。
     ⇒ 改走 `list_active()` 的读时派生(市值 ÷ 账户权益,与证据包集中度行同一份口径)。
@@ -294,7 +294,7 @@ _SQL_TAIL_LEDGER_LEGS = """
             -- 结构性无人判的死区 —— 盘中 trigger_scan 的 stop_basis_gate 把它拦下
             -- 并注释承诺「收盘是否真跌破由 14:48 尾盘扳机判」,而本 SQL 只取
             -- t+1_tail ⇒ 承诺的执行者不存在(与 R1-1 shift_anchor 同族:注释声明
-            -- 的设计,实现漏了半边)。实证:#1389(XXXXXX 保护腿 · 08-19 收 11.67
+            -- 的设计,实现漏了半边)。实证:#1389(XXXXXX 保护腿 · N 收 N
             -- < 触发 N 仍 armed)· #1365(XXXXXX 保护线同型裸奔)· 全库 8 条。
             -- 竞价窗腿仍归 09:26 扳机(不取);买入侧腿已由 trigger_scan 方向判
             -- 放行为即时触发(同批修),不进本扳机。python 侧再按
@@ -306,7 +306,7 @@ _SQL_TAIL_LEDGER_LEGS = """
             -- 实害:#1548 XXXXXX / #1552 XXXXXX(advisory · arm_side=buy ·
             -- action_on_fire NULL · 带 stop_price)09-01 14:48 被当卖出保护腿求值并
             -- `mark_fired`,卡三(H=执行卡 · 照做级)印「✅【激活】买入」——
-            -- 而 688578 的预案两天前刚被庭 `court_dispose`。
+            -- 而 XXXXXX 的预案两天前刚被庭 `court_dispose`。
             -- ⇒ 增补支路加 `tier='executable' AND arm_side='sell'`;python 侧同判据复核
             -- (两处同改 = 一处漏改仍拦得住;单测 `test_plan1_5_tail_advisory_guard`)。
             OR (
@@ -492,7 +492,7 @@ def _push_verdict_row(
                 )
                 return
             # 🔴 DEC-213 §1.1 / PLAN 4.9 · 部分可卖 ⇒ 卡三印「今日可卖 N 股」而不是整仓拦。
-            #   旧口径下今日加仓 100 股会让昨仓 N 股一起被标「不可执行」,
+            #   旧口径下今日加仓 N 股会让昨仓 N 股一起被标「不可执行」,
             #   而同一张卡的 guidance 写着「卖昨仓 · 今仓不可卖」(lane-L2 F-10 自相矛盾)。
             if (_q := _t1_quota_line(t1_sell_quota(code))) is not None:
                 suffix = f"{suffix} · {_q}"
@@ -542,7 +542,7 @@ def ledger_row_suffix(row: dict[str, Any]) -> str:
     """卡三台账腿行的尾注「(ledger#id)」· 兑现腿并排印「🎯 兑现腿 目标 X · 到 Y 即卖」.
 
     2026-10-09 检查优化官 ⑥(b)(卖出侧审视 §1):兑现腿触发价 = 目标 ×(1−ε),卡三原来只印
-    `price=…(需>=43.78)`,同花顺 / 卡一印的是目标 44.00 ⇒ 读的人看到两个兑现价。两个数都读腿上的
+    `price=…(需>=43.78)`,同花顺 / 卡一印的是目标 N ⇒ 读的人看到两个兑现价。两个数都读腿上的
     (`exec_card.realize_price_pair` 单一渲染口 · 执行卡同一份),不重算 ε。
     """
     from src.core.exec_card import realize_price_pair
@@ -1072,7 +1072,7 @@ def _push_card3(today_iso: str, rows: list[str], stats: dict[str, int], partial:
             ],
             project_action_block=(
                 "⚡ 有疑问进 Claude Code「盘中作战台」(Code 标签页新会话说「开作战台」) · 输入「尾盘扳机结果核对:"
-                "对激活/未触发行给出预案 decision_id 级追溯与执行官裁定复核」(用户在作战台提意见:执行官先自己判断 · 一致即执行 · 分歧先说建议 ·用户坚持即照办)"
+                "对激活/未触发行给出预案 decision_id 级追溯与执行官裁定复核」(用户在作战台提意见:执行官先自己判断 · 一致即执行 · 分歧先说建议 · 用户坚持即照办)"
             ),
             priority="urgent" if n_act else "normal",
         )
@@ -1111,7 +1111,7 @@ def _rearm_plan_legs(
     ① `since`(本轮触发日)给了 ⇒ 只取 `fired_at::date >= since` 的腿 —— 原写法取这张单名下**全部历史上**
        fired 的腿,前几轮早已被复位过(新腿接班)的老腿每轮都被翻出来再 `_arm_one` 一遍;
     ② `court_ruling_kind ∈ {dispose, hold_as_is}` 的腿不复位 —— 人裁章写着「销账 / 维持不产生新腿」,
-       复位它 = 把一条人已撤掉的腿复活(10-08 夜用户撤 XXXXXX #1603(略)· 同单 #2331 若哪天
+       复位它 = 把一条人已撤掉的腿复活(N 夜用户撤 XXXXXX #1603(略)· 同单 #2331 若哪天
        响了没卖,原写法会把 #1603 一起重挂回去)。
     ③ 成交消耗过的腿(处置章 `fill:` 前缀 · 矩阵 G13)不复位 —— 那一份已经买到 / 卖掉了,复活它 = 对同一份再推一张执行卡。
 
@@ -1487,7 +1487,7 @@ def _sweep_with_conn(conn: Any, today: date_type) -> dict[str, Any]:
     # ══ ④b 单仍 armed、名下腿今天响了没成交 ⇒ 同样复位(2026-10-09 ·「腿 × 情况」矩阵 G2)═══════════
     #   ④ 只找 `triggered` 的单,而单只在 **executable** 腿响时翻 triggered(`mark_fired` · 信息卡不动单)。
     #   庭的腿被降成 advisory(DEC-272 ③ 只挂突破 / DEC-273 Q2 ≥3 板回踩 / 夜闸簇判派发 / D2 不合格)之后响了:
-    #   单仍 armed、腿 fired → ① 盖 not_executed → 无人复位 ⇒ 这张单带着死腿挂到到期(10-08 002866 #2702 ·
+    #   单仍 armed、腿 fired → ① 盖 not_executed → 无人复位 ⇒ 这张单带着死腿挂到到期(N XXXXXX #2702 ·
     #   19:15 `dead_leg_live_plan` 报的正是这个形状)。DEC-211 §1.2「plan 未到期 ⇒ 腿原价重武装」不分 tier。
     #   单状态不动(不冒充「响过执行卡」)· 响数照记在单上(≥3 次同样推庭必办)。
     with conn.cursor(row_factory=dict_row) as cur:
@@ -2081,7 +2081,7 @@ def _has_trigger_window_leg(legs: list[dict[str, Any]]) -> bool:
 #   执行卡的挂单限价与本处反事实基准价必须是同一个数,否则会出现
 #   「台账按 +0.2% 记账、卡让你挂 +0.5%」这种没人会发现的口径分裂(同一概念两处定义)。
 #   本模块保留同名别名,调用点与 SQL 参数名不动(diff 最小)。
-_SLIP = SLIP_BUY  # 买入 +0.2% 滑点(design_C §4.1 · 20 笔真实成交后校准)
+_SLIP = SLIP_BUY  # 买入 N 滑点(design_C §N · N 笔真实成交后校准)
 _SLIP_SELL = SLIP_SELL  # 卖出 −0.2%(原为 SQL 里的裸字面量 0.998 · 一并收口)
 
 
@@ -2168,7 +2168,7 @@ def _outcomes_floor(today: date_type) -> date_type:
 
 
 def _backfill_with_conn(conn: Any, today: date_type) -> dict[str, Any]:
-    """⚠️ 批2 C-1 钦定(2026-08-09 ·用户拍板)· 重大变更需当场拍板 · 不允许凭感觉改回
+    """⚠️ 批2 C-1 钦定(2026-08-09 · 用户拍板)· 重大变更需当场拍板 · 不允许凭感觉改回
 
     ## ① 段的 outcome 默认值:`ELSE 'executed'` → `ELSE 'not_executed'`
 
@@ -2179,7 +2179,7 @@ def _backfill_with_conn(conn: Any, today: date_type) -> dict[str, Any]:
         50 条 executed 的 basis_date **全部集中在 07-30(32)与 07-31(18)两天**
         而 13 组真成交(code,date)**没有一组落在这两天** ⇒ 50 条全是错标
         50 条的 `disposed_action` 全是 LLM 手写的中文长销账理由
-            (「某股above515…追高档销账放弃」「300408 三环集团…销账」…)
+            (「某股above515…追高档销账放弃」「XXXXXX 三环集团…销账」…)
             —— 里面没有 `not_executed` 这个英文串 ⇒ 落进 ELSE ⇒ 标成「已成交」
         而 08-03 起的 15 条全是机械 job 打的 `eod_sweep:not_executed` ⇒ **已自然变对**
 
@@ -2258,7 +2258,7 @@ def _backfill_with_conn(conn: Any, today: date_type) -> dict[str, Any]:
                       (leg.value->>'trigger_id') IS NULL  -- ledger 腿走 ①,不双记
                       -- 🔴 #862(2026-10-12):单**已成交**而它的台账腿**从没响过**(人提前 / 盘外执行)⇒ ① 结构上收不到
                       --    (① 只收 fired)· 原写法两头都不收 ⇒ 真成交在结果账里消失
-                      --    (实证 XXXXXX 某股 10-09 竞价 @N · plan a404eb45 · 回踩腿 #2797 vetoed 未响 · 该腿型 DEC-338 已退役)。
+                      --    (实证 XXXXXX 某股 N 竞价 @N · plan a404eb45 · 回踩腿 #2797 vetoed 未响 · 该腿型 DEC-338 已退役)。
                       --    响过的腿仍只走 ①(不双记);① 另有反向护栏:单行已记的腿不再记台账行。
                       OR (tp.status = 'executed'
                           AND (leg.value->>'trigger_id') ~ '^[0-9]+$'
@@ -2654,7 +2654,7 @@ SELECT px FROM (
        AND e->>'fill_price' ~ '^[0-9]+([.][0-9]+)?$'
        AND left(COALESCE(e->>'executed_at', e->>'recorded_at'), 10) = %(d)s::text
        -- 🔴 2026-10-18(周会 #960):「本单那一笔」也要同方向 —— 卖单 `source_decision_id` 常是它所属的**买入**决策
-       --    (成交钩子挂出场卖单 · XXXXXX effb8b96 → 885d8770 conditional_buy)⇒ 原写法卖腿取回买入成交价 36.90
+       --    (成交钩子挂出场卖单 · XXXXXX effb8b96 → 885d8770 conditional_buy)⇒ 原写法卖腿取回买入成交价 N
        AND (%(acts)s::text[] IS NULL OR d2.action_type::text = ANY(%(acts)s::text[]))
     UNION ALL
     SELECT 2, (e->>'fill_price')::numeric, COALESCE(e->>'executed_at', e->>'recorded_at')

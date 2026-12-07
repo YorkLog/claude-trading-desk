@@ -344,7 +344,7 @@ def run_intraday_bars_gapfill(
     """把观察面里"还没有日内历史"的票补上**读方要的窗口**(`READER_WINDOW_DAYS` 自然日 · 不再整年)· 每轮最多 `batch` 只。
 
     新票进候选池/建仓/被武装 → 次日本 job 自动发现它缺历史 → 补。
-    **不需要任何人记得手动回补** —— 这是用户2026-08-11 钦定的增量模式。
+    **不需要任何人记得手动回补** —— 这是用户 2026-08-11 钦定的增量模式。
     """
     end_d = datetime.now().date()
     target_start = end_d - timedelta(days=days)

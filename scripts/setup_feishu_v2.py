@@ -7,7 +7,7 @@
 弹窗 3 个输入框:
 - 飞书 App ID(cli_xxx)
 - 飞书 App Secret(32 位)
--用户自己的 open_id(ou_xxx)
+- 用户自己的 open_id(ou_xxx)
 
 按钮:
 - 测试连接   · 用 lark-oapi 调 tenant_access_token 接口 · 验证 App ID + Secret 真有效
@@ -119,7 +119,7 @@ class FeishuSetupGUI:
         )
         self.log_text.pack(fill="both", expand=True)
 
-        self._log("欢迎用户· 推荐操作顺序:① 测试连接 → ② 保存到 keyring → ③ 测试发送卡片")
+        self._log("欢迎用户 · 推荐操作顺序:① 测试连接 → ② 保存到 keyring → ③ 测试发送卡片")
         self._log("")
         self._log("提示:")
         self._log("  - 三个输入框可以右键粘贴 · 也可以 Ctrl+V")

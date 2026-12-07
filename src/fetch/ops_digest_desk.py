@@ -1,4 +1,4 @@
-"""18:20 运维日报 · DEC-287 L11 新段与「投资读数移出」(2026-10-13用户拍板 · B-2(略)).
+"""18:20 运维日报 · DEC-287 L11 新段与「投资读数移出」(2026-10-13 用户拍板 · B-2(略)).
 
 新增六段(读的全是现成表 · 0 新调用):
 | 段 | 读什么 |
@@ -114,7 +114,7 @@ def desk_review_lines(conn: Any, d: date) -> list[str]:
             awaiting += int(a["n"])
         if a.get("verdict"):
             verdicts[str(a["verdict"])] = verdicts.get(str(a["verdict"]), 0) + int(a["n"])
-    # 🔴 DEC-332 ⑤:直接成交期 = 成交 / 未成交(原因)/ 撤回 /用户坚持(没有照做 / 否 / 未回这一步 · 旧日照旧)
+    # 🔴 DEC-332 ⑤:直接成交期 = 成交 / 未成交(原因)/ 撤回 / 用户坚持(没有照做 / 否 / 未回这一步 · 旧日照旧)
     fs_rows = [r for r in drs if r.get("fill_status")]
     if fs_rows:
         why: dict[str, int] = {}
@@ -129,7 +129,7 @@ def desk_review_lines(conn: Any, d: date) -> list[str]:
             f"(成交 {n_fill} · 未成交 {sum(why.values())}"
             + (f" · 成交已冲正 {n_void}" if n_void else "")
             + (f"〔{' / '.join(f'{k} {v}' for k, v in sorted(why.items()))}〕" if why else "")
-            + (f" ·用户坚持 {n_ins}" if n_ins else "")
+            + (f" · 用户坚持 {n_ins}" if n_ins else "")
             + ")"
         )
     else:

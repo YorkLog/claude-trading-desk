@@ -4,7 +4,7 @@ Revision ID: 0083
 Revises: 0082
 Create Date: 2026-06-16
 
-⚠️ DEC-136 §8 + 审计批4 I3-03 钦定(2026-06-16 ·用户拍板)· 重大变更需用户当场拍板 · 不允许凭感觉删除
+⚠️ DEC-136 §8 + 审计批4 I3-03 钦定(2026-06-16 · 用户拍板)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-136-track-level-risk-enforce-2026-06-16.md §8
    + .claude/rules/development.md 铁律 33(refresh view)/ 铁律 35(expand/contract)
 

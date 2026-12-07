@@ -4,7 +4,7 @@ Revision ID: 0120
 Revises: 0119
 Create Date: 2026-08-09
 
-⚠️ 批2 钦定(2026-08-09 ·用户拍板(略))· 重大变更需当场拍板
+⚠️ 批2 钦定(2026-08-09 · 用户拍板(略))· 重大变更需当场拍板
    施工单 = docs/BATCH2-2026-08-09.md B-4
 
 ## 治的病:同一条规矩挂在一个执行面上,另一个执行面是敞的
@@ -18,8 +18,8 @@ Create Date: 2026-08-09
 
 ## 活体(真核 @2026-08-09 17:29 · 生产库)
 
-    trigger #1317  002463 pullback_entry · armed + executable
-                   触发价 112.5 · 止损 105 · 仓位 0.018 · expiry 08-14
+    trigger #1317  XXXXXX pullback_entry · armed + executable
+                   触发价 N · 止损 105 · 仓位 N · expiry 08-14
     所属 plan 4f8859ad  status = **born**(从未经哨兵放行)
     ⇒ 跌到 112.5 就会推一张执行卡,而那张卡的授权链是断的
 

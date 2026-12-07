@@ -3,9 +3,9 @@
 ## 它做什么
 
 一份终稿网页(`_render/<stem>.html`)⇒ 上传到系统专用的云盘文件夹「<任务> / <月份>」⇒ 设权限 ⇒ **读回核权限** ⇒ 返回文件链接。
-卡片「看全文」按钮打开它(手机飞书 App 打开云盘网页是排好版的页面 ·用户12-03 实测)。
+卡片「看全文」按钮打开它(手机飞书 App 打开云盘网页是排好版的页面 · 用户 12-03 实测)。
 
-## 权限(用户12-03:(略))
+## 权限(用户 12-03:(略))
 
 - 公开设置:`external_access=false` · `link_share_entity=closed`(链接分享关闭)· `invite_external=false` ·
   `share_entity=only_full_access`(只有可管理者能再分享);
@@ -385,7 +385,7 @@ def verify_permissions(
     out["协作者用户"] = (USER_PERM, yp, yp == USER_PERM)
     gp = _perm_of("openchat", group_chat_id)
     out["协作者 群"] = (GROUP_PERM, gp, gp == GROUP_PERM)
-    # 不该在的不在:除用户· 群 · 应用自己(确切 ID)之外多一个都不行(含从文件夹继承来的)
+    # 不该在的不在:除用户 · 群 · 应用自己(确切 ID)之外多一个都不行(含从文件夹继承来的)
     allowed = {("openid", user_open_id), ("openchat", group_chat_id), *app_self}
     extra = [f"{t}:{i}({p})" for t, i, p in members if (t, i) not in allowed]
     out["多出来的协作者"] = ("无", extra or "无", not extra)

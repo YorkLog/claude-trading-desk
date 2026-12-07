@@ -2,10 +2,10 @@
 
 ## 病
 
-300395 v2 头号 kill 写「收盘价跌破 cost_50pct 88.80」—— cost_50pct 是**每天在动**的筹码中位成本,
+XXXXXX v2 头号 kill 写「收盘价跌破 cost_50pct N」—— cost_50pct 是**每天在动**的筹码中位成本,
 条款把它冻成了 88.80。三天后它已上移到 89.60,同一条 kill 出现两种读法:冻结读法「已收回」、
 动态读法「窗口未走完」,结论相反而条款没说用哪种。**一条会漂的 kill = 一条随时间自己失效的止损,
-而它失效时没有任何告警。** 现役同型:XXXXXX kill①「收盘跌破 WAC N 的 −15% = N」——
+而它失效时没有任何告警。** 现役同型:XXXXXX kill①「收盘跌破 WAC N 的 N = N」——
 持仓加减仓后 WAC 会变,372.30 不会跟。
 
 ## 本模块只治「看不见」这一半
@@ -31,8 +31,8 @@
 - 分子只认 `close`(收盘价 · 与 `kill_precheck` 价格型条款同一个 `daily_quotes.close`);
   分母只认 **每日真有读数的动态量**(`RATIO_DENOMINATORS`):筹码成本五档 + 平均成本 + 历史高低(`chip_cost_tushare_daily`)、
   本账户持仓加权成本 `wac`(`holdings.cost_price`)、N 日均线 `maN`(`daily_quotes` 原价收盘均值)。
-  🔴 2026-11-06 筹码换源(用户11-06 拍板 · tushare `cyq_perf` 单写):`cost_50pct` / `his_low` / `his_high` 回到词表
-  (DEC-230 iFinD 问财时代三列恒 NULL 才不收 · 300395 那条「收盘 ÷ cost_50pct」现在可以照字面落库)。
+  🔴 2026-11-06 筹码换源(用户 11-06 拍板 · tushare `cyq_perf` 单写):`cost_50pct` / `his_low` / `his_high` 回到词表
+  (DEC-230 iFinD 问财时代三列恒 NULL 才不收 · XXXXXX 那条「收盘 ÷ cost_50pct」现在可以照字面落库)。
   ⚠️ 换源后同名分母的数变了(两家是两套近似模型 · 10-09 ~ 11-06 同日中位相对差:平均成本 −0.6% · 5 / 95 分位 −1.0% / −1.5%):
   存量比值条款按当日 tushare 读数求值(换源时现役条款 0 条用筹码分母 · 现查 @2026-11-06)。
 - 求值:`kill_precheck`(20:14)每晚拿当日 close ÷ 当日分母读数得比值,与 `threshold` 比;分母缺读数 ⇒ `no_data`
@@ -47,7 +47,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-#: 动态参照量词表(价格锚会随时间变的那一类 · 刻意不收「成本」单字 —— 「封板成本 0.94 亿」不是价格锚)
+#: 动态参照量词表(价格锚会随时间变的那一类 · 刻意不收「成本」单字 —— 「封板成本 N 亿」不是价格锚)
 #: 🔴 **一串两用**:Python 侧编成 `DYNAMIC_REF_RE`;`pending_rulings.LEDGER_CHECKS['kill_frozen_dynamic_ref']` 把
 #:    同一串嵌进 PostgreSQL `~*`(ARE 与 Python 在这一串用到的语法上等价:`\d` / `\s` / 前后视 / 量词;
 #:    真库 parity 测试 `tests/integration/test_issue0823c2_metric_ref_pg.py` 拿同一组样本两边各跑一遍)。

@@ -1,11 +1,11 @@
 """DEC-128 A4/N6 · 盘中 armed_triggers 触发扫描(纯 SQL+行情 · 0 LLM · 哲学 3)
 
-治什么(2026-06-11 实证 · 施工单 N6):某股 add 触发条件(竞价无大卖压/超大单≥N万/
+治什么(N-06-11 实证 · 施工单 N6):某股 add 触发条件(竞价无大卖压/超大单≥N万/
 放量破84.29)被 evening→morning→endgame→次日 evening 连续 3-4 个任务各自人肉重新推导一遍
 "未触发"。治本 = 触发条件一次落 `trigger_ledger`(权威台账 · `candidate_pool.armed_triggers` 只是 `sync_mirror` 镜像 · DEC-158 B6;写方 = 夜庭 `record_trade_plan` / 盘中执行官 / 各 armer · 原 evening / r1_leader 已退役)·
 本 job 盘中每 5 分钟纯机器扫描匹配 · 触发即时飞书 C 类机会卡(分钟级响应 · 不等任务时点)。
 
-## 设计(PD6 ·用户授权预决)
+## 设计(PD6 · 用户授权预决)
 
 - 频率:5 分钟(09:30-11:30 / 13:00-15:00 · 时段外 early-return)· 批量报价单次 ≤50 codes
 - 报价源:iFinD 实时行情 `ths_rq`(`src/fetch/ifind_realtime.py` · DEC-230 单一主源 · 按字段名取不按下标)
@@ -19,7 +19,7 @@
   ③ 标记 fired_at 写回 candidate_pool
 - 红线 7/8:0 LLM 0 API · 纯行情比对;红线 9:触发即推不静默;哲学 1:卡片是提醒 · 决策仍用户
 
-⚠️ DEC-128 钦定(2026-06-12 ·用户拍板施工单 §9 + PD6)
+⚠️ DEC-128 钦定(2026-06-12 · 用户拍板施工单 §9 + PD6)
 详见 docs/decisions/DEC-128-three-track-ev-machine-2026-06-12.md
 
 🪦 **可执行买入腿已退场(W5j · 2026-11-23 · 重大修复「夜里不再出买单」)**:三档扫描面先筛掉 executable 买腿
@@ -483,7 +483,7 @@ def _maybe_push_pending_reminder(
 #   ① catalyst feed:读财联社 cls_telegraph(5min job 落库 · 治 §6 E5 坐实的孤儿表 0 消费方)·
 #      按 config/intraday_catalyst_keywords.yaml 分级 → 写 intraday_analysis(task_id='intraday_catalyst_feed')
 #      供 4 轮 query_intraday 读催化候选(不写 candidate_pool · 因 PK=code 单行会抢主仓候选 source · 治本避让)。
-#   ~~② 持仓退潮:读打板 sleeve holdings~~ **已随打板线整段删除**(2026-09-03用户拍板)——
+#   ~~② 持仓退潮:读打板 sleeve holdings~~ **已随打板线整段删除**(2026-09-03 用户拍板)——
 #      墓碑与功能迁移清单见本文件下方「打板持仓退潮监控已整段删除」那一段。
 #   反懦弱无关:本层是喂料支撑 · 不碰买入闸(买由裁决庭裁 · 绝不在此加刹车)。
 #
@@ -1067,7 +1067,7 @@ def _emit_catalyst_hits(
 #   保持 0 LLM(哲学3):机械核对全用在手数据(iFinD 实时量比 / EOD 资金流代理 / cls exclude / direction_health)。
 _EXEC_VOL_RATIO_MIN_DEFAULT = 1.0  # 量比默认阈(mechanical_checks.vol_ratio_min 覆盖)
 _EXEC_MAX_NET_OUTFLOW_PCT_DEFAULT = -20.0  # 主力净流入净占比 ≤ 此 = 大幅流出(默认保守 · mc 可覆盖)
-# ⚠️ 批1 1.5 钦定(2026-08-09 ·用户拍板)· 重大变更需当场拍板 · 不允许凭感觉改回
+# ⚠️ 批1 1.5 钦定(2026-08-09 · 用户拍板)· 重大变更需当场拍板 · 不允许凭感觉改回
 #
 # 原值 `{"t1": "intraday_catalyst"}` 是 DEC-150 打板 sleeve 时代的映射。
 _DIRECTION_HEALTH_PATH = (
@@ -1203,7 +1203,7 @@ def _stop_line(stop: float | None, ftrig: dict[str, Any]) -> str:
 def _stop_head(ftrig: dict[str, Any]) -> str:
     """止损行的行首词 · 持仓止损腿印「🛡️ 持仓止损」,其余照旧「止损」(2026-10-09 ⑥(c)).
 
-    卖出侧审视 §1:XXXXXX 的「止损 N」与尾盘买单卡三上的「隔夜止损 −6%」同叫止损,读的人分不清;
+    卖出侧审视 §1:XXXXXX 的「止损 N」与尾盘买单卡三上的「隔夜止损 N」同叫止损,读的人分不清;
     判据单一渲染口 `exec_card.sell_stop_tag`(卡三同一份)。
     """
     from src.core.exec_card import sell_stop_tag
@@ -1212,7 +1212,7 @@ def _stop_head(ftrig: dict[str, Any]) -> str:
 
 
 def _realize_pair_line(ftrig: dict[str, Any]) -> str | None:
-    """兑现腿卡面一行「🎯 兑现腿:目标 44.00 · 到 43.78 即卖」· 非兑现腿 ⇒ None.
+    """兑现腿卡面一行「🎯 兑现腿:目标 N · 到 N 即卖」· 非兑现腿 ⇒ None.
 
     2026-10-09 检查优化官 ⑥(b)(卖出侧审视 §1):触发价 = 目标 ×(1−ε)(DEC-213 §1.1 回让),
     卡上只印触发价,同花顺 / 卡一印的是目标 ⇒ 读的人看到「两个兑现价」。两个数都读腿上的
@@ -1319,7 +1319,7 @@ def _evaluate_mechanical_checks(
             if _knob["status"] == "fail":
                 _knob["status"] = "note"
 
-    # ⑤ 裁决庭写的条件语言 `all`(批2 B-2 ·用户2026-08-09 拍板 ③′)
+    # ⑤ 裁决庭写的条件语言 `all`(批2 B-2 · 用户 2026-08-09 拍板 ③′)
     _eval_court_conditions(mc, quote_facts or {}, stop_price, add)
 
     first_fail = next((r["detail"] for r in results if r["status"] == "fail"), None)
@@ -1381,7 +1381,7 @@ def open_gate_violations(mechanical_checks: Any, open_px: float | None) -> list[
     return bad
 
 
-#: 灾难保护闸门槛 = 该票涨跌停幅度 × 此系数(DEC-175 §6.4 ·用户2026-08-11 拍板 80%)
+#: 灾难保护闸门槛 = 该票涨跌停幅度 × 此系数(DEC-175 §6.4 · 用户 2026-08-11 拍板 80%)
 DISASTER_FUSE_LIMIT_RATIO = 0.80
 
 
@@ -1618,7 +1618,7 @@ def t1_sell_quota(code: str, account_id: str = "main") -> dict[str, float | None
 def _t1_sell_blocked(code: str, account_id: str = "main") -> bool:
     """DEC-074 T+1 硬闸(执行卡层保持)· **整仓不可卖**才为真(PLAN 4.9 改份额口径).
 
-    🔴 变的是分母不是纪律:旧口径 `last_buy_date >= today` 是持仓级 ⇒ 今日加仓 100 股
+    🔴 变的是分母不是纪律:旧口径 `last_buy_date >= today` 是持仓级 ⇒ 今日加仓 N 股
     会让昨仓 N 股在卡上一起被标「不可执行」,而同一张卡的 guidance 又写着
     「卖昨仓 · 今仓不可卖」(lane-L2 F-10:**卡面与判据自相矛盾**)。
     现在只有 `sellable <= 0` 才算整仓封锁;部分可卖时卡上印「今日可卖 N 股」(见 `_t1_quota_line`)。
@@ -1673,10 +1673,10 @@ def _compute_hard_negative_hits(
     ## 实测(2026-09-09 · 54 张历史冻结卡全量重放)
 
     仍命中 **3** 张(全部「解禁」· 真利空)· 不再命中 **51** 张(94%),其中:
-    · 「跌停」48 张 —— 午评/收评综述连坐(内蒙一机 600967 在文中是「涨幅居前」,
+    · 「跌停」48 张 —— 午评/收评综述连坐(内蒙一机 XXXXXX 在文中是「涨幅居前」,
       而「跌停」说的是隔着两个句号的三人行 / 出版传媒)
-    · 「减持」1 张 —— 欧科亿 688308 实为「社保基金新进股…持股量居前」(**利好**)
-    · 「亏损」1 张 —— 宁德时代 300750 实为「宁德时代日赚 2.4 亿」(**在夸它**,亏损说的是下游车企)
+    · 「减持」1 张 —— 欧科亿 XXXXXX 实为「社保基金新进股…持股量居前」(**利好**)
+    · 「亏损」1 张 —— 宁德时代 XXXXXX 实为「宁德时代日赚 N 亿」(**在夸它**,亏损说的是下游车企)
 
     Returns:
         {code: 命中词};无命中 → {}(已核)。
@@ -1804,7 +1804,7 @@ def _is_stop_leg(ftrig: dict[str, Any]) -> bool:
 def _half_leg_sibling_filled(ftrig: dict[str, Any]) -> bool:
     """同一张卖出单里**另一条**「卖一半」腿(兑现 / R1 浮盈保护)已被成交逐腿记账(`fill:` 章)⇒ True · 读失败 ⇒ False.
 
-    🔴 DEC-278 ⑧(2026-10-09用户拍板(略)):两条腿谁先成交卖一半,另一条再响时卖光剩下的 ——
+    🔴 DEC-278 ⑧(2026-10-09 用户拍板(略)):两条腿谁先成交卖一半,另一条再响时卖光剩下的 ——
     回测(报告 §8 补跑)持有 40 日 +2.54pp vs「每次卖现持一半」+2.05pp(全样本差 0.49pp · t 4.5)。
     """
     if _exit_role(ftrig) not in _HALF_SELL_ROLES:
@@ -1961,7 +1961,7 @@ def _push_execution_card(
     🔴 DEC-213 §1.1 / PLAN 4.5(2026-09-03)· **兑现腿到价 = ⚡ 卖出执行卡 · 卖出 50%**:
     标题印动作与比例、量行印「卖出 N 股」、T+1 按份额印「今日可卖 N 股」。
     这是 lane-L2 F-01 的出口 —— 在此之前「到目标位」在机械层没有任何 executable 载体,
-    全史 executable **上行**卖腿 0 条,某股 07-03 盘中到 135 一张卡都没有。
+    全史 executable **上行**卖腿 0 条,某股 N 盘中到 N 一张卡都没有。
     """
     from src.feishu.cards import CardPayload
 
@@ -2002,7 +2002,7 @@ def _push_execution_card(
     t1_block = _t1_sell_blocked(code)
     # ⚠️ 批2 A-1(2026-08-09)· `design_C §2.4 规则②` 四要素:限价 / 仓位折算 / 止损 / 距板。
     #   原卡只有仓位与止损,**限价与距板整个没有**,有效期印英文枚举 `session`。
-    #   真核 @2026-08-09:近 40 天 23 条 executable 腿 limit_price 字段 0/23 ⇒ 不能靠写入侧补,
+    #   真核 @2026-08-09:近 40 天 23 条 executable 腿 limit_price 字段 N ⇒ 不能靠写入侧补,
     #   限价由「计划价 + 已有滑点常量」推导(见 src/core/exec_card 模块 docstring)。
     qf = verdict.get("quote_facts") or {}
     info_lines = [
@@ -2018,7 +2018,7 @@ def _push_execution_card(
             str(ftrig.get("type") or ""), _num(ftrig.get("value")), last_price, is_sell=is_sell
         )
     ) is not None:
-        info_lines.insert(2, pg_line)  # 2026-10-11用户拍板 · 紧跟限价行:保护腿跳空击穿的纪律口径
+        info_lines.insert(2, pg_line)  # 2026-10-11 用户拍板 · 紧跟限价行:保护腿跳空击穿的纪律口径
     # DEC-198 A6(2026-08-21 复核补):庭在 ebb/ice 相挂的腿把「🌊 退潮相…」写进 confirm 顶行
     # (daily_council spec F2)—— 执行卡把它带出为顶行,帮人理解「为什么这腿是折半档」。
     # 警示的决策价值在挂单时已消费(target_position_pct 已折半),这里是解释价值,不改行为。
@@ -2044,7 +2044,7 @@ def _push_execution_card(
         )
     ) is not None:
         info_lines.append(gap_line)
-    # ⚠️ DEC-176 §6.6(2026-08-11用户拍板)· 盘面上下文 = **信息不是闸**。
+    # ⚠️ DEC-176 §6.6(2026-08-11 用户拍板)· 盘面上下文 = **信息不是闸**。
     #   实测大盘状态压倒性地决定做T 结果(全天 <−2.5% 那档正T 胜率 16~20%),但开盘看不出来
     #   ⇒ 做不了机械闸;而扳机是盘中触发的,碰线那刻大盘走了多少是**已知事实** ⇒ 印上去零成本。
     #   刻意不写「建议放弃/执行」——那会变成没有证据的软闸(哲学 1:判断留给人)。
@@ -2202,7 +2202,7 @@ def _push_exec_review_card(
             str(ftrig.get("type") or ""), _num(ftrig.get("value")), last_price, is_sell=is_sell
         )
     ) is not None:
-        info_lines.insert(3, pg_line)  # 2026-10-11用户拍板 · 同执行卡
+        info_lines.insert(3, pg_line)  # 2026-10-11 用户拍板 · 同执行卡
     if (
         _below_stop := render_entry_below_stop_line(
             is_sell=is_sell, entry_price=last_price, stop_price=stop
@@ -2786,7 +2786,7 @@ def _dispatch_fired(
     `stop_verdict` = 止损腿在扫描那一拍已做过的机械核对(派工单 CFIX 第 2 条 · 主循环传 · 别的腿 None ⇒ 这里现核)。
 
     ⚠️ DEC-172(2026-08-04)· executable_sides = 同 code 本轮已出执行卡的**方向集**(buy/sell);
-    advisory 若与其中之一**同向**则抑制不推。根因(2026-08-03 09:30 现场实录):某股同一分钟
+    advisory 若与其中之一**同向**则抑制不推。根因(N-08-03 N:N 现场实录):某股同一分钟
     先出两张「📍 研究锚位到价」(position_guard 390.14 · 群镜像双发)再出两张「⚡ 执行卡」
     (sentinel_fallback 392.05)—— 四张卡 15 秒内轰进来,前两张说「观察/evening 统一处置」、
     后两张说「可直接执行」,**语气相反**,执行卡被自己的信息卡淹没。
@@ -2805,7 +2805,7 @@ def _dispatch_fired(
                 f"(同轮已有同向 executable 执行卡 · DEC-172)"
             )
             return
-        # `#340`(2026-09-11用户拍板)· 保护位退让型再到价:不单推,留痕并入 18:20 日报
+        # `#340`(2026-09-11 用户拍板)· 保护位退让型再到价:不单推,留痕并入 18:20 日报
         if (
             str(ftrig.get("armed_by") or "") == "position_guard"
             and str(ftrig.get("type") or "") == "below"
@@ -2887,10 +2887,10 @@ def _record_checks_pg(checks: list[tuple[int, str]]) -> int:
 
     🔴 **为什么非有不可**:`trigger_ledger.last_check_at` / `last_check_result` 两列**建表即有、
     全库零写方**(2026-09-08 现查:任意状态非空行数 **0**)⇒ **「查过但没命中」与「根本没被查」
-    在账上完全不可分辨**。`#449` 那次诊断(600760 #1625 日内最低 46.88 破线 46.90 却仍 armed)
+    在账上完全不可分辨**。`#449` 那次诊断(XXXXXX #1625 日内最低 N 破线 N 却仍 armed)
     只能靠读源码 + 回放行情才做得出来 —— 根因就是这两列是死的。
 
-    ⚠️ **纯观测,零行为变更**(用户2026-09-08 拍板(略)):
+    ⚠️ **纯观测,零行为变更**(用户 2026-09-08 拍板(略)):
     本函数**不参与任何 fire 判定**,只在判定之后记账;写失败只 warning,绝不影响扫描或推卡。
 
     ⚠️ 一轮一次批量 UPDATE(约 20 条 armed 腿),不是每腿一次往返。
@@ -3015,7 +3015,7 @@ def _mark_fired_pg(
 # ── ISSUE-0819E2 回归判据的自报(台账 #1123 · 2026-11-11)─────────────────────────────────────────────
 # 原判据是一条 18:10 跑的 SQL(收盘价越线 ∧ 腿仍 armed ∧ 不在手抄例外里 ⇒ 疑似回归),按 CURRENT_DATE 锚定、
 # 不分买卖侧、例外手抄(只认 open_hold / band_hold)⇒ 与 0825F 同病:11-05 判假报回归、11-06 转绿,而台账没有状态历史、
-# 日志只印 ISSUE 号 ⇒ 是哪条腿查不清(11-11 现查能对上 11-05 判据形状的只剩 603198 #4108:买腿 · 11-03 被执行官只放弃今天〔买入放弃已随 DEC-338 退役〕过 ·
+# 日志只印 ISSUE 号 ⇒ 是哪条腿查不清(N 现查能对上 N 判据形状的只剩 XXXXXX #4108:买腿 · N 被执行官只放弃今天〔买入放弃已随 DEC-338 退役〕过 ·
 # 现 vetoed · last_check 为空 · 当时状态无历史可核)。
 # 收盘价越线、扫描 14:59 后才越线的腿与「今天被按住」的各种原因(above_target_hold / touch_hold / 只放弃今天〔已随 DEC-338 退役〕…)
 # 本来就不是扫描器的漏。⇒ 改由本扫描**每班自报**,例外只在这里写一次(判据改 manual):
@@ -3189,10 +3189,10 @@ def _run_trigger_scan(*, mode: str = "full") -> dict[str, Any]:
     #      executable fired 遇利空会出**复核卡**而不是执行卡,B4 要堵的
     #      「fired 即执行遇利空」盲区**由 ③ 堵住的**;冻结跑在 ③ 前面,把它整个跳过。
     #   ② **advisory 腿根本没有那个盲区** —— B3 钦定 advisory fired 只推信息卡、
-    #      不预授权任何买卖,冻它纯属漏机会。(600967 那条正是 advisory)
+    #      不预授权任何买卖,冻它纯属漏机会。(XXXXXX 那条正是 advisory)
     #   ③ **它冻的常常是冻不动的东西** —— `_trigger_matches` 第一行就是
     #      `if trigger.get("fired_at"): return False`,已 fired 的腿结构上不可能再 fire。
-    #      600967 的腿 10:35 已 fired,13:00 却推出一张说「fire 跳过」的卡:
+    #      XXXXXX 的腿 N:N 已 fired,N:N 却推出一张说「fire 跳过」的卡:
     #      **卡面描述的防御动作在结构上不可能发生**。
     #   ④ **卡面那句「该 code 到价不再推执行/信息卡(今日)」是红线 9 禁止的静默** ——
     #      按条件截断推送。现在改成:照常推,卡面把利空写进去,由人裁(哲学 1)。
@@ -3609,7 +3609,7 @@ def job_trigger_ledger_lifecycle() -> dict[str, Any]:
        治「过期未清 24」——跑完后 PG 不变量:**无 expiry≤today 且 status=armed 的行**。
        ⚠️ 边界 2026-08-31 由 `<` 收紧为 `<=`(AUDIT A-14):本 job 跑在 16:20 收盘后,
        「有效期至 D」的腿在 D 收盘时就该归档;原 `<` 让它多活一个交易日,
-       期间台账与卡面显示 armed/executable 而它已经死了(实测 002458 `#1479`)。
+       期间台账与卡面显示 armed/executable 而它已经死了(实测 XXXXXX `#1479`)。
        判据单一真相在 `src.db.trigger_ledger.expire_stale`,本处只是引述。
        🔴 W5n S1(C13):持有期保护腿(当前这段持仓里武装的 armed 卖出 below 腿)不归档,`expiry` 顺延到下一个
        交易日(`held_over` 记原到期日)—— 不变量照旧成立(顺延后它的 expiry > today)。

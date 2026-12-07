@@ -149,7 +149,7 @@
 ---
 
 ## 防回归
-任何后续 session 想砍信号 / 砍资金博弈分析:grep `DEC-046` `case-001` `triggers` · 凭感觉删 =用户直接打回
+任何后续 session 想砍信号 / 砍资金博弈分析:grep `DEC-046` `case-001` `triggers` · 凭感觉删 = 用户直接打回
 
 ## 元数据
 - ship 日期:2026-05-06 · 核心证据:14 条 Citations

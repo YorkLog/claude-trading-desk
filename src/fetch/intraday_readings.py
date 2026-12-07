@@ -17,7 +17,7 @@
 - 涨停池口径 = `fetch_limit_up_15min` 最新槽(`ladder_2plus ∪ leaders_top10` · **部分覆盖**,不是全池);
   `limit_list_daily` 是盘后表,盘中不可读 —— 方向内计数(`dir_limit_cnt`)按池口径,就绪包标明。
   🔴 G14(2026-10-12):**点火桶与涨停结构组**另并上全池源(`intraday_limit_watch` 快照 st='U' ∪ 本轮全 A 快照封板态 ·
-  `late_seal_pool`)—— 原池漏掉 10 点后才封的首板;`dir_limit_cnt` 同批改按合并池口径(用户2026-10-12 拍板 · 与点火桶同口径)。
+  `late_seal_pool`)—— 原池漏掉 10 点后才封的首板;`dir_limit_cnt` 同批改按合并池口径(用户 2026-10-12 拍板 · 与点火桶同口径)。
 - S0 其余读数(板块强度 / 相对强度 / 资金与主动大单序列)住 `intraday_s0`(`intraday_analysis(task_id='s0_readings_5min')`),
   本模块就绪包段每票印一行「↳ S0」+ 段尾板块强度。
 """
@@ -423,7 +423,7 @@ def compute_flow_readings(
     | `buy_sell_ratio` | 逐笔大单 主买额/主卖额 | 问财 `主力买入金额 / 主力卖出金额`(**DDE 主力口径**) |
 
     🔴 **`buy_sell_ratio` 与另两列不是同一套口径** —— 实测 `main_buy − main_sell`
-       与 `main_net` **符号可以相反**(XXXXXX 09-08 收盘:主力 N 亿 vs dde大单 N 亿)。
+       与 `main_net` **符号可以相反**(XXXXXX N 收盘:主力 N 亿 vs dde大单 N 亿)。
        两者都对,但答的是不同的问题:前者是 DDE 主力买卖分离,后者是按金额分档的大档净额。
        ⇒ **不许把 `buy_sell_ratio` 与 `big_net_day` 交叉校验**(「一个正一个负所以有一个错了」
        是错误的推理)。spec 侧「主买/主卖」这个说法与新口径一致,语义没变。
@@ -485,9 +485,9 @@ def compute_book_readings(
 
     | 量 | 判据 | 单位 |
     |---|---|---|
-    | `bidSize` / `askSize` | 11 个样本 **0 个**是 100 的倍数(43/384/584/615/1915/2199/3427)· A 股买入必须 100 股整数倍 | **手** |
+    | `bidSize` / `askSize` | 11 个样本 **0 个**是 100 的倍数(43/384/584/615/1915/2199/3427)· A 股买入必须 N 股整数倍 | **手** |
     | `ths_rq.volume` | `amount / avgPrice / volume = 100.00` 四票逐位精确 | **手** |
-    | `daily_quotes.volume` | XXXXXX 09-07 = N · 对应 N 亿 ÷ N | **股** |
+    | `daily_quotes.volume` | XXXXXX N = N · 对应 N 亿 ÷ N | **股** |
 
     ⇒ 分母要从「股/日」换成「手/分钟」:`日成交量(股) ÷ 240 ÷ 100`。
     ⚠️ 同一个仓里刚抓到 mootdx `volume` 被当成股(真值是手)导致金额少算 **100 倍**
@@ -499,7 +499,7 @@ def compute_book_readings(
     ⇒ 两边都 >0 而 `bid1 >= ask1` ⇒ 这一份快照不是有效盘口,整组返 None。
 
     🔴 **不要把「一侧为空」当成坏数据** —— 那正是涨停封板的样子:
-    2026-09-08 实测 000978 卖十档**全 0**、买一 = 最新价 8.01、买一量 **206,195 手**
+    N-09-08 实测 XXXXXX 卖十档**全 0**、买一 = 最新价 N、买一量 **N,N 手**
     ⇒ `ask_pressure` 为 None 是**正确读数**(上方根本没有卖单),
       而 `bid_support = 158 分钟` 是一个**很强的封单读数**,不是异常值。
     把它当坏数据滤掉,等于把最有信息量的那一类形态删掉了。
@@ -610,7 +610,7 @@ def limit_pool_codes(limit_layer: dict[str, Any] | None) -> dict[str, dict[str, 
 # 治:池并上两个全池源 —— ① 盘中事实卡宿主每 5 分钟落的 `intraday_limit_watch` 快照(问财今日池 · st='U' · 带板数)
 #    ② 本轮全 A 快照的封涨停态(`ifind_realtime.limit_state == 'up_sealed'` · 交易所涨停价判,不是涨幅阈值)。
 #    原池的行优先(首封时间 / 封单比只有它有);补进来的行首封时间 / 封单比 None(不猜)。
-# ⚠️ 扩**点火桶 · 涨停结构组 · 方向内涨停家数 `dir_limit_cnt`**(`dir_limit_cnt` 是扳机词表列 · 改它 = 口径变更 ⇒用户2026-10-12 拍板同批改,晚封首板也计)。
+# ⚠️ 扩**点火桶 · 涨停结构组 · 方向内涨停家数 `dir_limit_cnt`**(`dir_limit_cnt` 是扳机词表列 · 改它 = 口径变更 ⇒ 用户 2026-10-12 拍板同批改,晚封首板也计)。
 
 _SQL_LIMIT_WATCH = """
 SELECT data_layer->'snapshot'->'codes' AS codes FROM intraday_analysis
@@ -826,7 +826,7 @@ ORDER BY r.code, r.ts DESC
 def latest_rows(conn: Any, d: _dt.date, codes: list[str] | None = None) -> list[dict[str, Any]]:
     """当日每票最新一行(可按 codes 过滤)· 每行带 `batch_ts`(当日最新一轮)与 `stale_minutes`.
 
-    🔴 `#689`(2026-09-17 pm 实证):002080 炸板回落掉出点火桶,读数停在 11:15,14:00 读方拿到的「最新行」
+    🔴 `#689`(N-09-17 pm 实证):XXXXXX 炸板回落掉出点火桶,读数停在 N:N,N:N 读方拿到的「最新行」
     已是 2 小时 45 分之前,而返回体里没有任何东西说它停更了 —— 越是「涨停后炸板回落」这种最需要盯的形状,
     越容易掉出桶停更。写方已让当日进过点火桶的票留桶(`intraday_readings_job`);本字段是读方的机械判据。
     """

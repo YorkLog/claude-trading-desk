@@ -32,7 +32,7 @@ FRESH_DAYS = 10
 STOPPED_ARCHIVES: dict[str, tuple[str, str, dict[str, str]]] = {
     "futures_quotes_archive": (
         "max(timestamp)::date",
-        "DEC-287 G-2(2026-10-13用户拍板(略)· 期货 5 分钟存档停)",
+        "DEC-287 G-2(2026-10-13 用户拍板(略)· 期货 5 分钟存档停)",
         {},
     ),
     "futures_news_archive": (

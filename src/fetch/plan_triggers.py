@@ -34,7 +34,7 @@ _AUCTION_KNOWN_KEYS = {
     "template_id",
     # ⭐ 2026-09-02 · PLAN 1.16 / DEC-210(L1 F-04)· 绝对价格带 —— 求值面唯一读方在
     #   `eval_auction_leg`。此前 `price_band` 只住 `plan.legs` 顶层、只上卡面文案,
-    #   **零求值读方**;000807 09-01 开盘 27.29 高于带上沿 27.19 照样会 fire。
+    #   **零求值读方**;XXXXXX N 开盘 N 高于带上沿 N 照样会 fire。
     "price_band",
     "gap_pct",
     "auction_amt_ratio_min",
@@ -290,7 +290,7 @@ def eval_auction_leg(
 
     quote = `market_fuse._fetch_quote_rows` 的单票 dict;amt_ratio/cancel_rate 由调用方算好。
 
-    🔴 **入参 `phase` 已删**(DEC-212 §1.5 / DEC-210 E-5 · 2026-09-02用户拍板):
+    🔴 **入参 `phase` 已删**(DEC-212 §1.5 / DEC-210 E-5 · 2026-09-02 用户拍板):
     它唯一的用处是下面那道已删的相位闸(`phase_fail` ⇒ reject 整条腿)。
     **参数删 ⇒ 调用方同批删,不留「传了不用」的中间态** —— 那种中间态正是下一个人
     把闸接回去的入口。相位照旧上卡二头行(`auction_trigger._push_card2`),印它 ≠ 用它。
@@ -378,7 +378,7 @@ def eval_auction_leg(
                 "reject", "low_liquidity", f"竞价额 {amount_wan:.0f} 万 < {min_amt} 万"
             )
 
-    # 🔴 **相位闸已整条删除** · DEC-212 §1.5 / DEC-210 E-5(2026-09-02用户拍板)
+    # 🔴 **相位闸已整条删除** · DEC-212 §1.5 / DEC-210 E-5(2026-09-02 用户拍板)
     #
     # 原逻辑:`checks['phase_fail']` 命中当日相位 ⇒ `reject` 整条竞价腿(相位缺位只标旗)。
     # 为什么删:E-5 判五相**不再调仓位 / 窗口 / 腿型 / 兑现窗** —— 「否决一条腿」是
@@ -573,7 +573,7 @@ def tail_checks_shape_problem(checks: Any) -> str | None:
     """尾盘条件语言的形状(`eval_tail_checks` 与 `record_trade_plan` 写口闸共用)· None = 合法.
 
     空 / 缺省 = 无条件腿(14:48 直推);非空就必须带 `all` 数组 —— 只写了别的键(如 `exit_structure`)的腿,
-    14:48 判「条件语言非法」保持武装、永远不响(11-06 XXXXXX tail_exit:庭照抄成交时挂的出场结构腿、丢了 `all`)。
+    N:N 判「条件语言非法」保持武装、永远不响(N XXXXXX tail_exit:庭照抄成交时挂的出场结构腿、丢了 `all`)。
     """
     if not checks:
         return None

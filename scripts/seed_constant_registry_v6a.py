@@ -30,7 +30,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "命中数长期 =0 ⇒ 线太高或源断;命中 >100 ⇒ 市场系统性质押潮,线该复评而非机械挡",
         "pledge_stat_weekly 源断供 30 天,或命中数月度环比翻倍",
         None,
-        "AUDIT-2026-08-27 §2 hard③ 钦定(2026-08-27用户拍板 #5)",
+        "AUDIT-2026-08-27 §2 hard③ 钦定(2026-08-27 用户拍板 #5)",
     ),
     (
         "redflag.GOODWILL_TIERS",
@@ -60,7 +60,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "flag 率 >30% 全市场 ⇒ 线太高(把行业常态当雷);恒 <2% ⇒ 三豁免吃掉了信号",
         "季报季后按 flag 率复评;项目制行业名单变化时同步",
         None,
-        "AUDIT §2 ③ 裁定(600276 RR 4.13 反证)",
+        "AUDIT §2 ③ 裁定(600276 RR N 反证)",
     ),
     (
         "redflag.REDUCTION_WINDOW_MAJOR_EXEC",

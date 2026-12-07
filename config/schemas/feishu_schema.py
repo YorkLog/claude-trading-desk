@@ -41,7 +41,7 @@ class FeishuConfigSchema(BaseModel):
     """config/feishu.yaml 顶层 schema"""
 
     receive_id_type: ReceiveIdType = "open_id"
-    # 群镜像双发(2026-07-28用户拍板"全部卡都发")· 每张卡主发单聊成功后
+    # 群镜像双发(2026-07-28 用户拍板"全部卡都发")· 每张卡主发单聊成功后
     # 逐个镜像到这些群(receive_id_type 固定 chat_id)· 空列表 = 不镜像(默认)
     # 群失败不影响主发 · 详见 src/feishu/client.py push_card 第 6 步
     group_chat_ids: list[str] = Field(default_factory=list)
@@ -80,7 +80,7 @@ class FeishuConfigSchema(BaseModel):
     docs_review_id: str | None = None
     docs_philosophy_id: str | None = None
 
-    # 知识空间(wiki ·用户在飞书 App 手建后给 Claude space_id)
+    # 知识空间(wiki · 用户在飞书 App 手建后给 Claude space_id)
     # space_id 是数字串(如 "7632952417767673051")
     # 3 docx move 进 wiki 后 wiki_node_token 也会写入(便于查 · 不必必填)
     wiki_space_id: str | None = None

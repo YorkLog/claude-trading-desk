@@ -4,7 +4,7 @@ Revision ID: 0089
 Revises: 0088
 Create Date: 2026-07-01
 
-⚠️ DEC-157 钦定(2026-07-01 ·用户拍板)· 重大变更需用户当场拍板
+⚠️ DEC-157 钦定(2026-07-01 · 用户拍板)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-157-audit-remediation-tz-capital-datasource-2026-07-01.md
 
 ## 为什么(根因)

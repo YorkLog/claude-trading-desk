@@ -9,7 +9,7 @@
 ## 🔴 DEC-341 派工单 E2 · 名单七类(`opportunity_ledger_classes` · 规则 `score.opportunity_ledger`)
 
 下面这段口径是第 ① 类(`source_class='core_pool'`)。② 实际买入的票 · ③ 板块强度榜前列而没涨停的另在 `opportunity_ledger_classes`;
-④ 逆向候选 · ⑤ 隔夜催化指向 · ⑥ 主动出手提名与登记条件 · ⑦用户提示读包 D 的表(第二段)· 第 ① 类另并两张榜的簇 / 板块对象(包 B1)。「被拦」= 快核拒表 ∪ 写口闸拒表(`desk_rejections.rejections_of`)∪ 放过账 `kind='blocked'`;
+④ 逆向候选 · ⑤ 隔夜催化指向 · ⑥ 主动出手提名与登记条件 · ⑦ 用户提示读包 D 的表(第二段)· 第 ① 类另并两张榜的簇 / 板块对象(包 B1)。「被拦」= 快核拒表 ∪ 写口闸拒表(`desk_rejections.rejections_of`)∪ 放过账 `kind='blocked'`;
 每行加「当天收盘封没封」(`sealed_close`)与「那一刻买不买得到」(`buyable`);线 ETF 的快照价只经 `etf_snapshot.price_at`;
 每次建 / 补之后重出「在视野里没人答」名单(`unanswered_in_view`)· 20:40 补完重推一版收盘一页(`close_page_ledger`)。
 

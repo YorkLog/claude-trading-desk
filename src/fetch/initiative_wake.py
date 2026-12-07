@@ -4,7 +4,7 @@
 (每分钟 :02)落一条 `initiative_point` 事件行(`task_id='desk_wake'` · 必答 · 事件流印 `WAKE initiative_point HH:MM · 必答`):
 
 - 正文 = 两张榜前列(`line_facts.strength_board` / `capacity_board` · 没被拦的;被拦的另列)+ 包 D 的材料
-  (`desk_initiative.material` · 三本账候选池现状 · 还没成立的登记条件 ·用户的提示 · 哨兵落进候选池 / 盯盘的对象)·
+  (`desk_initiative.material` · 三本账候选池现状 · 还没成立的登记条件 · 用户的提示 · 哨兵落进候选池 / 盯盘的对象)·
   09:35 另带控线候选(包 E1 `reg_line.wake_candidates(conn, d, 'open')` · 腾空间日)。
 - 与定时一页同一刻(10:00 · 14:30)⇒ 这一条另指向同一刻那一页(`digest#<行号>` · 强弱事件 · 跷跷板 · 宽基一句在那一页)·
   事件流把这一条、那一页与同一刻的钟点行同一批印(同一时刻只叫一次 · 内容并在一起 · 必答的只有这一条)。

@@ -159,7 +159,7 @@ _TRANSITIONS: dict[str, tuple[tuple[tuple[str, ...], tuple[str, ...]], ...]] = {
 #: 🔴 **这个数是实测定出来的,不是拍脑袋**(2026-08-28 现查 `trade_plans ⋈ decisions` 全表):
 #: 正常血缘的 `trade_date − decision_date` **全部 = 1 个交易日**
 #: (日历日看着有 1/2/3 三种,是因为周五庭 → 周一单 = 3 个日历日但只隔 1 个交易日);
-#: 而 08-27 庭那批异常是 **4 / 7 / 22 / 52 个交易日**(601899 挂到 06-15 的 conditional_buy)。
+#: 而 N 庭那批异常是 **4 / 7 / 22 / 52 个交易日**(XXXXXX 挂到 N 的 conditional_buy)。
 #: ⇒ 线画在 3 是「正常态 ×3 的余量」:长假(国庆/春节)后开庭仍只隔 1 个交易日,
 #: 真正会超线的只有「拿旧决策当血缘」这一种病。
 _LINEAGE_STALE_TRADING_DAYS = 3
@@ -788,8 +788,8 @@ def court_dispose_plan(
     🔴 2026-09-02 · PLAN 1.6 / DEC-210(L3 F-04)· **同源直挂腿一并处置**。
     原口径只 disarm `playbook_id = 本单` 的腿,而 `record_decision(armed_triggers)` 直挂路
     产的腿 `playbook_id IS NULL`(DEC-128 A4 与 DEC-171 两代契约叠加 · L3 F-03)——
-    ⇒ 庭 08-30 处置 XXXXXX 的预案 `3c68e39c` 时,**同一条裁决**的直挂腿 `#1548` 原样存活,
-    两天后 09-01 14:48 在卡三上印出「✅【激活】买入 XXXXXX」。
+    ⇒ 庭 N 处置 XXXXXX 的预案 `3c68e39c` 时,**同一条裁决**的直挂腿 `#1548` 原样存活,
+    两天后 N N:N 在卡三上印出「✅【激活】买入 XXXXXX」。
     ⇒ 判据用 `source_decision_id`(同「一次裁决」的唯一可靠链接,全表 100% 填充 ·
     `autopair_by_decision` 用的也是它),覆盖 `playbook_id IS NULL` 的活腿。
     """
@@ -1016,7 +1016,7 @@ def mark_executed_for_fill(
     side_group: 'buy' → 匹配 buy/add 预案;'sell' → 匹配 sell/reduce。
 
     🔴 #787(2026-10-02)· 兜底分支 ② 从「窗口内唯一候选即标」收紧为「唯一候选 **且腿命中**」(`fill_hits_plan`):
-    09-29 XXXXXX用户自主做T N×2700(`source=user_dialogue` · 无 parent)落进持仓法庭预案 4e1c109e
+    N XXXXXX 用户自主做T N×N(`source=user_dialogue` · 无 parent)落进持仓法庭预案 4e1c109e
     「225 卖 50% / 182.36 全清」的窗口,两腿都没触发、价位也对不上,却被标 executed ⇒ 预案执行率虚增、
     自主操作被记成「照系统做」。腿没命中就返 0,由调用方把候选列进 `execution_unlinked` 交庭段 1 认领。
 
@@ -1036,7 +1036,7 @@ def mark_executed_for_fill(
 
     ## 为什么多候选时一条都不标
 
-    真核:XXXXXX 08-07 一笔 sell 同时落在 `e0579d6e` 与 `9e249ce8` 两张 sell 预案的窗口里。
+    真核:XXXXXX N 一笔 sell 同时落在 `e0579d6e` 与 `9e249ce8` 两张 sell 预案的窗口里。
     盲标两张 = 用一笔成交声称两张预案都执行了 —— 那是**往账本里写假话**,
     而这张账的下游是反事实台账与转化率 KPI。
     ⇒ 多候选时返 0 并由调用方登记 `execution_unlinked` 让裁决庭段1 认领(有读方,不是只写日志)。
@@ -1070,7 +1070,7 @@ def mark_executed_for_fill(
             return n
     # ② 兜底:同 code + 方向相容 + 成交日在窗口内。**候选 ≠1 张一律不写**(见 docstring)
     # 🔴 DEC-211 §1.3 / PLAN 2.9(2026-09-02)· 状态集补 `born`(与精确链分支对齐):
-    #   自主买入是**主要成交形态**(7-8 月 15 笔真实成交全部 `source='user_dialogue'`),
+    #   自主买入是**主要成交形态**(7-8 月 N 笔真实成交全部 `source='user_dialogue'`),
     #   而它常发生在哨兵放行(已随 DEC-338 退役)之前 —— 单还是 born。此前兜底分支不认 born ⇒ 那笔成交连不上单,
     #   单继续挂着直到过期,还会被 `stuck_born` / `missing_carrier` 报成「没人办」,
     #   而真相是**它已经买到了**。`provisional` 同理(轻档案小仓语义,同样可能先成交)。
@@ -1167,7 +1167,7 @@ def pick_consumed_leg(
     🔴 全盘复盘 12-03 B-8 ④(M022):作战台指令先认 `desk_directives.arrival_id` 指向的腿(`arrival` = 那条腿的
     trigger_id · 在这张单的腿里就是它);是作战台指令但**不是答到价**的(`arrival=None` · 自主减仓 `reading_shift` 等)⇒
     只按价近(已响与活腿一起 · ±tol 内取最近)—— 不再按「已响优先」把一笔自主卖挂到一条刚被裁成「暂不卖」的复核点名下
-    (XXXXXX 11-27 自减 N 股被记成消耗复核点 #76 · XXXXXX 12-01 结构止损代卖被挂到隔夜腿 #5445)。
+    (XXXXXX N 自减 N 股被记成消耗复核点 #76 · XXXXXX N 结构止损代卖被挂到隔夜腿 #5445)。
     不是作战台指令(`arrival=NO_DIRECTIVE` · 老写路)⇒ 照旧:
     ① 已响未处置的腿优先(扳机真响过、人照着做了)· 有成交价取触发价最近的一条,无价取最近响的一条;
     ② 没有已响腿 ⇒ 活腿(armed / pending_arm)里触发价在成交价 ±tol 内的最近一条(腿还没响、人按那个价先做了 ——

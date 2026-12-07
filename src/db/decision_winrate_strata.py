@@ -29,7 +29,7 @@ from src.db.pool import db_session
 # 双层对齐:本元组 ↔ migration 0038 CHECK(+0042 扩 3 维 DEC-111 U3 · +0076 扩 2 维 DEC-128)
 # 守护 test_check_constraints_match_python_tuples(2026-06-12 修双向集合相等 · 治单向 ⊆ 盲区:
 # 0076 扩 CHECK 到 10 值而本镜像漏扩 → 16:15 首跑 ValueError 'regime' · 断网补跑时抓获)
-# 🔴 人群面(0229 · `pending_work #369` ·用户2026-09-08 拍板)——**与 `stratum_dim` 正交**。
+# 🔴 人群面(0229 · `pending_work #369` · 用户 2026-09-08 拍板)——**与 `stratum_dim` 正交**。
 # 本表是单维分层(PK 里只有一个 dim),`action_type` 虽然自己是一维,却答不了
 # 「**买入类里**的 pre5 桶长什么样」——那要 `pre5_bucket × action_type` 的交叉。
 # ⇒ 加一个正交的人群维,让同一套 dim × value 在两个人群上各存一行。
@@ -44,7 +44,7 @@ POPULATIONS: tuple[str, ...] = ("all", "buy_side", "mechanical_prerank")
 MECHANICAL_POPULATION = "mechanical_prerank"
 #: `buy_side` 的口径 —— 与 `winrate_strata._SQL` 里既有的「系统买入」同源,**不发明第二个口径**
 #: (那条 SQL 已在用 `action_type IN ('buy','conditional_buy')`;本维多收 `add`,
-#:  因为加仓也是买入侧下注,立闸那 97 笔的口径含它)。
+#:  因为加仓也是买入侧下注,立闸那 N 笔的口径含它)。
 BUY_SIDE_ACTIONS: frozenset[str] = frozenset({"buy", "conditional_buy", "add"})
 
 STRATUM_DIMS: tuple[str, ...] = (
@@ -326,7 +326,7 @@ def query_strata(
     - 🔴 **`population` 默认 `'all'`(0229 · `#369`)** —— 与本函数的历史行为一致
       (此前表里只有一个人群,加维后不传就还是那一个)。
       **但读追高 / 点火资格的校准必须显式传 `'buy_side'`**(周会念 · DEC-226 起无到期复核):立闸依据是
-      **97 笔系统买入**,而 `'all'` 面把 observe / hold / sell 全算进去 ⇒ 拿它读等于比两个总体
+      **N 笔系统买入**,而 `'all'` 面把 observe / hold / sell 全算进去 ⇒ 拿它读等于比两个总体
       (现查 pre5 两桶差仅 1.6pp ≪ MDE 17.1)。不传就默认 `'all'` 是刻意的**向后兼容**,
       不是「默认就对」—— 读的人要自己答「我这次问的是哪一批决策」。
     空表自然返 [] · DB 错**传播**(MCP wrap MCPServerError · L6 不裸返 []伪造)。

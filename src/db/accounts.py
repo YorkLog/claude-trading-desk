@@ -3,14 +3,14 @@
 模块定位:capital_flows(本金存取账本)+ accounts.cash(账户权益现金底)的读写单一入口
 + 「市值 ÷ 账户权益」读时派生 position_size 的纯函数。
 
-⚠️ DEC-132 Phase 2 钦定(2026-06-15 ·用户拍板 D1/D5 · Q1/Q2 口径)
+⚠️ DEC-132 Phase 2 钦定(2026-06-15 · 用户拍板 D1/D5 · Q1/Q2 口径)
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-132-capital-aware-multi-account-ledger-2026-06-15.md §3/§4
 
-## 设计口径(用户2026-06-15 拍板)
+## 设计口径(用户 2026-06-15 拍板)
 
 - **账户权益(position_size 分母)= accounts.cash(可用现金)+ Σ(quantity_shares × current_price)**
-  · ⚠️ DEC-157(2026-07-01 ·用户拍板 · 推翻下方原(略))· 现金三源维护:
+  · ⚠️ DEC-157(2026-07-01 · 用户拍板 · 推翻下方原(略))· 现金三源维护:
     ① 本金存取(capital_flows · 银行转入转出)② **成交自动增减(_apply_trade_cash_delta_raw · 真实成交
     买-卖+ · 忽略费用 · 幂等 by decision_id · DEC-157 治占比长期 fallback 误导减仓)** ③ EOD 对账
     (set_account_cash · 周期对券商真值 true-up 吸收费用漂移 · 不再每天必问)
@@ -19,7 +19,7 @@
   只有当某行 quantity_shares 非空且账户 cash 非空时 · 读时派生真占比覆盖之(basis='derived')·
   否则用列里 fallback(basis='fallback')· 真股数录入前行为零变化 = 最低风险向后兼容。
 - **capital-aware 激活开关 = accounts.cash IS NOT NULL**:cash 为 NULL(当前生产态)→ 全账户 fallback
-  · 行为与 Phase 1.5 完全一致 ·用户首次 record_capital_flow / set_account_cash 后才进派生态。
+  · 行为与 Phase 1.5 完全一致 · 用户首次 record_capital_flow / set_account_cash 后才进派生态。
 
 ## 边界(本批不做 · 显式记录防 silent drift)
 
@@ -69,7 +69,7 @@ def compute_account_equity(
 ) -> float | None:
     """账户权益 = 可用现金 + Σ(quantity_shares × current_price)(仅 long 计市值)。
 
-   用户2026-06-15 拍板 Q1:分母 = 现金 + 持仓市值(非(略))。
+    用户 2026-06-15 拍板 Q1:分母 = 现金 + 持仓市值(非(略))。
 
     返回:
     - cash 为 None → None(账户未 capital-aware · 不派生)
@@ -95,7 +95,7 @@ def apply_derived_position_size(
 ) -> list[dict[str, Any]]:
     """按账户把 position_size 升级为读时派生真占比(市值 ÷ 账户权益)。
 
-    DEC-132 Phase 2 D1(用户Q1/Q2 拍板)· 不可变:返回新 dict list(不改入参)。
+    DEC-132 Phase 2 D1(用户 Q1/Q2 拍板)· 不可变:返回新 dict list(不改入参)。
 
     入参:
     - rows:持仓行 list[dict] · 每行需含 account_id / direction / quantity_shares /
@@ -282,7 +282,7 @@ def set_account_cash(
 ) -> None:
     """对券商真值 true-up 设账户可用现金(权威绝对值快照 · 覆盖非增减)。
 
-    ⚠️ DEC-157(2026-07-01 ·用户拍板 · 推翻 DEC-132 Q1(略)):成交现由
+    ⚠️ DEC-157(2026-07-01 · 用户拍板 · 推翻 DEC-132 Q1(略)):成交现由
     _apply_trade_cash_delta_raw 自动增减 cash(买-卖+ · 忽略费用)· 本函数降级为**周期性对券商真值
     true-up**——吸收累积的费用漂移(cash 因忽略印花税/佣金会略高于券商真值)· eod_log **不再每天必问**
     可用资金(用户拍板(略)· 仅用户主动报券商真值时才 SET)。
@@ -329,7 +329,7 @@ def _apply_trade_cash_delta_raw(
 ) -> bool:
     """DEC-157(2026-07-01)· 成交驱动 cash 增减(幂等 · 只碰成交不碰 capital_flows 本金存取)。
 
-    推翻 DEC-132「不在每笔下单自动扣减」(用户2026-07-01 拍板):真实成交(买 delta<0 / 卖 delta>0)
+    推翻 DEC-132「不在每笔下单自动扣减」(用户 2026-07-01 拍板):真实成交(买 delta<0 / 卖 delta>0)
     自动增减 accounts.cash · 忽略印花税/佣金(set_account_cash 周期 true-up 吸收漂移)。
 
     幂等:INSERT cash_ledger(decision_id UNIQUE)ON CONFLICT DO NOTHING → 仅真插入才 UPDATE cash

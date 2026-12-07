@@ -201,7 +201,7 @@ def _heading_mask(lines: list[str]) -> list[bool]:
 
     🔴 2026-10-14(`pending_work #924` ①):dye / organosilicon / ai_optical 三份链图把成员表放在 ``` 块里,
     块内用 `# 上游 · …` 作分组注释 ⇒ 旧判据把它当一级标题,锚节(`## 1 · 链结构`)在代码块第一行就截断 ⇒
-    成员 0 ⇒ 603980 吉华 10-13 首板被算「研究面 0 点火」、主线页标染料簇「研究面之外」。
+    成员 0 ⇒ XXXXXX 吉华 N 首板被算「研究面 0 点火」、主线页标染料簇「研究面之外」。
     """
     out: list[bool] = []
     fenced = False
@@ -215,14 +215,14 @@ def _heading_mask(lines: list[str]) -> list[bool]:
 
 
 _HIST_CITE = "[HIST:"
-#: `#754`:全文抽码时,带这个词的行是跨链引用(「兆易 603986 教训」),不是成员行
+#: `#754`:全文抽码时,带这个词的行是跨链引用(「兆易 XXXXXX 教训」),不是成员行
 _LESSON_MARK = "教训"
 
 #: 🔴 `#938` ①②(2026-10-15 夜 · 研判场席位报):**锚内也有不是成员的行**,作者负责 ≠ 作者每行都写成员 ——
-#:   ① 引用块(`>` 开头)= 节内元说明:「> 名实溢出剔除(不是成员):600812 … 300006 …」(innovative_drug 53 → 48,
-#:      与作者自记「本节 48 码」一致)· 「> 本节 … 18 个成员码 + 2 个引用码 …;600487 …」(offshore_wind 21 → 19)
-#:   ② 带明确否定词的行:「- 参照与排除(引用 · 非成员):600596 / 603810 / 300505 …」(agrochem 11 → 8)
-#:   ③ 列表项里以文字标签开头的正文句:「- 断供:… 科新机电 300092 / 华自科技 300490 / 荣旗科技 301360「等亦有布局」」
+#:   ① 引用块(`>` 开头)= 节内元说明:「> 名实溢出剔除(不是成员):XXXXXX … XXXXXX …」(innovative_drug 53 → 48,
+#:      与作者自记「本节 48 码」一致)· 「> 本节 … 18 个成员码 + 2 个引用码 …;XXXXXX …」(offshore_wind 21 → 19)
+#:   ② 带明确否定词的行:「- 参照与排除(引用 · 非成员):XXXXXX / XXXXXX / XXXXXX …」(agrochem 11 → 8)
+#:   ③ 列表项里以文字标签开头的正文句:「- 断供:… 科新机电 XXXXXX / 华自科技 XXXXXX / 荣旗科技 XXXXXX「等亦有布局」」
 #:      (solid_state 13 → 10 · 与席位实核「链内 10」一致)
 #:   ⚠️ **表格行与 ``` 代码块行一律不动**:ai_compute / aidc / agrochem 的成员表第一列是环节文字、码在后列 ——
 #:      「码必须在行首」这种更紧的判据会把三条链清零(10-15 夜真跑:59 码误杀)。全 25 份链图真跑:三条规则只剔上面 13 码,
@@ -305,7 +305,7 @@ def _anchored_section(text: str, anchor: str = CHAIN_MEMBER_ANCHOR) -> str:
     if ai is None:
         return text
     # 🔴 `#924` ①(2026-10-14):锚后第一个非空行是围栏 ⇒ **成员 = 这个代码块**(作者把成员表放进 ``` 块,
-    #    块后同节常跟「概念面非链成员:301190 / 603968 —— 不入链」这类排除说明;按整节抽会把排除码抽进来)。
+    #    块后同节常跟「概念面非链成员:XXXXXX / XXXXXX —— 不入链」这类排除说明;按整节抽会把排除码抽进来)。
     k = ai + 1
     while k < len(lines) and not lines[k].strip():
         k += 1
@@ -450,7 +450,7 @@ FROM f WHERE rn <= 5 GROUP BY code
 #: 吸筹面的两档窗口(交易日 · 与 `_SQL_ACCUM_FLOW` 的 `rn` 同源,改一处要改两处 ⇒ 写在这里)
 ACCUM_FLOW_DAYS = (3, 5)
 
-#: 🟢 **DEC-227(2026-09-11用户拍板:`#455` 与 `#511` 同时放开 · 不等 20 个交易日)**
+#: 🟢 **DEC-227(2026-09-11 用户拍板:`#455` 与 `#511` 同时放开 · 不等 20 个交易日)**
 #:  「不给证据 = 证据缺失,和预注册是一个概念」—— 证据不设闸,闸只设在动作上。
 #:  方向内三种「拉升早段」证据 kind 全部只印读数上榜(上桌):
 #:  ① `资金z5d/60d{+x.x}`:5 日主力净流入合计相对该票 60 日日均的 z(≥ `FLOW_Z_ON_BOARD` 上榜 · 值印在 kind 里;
@@ -578,7 +578,7 @@ WHERE m.trade_date = %(d)s
 def latest_ignition_day(conn: Any, d: date_type) -> date_type:
     """点火面数据日:`limit_list_daily` 里 ≤ d 的最近交易日 · 读不到退回 d(如实印在榜头).
 
-    🔴 首夜实证(2026-09-06 周日庭 ·用户2026-09-07 ⑦):榜按**庭日**查 ⇒ 全市场点火 0 只、十条方向
+    🔴 首夜实证(2026-09-06 周日庭 · 用户 2026-09-07 ⑦):榜按**庭日**查 ⇒ 全市场点火 0 只、十条方向
     「今日点火 0」,而 09-04(周五)全场 40 只涨停 ⇒ 候选面第二源被日历清零,研判场与庭都写成
     「周日无交易 ⇒ 空」。非交易日开庭时点火面必须取**上一交易日**,与证据包其余页的 D_data 同口径。
     """
@@ -600,7 +600,7 @@ def load_market_ignitions(conn: Any, d: date_type) -> dict[str, dict[str, Any]]:
         c = str(r["code"])
         cell = out.setdefault(c, {"kinds": set(), "boards": None, "first_time": None})
         # 🔴 `open_times`(当日开板次数)此前**取了却被丢掉**,一行代码都没印出去。
-        #    代价很具体:002916 @09-07 真值 `open_times=3`(盘中炸板三次),而榜上只有
+        #    代价很具体:XXXXXX @N 真值 `open_times=3`(盘中炸板三次),而榜上只有
         #    「1板/首封10:14」⇒ 研判场据此写下「极致惜售无派发形状」。
         #    封板**质量**与封板**与否**是两件事,少这一列 = 把烂板印成硬板(pending_work #474)。
         if r.get("open_times") is not None:
@@ -658,7 +658,7 @@ def _gene_txt(g: dict[str, Any] | None) -> str:
     if g.get("seal_cost_yi") is not None:
         # 🔴 改名(pending_work #474 · 2026-09-08):这个数是 **180 天窗内涨停日 fd_amount 的中位**
         #    (`t1_fast_lane` 建列注释原文),**不是今天的封单**。原文案「封板1.69亿」被读成后者 ——
-        #    002916 @09-07 今日真封单 **2.04 亿**,而这一格印的 1.689 亿是 **08-04** 那一板的值
+        #    XXXXXX @N 今日真封单 **N 亿**,而这一格印的 N 亿是 **N** 那一板的值
         #    (窗内唯一一次涨停 ⇒ 中位 = 它自己)。两个数都对,错的是**标签**。
         #    今日真封单另有一列(`_b` 里的「今封」),两者并排才读得出「今天比常态封得更狠」。
         bits.append(f"封板成本{float(g['seal_cost_yi']):.2f}亿")
@@ -701,7 +701,7 @@ def build_board(
     `court_vetoed`(W1-8 · DEC-228 ②):近 5 个交易日庭已否(reject / dispose)的 code —— 行照印
     (证据不设闸 · DEC-227),但位置列标「庭已否·不挂」:`ignition_watch_materialize` 不会再给它挂观察腿。
 
-    `flow_z` / `new_high` / `breadth_quotes`(DEC-227 · 2026-09-11用户拍板):方向内三种拉升早段证据,
+    `flow_z` / `new_high` / `breadth_quotes`(DEC-227 · 2026-09-11 用户拍板):方向内三种拉升早段证据,
     只对研究面成员;kind `资金z5d/60d{+x.x}`(≥ `FLOW_Z_ON_BOARD`)/ `{N}日新高`;breadth 落在方向字典 `breadth`。
     三者都不进 `market`;三道动作闸不动。
 
@@ -709,7 +709,7 @@ def build_board(
     >0 ⇒ kind 后缀「·含东财替代N日」(读数照出,只把口径写在脸上)。
 
     `accum`:`{code: 连续主力净流入天数}`(**吸筹面** · `pending_work #471` → DEC-226 §6)——
-    研究面成员以 kind `吸筹N日` **进榜、进候选面**(2026-09-11用户拍板);不进 `market`
+    研究面成员以 kind `吸筹N日` **进榜、进候选面**(2026-09-11 用户拍板);不进 `market`
     (全市场点火数只数拉升段信号)。`accum_rows` 只剩「有资金但不是研究面成员」之外的空集,留作兼容。
     """
     names = names or {}
@@ -748,11 +748,11 @@ def build_board(
             kinds = set((ignitions.get(code) or {}).get("kinds") or set())
             if code in ctx_ignited:
                 kinds.add(f"ctx:{ctx_ignited[code]}")
-            # DEC-226 §6(2026-09-11用户拍板):吸筹面进点火榜 —— 只认研究面成员(key_stocks ∪ 链图),
+            # DEC-226 §6(2026-09-11 用户拍板):吸筹面进点火榜 —— 只认研究面成员(key_stocks ∪ 链图),
             # 并列板块成员不算这条链的票;kind 明写「吸筹N日」,庭按 D0 判 accumulate 只挂观察腿
             if code in accum and ("key_stocks" in srcs or "chain" in srcs):
                 kinds.add(f"吸筹{int(accum[code])}日{_dc_tag(code, 'accum')}")
-            # DEC-227(2026-09-11用户拍板):方向内拉升早段证据 —— 只对研究面成员,只印读数
+            # DEC-227(2026-09-11 用户拍板):方向内拉升早段证据 —— 只对研究面成员,只印读数
             if "key_stocks" in srcs or "chain" in srcs:
                 _z = flow_z.get(code)
                 if _z is not None and _z >= FLOW_Z_ON_BOARD:

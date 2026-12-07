@@ -13,11 +13,11 @@ Create Date: 2026-08-08
 —— **不含买卖方向**。于是同一 armer 对同一只票的「跌破 X 就买」与「跌破 Y 就卖」
 共用一把钥匙,后写的原地覆写先写的:
 
-- **2026-08-06**:`record_trade_plan(XXXXXX, side='add', pullback_entry N)` 覆写了
+- **N-08-06**:`record_trade_plan(XXXXXX, side='add', pullback_entry N)` 覆写了
   #1291 —— 那是 XXXXXX 的 **executable 硬止损**(`below N · action_on_fire='sell'` ·
   对应 holding_thesis kill①)。写后 #1291 变成 `below 41.3 · buy`,**止损消失、持仓裸奔**,
   而台账里那一行 id 还在 = 次日哨兵读到「有止损在位」的假象(最危险的静默失效)。
-- **2026-08-05**:XXXXXX 的 `below 191 advisory 证伪腿`(跌破即认错并喂 winrate_strata)
+- **N-08-05**:XXXXXX 的 `below N advisory 证伪腿`(跌破即认错并喂 winrate_strata)
   被 `below 226.5 executable 买入甜点腿`覆写 —— **买入计划顺手删掉了自己的证伪条件**。
 
 两次都不是「谁写错了」,是**幂等键少了一维**:进场腿与离场腿在数据模型里是同一个东西。
@@ -37,7 +37,7 @@ Create Date: 2026-08-08
 ## 铁律 35:本次是**改幂等键**不是纯 expand —— 新索引严格比旧索引宽松(多一列),
    存量零冲突;但 `ON CONFLICT (code,armed_by,trigger_type)` 的**旧代码**在新索引下
    会报 `InvalidColumnReference`。故部署三步必须走全:
-   ① migration ② `pm2 restart china-invest-scheduler` ③ **Cowork app 重启**(红线8 ·用户)。
+   ① migration ② `pm2 restart china-invest-scheduler` ③ **Cowork app 重启**(红线8 · 用户)。
    选在 **2026-08-08 周六(非交易日)** 执行:窗口内无任何交易日 LLM 任务武装价格腿。
 
 ## 真测验证

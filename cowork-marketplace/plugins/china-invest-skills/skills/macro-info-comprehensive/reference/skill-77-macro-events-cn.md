@@ -4,7 +4,7 @@
 
 # Skill 77 · 中国宏观事件分析(政策 / 数据 / 会议 / 国际事件的事实层)
 
-> 类型:数据类 · 宿主:研判场每链「证据增量」与周会周末扫底的政策 WebSearch(命中 active 方向显式标关联 · 不 fast_track 不出 buy)· 哨兵 `llm_required` 政策类判读 · `event_inbox` `policy_urgent` 行 ·用户对话(略);政策周期 alpha 的题材判断归 `theme-comprehensive`(skill-98 中字头)。
+> 类型:数据类 · 宿主:研判场每链「证据增量」与周会周末扫底的政策 WebSearch(命中 active 方向显式标关联 · 不 fast_track 不出 buy)· 哨兵 `llm_required` 政策类判读 · `event_inbox` `policy_urgent` 行 · 用户对话(略);政策周期 alpha 的题材判断归 `theme-comprehensive`(skill-98 中字头)。
 
 ## 一句话定位
 

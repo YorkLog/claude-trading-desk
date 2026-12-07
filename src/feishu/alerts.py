@@ -381,7 +381,7 @@ def _track_delivery_outcome(alert_key: str, delivery_status: str, error_detail: 
 
 
 # ════════════════════════════════════════════════════════════════
-# §2.B(PLAN-2026-08-20 · 2026-08-21用户拍板 R4)· digest_only 通用分流层
+# §2.B(PLAN-2026-08-20 · 2026-08-21 用户拍板 R4)· digest_only 通用分流层
 #
 # 治什么:14 天 urgent 卡 220 张而真执行卡只有 1 张(信噪比 1:139)。运维族告警
 # 逐条即时推,把「红卡」贬值成背景噪声 —— 真到价执行卡混在里面无从分辨。
@@ -420,7 +420,7 @@ _NEVER_DIGEST_PREFIXES: tuple[str, ...] = (
     #   ⇒ 调用侧改不动这件事,只能在这张表上改。
     "trigger_merge",
     # 🔴 DEC-283(2026-10-11 · 合入前复核 P1-3):执行官卡族 = 执行链 —— 同一到价先「等」再「买」是两张同键卡,
-    #   第二张被通用降频吞进日报 =用户手机收不到买入指令(`desk_verdict:{arrival_id}` · `desk_directive:{decision_id}`)
+    #   第二张被通用降频吞进日报 = 用户手机收不到买入指令(`desk_verdict:{arrival_id}` · `desk_directive:{decision_id}`)
     "desk_verdict",
     "desk_directive",
     # 🪦 W7b B7:`desk_offlist`(夜里名单外拍板码卡 · DEC-289 P8 退役)早没有拼卡处 ⇒ 摘掉
@@ -738,7 +738,7 @@ def alert_data_source_all_failed(
     唯一调用方 = `intel_jobs._safe_akshare_call`(连续 `silent_threshold` 次整轮全挂才发)。
     DEC-230(2026-09-17)起 fallback 链路由与 `source_state` 状态位整体删除 ⇒ 卡面不再有「整体状态位」那一行。
 
-    🔴 **卡面曾印两句系统做不到的话**(2026-09-09用户追问(略)挖出):
+    🔴 **卡面曾印两句系统做不到的话**(2026-09-09 用户追问(略)挖出):
     **① 「降级监控持仓 · 不接受新决策」= 纯文案,没有对应的闸** —— 裁决庭 / 研判场 / 扳机 /
     `record_decision` / `trigger_scan` 零处读它。**而卡面文字本身会进 LLM 的上下文**,一句「不接受新决策」
     可能让读到它的分析侧自我设限,那才是它真实的危害面(DEC-104 治过同款病,只治了一个调用点)。
@@ -1444,7 +1444,7 @@ def alert_anomaly_intraday(
     ① **事件级触发**:调用方比对当日已见集(首见)+ 上一条落库行(翻转 · ISSUE-0821I
        2026-08-21 起首见基准为全日集,边界震荡票不再反复「首见」),只在「当日首见强档新码 /
        监控码方向翻转」时传 `new_events` 非空 —— 本函数 new_events 空则不推
-       (治 300142 同一行在 25 张卡里逐字出现 25 次的全量快照复读)。
+       (治 XXXXXX 同一行在 25 张卡里逐字出现 25 次的全量快照复读)。
     ② **排序 |pct| 降序 + 「另 N 只」**(旧版 [:10] 截断按 list 原序=代码升序,留下的是
        码最小的不是动最狠的)。
     ③ 节流 key 含**事件指纹**(新码集哈希)—— 同一批新事件 600s 防抖,新事件不被日级 key 误拦。
@@ -1555,7 +1555,7 @@ def alert_daily_fetch_health(
     `actions_last` = (上一个有 LHB 入库的交易日, 行数)· 18:30 早于 19:00 LHB 写方,当日恒 0 属设计,卡面并排印上一交易日读数
     (原「actions 入库:0 行」20/20 张卡恒 0 ⇒ 无信息量 · 铁律 38⑤)。
 
-   用户不可能盯 log · 一眼看 14 task 当日健康状态:
+    用户不可能盯 log · 一眼看 14 task 当日健康状态:
     - X task ok / Y task partial / Z task fail
     - 任何 silent fail 真核都暴露(coverage <50% = fail · 真核 push 到用户)
 
@@ -1606,7 +1606,7 @@ def alert_daily_fetch_health(
                 f"- ⚠️ {r['task_id']}:{r['actual']}/{r['expected']} ({r['coverage']:.0%})"
             )
     if not fail_rows and not partial_rows:
-        # 🔴 **这句「无 silent fail」曾经在有断供的当天照样印**(2026-09-09 修 ·用户追问带出)
+        # 🔴 **这句「无 silent fail」曾经在有断供的当天照样印**(2026-09-09 修 · 用户追问带出)
         #
         # 犯案:2026-09-08 的卡头写着「✅ 全 13 task 正常入库 · **无 silent fail**」,
         # 而同一张卡下面两行就列着 `individual_capital_flow_daily` 断供 ——
@@ -2071,7 +2071,7 @@ def _guard_state_changed(current: set[str]) -> tuple[bool, set[str], set[str]]:
 
 
 def alert_position_guard_unprotected(rows: list[dict[str, Any]]) -> None:
-    """⚠️ DEC-173 §4.3 连带必办项(2026-08-08 ·用户拍板 hard ratchet 时点名要求)·
+    """⚠️ DEC-173 §4.3 连带必办项(2026-08-08 · 用户拍板 hard ratchet 时点名要求)·
     「保护位已击穿 · 无腿在位」运维卡(空则不发).
 
     为什么必须有这张卡:hard ratchet(击穿后不再重挂)把「该仓没有机器保护腿」从异常变成

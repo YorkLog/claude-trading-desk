@@ -1,4 +1,4 @@
-"""三张手机卡(DEC-287 L-5 · 2026-10-13用户拍板 · W7b 2026-11-23 换对象)· 0-LLM 机械骨架 + 终稿判断句并排 · 全部第 ① 档(手机).
+"""三张手机卡(DEC-287 L-5 · 2026-10-13 用户拍板 · W7b 2026-11-23 换对象)· 0-LLM 机械骨架 + 终稿判断句并排 · 全部第 ① 档(手机).
 
 | 卡 | `alert_key` | 何时 | 谁推 | 数字从哪来 | 判断句从哪来 |
 |---|---|---|---|---|---|
@@ -167,7 +167,7 @@ def decide_first_line(
     ② 优先读庭段 A 的账户回撤格(L-8 · 判断归庭 · 调用方先取 `battle_plan_daily.portfolio_line` 列、再取终稿 `PORTFOLIO_LINE:` 行 · W1-E E.4);
        缺 ⇒ 机械句:实仓 ≥ 上限 ⇒「不先腾出,新开仓与加仓一笔也装不下」(10-13 那天全天绕着转的那件事 · L3 §0-3),否则「可装下 X」。
     🔴 W7b(DEC-338 · 夜里不再出买单):机械句不再说「清单买不进 / 清单按名次执行」—— 买不买、买哪只、减哪只都由执行官盘中当场判
-       (DEC-289 P8 · 盘中 AI 执行官 = 交易员);用户可随时在作战台提意见(执行官先自己判断 · 一致即执行 · 分歧先说建议 ·用户坚持即照办)。
+       (DEC-289 P8 · 盘中 AI 执行官 = 交易员);用户可随时在作战台提意见(执行官先自己判断 · 一致即执行 · 分歧先说建议 · 用户坚持即照办)。
     """
     room = pos.get("room_pct")
     # DEC-332 §5.3:全部持仓都是系统管的仓(档位管全部实仓 · 与快核同一把尺)
@@ -1307,7 +1307,7 @@ def push_council_headline(md: str, court_day: str, *, full_url: str | None = Non
 # ════════════════════════════════════════════════════════════════
 
 
-#: 卖出腿到价执行官没裁 ⇒ 机器照腿代卖的指令行 task_id(写方 `desk_fill.UNRULED_SELL_TASK_ID` 一处 · 2026-11-12用户拍板)
+#: 卖出腿到价执行官没裁 ⇒ 机器照腿代卖的指令行 task_id(写方 `desk_fill.UNRULED_SELL_TASK_ID` 一处 · 2026-11-12 用户拍板)
 UNRULED_SELL_TASK = UNRULED_SELL_TASK_ID
 
 
@@ -1381,7 +1381,7 @@ def directive_tally(rows: list[dict[str, Any]]) -> dict[str, int]:
 
 #: 当日成交事实:现金账本成交行(`decision_id` 非空 = 未冲正)⋈ 裁决行 · 价 / 股数先取 `record_execution` 最新未冲正条目,
 #: 没有才取成交回报通道的 `source_chain` ·
-#: 不分账户、不分来源 ——用户自己的成交(`user_dialogue` / `user_adhoc`)与指令后的成交都在这一本账里
+#: 不分账户、不分来源 —— 用户自己的成交(`user_dialogue` / `user_adhoc`)与指令后的成交都在这一本账里
 _SQL_DAY_FILLS = """
 SELECT c.ledger_id, c.code, c.delta, c.reason, c.created_at, c.decision_id::text AS decision_id,
        d.action_type::text AS action_type, d.source,
@@ -1412,8 +1412,8 @@ def _fnum(v: Any) -> float | None:
 def day_fills(conn: Any, d: date) -> list[dict[str, Any]] | None:
     """北京日 `d` 的成交事实(现金账本 · 未冲正)· 读失败返 None(≠ 今天没成交 · 调用方如实印「读取失败」).
 
-    🔴 2026-10-31 · 数据彻查 T8:收盘一页原来只数「指令账」里 `first_fill_at`(指令发出之后、同码的成交)—— 10-30 XXXXXX 清单项
-    「今天已放弃」(上午 82102eae 10:08 撤回)而 14:57用户自己买了 700 股 @N(`user_dialogue`),卡面印
+    🔴 N-10-31 · 数据彻查 T8:收盘一页原来只数「指令账」里 `first_fill_at`(指令发出之后、同码的成交)—— N XXXXXX 清单项
+    「今天已放弃」(上午 82102eae 10:08 撤回)而 14:57 用户自己买了 700 股 @N(`user_dialogue`),卡面印
     「今天已放弃 · 当日有成交 0」,把他自己的成交一笔都没算进去。成交以现金账本为准,与指令是否存在无关。
     """
     lo = datetime.combine(d, time(0), tzinfo=_CN_TZ)
@@ -1423,7 +1423,7 @@ def day_fills(conn: Any, d: date) -> list[dict[str, Any]] | None:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(_SQL_DAY_FILLS, (lo, lo + timedelta(days=1)))
             rows = [dict(r) for r in cur.fetchall()]
-    except Exception as e:  # noqa: BLE001 · 读不到 ⇒ None,收盘页如实标「成交读取失败」,不画成 0 笔
+    except Exception as e:  # noqa: BLE001 · 读不到 ⇒ None,收盘页如实标「成交读取失败」,不画成 N 笔
         logger.warning(f"desk_face_cards · 当日成交读取失败 · {type(e).__name__}: {e!s:.100}")
         return None
     out: list[dict[str, Any]] = []
@@ -1705,7 +1705,7 @@ def close_page_payload(conn: Any, d: date, *, now: datetime | None = None) -> An
     lines.append(
         f"② 指令账(直接成交期):发 {t['n']} · 成交 {t['fs_filled']} · 未成交 {t['fs_unfilled']}"
         + (f" · 成交冲正 {t['fs_voided']}" if t["fs_voided"] else "")
-        + (f" ·用户坚持 {t['fs_insist']}" if t["fs_insist"] else "")
+        + (f" · 用户坚持 {t['fs_insist']}" if t["fs_insist"] else "")
         + (f" · 执行官撤回 {len(wds)}" if wds else "")
         + (era_counts_text(t["auto_sell"], close_page_counts(conn, d)) if auto_fill_on(d) else "")
         if fill_era
@@ -1750,7 +1750,7 @@ def close_page_payload(conn: Any, d: date, *, now: datetime | None = None) -> An
                 f"　· {r['code']} {r['action']} · "
                 + ("🤖 机器代卖(执行官没裁 · 照腿)" if auto else ref)
                 + f" · {txt}"
-                + (" ·用户坚持" if str(r.get("basis_kind") or "") == "user_insist" else "")
+                + (" · 用户坚持" if str(r.get("basis_kind") or "") == "user_insist" else "")
                 + f" · 指令 {str(r['decision_id'])[:8]}"
             )
             if str(r.get("basis_kind") or "") == "user_insist":

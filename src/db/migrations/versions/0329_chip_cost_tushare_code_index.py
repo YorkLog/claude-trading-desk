@@ -1,4 +1,4 @@
-"""0329 · expand:`chip_cost_tushare_daily` 加 (code, trade_date DESC) 索引(2026-11-06 筹码换源 ·用户11-06 拍板)
+"""0329 · expand:`chip_cost_tushare_daily` 加 (code, trade_date DESC) 索引(2026-11-06 筹码换源 · 用户 11-06 拍板)
 
 ## 为什么
 

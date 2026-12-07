@@ -129,7 +129,7 @@ LH 分析时 MCP 返空 / WebSearch timeout 必走:
 任何后续 session 写 / 改 LH 相关 KB 文件前必须:
 
 1. **先读本文档** · 确认动静态分工
-2. **不允许把 MCP 该拉的时序写死进 KB**(违反 =用户直接打回 · 铁律 11 防回归)
+2. **不允许把 MCP 该拉的时序写死进 KB**(违反 = 用户直接打回 · 铁律 11 防回归)
 3. **不允许把 KB 该留的核心教训删掉省篇幅**(违反 = 凭感觉砍 · 铁律 11 防回归)
 4. 核心数据缺失走 3 步铁律(MCP retry → WebSearch → 标 L8 + 透明声明)
 
@@ -151,7 +151,7 @@ LH 分析时 MCP 返空 / WebSearch timeout 必走:
 ## 核心版本
 
 - **v1.1**(2026-05-07 22:50)· MCP Phase 2 验测后核心校正 · §2.2 从"待 ship"改"已 ship 核心可用"+ 核心 gap 透明声明(`get_hog_inventory` description 跟真返 gap · `get_dce_position_rank` timeout · `get_futures_inventory` 真返空)
-- v1.0(2026-05-07)· 首版 · DEC-058 钦定 ·用户"按你最优理解执行" 触发
+- v1.0(2026-05-07)· 首版 · DEC-058 钦定 · 用户 "按你最优理解执行" 触发
 
 <!-- MARK:6k-commodity-futures-2026-09-06 -->
 ## 2026-09-06 核(DEC-218 第 6k 批 · 消费方标记 · §2 MCP 实况更新)

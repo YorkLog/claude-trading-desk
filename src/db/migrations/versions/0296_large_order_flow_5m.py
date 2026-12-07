@@ -1,7 +1,7 @@
 """0296 · `large_order_flow_5m`:DEC-026 大单全天序列按 5 分钟槽落库(DEC-283 第二档 · 讨论稿 §6.6 G10 · 纯 expand · 铁律 35)
 
 病:16:30 `fetch_large_orders_eod`(宇宙 = 持仓 ∪ 候选池)每天拉一遍 iFinD `snap_shot` 3 秒档、按 DEC-026 线
-(单档成交额 ≥ 50 万元 ∨ 成交量 ≥ N 股 · `config/hot_money_thresholds.yaml`)筛出大单档,**只落汇总**
+(单档成交额 ≥ N 万元 ∨ 成交量 ≥ N 股 · `config/hot_money_thresholds.yaml`)筛出大单档,**只落汇总**
 (`intraday_analysis(task_id='fetch_large_orders_eod').analysis_layer.per_stock` 全天买 / 卖 / 中性额与档数),
 档序列丢掉;而 iFinD 只对**最近一个交易日**给主动买卖分类(`IfindAdapter.fetch_large_orders` 边界 ①:
 历史日 buyVolume / sellVolume 全空)⇒ 当日不存,大单在一天里**什么时候**进出就永久不可得。

@@ -4,7 +4,7 @@ Revision ID: 0038
 Revises: 0037
 Create Date: 2026-06-02
 
-⚠️ DEC-109 Phase 5 钦定(2026-06-02 ·用户拍板:装证伪仪器 + 老 bug 一起修)· 重大变更需用户当场拍板
+⚠️ DEC-109 Phase 5 钦定(2026-06-02 · 用户拍板:装证伪仪器 + 老 bug 一起修)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-109-*.md + docs/proposals/PHASE5_LEARNING_LOOP_FALSIFICATION_DESIGN_2026-06-02.md
 
 ## 为什么新建独立表(学习闭环证伪仪器)

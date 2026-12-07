@@ -5,7 +5,7 @@
 | 列组 | 问题 | 尺度 |
 |---|---|---|
 | ① 有效流通 / 有效换手 | 今天到底换了多少**真**筹码(扣掉不会动的锁定盘) | d |
-| ② 强手成本带 ‖ 筹码均价带 | 真强手(机构席 · 大宗 · 定增 · 增持 · 回购)的成本在哪 ‖ 筹码模型的均价在哪,现价各在它上面还是下面(🔴用户2026-10-30 拍板拆开:筹码是模型估算,不是强手 · 没有真来源 ⇒ 强手列 NULL) | w |
+| ② 强手成本带 ‖ 筹码均价带 | 真强手(机构席 · 大宗 · 定增 · 增持 · 回购)的成本在哪 ‖ 筹码模型的均价在哪,现价各在它上面还是下面(🔴 用户 2026-10-30 拍板拆开:筹码是模型估算,不是强手 · 没有真来源 ⇒ 强手列 NULL) | w |
 | ③ 20 日边际身份 | 这一段是谁在推、谁在走(机构 / 游资 / 外资 / 被动 / 融资盘) | d |
 | ④ 被动盘 | 宽基 ETF 申赎按篮子权重落到这票上有多少钱 | d |
 | ⑤ 弱手接盘度 | 户数 / 融资 / 人气 / 热搜 四件合起来,散户在不在接 | d |
@@ -63,7 +63,7 @@ logger = get_logger("fetch")
 # ──────────────────────── 常量(判据五件 ① 定义 · 登记见 seed_constant_registry)────────────────────────
 #: 强手成本带回看窗(交易日)· 大宗 / 机构席位 LHB 看这么久;定增 / 增持 / 回购看 365 自然日
 STRONG_COST_WINDOW_TD = 60
-#: 🔴用户2026-10-30 拍板(数据彻查 C1 · 现查 @10-29:有 `strong_cost_mid` 的 1,095 只里 637 只只有筹码来源)· 强手成本带只认这五家真来源
+#: 🔴 用户 2026-10-30 拍板(数据彻查 C1 · 现查 @10-29:有 `strong_cost_mid` 的 1,095 只里 637 只只有筹码来源)· 强手成本带只认这五家真来源
 #: ⚠️ 重大变更需用户当场拍板 · 规则 `desk.stop_anchor_strong_cost` · 把筹码放回来 = 止损锚与派发签名重新量筹码模型
 STRONG_COST_SOURCES: tuple[str, ...] = (
     "block_inst",
@@ -84,7 +84,7 @@ CONDITIONAL_LOCK_QUARTERS = 2
 TURNOVER_HOT_PCTILE = 0.6
 #: 市场级:有效换手 60 日分位 < 此 = 「缩量」(存量博弈)
 TURNOVER_COLD_PCTILE = 0.4
-#: 市场级:大宗机构接盘占比 ≥ 此 ⇒ 机构主导的必要条件(2026-10-03 0.5 → 0.45 ≈ 4~9 月 125 日分布 p75 0.463 ·用户授权按回放重标 · `#795`)
+#: 市场级:大宗机构接盘占比 ≥ 此 ⇒ 机构主导的必要条件(2026-10-03 0.5 → 0.45 ≈ 4~9 月 125 日分布 p75 0.463 · 用户授权按回放重标 · `#795`)
 INST_TAKE_RATIO_MIN = 0.45
 #: 市场级:涨停池 top1 簇家数占比 ≥ 此 ⇒ 游资接力的必要条件(2026-10-03 0.25 → 0.10 · 只读回算 2026-01-05 ~ 09-30 共 181 日 p75 0.110、近 90 日 p75 0.1056 · 0.25 只有 2/181 日够得着 · `#795` · 每季按近 90 日 p75 复审)
 TOP1_CONC_MIN = 0.10
@@ -120,13 +120,13 @@ OVERHEAD_BANDS_PCT: tuple[float, float] = (5.0, 10.0)
 #: ⑦⑧ 下方筹码密度 / 下方筹码峰搜索带(现价之下 5%)
 BELOW_CHIP_BAND_PCT = 5.0
 #: ⑦b 上方套牢真实成交核对(2026-11-12 · 读数标注 · 不是闸):供应商筹码模型对复牌后 / 高换手票衰减太快
-#:   (002388 模型上方 +5% 0.52% · 10-22 ~ 10-27 在 6.6 ~ 7.5 元真实成交约 25.6 亿;11-11 抽核 894 只:模型 2% ~ 10% 那档
+#:   (XXXXXX 模型上方 N N · N ~ N 在 N ~ N 元真实成交约 N 亿;N 抽核 N 只:模型 2% ~ 10% 那档
 #:   三分之一近 20 日上方 10% 区间真实成交换手 ≥ 有效流通 15%)⇒ 用 `daily_quotes` 近 OVERHEAD_REAL_WINDOW_TD 个交易日
 #:   典型价 (高 + 低 + 收) / 3 落在 (现价, 现价 × (1 + 带宽)] 的那些天的成交量 ÷ 有效流通股 与模型 +10% 带并排
 OVERHEAD_REAL_WINDOW_TD = 20
 #: 真实 − 模型 ≥ 此(百分点)⇒ 印「⚠ 模型可能低估上方套牢」(只印不否决)
 OVERHEAD_UNDERSTATE_GAP_PP = 20.0
-#: ⑧ 融资强平带系数:维持担保比例 130% ÷(自有 1 + 融资 1)= 0.65 × 融资盘估算成本
+#: ⑧ 融资强平带系数:维持担保比例 130% ÷(自有 1 + 融资 1)= N × 融资盘估算成本
 MARGIN_LIQ_RATIO = 0.65
 #: ⑨ 供给日历窗(自然日)
 SUPPLY_WINDOW_DAYS = 30
@@ -771,7 +771,7 @@ def overhead_real_turnover(
     *,
     window: int = OVERHEAD_REAL_WINDOW_TD,
 ) -> dict[str, Any] | None:
-    """⑦b 近 `window` 个交易日上方 +10% 区间真实成交换手(纯函数).
+    """⑦b 近 `window` 个交易日上方 N 区间真实成交换手(纯函数).
 
     `hist` = [(交易日, 高, 低, 收, 成交量〔股 · `daily_quotes.volume`〕)] 升序、截至当天;取最后 `window` 行。
     典型价 (高 + 低 + 收) / 3 落在 (close, close × (1 + OVERHEAD_BANDS_PCT[1] / 100)] 的日子成交量合计 ÷ 有效流通股 × 100。
@@ -804,7 +804,7 @@ def overhead_real_turnover(
 def overhead_check(
     real: dict[str, Any] | None, model_10_pct: float | None
 ) -> dict[str, Any] | None:
-    """⑦b 真实成交 vs 模型 +10% 带并排(纯函数)· 真实 − 模型 ≥ OVERHEAD_UNDERSTATE_GAP_PP ⇒ `understate=True`.
+    """⑦b 真实成交 vs 模型 N 带并排(纯函数)· 真实 − 模型 ≥ OVERHEAD_UNDERSTATE_GAP_PP ⇒ `understate=True`.
 
     模型缺(筹码分布没覆盖这只)⇒ 只记真实数,`understate=None`(比不了 · 不是「没低估」)。
     """
@@ -882,7 +882,7 @@ def distribute_conditions(
 ) -> dict[str, bool | None]:
     """⑩ 派发签名五条(博弈层稿 §4 第 11 列):现价高于强手成本 >1 板幅 ∧ 卖方 = 强手 ∧ 弱手接盘度高 ∧ 超大单净卖 ∧ 价涨.
 
-    🔴用户2026-10-30 拍板:第一条只认真强手成本带 ⇒ 没有真来源这条 = None(不可算 · 不拿筹码均价顶替 · 签名按其余条数判)。
+    🔴 用户 2026-10-30 拍板:第一条只认真强手成本带 ⇒ 没有真来源这条 = None(不可算 · 不拿筹码均价顶替 · 签名按其余条数判)。
     """
     strong = {"inst", "hotmoney", "foreign"}
     return {
@@ -1560,7 +1560,7 @@ def compute_stock_rows(
         locked, detail = locked_shares(hq, b["controller"].get(code))
         eff, basis = eff_float(float_share, free_share, locked, bool(hq))
         eff_turn = round(volume / eff * 100.0, 4) if (eff and volume) else None
-        # ② 强手成本带 ‖ 筹码均价带(🔴用户2026-10-30 拍板拆开 · 筹码模型不再混进强手)
+        # ② 强手成本带 ‖ 筹码均价带(🔴 用户 2026-10-30 拍板拆开 · 筹码模型不再混进强手)
         blk = b["block"].get(code) or []
         src_prices: dict[str, float | None] = {
             "block_inst": _wavg(
@@ -1823,7 +1823,7 @@ def compute_stock_rows(
                     "distribute": d_conds,
                     "accumulate": a_conds,
                     "board_pct": bp,
-                    # ⑦b 上方套牢真实成交核对(真实 vs 模型 +10% · 读方 game_state_lines.overhead_understate_note)
+                    # ⑦b 上方套牢真实成交核对(真实 vs 模型 N · 读方 game_state_lines.overhead_understate_note)
                     "overhead_check": oh_chk,
                 },
                 # ── 批 4 五列(0282 · DEC-262)──

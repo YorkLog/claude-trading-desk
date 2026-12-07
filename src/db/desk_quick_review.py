@@ -212,13 +212,13 @@ def review_one(
         lambda: _one(
             conn,
             "SELECT trade_date, buyer_20d, seller_20d, strong_cost_lo, strong_cost_hi, px_vs_strong_cost_pct, "
-            # 0322 · 筹码均价带与真强手带分开(用户2026-10-30 · 强手列没有真来源 = NULL · 不是缺数)
+            # 0322 · 筹码均价带与真强手带分开(用户 2026-10-30 · 强手列没有真来源 = NULL · 不是缺数)
             "chip_cost_lo, chip_cost_hi, px_vs_chip_cost_pct, "
             "retail_absorb_score, retail_absorb_delta, retail_absorb_parts, as_of, quant_participation, quant_parts, "
             # #983 ③④⑤(2026-10-20):20 日身份净额五路 · 被动盘当日 / 20 日 · 有效换手 60 日分位 · 融资买入占比与分位
             "identity_net_yuan, passive_flow_yuan, passive_flow_20d_yuan, eff_turnover_pctile_60d, "
             "margin_buy_share, margin_buy_share_pctile_60d, "
-            # 2026-11-12 · ⑦b 上方套牢:模型 +5% / +10% 与近 20 日上方 10% 区间真实成交换手并排(只印不否决)
+            # 2026-11-12 · ⑦b 上方套牢:模型 N / N 与近 20 日上方 10% 区间真实成交换手并排(只印不否决)
             "overhead_chip_pct_5, overhead_chip_pct_10, "
             "jsonb_build_object('overhead_check', sig_basis -> 'overhead_check') AS sig_basis "
             "FROM stock_game_state_daily WHERE code = %s AND trade_date <= %s "

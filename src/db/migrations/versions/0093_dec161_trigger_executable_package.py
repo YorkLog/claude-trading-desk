@@ -4,7 +4,7 @@ Revision ID: 0093
 Revises: 0092
 Create Date: 2026-07-11
 
-⚠️ DEC-161 钦定(2026-07-11 ·用户拍板 1)· 重大变更需用户当场拍板
+⚠️ DEC-161 钦定(2026-07-11 · 用户拍板 1)· 重大变更需用户当场拍板
 详见 docs/proposals/DEC-161-PLAN-execution-conversion-overhaul-2026-07-11.md §3 Batch B
 
 ## 为什么(根因 · §1.3)

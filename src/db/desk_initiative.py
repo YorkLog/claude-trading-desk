@@ -309,7 +309,7 @@ def material(conn: Any, trade_date: date, point: str) -> list[str]:
         )
     for h in _safe(conn, lambda: _yh.active_targets(conn, trade_date), []):
         lines.append(
-            f"用户{h['at']} 点了 {h['target']['key']}:(略)"
+            f"用户 {h['at']} 点了 {h['target']['key']}:(略)"
         )
     for x in _safe(conn, lambda: _cd.of_day(conn, trade_date), []):
         if x.get("disposal") not in ("pool", "watch"):

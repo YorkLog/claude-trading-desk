@@ -10,7 +10,7 @@
 ## 为什么是作业、不在写口里同步建
 
 原先线卡写入那一刻同步补建(`card_judgement._ensure_role_stock_cards` · 集成评审 N10):一只约 25 秒(群体基率格
-`form_base_rate` 约 20 秒 · `stock_extra_readings` 约 4 秒 · 只读试算 603127),缺 4 只就 ≥100 秒 > MCP 60 秒时限 ⇒
+`form_base_rate` 约 20 秒 · `stock_extra_readings` 约 4 秒 · 只读试算 XXXXXX),缺 4 只就 ≥N 秒 > MCP 60 秒时限 ⇒
 庭日 11-23 夜影视 / 创新药两张带 `roles` 的线卡写口次次超时(台账 #1291 · 逐只补建实测 24 ~ 52 秒一只);
 庭自己挑的票写票卡判断栏时根本不补建(82 只里 2 只没有夜版卡 · F2)。
 ⇒ 写口只落判断栏、立即返回(回执 `stock_cards.queued` 点名排队的票 · `src/db/card_judgement.py`),缺的卡由本作业补。
@@ -68,7 +68,7 @@ BACKFILL_JOB = "object_cards_backfill"
 EVERY_MIN = 2
 #: 作业窗(北京):WINDOW_START 起到次日 WINDOW_END 止(含两端)
 WINDOW_START, WINDOW_END = time(20, 0), time(9, 20)
-#: 一只票卡补建实测秒数(写口回执估「大约多久」用 · 只读试算 603127 25.5 秒 · 2026-11-24 逐只补建 24 ~ 52 秒)
+#: 一只票卡补建实测秒数(写口回执估「大约多久」用 · 只读试算 XXXXXX N 秒 · N-11-24 逐只补建 24 ~ 52 秒)
 SECONDS_PER_CARD = (24, 52)
 #: 一张线卡补建秒数(写口回执估「大约多久」用 · 2026-11-24 派单方生产只读试算 1.2 秒 · 36 格)
 SECONDS_PER_LINE_CARD = 1.2

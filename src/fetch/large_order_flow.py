@@ -1,10 +1,10 @@
 """主动买卖差(内外盘)全天序列 · 5 分钟槽(原名「DEC-026 大单」· DEC-283 第二档 G10 · 2026-10-12 · 迁移 0296)· 0-LLM · **读数不是开关**
 
-🔴 **它不是大单**(用户2026-10-30 拍板改名 · 表名 / 字段名不动 · 规则 `reading.active_diff_not_big_order` · rule:reading.active_diff_not_big_order):
-3 秒档额 ≥50 万对活跃票几乎档档过线 ⇒ 现查 10-28(n=512)占成交额中位 75%、与 iFinD 主力净额符号一致 56%,量的是全盘主动买卖差。
+🔴 **它不是大单**(用户 2026-10-30 拍板改名 · 表名 / 字段名不动 · 规则 `reading.active_diff_not_big_order` · rule:reading.active_diff_not_big_order):
+3 秒档额 ≥50 万对活跃票几乎档档过线 ⇒ 现查 10-28(n=N)占成交额中位 75%、与 iFinD 主力净额符号一致 56%,量的是全盘主动买卖差。
 **主力方向**读现成三家(`ifind_individual_capital_flow_daily` · `moneyflow_l2_daily` · `capital_flow_dc_daily`),不拿它当主力。
 
-## 2026-11-06 换源后它管什么(用户11-06(略)「就这样」· 审计 `AUDIT-2026-11-06-data-fetch-inventory.md` §3.2 / C1)
+## 2026-11-06 换源后它管什么(用户 11-06(略)「就这样」· 审计 `AUDIT-2026-11-06-data-fetch-inventory.md` §3.2 / C1)
 
 唯一决策读方 = 就绪包「昨主动买卖差(内外盘)」一格(`readiness_packs_job.money_t1_cell` · 读口 `t1_active_diff`),两半分开取:
 - **全天那一半**读 tushare 已在取的内外盘 `tdx_stock_daily`(19:40 `bak_daily` 全市场 · 零新增取数):

@@ -1,4 +1,4 @@
-"""论点 kill 条件 → advisory 机械腿(DEC-173 收尾批 ·用户2026-08-08 拍板方案 A · 0 LLM)
+"""论点 kill 条件 → advisory 机械腿(DEC-173 收尾批 · 用户 2026-08-08 拍板方案 A · 0 LLM)
 
 ⚠️ 重大变更需用户当场拍板 · 不允许凭感觉删除
 
@@ -273,7 +273,7 @@ def plan_kill_legs(
 
     `court_legs` = 该 code 已有的**庭 executable 卖出活腿**(`{trigger_id, trigger_type, value}`)。
     同向同价 ±2% 的条款**跳过物化**,并在未物化清单里写明「已由 #id 承接」(带 `covered_by`)——
-    治 09-01 那组:XXXXXX `kill_materialize` advisory below N 与 `research_court`
+    治 N 那组:XXXXXX `kill_materialize` advisory below N 与 `research_court`
     executable below 372.30 并存 ⇒ 到价那分钟两张卡同时到,而后者是照做卡、前者是信息卡。
     🔑 **写入侧消灭优于 16:20 提醒**:提醒只是告诉人「这里有两条」,人还得去合;
     不挂那一条,重复从一开始就不存在。16:20 提醒保留为兜底(advisory×advisory 等它管不到的组)。
@@ -460,7 +460,7 @@ def apply_realize_key(
     """兑现腿(above)按单键重挂 · 纯函数(AUDIT-2026-09-16 N4 · `pending_work #650`).
 
     🔴 它治的病:裁决庭 09-15 早按 `realize_target_split` 处置,`manage_trigger(update_price)`
-    把 XXXXXX #1618 由论点原文的 N 改成单键 N(回执 armed);当晚 19:20 / 23:45 本模块
+    把 XXXXXX #1618 由论点原文的 N 改成单键 N(回执 armed);当晚 N:N / N:N 本模块
     按 `holding_thesis` 原文重新物化,`_arm_one` 的 ON CONFLICT `value = EXCLUDED.value`
     **把它写回 21.30**,`confirm` 也被模板覆盖(审计段消失)⇒ 次日体检照报、庭说已办库里没变。
     DEC-213 §1.2:单键是兑现价的唯一真源,兑现腿只读它 —— 所以物化器**先按单键校腿**,
@@ -851,7 +851,7 @@ def event_leg_watch_rows() -> list[dict[str, Any]]:
     `event` 型腿**没有任何判方**:`trigger_scan_job._trigger_matches` 对 event 直接返 False;
     `close_trigger` 的 SQL 要求 `stop_price` ⇒ event 腿被排除;而 `event_sentinel._scan_cls_urgent`
     的逐码盯词此前**只来自持仓 `holding_thesis`** ⇒ 观察票上的 event 复活腿
-    (`#1609` 300750「涨价函出现」· confirm 写着「交哨兵盯词」)**根本没人盯**,
+    (`#1609` XXXXXX「涨价函出现」· confirm 写着「交哨兵盯词」)**根本没人盯**,
     唯一出口是 09:30 那张 digest_only 提醒卡,每天把它列一遍而已。
 
     ## 怎么补
@@ -923,7 +923,7 @@ def watch_keywords_by_code() -> dict[str, list[str]]:
        **公告型 kill 变成该码的专属盯词**)。XXXXXX 的 5 条 kill(定增终止/项目延期/
        问询函/质押减持/分部收入)全在这一半 —— 它们物化不成价格腿,但绝不该因此就没人盯。
     ② 🔴 **armed `event` 腿 confirm 里的 basis 词**(PLAN 2.13 · lane-L3 F-13 · 本轮新加)——
-       ① 只覆盖**持仓**票,而 event 腿大量挂在**观察票**上(`#1609` 300750),
+       ① 只覆盖**持仓**票,而 event 腿大量挂在**观察票**上(`#1609` XXXXXX),
        那些腿此前一个盯词都没有。
 
     ⚠️ 任何一半取不到都不阻断另一半(旁路范式);两半都空就返 {},哨兵退回全局词库。
@@ -1008,7 +1008,7 @@ def job_kill_materialize_0620() -> dict[str, Any]:
     """每交易日 06:20 第二班(PLAN-2026-09-02 1.19 · L8 P-01 · DEC-210 拍板后施工 · 2026-10-04 由 23:45 挪来).
 
     `daily_council/SKILL.md` S4 承诺「当晚新 thesis 的 kill 留第二班复跑物化」,而代码里原只有 19:20 一班。
-    🔴 2026-10-04用户拍板:23:45 → **06:20**(全链演练修复项 17 同批)—— 23:45 无论 23:00 还是 00:00 起跑都在庭写 kill
+    🔴 2026-10-04 用户拍板:23:45 → **06:20**(全链演练修复项 17 同批)—— 23:45 无论 23:00 还是 00:00 起跑都在庭写 kill
     **之前**,当晚新 kill 实际要到次日 19:20 才有腿;06:20 在庭(约 02:30 收工)与重试槽之后、06:45 哨兵预核与开盘之前,
     且周日庭日的次晨(周一)也跑得到(原 23:45 周日不跑)。
     与 19:20 班同一个 body;同条款重跑的幂等由 `replace_for_armer`(PLAN 1.8)保证 trigger_id 不变。

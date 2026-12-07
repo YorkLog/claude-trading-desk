@@ -1,7 +1,7 @@
 """候选池 GC:**只清真死票**(周日 19:00 · 0 LLM)
 
 ⚠️ DEC-171 钦定(2026-08-01)· 后经 **2026-08-16 ISSUE-0815I** 与 **2026-08-18 #206** 两次
-  用户拍板大改;重大变更需用户当场拍板。
+   用户拍板大改;重大变更需用户当场拍板。
 
 🔴 **本段 2026-08-30 重写 —— 旧版 docstring 已经造成过一次真实事故,值得把经过写在这里。**
 
@@ -36,7 +36,7 @@
 
 📌 **「每天清空重写的当日唯一候选面」不是本表** —— 那个面已经存在,是
 `active_directions.key_stocks`(主线研判场每晚重写)+ 证据包通道①主线直通,
-依据是用户2026-08-30 拍板(略)(见 `f0_nomination.py` 文件头)。
+依据是用户 2026-08-30 拍板(略)(见 `f0_nomination.py` 文件头)。
 两个对象语义不同,**不要再把它们混成一个**:一个回答「今天研究谁」,一个回答「哨兵盯着谁」。
 
 ⚠️ **要数就现查,别读这里** —— 池子大小与累计出池数**看 18:20 运维日报的候选池段**
@@ -54,7 +54,7 @@
 - 编排层:`run_candidate_pool_gc`(支持 `dry_run`)+ `@scheduled_job`(周日 19:00 · 非交易日也跑)
 
 footprint 口径注记:原 early_footprint_scores.composite_score ∈ [0,1] · design_D §6 清 B 箱
-「footprint_score <40」按 0-100 语境等价折算为 <0.40(2026-08-01 真核列域后钦定折算)。
+「footprint_score <40」按 0-100 语境等价折算为 <N(2026-08-01 真核列域后钦定折算)。
 🔴 2026-10-03(DEC-263 E2 ② 池内停写 · 复审改读):`footprint_score` 改由博弈表 `accumulate_sig` 三值映射
 (true=1.0 / false=0.0 / unknown=NULL),阈 0.40 的语义不变 = 「今天没有机构建仓签名」。
 """
@@ -74,7 +74,7 @@ from src.scheduler.registry import scheduled_job
 logger = get_logger("fetch")
 
 # ── 钦定参数(design_D §6 · 实现层可调 · 测试守护不漂移)──
-# 🔴 2026-08-18用户拍板(#206 选项③):**POOL_CAP 与 R10 一起作废** —— 两者都不再是闸。
+# 🔴 2026-08-18 用户拍板(#206 选项③):**POOL_CAP 与 R10 一起作废** —— 两者都不再是闸。
 #
 # 为什么:候选池在 v4 里**已经不是「待裁清单」,是「机器盯盘的宇宙」**。现查读方——
 #   · LLM 侧:11 个 enabled 任务里只有 `weekly_review` 提过 1 次,
@@ -222,7 +222,7 @@ def mark_removed(conn: psycopg.Connection[Any], codes: list[str], reason: str) -
 
 
 def is_dead_ticket(row: dict[str, Any], *, today: date | None = None) -> bool:
-    """🔴 **GC 的唯一出池判据**(2026-08-18 · #206用户拍板 ③)—— 只认(略).
+    """🔴 **GC 的唯一出池判据**(2026-08-18 · #206 用户拍板 ③)—— 只认(略).
 
     两条,都必须是**客观且不可逆**的:
 
@@ -266,7 +266,7 @@ def is_keep(row: dict[str, Any]) -> bool:
     真核 @2026-08-16:keep 箱 **128** 只,而清完只剩 **120** ⇒ 至少 8 只「留」箱票被清。
     更严重的是逐票看:**15 只 `bet_eligible` 档案票无任何豁免**,且它们入池 05-25~08-03
     正是「滞留最久」那批 ⇒ 驱逐排序把它们排在**最前面**,其中包括
-    **600276 恒瑞(分 6.50 · core 轨 · EV 1.40)** —— 系统刚刚才第一次让它上桌(DEC-186)。
+    **XXXXXX 恒瑞(分 N · core 轨 · EV N)** —— 系统刚刚才第一次让它上桌(DEC-186)。
 
     本轮第 4 次「同一概念两份实现」(前三:EV 成本口径 ISSUE-0815X / 「够不够格下注」DEC-186 /
     快层新鲜度三份字面量)。
@@ -318,7 +318,7 @@ def classify_box(row: dict[str, Any]) -> str:
     留 keep:持仓 / 有档案 / 未过期 executable 触发器 / 30d 内有决策 / user_* 来源
     清 A clean_a:负 alpha 源(leader_channel/narrative_radar/industry_chain)且无保留条件
     清 B clean_b:其余源滞留 >60d 且 footprint <0.40(或无分)
-    悬 suspend:剩余(30-60d 滞留 / 有部分信号 ·用户逐票勾选箱)
+    悬 suspend:剩余(30-60d 滞留 / 有部分信号 · 用户逐票勾选箱)
     """
     # 🔴 2026-08-16 收一套:与真正决定驱逐的判据**同一个函数**(见 is_keep docstring)。
     #    收之前这里另写一份,于是「留」箱里的票照样被驱逐,而报告说它在留箱。
@@ -333,7 +333,7 @@ def classify_box(row: dict[str, Any]) -> str:
 
 
 def decide_mode(active_n: int) -> str:
-    """⚠️ **已语义反转(2026-08-16 · ISSUE-0815I ·用户授权)· 永远返 'execute'**.
+    """⚠️ **已语义反转(2026-08-16 · ISSUE-0815I · 用户授权)· 永远返 'execute'**.
 
     ## 旧语义为什么必须整条拆掉,而不是把 150 调大
 
@@ -386,7 +386,7 @@ def plan_gc(
     cap: int = POOL_CAP,
     ttl_days: int = TTL_DAYS,
 ) -> dict[str, Any]:
-    """GC 计划(纯计算)· 🔴 **2026-08-18 起只清真死票**(#206用户拍板 ③).
+    """GC 计划(纯计算)· 🔴 **2026-08-18 起只清真死票**(#206 用户拍板 ③).
 
     ## 两条出池路径都已作废(不是调阈值,是整条拆掉)
 

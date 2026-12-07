@@ -22,7 +22,7 @@ _PROTECT_PCT = 0.002
 def render_trigger_condition(trigger_type: Any, value: Any) -> str:
     """一条腿的**触发条件**怎么念(全仓唯一写法 · 纯函数).
 
-    🔴 **为什么必须只有一处**(2026-09-09 · `pending_work #506` 同批 ·用户看卡抓到)
+    🔴 **为什么必须只有一处**(2026-09-09 · `pending_work #506` 同批 · 用户看卡抓到)
 
     「event 型腿没有价位」这件事已经被**分别**踩过两次并**分别**修过两次:
     `pending_work #481` 修的是本文件的券商块(印成「价 ≥ 0.00」= 一条恒真买入条件单),
@@ -39,7 +39,7 @@ def render_trigger_condition(trigger_type: Any, value: Any) -> str:
     if ttype == "event":
         return "事件型(无价格触发 · 人工/LLM 判催化)"
     # 🔴 `#625`(2026-09-17):价格腿 ∧ 没有价 **不是事件型** —— 那是一条永不 fire 的脏行
-    #   (09-14 603267 #2141 就被这一句印成「事件型 · 人工盯盘」,50 分钟零响应没人看出来)。
+    #   (N XXXXXX #2141 就被这一句印成「事件型 · 人工盯盘」,50 分钟零响应没人看出来)。
     #   写入侧 `_arm_one` 已拒收新的;这里印出来是给存量与绕过写口的行留一双眼睛。
     if value is None:
         return "⚠️ 价格腿缺触发价 · 台账脏行(永不 fire · #625 · 补价或重挂)"
@@ -72,7 +72,7 @@ def render_broker_block(
     #
     # 原判据只看 `value is None`,而 event 腿的 `value` **落库常常是 `0`(不是 NULL)** ——
     # migration 0090 的列注写的是「event 可空」= **允许**空,不是**保证**空。
-    # 真核 `#1609` 300750:`trigger_type='event'` · `value=0.0000` ⇒ 掉进下面的价格分支,
+    # 真核 `#1609` XXXXXX:`trigger_type='event'` · `value=N` ⇒ 掉进下面的价格分支,
     # 卡面印出「触发:价 **≥ 0.00**」。读方看到的是一条**恒真的买入条件单**,
     # 而机械层 `_trigger_matches` 对 event 一律返 False(**永不 auto-fire**)——
     # 卡面说的和系统做的正好相反,两边都不报错。

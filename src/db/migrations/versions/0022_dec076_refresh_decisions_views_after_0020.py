@@ -4,7 +4,7 @@ Revision ID: 0022
 Revises: 0021
 Create Date: 2026-05-22
 
-✅ DEC-076 P11 钦定(2026-05-22 ·用户拍板 · 即修)
+✅ DEC-076 P11 钦定(2026-05-22 · 用户拍板 · 即修)
    ⚠️ 真因 = alembic 0020 给 decisions table 加 task_id+candidate_source+parent_decision_id 3 列 ·
       但漏 refresh 3 个 view(view_stocks_decisions / view_futures_decisions / view_lh_decisions)
    ⚠️ Postgres 行为:CREATE VIEW v AS SELECT * FROM t 真核**在 CREATE 时把 * 展开成显式列表存储**·

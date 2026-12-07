@@ -10,12 +10,12 @@ G10 大单主动买卖序列(当日不存就永久丢)。G14(点火桶漏晚封�
 |---|---|---|
 | 全 A 快照里的板块归属 | ❌ 没有这个字段 | `ths_rq(XXXXXX, 'latest,industry')` 只回 `latest`(未知指标静默丢)⇒ 归属走 PG `ths_concept_member`(iFinD 单写 · 每交易日整类替换)|
 | 全 A 快照里的分钟成交 | ⚠️ 只有当日累计 | `volume` / `amount` 是累计;分钟量走 `ths_ds`(读数表已在取)|
-| 个股 5 分钟涨速 | ✅ | `ths_rq … chg_5min` XXXXXX @10-09 收盘 N |
-| 板块实时 / 板块分钟线 | ✅(未接 · 按需)| `.TI` 实时 `885908.TI changeRatio −1.548 · riseCount 56`;`ths_ds(885908.TI, 10-09 09:30~09:40)` 返 11 根 |
+| 个股 5 分钟涨速 | ✅ | `ths_rq … chg_5min` XXXXXX @N 收盘 N |
+| 板块实时 / 板块分钟线 | ✅(未接 · 按需)| `.TI` 实时 `885908.TI changeRatio −N · riseCount 56`;`ths_ds(885908.TI, 10-09 09:30~09:40)` 返 11 根 |
 | 个股主力 / 主动大单(实时累计)| ✅ | `ths_rq(XXXXXX, activeBuyLargeAmt / activeSellLargeAmt / mainNetInflow …)` 有值(= MCP `get_large_order_tick` 同一口)|
 | 主力资金的**历史**分钟序列 | ❌ | `ths_snap_shot(…, mainNetInflow …)` 报 −4210;`ths_ds(…, close,mainNetInflow)` 只回 close ⇒ **当日不存就永久丢** |
 | 3 秒档主动买卖方向(DEC-026 大单)| ⚠️ 只有最近一个交易日 | `snap_shot buyVolume` @10-09 有值 · @09-30 全 null |
-| 分钟级外盘 / 内盘 | ✅ 历史日也有 | `ths_ds(XXXXXX, 'close,buyVolume,sellVolume', 09-30)` 有值(未接)|
+| 分钟级外盘 / 内盘 | ✅ 历史日也有 | `ths_ds(XXXXXX, 'close,buyVolume,sellVolume', N)` 有值(未接)|
 
 ## 这一轮算什么(每 5 分钟随读数表一轮 · 写方唯一 `intraday_readings_job`)
 
@@ -175,7 +175,7 @@ def group_stats(
     """组(板块 / 方向)→ 成分等权读数(纯函数).
 
     每组:`n` 有价成分只数 · `med` 中位涨幅 % · `up` 上涨占比 · `lu` 封涨停家数 · `spd` 成分 5 分钟涨速中位 % ·
-    `amt` 成交额合计 亿。一只成分都没价 ⇒ `n=0` 其余 None(不写 0)。
+    `amt` 成交额合计 亿。一只成分都没价 ⇒ `n=N` 其余 None(不写 0)。
     """
     from src.fetch.ifind_realtime import limit_state
 

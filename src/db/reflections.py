@@ -18,7 +18,7 @@
 红线落实:
 - 红线 9 · 读 helper 缺数据返 []/None · 不抛 · 不写时段判断
 - 红线 7 · 无 anthropic / openai · 纯 SQL
-- 红线 8 · find_unreflected_failed_decisions 纯 SQL 无 LLM(概念化是 part C用户触发 task)
+- 红线 8 · find_unreflected_failed_decisions 纯 SQL 无 LLM(概念化是 part C 用户触发 task)
 
 ⚠️ DEC-090 钦定(2026-05-30)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-090-winrate-p2-1d-failure-reflection-2026-05-30.md
@@ -190,7 +190,7 @@ def _fill_adj(n: str) -> str:
 _A5_BUY = _fill_adj("t5")
 _A20_BUY = _fill_adj("t20")
 # 🔴 全盘复盘 12-03 C-4(#1395 ①):买入臂中期判据看**自报兑现窗** —— 兑现窗 ≤ 10 ⇒ 用兑现窗自己的超额(`realize_alpha_x` ·
-#   没熟 ⇒ NULL 不命中)代替 t20;没报兑现窗 / > 10 ⇒ 照旧 t20(600261 兑现窗 3 日 · 原来只因 t20 −8.98 入队)
+#   没熟 ⇒ NULL 不命中)代替 t20;没报兑现窗 / > 10 ⇒ 照旧 t20(XXXXXX 兑现窗 3 日 · 原来只因 t20 N 入队)
 _MID_BUY_FAIL = (
     f"(CASE WHEN d.realize_window_td BETWEEN 1 AND 10 THEN COALESCE(d.realize_alpha_x, d.realize_alpha) < 0 "
     f"ELSE {_A20_BUY} < 0 END)"
@@ -311,7 +311,7 @@ UNREFLECTED_FAILED_SELECT_SQL = f"""
     -- 最差优先(按方向折算失败程度 · 买入侧越负越差 · 卖出侧越正越差)
     -- ⚠️ DEC-173 批4 F2(ISSUE-M · 2026-08-08):排序基准从「只看 t5」升级为
     -- **两个周期取更差的那个**(买入侧 LEAST / 卖出侧 GREATEST)。
-    -- 实证:600877 电科芯片 2026-06-24 conditional_buy(「等定增预案」thesis)
+    -- 实证:XXXXXX 电科芯片 N-06-24 conditional_buy(「等定增预案」thesis)
     -- t5_alpha **+8.07** 但 t20_alpha **−23.64** —— 只看 t5 时它按 −8.07 排,
     -- 在 717 条未反思失败里名列 **701/717**,永远排不到,于是这条教训一直没被写下来
     -- (08-06 再遇同一只票、同一套 thesis 时只能翻原始决策现查)。

@@ -55,7 +55,7 @@ def leader_fast_text(r: dict[str, Any]) -> str:
         f"昨日高位(≥3 板)今日 {_p(r.get('昨高位今日%'), 2, signed=True, pct=False)}% · "
         f"高位大面 {_p(big, 0, pct=False)} 只 · 空间板 {_p(r.get('最高板'), 0, pct=False)} 板"
         f"(5 日 {_p(d5, 0, signed=True, pct=False) if d5 is not None else '—'})· "
-        f"近 {n if n else '—'} 笔龙头已成熟 5 日均 {_p(r.get('龙头近5笔已成熟%'), 2, signed=True, pct=False)}%"
+        f"近 {n if n else '—'} 笔龙头已成熟 5 日均 {_p(r.get('龙头近N笔已成熟%'), 2, signed=True, pct=False)}%"
     )
 
 

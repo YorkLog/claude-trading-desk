@@ -1,6 +1,6 @@
 """0242 · `event_inbox.event_type` CHECK 加 `bull_catalyst` —— `pending_work #332`(2026-09-11)
 
-买入侧 event 腿(如 #1609 300750「涨价函出现」)此前没有任何判方:风险词表 `_WATCH_VOCAB` 装不下看多词,
+买入侧 event 腿(如 #1609 XXXXXX「涨价函出现」)此前没有任何判方:风险词表 `_WATCH_VOCAB` 装不下看多词,
 往里塞会让一条利好推风险卡(`#239` 镜像)。现开第二条逐码**看多**词道(`kill_materialize._BULL_VOCAB` ·
 `bull_keywords_by_code`),命中产 `bull_catalyst` 事件 → C 类信息卡(advisory · 不预授权买入)→ 14:00 尾盘槽
 与当晚裁决庭段 0 消化。事件要落 `event_inbox`,CHECK 得认这个类型。

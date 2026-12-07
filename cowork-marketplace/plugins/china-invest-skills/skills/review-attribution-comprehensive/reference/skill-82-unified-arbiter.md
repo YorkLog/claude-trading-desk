@@ -69,7 +69,7 @@
 | 执行载体 | executable 只经 `record_trade_plan`(预案腿);`record_decision(armed_triggers)` 只产 advisory 观察腿(闸门 15b · DEC-211) |
 | 反方要点 ≤2 · citations | 最强反方压缩两条进 falsification;4 类照旧 |
 
-**对称锚(反向证据门 · DEC-134)**:持仓侧达标却降级 → 必附 `disconfirming_evidence`(代码闸 enforce);买入侧的最强反向读数由执行官在五行第 ⑤ 行答(DEC-338);0 笔买入是合法输出,被必答事件叫醒而不买写一行放过(带一条读数)。
+**对称锚(反向证据门 · DEC-134)**:持仓侧达标却降级 → 必附 `disconfirming_evidence`(代码闸 enforce);买入侧的最强反向读数由执行官在五行第 ⑤ 行答(DEC-338);N 笔买入是合法输出,被必答事件叫醒而不买写一行放过(带一条读数)。
 
 ## 模式②:standalone 冲突整合(周会记分材料 · 对话综合 · 期货封存 spec Phase 3)
 

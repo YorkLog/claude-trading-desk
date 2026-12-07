@@ -1,11 +1,11 @@
 """主仓 swing 持仓动态止盈止损 · 机器 trailing 层(DEC-158 C8-A · 拍板17 · 0 LLM)
 
-⚠️ DEC-158 钦定(2026-07-04 ·用户补拍板 17)· 重大变更需用户当场拍板
+⚠️ DEC-158 钦定(2026-07-04 · 用户补拍板 17)· 重大变更需用户当场拍板
 详见 docs/proposals/DEC-158-PLAN-execution-chain-overhaul-2026-07-04.md §2 拍板17 + §4 C8
 
 ## 为什么(实证)
 
-B7 dashboard 上线后用户发现某股 +53% 止损仍挂建仓期 76 静态价 —— 决策止损不随涨提。
+B7 dashboard 上线后用户发现某股 N 止损仍挂建仓期 76 静态价 —— 决策止损不随涨提。
 A+B 双层:A 机器 trailing(本模块)+ B LLM 提损(evening/morning manage_trigger 按结构位)。
 
 ## 机制(A 层)
@@ -187,7 +187,7 @@ def compute_guard_value(
 
 # ⚠️ DEC-173 收尾(2026-08-08)· confirm 文案单一生成口 · 重大变更需用户当场拍板
 #
-# 病灶(2026-08-08 真核 · OPEN-ITEMS §2.3 的「等周一自愈」是**错的**):
+# 病灶(2026-08-08 真核 · OPEN-ITEMS §N 的「等周一自愈」是**错的**):
 #   批2 只改了**首次武装**分支的 confirm,而既有 armed 行走的是 raise 分支 ——
 #   `raise_armed_value` 明文「不写 confirm」⇒ #1316 / #1285 这两行**周一 19:05 也不会被重写**,
 #   value 每上移一次,文案反而离落库值更远。所以修法不是等,是把 confirm 生成收成一个口,
@@ -377,7 +377,7 @@ FROM holdings WHERE code = %(code)s AND account_id = %(acct)s AND closed_at IS N
 def _cycle_open_iso(conn: psycopg.Connection[Any], code: str, account_id: str) -> str | None:
     """本周期建仓日(ISO)· 棘轮地板窗口起点 —— **不是** first_added_at.
 
-    ⚠️ 实测(2026-08-08):XXXXXX 用 `first_added_at`(06-22)算地板 = **N**,
+    ⚠️ 实测(N-08-08):XXXXXX 用 `first_added_at`(N)算地板 = **N**,
     那是 07-09 清仓**前**那一轮 ~690→545 高价期留下的;本周期 07-28 才 @438 重建,
     地板比建仓价还高 19% ⇒ hard ratchet 下该仓**永远够不着、从此永久无保护腿**。
     改用本周期起点(07-28)后地板 = **443.52**(同周期真实峰值)—— 棘轮必须是「本轮的棘轮」。
@@ -397,7 +397,7 @@ def _ratchet_floor(conn: psycopg.Connection[Any], code: str, since: str) -> floa
     而保护位 fire 之后被 eod_sweep 处置,次日 `_existing_guard` 返 None → 走**首次武装**
     分支 → cap 到 现价×0.99 → **保护位跟着价格一路下移**,棘轮被绕过。
 
-    实测(XXXXXX 某股):#1286 N(08-03)→ #1303 N(08-05)→ #1307 N(08-06),
+    实测(XXXXXX 某股):#1286 N(N)→ #1303 N(N)→ #1307 N(N),
     三日单调下移 5.8%,且三个值恰好 = 当日现价×0.99(424.30×0.99=420.06 / 421.87×0.99=417.65)
     —— 而 confirm 文案白纸黑字写着「只升不降」。后果是 08-05 按 443.52 判「跌破该减仓」并已
     真减半,08-06 价格只跌 0.6%、门槛却退了 5.8%,同一条 kill 就变成「没跌破、一切正常」。
@@ -407,7 +407,7 @@ def _ratchet_floor(conn: psycopg.Connection[Any], code: str, since: str) -> floa
     status<>'disarmed' 排除除权重置撤防的历史行(那是刻意的重置,不是被击穿)。
 
     🔴 **DEC-213 §1.3 / PLAN 4.8(2026-09-03 · 拍板 DEC-210 B-1)· 本函数从(略)降为「尺」**:
-    2026-08-08 那一版拿它当 hard ratchet(低于地板 ⇒ 不再重挂),实测 XXXXXX / XXXXXX
+    N-08-08 那一版拿它当 hard ratchet(低于地板 ⇒ 不再重挂),实测 XXXXXX / XXXXXX
     **立刻双双裸奔** —— 治「尺子会缩」造出了「根本没有尺子」。现在它只用来**判断有没有退让**:
     低于地板照常武装,并记一条 `retreat_log`(见 `run_position_guard`)。
     ⚠️ 返回值的语义没变(本周期历史最高保护位),变的是拿它干什么。
@@ -490,9 +490,9 @@ def cap_below_live(
 ) -> tuple[float, str]:
     """保护位候选 ≥ 现价时压到现价下方的那个值 · 返 (值, 口径说明) · 纯函数.
 
-    🔴 2026-10-08用户拍板(盘中检查优化官 AskUserQuestion):**水下仓且无庭的向下卖腿**
+    🔴 2026-10-08 用户拍板(盘中检查优化官 AskUserQuestion):**水下仓且无庭的向下卖腿**
     (如 XXXXXX)不再压到「前收 ×N」,改压到「前收 ×(1 − k×ATR%)」(k 与 trailing 同一个 `REMNANT_ATR_K`)。
-    实证:×N ⇒ 任何 −1% 日必响 —— XXXXXX 10-08 09:55 又响一次、卡写「你可以先减」;XXXXXX 同类腿本周期响 20 次
+    实证:×N ⇒ 任何 N 日必响 —— XXXXXX N N:N 又响一次、卡写「你可以先减」;XXXXXX 同类腿本周期响 20 次
     (它有庭卖腿,10-04 修复项 7 起水下不挂,这里不涉及)。其余情形(含非水下)照旧 ×0.99;ATR 取不到 ⇒ 退回 ×0.99。
     """
     if underwater_no_court_stop and atr_pct is not None and atr_pct > 0:
@@ -559,7 +559,7 @@ def run_position_guard(conn: psycopg.Connection[Any]) -> dict[str, Any]:
             _cycle_open_iso(conn, code, str(h.get("account_id") or "main"))
             or str(h.get("first_added_at") or today_iso)[:10]
         )
-        # ⚠️ 除权重置(2026-07-05 统一修改批 ·用户授权定案):不复权价链 + 永不下移 →
+        # ⚠️ 除权重置(2026-07-05 统一修改批 · 用户授权定案):不复权价链 + 永不下移 →
         # 除权日保护位永久高于市价(假 fire 循环 + 人工修复被机器覆盖)。持有期内除权 →
         # 窗口起点改除权日(峰值/MA20 只用除权后行情)+ 排除 high_price(除权前污染)+
         # 旧 guard 武装于除权前 → disarm 重置(按新窗口重新首武装 · 价内 cap 生效)
@@ -622,7 +622,7 @@ def run_position_guard(conn: psycopg.Connection[Any]) -> dict[str, Any]:
                         trigger_id=int(existing["trigger_id"]),
                         reason=(
                             f"水下仓(现价 {live} < 成本 {cost})trailing 候选 {candidate} 仍在价上方 · "
-                            "成本地板失效、不再 cap 重挂 · 向下由庭的卖出腿兜底(全链演练修复项 7 ·用户2026-10-04)"
+                            "成本地板失效、不再 cap 重挂 · 向下由庭的卖出腿兜底(全链演练修复项 7 · 用户 2026-10-04)"
                         ),
                     )
                 skipped["underwater_court_stop"].append(code)

@@ -39,7 +39,7 @@ logger = get_logger("fetch")
 ROOT = Path(__file__).resolve().parents[2]
 _BJ = timezone(timedelta(hours=8))
 
-#: 停用 job 的回滚窗(天)· 默认停用后 30 天到期(登记 `constant_registry:lifecycle.ROLLBACK_DAYS` ·用户10-29 拍板默认值)
+#: 停用 job 的回滚窗(天)· 默认停用后 30 天到期(登记 `constant_registry:lifecycle.ROLLBACK_DAYS` · 用户 10-29 拍板默认值)
 ROLLBACK_DAYS = 30
 _JOB = "dead_object_scan"
 _DATE_RE = re.compile(r"20\d{2}-\d{2}-\d{2}")

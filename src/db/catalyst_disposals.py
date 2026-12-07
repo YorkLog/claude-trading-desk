@@ -17,7 +17,7 @@
 
 写口闸核对器 `catalyst`(`book_basis.register_checker`):`ref` = 这只票或它所认对象今天有效的一条处置(`pool` / `watch`)。
 
-## 落对象之外的正负面裁定(`rule_fact_polarity` · 规则 `judge.fact_polarity` · 迁移 0354 ·用户2026-11-27 拍板给庭开写口)
+## 落对象之外的正负面裁定(`rule_fact_polarity` · 规则 `judge.fact_polarity` · 迁移 0354 · 用户 2026-11-27 拍板给庭开写口)
 
 庭夜里核硬事实时裁正负面(`desk_act(op='fact_polarity', task_id='daily_council', items=[{fact_ref: 'hf:<id>', polarity, why}])`)·
 执行官盘中改裁今天没有落对象的硬事实(同一个 op)→ `fact_polarity_rulings`(一次裁定一行 · 只追加)。它不是落对象:
@@ -63,7 +63,7 @@ DISPOSE_WRITERS: frozenset[str] = frozenset({"overnight_sentinel"})
 POLARITY_WRITERS: frozenset[str] = frozenset(
     {"overnight_sentinel", "endgame_plan_am", "endgame_plan"}
 )
-#: 落对象之外的正负面裁定(`fact_polarity_rulings` · 迁移 0354 · 规则 `judge.fact_polarity` ·用户2026-11-27 拍板给庭开写口):
+#: 落对象之外的正负面裁定(`fact_polarity_rulings` · 迁移 0354 · 规则 `judge.fact_polarity` · 用户 2026-11-27 拍板给庭开写口):
 #:   庭夜里核硬事实时裁 · 执行官盘中改裁今天没有落对象的硬事实(今天已落对象的走 `catalyst_polarity`)· 迁移里 CHECK 是同一份(单测钉)
 COURT_TASK = "daily_council"
 DESK_TASKS: frozenset[str] = frozenset({"endgame_plan_am", "endgame_plan"})
@@ -726,7 +726,7 @@ def _ruling_problems(it: Any, i: int) -> tuple[dict[str, Any] | None, list[str]]
 def rule_fact_polarity(
     conn: Any, *, task_id: str, items: Any, now: datetime | None = None
 ) -> dict[str, Any]:
-    """落对象之外的正负面裁定(用户2026-11-27 拍板给庭开写口)⇒ 一次裁定一行 `fact_polarity_rulings` · 提交.
+    """落对象之外的正负面裁定(用户 2026-11-27 拍板给庭开写口)⇒ 一次裁定一行 `fact_polarity_rulings` · 提交.
 
     写方:庭(`daily_council` · 夜里核硬事实时裁 · 从庭日之后第一个交易日起算数)· 执行官两场(改裁**今天没有落对象**的硬事实 ·
     当天起算数;今天已落对象的拒并指路 `catalyst_polarity(disposal_id)`)。每条 `{fact_ref: 'hf:<id>', polarity, why}`:

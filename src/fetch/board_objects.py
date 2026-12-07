@@ -5,7 +5,7 @@ S0 板块强度榜(`intraday_s0` · 行业榜 ∪ 概念榜)前 `BOARD_CARD_TOP_
 (落在线表 `line_tick_5min` 同一套行 · `object_kind='board'` · 状态过同一把尺 · 读数缺的类按缺位不当成立)。
 上榜板块的成员并进盯盘面(`member_facts.surface_of` · `surface_reason='board'`)。
 当天成立过的板块对象当天每拍都有行(掉出前 N 名照留 · 读数照写)。
-11-26 实证:贵金属板块全天强而没有线 · XXXXXX 某股 10:22 涨 N 时「无归属线」。
+N 实证:贵金属板块全天强而没有线 · XXXXXX 某股 N:N 涨 N 时「无归属线」。
 """
 
 from __future__ import annotations
@@ -163,7 +163,7 @@ def board_objects(conn: Any, ctx: Mapping[str, Any]) -> dict[str, dict[str, Any]
     med_pct, established_at, cross_day}}(线表构建同一份 ctx · 读数作业整拍事务里只读 · 不联网).
 
     对象集(🔴 全盘复盘 12-03 · B2 ③)= S0 板块强度榜前 `BOARD_CARD_TOP_N` ∪ 跨日强势前 `CROSS_DAY_TOP_M`(上一交易日那晚 ·
-    `cross_day_strong`)∪ 打法表候选池 /用户提示点名的板块(D3)∪ 当天成立过的;成员 = 全部成分(给状态与篮子)·
+    `cross_day_strong`)∪ 打法表候选池 / 用户提示点名的板块(D3)∪ 当天成立过的;成员 = 全部成分(给状态与篮子)·
     成员表只展示按强度的前排 `BOARD_MEMBER_N` 只。"""
     d: date = ctx["trade_date"]
     t: datetime = ctx["as_of"]

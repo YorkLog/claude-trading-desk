@@ -11,14 +11,14 @@ push_card 三种结果:
 - 永久错(凭据未配 / 凭据占位 / 飞书 code 在 _PERMANENT_FEISHU_CODES / 卡片超 30KB / HTTP 4xx)
   → 立即抛 FeishuPushFailedError(root_cause 含"永久错"关键字 · dispatch 直接 raise)
 
-群镜像双发(2026-07-28用户拍板"全部卡都发"):config.group_chat_ids 非空时 ·
+群镜像双发(2026-07-28 用户拍板"全部卡都发"):config.group_chat_ids 非空时 ·
 主发单聊成功后逐群镜像(chat_id + 独立 uuid 后缀)· 群失败 logger.error 不抛(best-effort)·
 三态契约只由单聊主发决定 · 详 push_card 第 6 步注释。
 
 凭据(三独立 keyring · DEC-006 + DEC-021 v2):
 - feishu_app_id      · cli_xxx 企业自建应用 ID(开发者后台凭据基础信息)
 - feishu_app_secret  · 32 位 Secret(同上)
-- feishu_receive_id  · ou_xxx用户默认 open_id(单聊接收人)
+- feishu_receive_id  · ou_xxx 用户默认 open_id(单聊接收人)
 
 频控(RateLimiter · 来源 https://open.feishu.cn/document/server-docs/api-call-guide/frequency-control):
 - 飞书硬上限:同用户 5 QPS · 同群 5 QPS · 接口 1000/min · 50/s
@@ -382,7 +382,7 @@ def push_card(
 
     receive_id:测试可显式传 · 生产传 None 自动从 keyring feishu_receive_id 读
 
-    群镜像双发(2026-07-28用户拍板"全部卡都发"):主发成功后逐个镜像到
+    群镜像双发(2026-07-28 用户拍板"全部卡都发"):主发成功后逐个镜像到
     config.group_chat_ids(receive_id_type 固定 chat_id · uuid 加 -g{i} 后缀防飞书
     全局 uuid 去重吞掉群消息)· 群失败只 logger.error 不抛 —— 抛会让 dispatch 误判
     整体失败入队 → daemon 重发 → 单聊重复卡。镜像 = best-effort · 单聊 = 保证通道。
@@ -447,7 +447,7 @@ def push_card(
     if mid:
         sent.append((real_receive_id, mid))
 
-    # 6. 群镜像双发(2026-07-28用户拍板"全部卡都发")· best-effort:
+    # 6. 群镜像双发(2026-07-28 用户拍板"全部卡都发")· best-effort:
     #    - uuid 必须逐群不同(-g{i} 后缀):飞书 uuid 去重是应用级全局 · 同 uuid 第二次
     #      发送(哪怕换接收方)会被吞 · 不加后缀 = 群永远收不到
     #    - 群失败不抛:主发已成功 · 抛会让 dispatch 入队 → daemon 重发 → 单聊重复卡

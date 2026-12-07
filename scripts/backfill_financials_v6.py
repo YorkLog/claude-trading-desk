@@ -3,7 +3,7 @@
 1. deducted_net_profit(扣非净利)回补 2025Q1-Q3 —— 现库 2025Q4 起才有,
    扣非 TTM(deduct_valuation 旗输入)需要连续 4 季截面。
    源:tushare fina_indicator_vip.profit_dedt(元 → ÷1e4 万元,与库内口径一致,
-   600276 2025Q4 库内 741340.56 万 = tushare 7.41e9 元 已核)。
+   XXXXXX 2025Q4 库内 N 万 = tushare Ne9 元 已核)。
 2. inventory / contract_liabilities / capital_reserve 回补 2025Q1-2026Q2(6 期)——
    0163 新列。OCF 三角旗扩张豁免判据(营收+30 个百分点 ∧ 存货合同负债同增)需要
    同比对照期,故回补到 2025Q1。源:balancesheet_vip.inventories/contract_liab/cap_rese。

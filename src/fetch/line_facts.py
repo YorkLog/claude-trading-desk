@@ -875,7 +875,7 @@ def load_context(conn: Any, trade_date: date, as_of: datetime) -> dict[str, Any]
         else set()
     )
     universe: set[str] = set(recent_limit) | set(holdings) | set(named)
-    # 🔴 全盘复盘 12-03 · D3:打法表三本账候选池(当日最新版)·用户提示(当日 · 写入 ≤ as_of)进成员面与盯盘面
+    # 🔴 全盘复盘 12-03 · D3:打法表三本账候选池(当日最新版)· 用户提示(当日 · 写入 ≤ as_of)进成员面与盯盘面
     pool = playbook_pool_asof(conn, trade_date, t)
     hints = user_hints_asof(conn, trade_date, t)
     universe |= set(pool["codes"]) | {c for h in hints for c in h.get("codes") or []}

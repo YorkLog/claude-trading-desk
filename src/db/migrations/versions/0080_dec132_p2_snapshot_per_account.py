@@ -4,7 +4,7 @@ Revision ID: 0080
 Revises: 0079
 Create Date: 2026-06-15
 
-⚠️ DEC-132 钦定(2026-06-15 ·用户拍板 D5)· 重大变更需用户当场拍板 · 不允许凭感觉删除
+⚠️ DEC-132 钦定(2026-06-15 · 用户拍板 D5)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-132-capital-aware-multi-account-ledger-2026-06-15.md §4.2/§6 Phase 2
 
 ## 为什么(NAV per-account · D5)

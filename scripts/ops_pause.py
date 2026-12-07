@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""人为停机登记 CLI(DEC-204 · 2026-08-30用户拍板)
+"""人为停机登记 CLI(DEC-204 · 2026-08-30 用户拍板)
 
 关机 / 手动关庭之前跑一句,`cowork_stuck` watchdog 就不会把它当卡死报。
 

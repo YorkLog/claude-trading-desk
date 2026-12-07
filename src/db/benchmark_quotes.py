@@ -6,7 +6,7 @@
 - 跟 src/db/daily_quotes.py 范式一致(复合 PK code+trade_date · upsert 幂等 · helper 返 None 不抛)
 
 设计取舍(防"凭感觉" · 防"提前抽象"):
-- 独立表 benchmark_quotes(不混入 daily_quotes 污染个股语义 ·用户2026-05-30 拍板)· 红线 2 不抽象
+- 独立表 benchmark_quotes(不混入 daily_quotes 污染个股语义 · 用户 2026-05-30 拍板)· 红线 2 不抽象
 - 指数无退市 / 涨跌停语义 → get_benchmark_tn_return 比 daily_quotes 版精简(只算 return 百分数)
 - 取价用 close(收盘点位 · 跟 daily_quotes 范式一致 · 指数无复权问题)
 

@@ -114,7 +114,7 @@ REPORT_ONLY_TABLES: dict[str, str] = {
         "(个股 `dc_fill` · 大盘 / 板块 `dc_sum` · 19:50 + 08:40 补漏 · DEC-252 / DEC-254)· "
         "本表缺口只数 iFinD 行 ⇒ 仍出现在这里 = iFinD 那一天回补也没拿齐(读方在用东财口径)⇒ 看该任务日志里的 p02026 行数"
     ),
-    # 2026-11-06 筹码换源(用户11-06 拍板):原 `chip_distribution_daily`(iFinD 问财 · 写方停用)换成 tushare 那张
+    # 2026-11-06 筹码换源(用户 11-06 拍板):原 `chip_distribution_daily`(iFinD 问财 · 写方停用)换成 tushare 那张
     "chip_cost_tushare_daily": (
         "可补(零 iFinD 配额 · `uv run python -m src.fetch.tushare_supplement --backfill-dates chip_cost_tushare_daily "
         "--from <YYYYMMDD> --to <YYYYMMDD>` · tushare cyq_perf 历史日期可取 · upsert 幂等)· 当晚缺由 21:30 / 21:40 两班自补 · "
@@ -391,7 +391,7 @@ def run_gap_selfheal(auto_fill: bool = True) -> dict[str, Any]:
         _n = sum(len(v) for v in adjudicated.values())
         logger.info(
             f"gap_selfheal: {_n} 条缺口早于人裁线 {GAP_ADJUDICATED_BEFORE} · "
-            f"用户2026-09-02 裁定不补不报,不再点名 · "
+            f"用户 2026-09-02 裁定不补不报,不再点名 · "
             f"真相仍在 result['gaps'] 与 BACKLOG 0827A · {adjudicated}"
         )
     report = {t: [str(d) for d in v] for t, v in live.items()}

@@ -25,7 +25,7 @@
 | 顶条七格 | `top_bar` | 环境档(夜 → 有效)· 顺势账预算 / 已用 / 还能装 · 当日盈亏对停手线 · 市场亏钱闸(只管顺势账)· 持仓只数上限 · 组合热度 · 数据新鲜度(红绿灯 · 明细 `freshness_rows`)|
 | 现在要看的 | `pending_rows` · `auto_sell_rows` · `rehand_rows` · `initiative_due_rows` · `met_condition_rows` · 告警 | 到价待判(倒计时 · 腿的类别 · 没裁会怎样)· 刚发生的机器代卖 · 暂不卖几点再交 · 到点没答的主动出手时点 · 刚成立的登记条件 |
 | 今天的叫醒 | `wake_rows` | B2 新三种(盘中硬催化 · 回落守住 · 观察腿到价 + 形态)· 登记条件成立 · 主动出手时点 · 恐慌格 · 持仓的事(写方还没有的事件写明「未建」)|
-| 今天的打法表一栏 | `playbook_panel_rows` · `condition_rows` · `answer_rows` · `hint_rows` · `disposal_rows` · `dispute_rows` | 打法表当前版(三本账开关 · 路径预案 · 候选池 · 各版改了哪几行)· 登记的条件 · 主动出手答了什么(用哪一档)·用户提示 · 哨兵落对象(正负面改写留痕)· (略)|
+| 今天的打法表一栏 | `playbook_panel_rows` · `condition_rows` · `answer_rows` · `hint_rows` · `disposal_rows` · `dispute_rows` | 打法表当前版(三本账开关 · 路径预案 · 候选池 · 各版改了哪几行)· 登记的条件 · 主动出手答了什么(用哪一档)· 用户提示 · 哨兵落对象(正负面改写留痕)· (略)|
 | 线 → 票 | `object_groups` | 两张榜(强度 · 容量)上的对象 ∪ 持仓所在对象一对象一框(状态 机器初判 ‖ 模型裁定 · 框内核心池与成员 · 归属两栏)· 被拦的另列 · 跷跷板对一行(推导 = `lines.objects_view`)· 原因词线成员表(`line_groups` · 与作战台终稿网页 B 块同一个)放明细 |
 | 持仓 | `position_rows` | 成本 · 现价 · 当日 / 累计浮盈 · 两种止损(口径 · 生效日 · 次一交易日才生效标出)· 复核点 · 在途卖单 · 持有期读数 · 次日预期表三支此刻判到哪 · 恐慌半仓 |
 | 指令账 | `directive_rows` | 每条指令的成交状态与依据类 · 哪本账(写的 / 实际)· 谁在推 · 把握档 · 止损锚与倍数 · 结构止损口径 · 四个上限数与哪个在起作用 · 上午买入靠什么扛到收盘 · 次日预期表三支 |
@@ -642,7 +642,7 @@ _MD_SPECIAL = ("\\", "~", "*", "_", "`", "$")
 def md_escape(text: Any) -> str:
     """剧本原文按字面印(转义 Markdown 特殊字符).
 
-    🔴 2026-10-12 实发:XXXXXX 持仓剧本「竞价 N~N → 持有;冲到 N~N」里的一对「~」被渲染成删除线,
+    🔴 N-10-12 实发:XXXXXX 持仓剧本「竞价 N~N → 持有;冲到 N~N」里的一对「~」被渲染成删除线,
     面板上读出来是「36.9038.0 … 38.6438.99」且中段被划掉 —— 印给用户看价的地方价位是错的。
     """
     out = str(text)
@@ -3189,7 +3189,7 @@ def screen_text(v: Mapping[str, Any], *, now: datetime) -> str:
     out.append("【今天的叫醒】")
     out += _rows_text(v.get("wake_rows") or [], "今天还没有这几类叫醒")
     out += [f"  · {n}" for n in v.get("wake_notes") or []]
-    out.append("【今天的打法表 · 登记条件 · 主动出手 ·用户提示 · 哨兵落对象 · 这个数取错了】")
+    out.append("【今天的打法表 · 登记条件 · 主动出手 · 用户提示 · 哨兵落对象 · 这个数取错了】")
     for title, key, empty in (
         ("打法表", "playbook_rows", "打法表读不到"),
         ("登记的条件", "condition_rows", "今天没有登记条件"),

@@ -1,4 +1,4 @@
-"""存量 NaN 改 NULL:解禁 / 质押表的数值列(数据彻查 T8 · 2026-10-31 ·用户授权回写 · 先 --dry-run 核)
+"""存量 NaN 改 NULL:解禁 / 质押表的数值列(数据彻查 T8 · 2026-10-31 · 用户授权回写 · 先 --dry-run 核)
 
     uv run python scripts/backfill_nan_to_null.py --dry-run
     uv run python scripts/backfill_nan_to_null.py

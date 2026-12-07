@@ -90,8 +90,8 @@ def win_direction_for_row(row: Mapping[str, Any]) -> int | None:
     病灶:A 股当日买入禁卖(闸门7),当晚裁出的减仓只能落成 `action='hold'` +
     `target_position_pct`。只看 action_type 的 `win_direction('hold')` 返 **+1 多头**
     ⇒ 「判减仓、结果票涨了」被记成**判对**,而它明明是判错。方向是反的,且越谨慎越常发生。
-    真核(2026-08-08 · 近 730 天):命中 4 笔(全 XXXXXX)· 其中 1 笔已成熟
-    (`31b8b48e` t1_alpha +5.37)—— 那 1 笔当前正被记成多头判对。
+    真核(N-08-08 · 近 N 天):命中 N 笔(全 XXXXXX)· 其中 N 笔已成熟
+    (`31b8b48e` t1_alpha +5.37)—— 那 N 笔当前正被记成多头判对。
 
     判据复用 `src.db.pending_rulings.is_t1_deferred_reduce`(与 query_pending_rulings /
     ledger_health.ruling_orphaned **同一份门槛**,不另造第二套)。

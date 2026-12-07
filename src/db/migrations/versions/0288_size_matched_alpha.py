@@ -4,7 +4,7 @@
 |---|---|---|
 | `mainline_member_ledger` / `shortlist_daily` | `t1/t5/t20_alpha_sm` + `bench_code_sm` | 旧 `t{N}_alpha` = 个股 − 沪深300;系统研究面大多是中小盘 ⇒ 超额里混着大小盘风格(2026-07 沪深300 −7.48% vs 中证1000 −20.29%;08 月 +1.80% vs +9.76%)。新列 = 同一 `t{N}_ret` − 按行日总市值分档的指数同窗收益 |
 | `ignition_evidence_ledger` | `t1/t5/t10/t20_alpha_sm` + `bench_code_sm` | 同上(该账多一格 t10) |
-| `decisions` | `entry_date_x` / `entry_open_x` / `bench_code_x` / `t1·t5·t10·t20_return_x` / `t1·t5·t10·t20_alpha_x` / `realize_return_x` / `realize_alpha_x` | 旧尺以决策日收盘为基,而庭约 01:30 落库、最早 09:30 才能成交 ⇒ 买入侧 87 笔两基价收益差中位 3.25 个百分点、旧尺平均偏乐观 +1.03 个百分点。新尺 = 决策时刻之后第一个可成交开盘入场 → 第 N 个交易日收盘,减市值匹配指数同一开盘 → 收盘窗(口径 `src.core.open_entry`) |
+| `decisions` | `entry_date_x` / `entry_open_x` / `bench_code_x` / `t1·t5·t10·t20_return_x` / `t1·t5·t10·t20_alpha_x` / `realize_return_x` / `realize_alpha_x` | 旧尺以决策日收盘为基,而庭约 01:30 落库、最早 09:30 才能成交 ⇒ 买入侧 N 笔两基价收益差中位 3.25 个百分点、旧尺平均偏乐观 +1.03 个百分点。新尺 = 决策时刻之后第一个可成交开盘入场 → 第 N 个交易日收盘,减市值匹配指数同一开盘 → 收盘窗(口径 `src.core.open_entry`) |
 | `decision_winrate_strata` | `matured_n_x` / `win_n_x` / `win_rate_pct_x` / `avg_alpha_x` / `best_alpha_x` / `worst_alpha_x` / `n_eff_x` / `insufficient_x` | 同一 (维, 值, tN, 人群, 纪元) 格里并排落新尺读数(读数主口径);旧列语义不变 ⇒ 主键 / CHECK 不动 |
 
 旧列(沪深300 / 决策日收盘)**一格不动**;新列全部可空,历史由 `scripts/backfill_size_matched_alpha.py` 回填。
@@ -80,7 +80,7 @@ STRATA_X_COLUMNS: tuple[tuple[str, str], ...] = (
 #    时刻写「09点30分」、单位写「百分数」。新尺 alpha / 收益列注释里也不写「股 / 亿 / 元」这类单位词 ——
 #    字典 `unit` 写「%」,单位守卫(test_w8 ⑤)要求注释里出现单位词时须是同一个。
 _BENCH_TIERS = (
-    "总市值大于等于 1000 亿 000300 沪深300 · 200 到 1000 亿 000905 中证500 · "
+    "总市值大于等于 N 亿 000300 沪深300 · 200 到 1000 亿 000905 中证500 · "
     "以下或读不到市值 000852 中证1000(src.core.size_benchmark)"
 )
 

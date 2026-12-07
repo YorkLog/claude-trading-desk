@@ -26,7 +26,7 @@ DEC-132 Phase 1 ship 期间,一个对抗审查 sub-agent **没设 CHINA_INVEST_D
    `CHINA_INVEST_DB_NAME` + `PG_DB` 强制成 `resolve_test_db_name()`,覆盖 pool / alembic-in-test /
    5 MCP own-connect 全路径。即使 agent 漏设 env,测试也只打测试库。
 
-## 测试库按工作树分库(2026-11-12 ·用户(略))
+## 测试库按工作树分库(2026-11-12 · 用户(略))
 
 全部工作树原先共用一个 `china_invest_test`,靠 `tests/conftest.py` 一把库级互斥锁防互踩(ISSUE-0816D)
 ⇒ 多路并行施工与评审的连库测试互相排队。现在:**主检出**(`.git` 是目录)照旧用 `china_invest_test`;

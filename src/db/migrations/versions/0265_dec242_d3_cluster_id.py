@@ -1,4 +1,4 @@
-"""0265 · expand:`market_mainline_daily.cluster_id` —— 市场主线簇的跨日整数句柄(DEC-239 D3 ·用户选 A · 2026-09-25)
+"""0265 · expand:`market_mainline_daily.cluster_id` —— 市场主线簇的跨日整数句柄(DEC-239 D3 · 用户选 A · 2026-09-25)
 
 ## 病(AUDIT-2026-09-25 §6.3 病根 ④ · 第 2 批段一验证 `RECEIPT-2026-09-25-batch2-d3-d4.md` §2 / §3)
 

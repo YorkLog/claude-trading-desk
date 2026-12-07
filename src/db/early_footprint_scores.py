@@ -30,7 +30,7 @@ from psycopg.types.json import Jsonb
 from src.db.pool import db_session
 
 _JSONB_COLS = ("signals", "signals_volume_contraction")
-# ⚠️ DEC-154 钦定(2026-06-25 ·用户拍板)· 有界扫描三件套 · 精瘦默认 + 按需 include_signals
+# ⚠️ DEC-154 钦定(2026-06-25 · 用户拍板)· 有界扫描三件套 · 精瘦默认 + 按需 include_signals
 # 重大变更需用户当场拍板 · 详见 docs/decisions/DEC-154-*.md · 不允许凭感觉改回默认全量
 _SCALAR_COLS = (
     "score_date, code, composite_score, coverage_count, consensus_present, source, computed_at"

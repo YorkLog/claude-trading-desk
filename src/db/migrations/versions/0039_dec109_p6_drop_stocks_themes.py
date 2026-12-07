@@ -1,6 +1,6 @@
 """DEC-109 Phase 6 · drop stocks_themes(R4 Hook 遗留死表退役)
 
-钦定:2026-06-02 ·用户拍板退役 stocks_themes。
+钦定:2026-06-02 · 用户拍板退役 stocks_themes。
 根因:stocks_themes 建于 0003(Hook_60 主题仓位 >50% 数据源)· DEC-065 Hook 全砍后
       0 消费方(全仓 grep 仅 docstring/archived 引用 · 无 cron writer · 无 MCP reader)·
       199 行冻结 2026-04-27 一次性 backfill · 留着是幽灵表。

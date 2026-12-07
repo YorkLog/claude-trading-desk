@@ -5,7 +5,7 @@
 - get_hk_stock_daily(code, start, end) · iFinD `ths_hq`(DEC-230 · 取代东财 stock_hk_hist + 新浪应急)
 - get_ah_premium(a_code) · iFinD 问财「a股溢价率」(与 17:00 `ah_premium_daily` 写方同一问法同一解析)
   + `ths_rq` H 股港币现价;问财当日未出(盘前)⇒ 读 PG `ah_premium_daily` 最近一日(同为 iFinD 口径)
-- get_southbound_flow(direction, days) · AKShare 东财 hsgt(事实类不换源 · DEC-230 §9 补记 ·用户2026-09-23 拍板;
+- get_southbound_flow(direction, days) · AKShare 东财 hsgt(事实类不换源 · DEC-230 §9 补记 · 用户 2026-09-23 拍板;
   iFinD 南向口 p04275 属基础数据池,不为它花池)
 
 错误处理(DEC-008):
@@ -323,7 +323,7 @@ def register_hk_market_tools(server: FastMCP) -> None:
     @server.tool(
         name="get_southbound_flow",
         description=(
-            "港股通(南向)资金流向历史(东财 hsgt · 事实类不换源 · DEC-230 §9 补记 ·用户2026-09-23 拍板)。"
+            "港股通(南向)资金流向历史(东财 hsgt · 事实类不换源 · DEC-230 §9 补记 · 用户 2026-09-23 拍板)。"
             " direction ∈ {'sh-hk' 港股通沪 / 'sz-hk' 港股通深 / 'all' 南向资金}。"
             " days 默认 30 · 上限 365 · 返回 list[dict] 含 date / net_buy / hold_market_cap。"
         ),
@@ -409,7 +409,7 @@ def build_hk_market_server() -> FastMCP:
         name="hk-market-mcp",
         instructions=(
             "港股数据接口 · 港股日线 / 南向资金 / AH 溢价。"
-            " 港股日线与 AH 溢价 = iFinD(DEC-230);南向资金 = 东财 hsgt(事实类不换源 · DEC-230 §9 补记 ·用户2026-09-23 拍板)。"
+            " 港股日线与 AH 溢价 = iFinD(DEC-230);南向资金 = 东财 hsgt(事实类不换源 · DEC-230 §9 补记 · 用户 2026-09-23 拍板)。"
             " 错误返回 ToolError 含三字段 [component] operation → root_cause(DEC-008)。"
         ),
     )

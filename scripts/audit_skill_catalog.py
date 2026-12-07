@@ -69,7 +69,7 @@ MANAGED_SETTINGS_JSON = (
 DESC_SOFT_CAP = 600
 
 
-#: C 面合计目标 = 入口数 × 单条建议线(2026-09-05用户拍板 A:官方写法每条 500–600,
+#: C 面合计目标 = 入口数 × 单条建议线(2026-09-05 用户拍板 A:官方写法每条 500–600,
 #: 旧「≤7,000」是 6a 前短 description[avg 280]时定的;21 入口 ⇒ ≤12,600 · 单条 ≤600 仍守)
 def desc_total_target(n_entries: int) -> int:
     return n_entries * DESC_SOFT_CAP

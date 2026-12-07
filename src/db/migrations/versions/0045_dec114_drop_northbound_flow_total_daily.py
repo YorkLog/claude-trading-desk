@@ -4,7 +4,7 @@ Revision ID: 0045
 Revises: 0044
 Create Date: 2026-06-04
 
-⚠️ DEC-114 钦定(2026-06-04 ·用户拍板物理删北向死表)· 重大变更需用户当场拍板
+⚠️ DEC-114 钦定(2026-06-04 · 用户拍板物理删北向死表)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-114-drop-northbound-flow-total-daily-2026-06-04.md
 
 ## 为什么 drop(接 DEC-113 §3.1 "物理删表开小 DEC")

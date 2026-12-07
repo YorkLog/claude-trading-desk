@@ -7,7 +7,7 @@ DEC-218 **D6** 把「方向内」定死为三段并集:
 而 `ignition_cluster_leads._SQL_KNOWN_MEMBERS` 只读了 `key_stocks` 一段。
 
 实证(2026-09-08 证据包):尿素簇被标「不在任何已知方向内 · 新簇候选」,
-而同一份包的 F0 行印着 600227 / 600691 挂 `concept:881263.TI`,
+而同一份包的 F0 行印着 XXXXXX / XXXXXX 挂 `concept:881263.TI`,
 881263.TI 正是 `agrochem_supply_reset` 的 `parallel_sectors[0]` ⇒ 按 D6 全部氮肥票**早已在方向内**。
 ⇒ 「新簇」标签为假,而研判场每晚只有 ≤3 个新簇立项位,一个假标签就占掉一个满血席位。
 (与 `#464`「KB 已立项未落库方向被当成全新簇」是同型第二例、不同机理。)

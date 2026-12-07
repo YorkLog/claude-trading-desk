@@ -1,13 +1,13 @@
-"""0257 · expand:新表 `pledge_holder_latest` + `ck_winrate_strata_dim` 15 → 17 值(2026-09-23 第二轮 ·用户四项拍板)
+"""0257 · expand:新表 `pledge_holder_latest` + `ck_winrate_strata_dim` 15 → 17 值(2026-09-23 第二轮 · 用户四项拍板)
 
-## ① `pledge_holder_latest`(`#747` ② 第二腿 ·用户拍板(略)= DEC-230 §9 补记)
+## ① `pledge_holder_latest`(`#747` ② 第二腿 · 用户拍板(略)= DEC-230 §9 补记)
 
 控股股东 / 大股东**持股口径**质押比:tushare `pledge_detail` 每票每位股东**最新公告行**的
-`pledged_amount ÷ holding_amount`(603636 实控人 66.27%,而机械红旗此前只读总股本口径 22.11% ⇒ pass)。
+`pledged_amount ÷ holding_amount`(XXXXXX 实控人 N,而机械红旗此前只读总股本口径 N ⇒ pass)。
 写方 `src/fetch/tushare_pledge_holder.py`(每交易日 17:35 · 研究面宇宙);读方 `redflag_daily._flag_pledge` 第二腿
 (实控人整词命中 ∧ ≥80% ⇒ advisory)。PK (code, holder_name) · 幂等 upsert。
 
-## ② `decision_winrate_strata.ck_winrate_strata_dim` 加 `ignition_source` / `ignition_kind`(周会 §5.6 ② ·用户拍板(略))
+## ② `decision_winrate_strata.ck_winrate_strata_dim` 加 `ignition_source` / `ignition_kind`(周会 §5.6 ② · 用户拍板(略))
 
 第 16 维 = F0 来源串切词(`shortlist_daily.sources` · 「点火席+市场主线」一票多源各计一次 · 桶间不相加)·
 第 17 维 = `t1_qualifier_daily.ignition_kind`。没有它们,周会 §4 ②③⑥b 每周 `DEP_MISSING`。

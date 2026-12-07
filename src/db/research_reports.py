@@ -18,7 +18,7 @@
      (query_intraday L6 黄金范式抛 ToolError)· 故读不吞 DB 错。
 - 红线 7 · 无 anthropic / openai · 纯 SQL。
 
-⚠️ DEC-109 Phase 2 钦定(2026-06-02 ·用户拍板"本期加 PG reader 真接通命门#3")· 重大变更需用户当场拍板
+⚠️ DEC-109 Phase 2 钦定(2026-06-02 · 用户拍板"本期加 PG reader 真接通命门#3")· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-109-v9-comprehensive-upgrade-blueprint-2026-06-02.md
 """
 
@@ -148,7 +148,7 @@ def query_research_reports(
     - days:publish_date ≥ CURRENT_DATE - days(PG tz=UTC+8 · clamp 1-365)
     - industry:精确匹配券商研报行业标签(None=全行业 · 先无过滤扫近端拿真标签再精筛)
     - rating_change:精确匹配评级变化(首次/维持/上调/下调 · 上调=共识上修信号 · None=全部)
-    - code:精确匹配单股 6 位(None=全市场 · 行业/策略研报 code='000000')
+    - code:精确匹配单股 6 位(None=全市场 · 行业/策略研报 code='XXXXXX')
     - report_type:'stock' 个股 / 'industry' 行业(产业链 lead-lag)/ 'strategy' 策略(宏观)· None=全部(DEC-117 §22)
     - limit:返回行数上限(clamp 1-500)
     空表自然返 [] · DB 错**传播**(MCP 工具 wrap MCPServerError · L6 不裸返 [] 伪造"无研报")。

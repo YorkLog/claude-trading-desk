@@ -6,7 +6,7 @@ Create Date: 2026-06-11
 
 根因(2026-06-11 取证 · 修复批):0071 建表 PK (code, name, begin_date) 不含 title ·
 "同人同日多职务"(如 董事 + 战略委员会委员 同日上任)被 upsert 折叠 → 真调对照
-000725 源 127 行 → DB 84 行 / 002354 源 168 → 90 · 全表 fetched 11319 → 唯一 PK 6000。
+XXXXXX 源 N 行 → DB 84 行 / XXXXXX 源 N → 90 · 全表 fetched N → 唯一 PK N。
 配套:yaml 加 dedup_latest_keys 含 title(同 PK 多公告版本取 ann_date 最新 ·
 治响应 ann_date DESC + 逐行 last-write-wins 留旧版)。
 表无 view(铁律 33 N/A)· 无代码直接消费(query 走 _generic_query 动态列)。

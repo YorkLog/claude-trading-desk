@@ -135,7 +135,7 @@ def _split_px(s: str) -> tuple[str, str]:
 
 
 def _px_text(px: str) -> str:
-    """价位段 → 人话 · 兑现腿「目标 44.00 · 到 43.78 即卖」· 其余「价位 34.12」."""
+    """价位段 → 人话 · 兑现腿「目标 N · 到 N 即卖」· 其余「价位 34.12」."""
     if not px:
         return ""
     if px.endswith(_TRAIL_MARK):
@@ -182,7 +182,7 @@ def diff_state(prev: dict[str, str], cur: dict[str, str], *, skip_fired: bool = 
        会在每天开盘第一轮推一张「什么都变了」的卡 —— 那是把缺位渲染成事件,
        与本批治的病同型(只是方向反过来)。
 
-    `skip_fired=True`(DEC-275 ·用户2026-10-08 拍板(略)):`armed → fired` 不出行 ——
+    `skip_fired=True`(DEC-275 · 用户 2026-10-08 拍板(略)):`armed → fired` 不出行 ——
     10-08 全天 8 张卡 23 条变化里 22 条是这一类,每条都已由扳机推过自己的到价卡 / 执行卡
     (保护位退让型再到价按 `#340` 本就并入 18:20 日报);新增 / 离场 / 撤防 / 过期 / 否决 / 动作改写照出。
     """

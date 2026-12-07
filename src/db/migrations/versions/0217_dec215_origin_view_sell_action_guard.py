@@ -12,7 +12,7 @@
 ## 🔴 这不违反 `0216` 那条「不用 action 白名单」的原则(方向相反,可以共存)
 
 `0216` docstring 写死「建仓类用数值补集,不用 action 白名单」,理由是白名单会静默漏掉
-新词(实例:`execution:conditional_buy` 3 笔被 `exit_quality._BUY_ACTIONS` 漏掉)。**本迁移
+新词(实例:`execution:conditional_buy` N 笔被 `exit_quality._BUY_ACTIONS` 漏掉)。**本迁移
 不动那一条**:
 
 - **买入侧仍不用白名单** —— 仍靠符号**纳入**,将来新增任何买入词照样不会被漏;
@@ -62,7 +62,7 @@ Python 侧单一真相 `src/db/holdings._LEDGER_SELL_ACTIONS`:
 
 ## 生产影响 = 0 行(加固不是修数)
 
-现查:`cost_basis_history` 里 4 笔 `trim` **全部负号** ⇒ 本迁移**不改变任何一只票当前的 origin**。
+现查:`cost_basis_history` 里 N 笔 `trim` **全部负号** ⇒ 本迁移**不改变任何一只票当前的 origin**。
 它挡的是**将来**那条路径。三只在场持仓改前改后均 `owner` / `weight_basis=shares`。
 
 ## downgrade

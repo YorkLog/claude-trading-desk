@@ -276,7 +276,7 @@ _PNL_BASIS_NOTE = (
     "与 kill 价位比对**仍读这一个**,「浮亏/浮盈」按定义就是未实现)· "
     "pnl_pct_net=**本周期累计**((市值+已回笼−已投入)÷已投入 · 含已实现)· "
     "lifetime_realized_pnl=跨全部周期已实现累计。"
-    "⚠️ 三者均**不含手续费/印花税/分红/滑点**(用户2026-08-08 授权简化 · 与券商实际有"
+    "⚠️ 三者均**不含手续费/印花税/分红/滑点**(用户 2026-08-08 授权简化 · 与券商实际有"
     "已知小偏差 · A 股双边约 0.1-0.3%)—— 不是精确账,不得当对账依据。"
 )
 
@@ -390,7 +390,7 @@ def _holding_with_pnl(row_dict: dict[str, Any]) -> dict[str, Any]:
     ⚠️ **口径归属钦定(DEC-173 · 防上线当天一轮假警报)**:反死扛四档(−10/−15/−20/−25%)、
     反贪婪四档(+20/+50/+100/+200%)、各仓 kill 价位比对 **一律仍读未实现口径**(`pnl_pct`),
     **不改档不改值**。理由不是怕麻烦:「浮亏 / 浮盈」按定义就是**未实现**,把已实现亏损塞进
-    「浮亏」是类别错误 —— 某股换口径当天就会从 N 跳到 N 直接穿 −25% 档,
+    「浮亏」是类别错误 —— 某股换口径当天就会从 N 跳到 N 直接穿 N 档,
     而那 28.7 万早在 7 月就已发生、不是新回撤。`pnl_pct_net` 回答的是另一个问题
     (「这一轮我到底赚了亏了多少」),它是**展示层默认数**与复盘输入,**不是任何闸门的输入**。
 
@@ -488,7 +488,7 @@ def _guard_laterals_sql(h: str) -> str:
        max(本周期建仓日, 持有期内最近除权日)。两处给出不同的地板 = 「同一个数两处权威定义」
        (工具说 268.51 / job 说 205.43,法庭无从判断哪个是尺子)。
     🔴 2026-10-27(`#1018`):原来三个读口各抄一份,`_guard_downgraded_rows` 那份漏了窗 ⇒
-       XXXXXX 报 A 层 N(07-04 上一持仓周期的腿 #137)而 `list_active_holdings` 报 N
+       XXXXXX 报 A 层 N(N 上一持仓周期的腿 #137)而 `list_active_holdings` 报 N
        (本周期 07-28 起最高 #1380),庭段 A 不知该引哪个 ⇒ 收成一份,三处都调它。
     """
     return f"""
@@ -564,7 +564,7 @@ SELECT
     COALESCE(cyc.archived_cycles, 0) AS archived_cycles,
     COALESCE(cyc.archived_gap_n, 0) AS archived_gap_n,
     -- ⚠️ DEC-173 §4.3 hard ratchet **连带必办项** · 保护腿在位性:「无保护」原本是看不见的,
-    -- ISSUE-15(某股 Npct 仓零保护)就是这么漏的;击穿后不再重挂 ⇒ 必须让它一眼可见。
+    -- ISSUE-15(某股 14pct 仓零保护)就是这么漏的;击穿后不再重挂 ⇒ 必须让它一眼可见。
     -- (注释里不写 pct 符号:本 SQL 走 psycopg 参数化,裸 pct 符号会被当占位符前缀而报
     --  incomplete placeholder —— 首跑实测踩到,留此一行防复发)
     guard.armed_value AS guard_armed_value,
@@ -714,7 +714,7 @@ def list_candidate_pool_pg(
 ) -> list[dict[str, Any]]:
     """查询候选池 · removed_at IS NULL · 可按 source filter / exclude_sources 排除.
 
-    ⚠️ DEC-154 钦定(2026-06-25 ·用户拍板)· 有界扫描三件套:
+    ⚠️ DEC-154 钦定(2026-06-25 · 用户拍板)· 有界扫描三件套:
     - limit → 默认 top-100(added_at DESC 截断 · clamp [1,500])· None = 不限(逃生门)
     - include_signals → False(默认)精瘦:砍 early_signals + notes;**armed_triggers 必须留**
       (DEC-128 A4 · 读方要 fired_at / 到期 / 触发价 · 研究观察腿到价且形态成立叫醒执行官 · 夜里不出买单 DEC-338)·
@@ -790,7 +790,7 @@ def list_candidate_pool_pg(
 
 def _current_names(cur: Any, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """候选池行的 `name` 换成 `stocks` 现名(`#1078` ④ · 2026-11-02):`candidate_pool.name` 是入池时抄的一份,
-    现查有空的、有旧名的(「ST德豪」现叫「德豪润达」· 300223 旧名)⇒ 读口一律以 `stocks` 为准,池里那份只作退路."""
+    现查有空的、有旧名的(「ST德豪」现叫「德豪润达」· XXXXXX 旧名)⇒ 读口一律以 `stocks` 为准,池里那份只作退路."""
     codes = sorted({str(r.get("code")) for r in rows if r.get("code")})
     if not codes:
         return rows
@@ -819,7 +819,7 @@ def list_early_candidates_pg(
     以 view 为单一真相:"什么算早期"只在 v_candidate_pool_early(0025)定义一处 · 本函数不重抄
     entry_stage 过滤逻辑(防漂移)。外层 ORDER BY added_at DESC 仅保证确定性排序(presentation · 非语义)。
 
-    ⚠️ DEC-154 钦定(2026-06-25 ·用户拍板)· 有界扫描三件套:
+    ⚠️ DEC-154 钦定(2026-06-25 · 用户拍板)· 有界扫描三件套:
     - limit → 默认 top-50(added_at DESC 截断 · clamp [1,200])· None = 不限(逃生门)
     - include_signals → False(默认)精瘦:砍 early_signals + notes,只返 code/name/industry/source/
       entry_stage/added_at(排序锚 + 决策锚 entry_stage,字段依赖证据:0 处流程解析 early_signals 子字段)·
@@ -1056,7 +1056,7 @@ def list_trigger_ledger_pg(
 
     日期/时间戳转 ISO 字符串 · Decimal 转 float(LLM 消费友好 · 同 list_candidate_pool 范式)。
 
-    ⚠️ DEC-168 钦定(2026-07-24 ·用户拍板)· 有界输出三件套(DEC-154 精神在本工具的补全):
+    ⚠️ DEC-168 钦定(2026-07-24 · 用户拍板)· 有界输出三件套(DEC-154 精神在本工具的补全):
     - limit → 默认 top-30(红区 fired-未处置排最前 · clamp [1,200])· 需更多显式传 limit
     - full_text=False(默认)→ confirm / disarm_reason / disposed_action 超 160 字符截断加「…」标
     - full_text=True → 逃生门取全文(单票处置场景配 code 过滤用)
@@ -1405,7 +1405,7 @@ def list_trade_plans_pg(
        前缀,台账只回 trigger_id。08-04 两张该放行的买入观察单因此卡在 born。
     2. `list_trigger_ledger` 只镜像盘中价格腿;**竞价腿与尾盘腿住在 `trade_plans.legs` 里**,
        endgame_plan 判定1「复核存量尾盘卖预案」因此实质无法执行,只能盲推。
-    3. 08-05 endgame_plan 据单一视角误判「XXXXXX 减半决议零载体」并**已写进落库决策
+    3. N endgame_plan 据单一视角误判「XXXXXX 减半决议零载体」并**已写进落库决策
        `4e82ccd5` 的理由④** —— 结论没错但一条推理是瞎猜的,且已污染 PG lineage。
     """
     clamped = max(1, min(int(limit), 200))
@@ -1503,7 +1503,7 @@ _STUCK_WHY = {
     "guard_downgraded_no_ruling": (
         "**A 层保护位被击穿,B 层虽有腿但位更低,而庭没有显式认过这个更低的位**"
         "(B2-1 · 2026-09-08)。`guard_breached_no_leg` 的绿判据是「B 层**有腿**即判绿」——"
-        "而**有腿 ≠ 接住了**:真核三只持仓,B 层最优腿比 A 层线低 3.8% / 9.9% / 8.1% ⇒ "
+        "而**有腿 ≠ 接住了**:真核三只持仓,B 层最优腿比 A 层线低 N / N / N ⇒ "
         "A 层一击穿,保护位就被**静默放松**了那么多,而队列上一行都不会有。"
         "⚠️ 本类**不是**说 B 位不对 —— 更低的位完全可能是对的,"
         "问题是它**没有被裁过**就替换了原来的保护。"
@@ -1545,7 +1545,7 @@ _STUCK_WHY = {
         "⚠️ 禁「什么都不裁」—— 无保护必须是一个被裁决过的状态,不是一个没人注意的状态。"
         "✅ **三条路各有机械终态,裁完即消行**:"
         "①挂上活的下行**卖出侧**腿(`arm_side='sell'` ∧ `below` ∧ armed ∧ 未过期 · 任何 armer 均可 · "
-        "advisory 也算[用户2026-08-31 拍板:advisory 触发时推信息卡给庭,那就是本仓的保护机制])"
+        "advisory 也算[用户 2026-08-31 拍板:advisory 触发时推信息卡给庭,那就是本仓的保护机制])"
         "⇒ 排除面命中;"
         "②③ 走 `upsert_holding_thesis(guard_waived_reason=...)` 写下豁免(migration 0199)⇒ 排除面命中。"
         "⚠️ **豁免只对本次击穿有效**:判据是 `guard_waived_at >= 击穿时刻`,"
@@ -1576,7 +1576,7 @@ _STUCK_WHY = {
         "但恒空的理由变了。"
         "⇒ **一旦有行,查的是复位这条链**:① 15:25 那趟没跑(scheduler 挂 / 机器没开)"
         "② 单 `expiry` 已到而 §② 段漏收 ③ `transition_plan(armed, eod_sweep)` 被白名单拒。"
-        "并且按用户2026-08-31 拍板(略),**触发未成交本身不需要任何人处置** ——"
+        "并且按用户 2026-08-31 拍板(略),**触发未成交本身不需要任何人处置** ——"
         "「响了很多次都没成交」由 `trade_plans.ring_count >= 3` 单独推进庭必办卡,不走本项。"
     ),
     "premise_gone": (
@@ -1887,7 +1887,7 @@ def _holding_bet_ineligible_rows(conn: Any, *, limit: int) -> list[dict[str, Any
 
     档案 bet_eligible 随闸门 18 翻转退役 ⇒ 判据换 **redflag_daily hard 旗**:
     `severity='hard' AND state='flag'` · **只 flag 不含 no_data** —— 持仓票数据缺位
-    ≠ 踩雷(600276 四面机械旗全命中而庭以完整证据正确判 eligible = 反证标杆;
+    ≠ 踩雷(XXXXXX 四面机械旗全命中而庭以完整证据正确判 eligible = 反证标杆;
     no_data 走证据包缺维标注面,不进必办队列)。pending_kind 名保留(读方兼容)。
 
     ## 🔴 它**不是**卖出信号(这一句别删)
@@ -1946,7 +1946,7 @@ def _holding_bet_ineligible_rows(conn: Any, *, limit: int) -> list[dict[str, Any
 def _guard_breached_rows(conn: Any, *, limit: int) -> list[dict[str, Any]]:
     """第十二种(v6-C 0826B · 2026-08-27)· **保护位击穿后无腿在位,必须被裁一次**.
 
-    `breached_no_leg` 此前是静默终态(XXXXXX 实证:08-18 ratchet_floor N 被击穿起
+    `breached_no_leg` 此前是静默终态(XXXXXX 实证:N ratchet_floor N 被击穿起
     6 个交易日该仓无任何机器保护腿 —— 既不重挂、不升级待办、不进任何清单)。
     判据与 `_guard_view` 同源(全部未清仓持仓 · W1-16 起不按已退役的 holding_horizon 过滤 ∧
     armed_value 空 ∧ ratchet_floor 非空)——
@@ -1972,8 +1972,8 @@ def _guard_breached_rows(conn: Any, *, limit: int) -> list[dict[str, Any]]:
        `guard.armed_value` 恒 NULL ⇒ **这个条件一旦成立就再也不会不成立**。
        而 `why_pending` 写的是「该仓当前无任何机器保护腿」——
        一个 **armer 范围内**的事实被写成了 **position 范围**的结论。
-    2. 于是**庭裁过了也销不掉**。实测:持仓法庭 2026-08-23 对 XXXXXX 裁「以 kill⑤ N
-       补位」、2026-08-24 对 XXXXXX 裁「硬止损 178 升格为本仓唯一机器保护位」,
+    2. 于是**庭裁过了也销不掉**。实测:持仓法庭 N-08-23 对 XXXXXX 裁「以 kill⑤ N
+       补位」、N-08-24 对 XXXXXX 裁「硬止损 N 升格为本仓唯一机器保护位」,
        两条都写进了 `holding_thesis` 且 `kill_materialize` 每交易日真物化成 armed 腿
        —— **而本行一天都没少报**。上一轮据此写出「合计 38.1% 仓位裸奔 9 个交易日」
        并接进 18:20 运维日报的 **urgent** 卡 ⇒ **每天一张 urgent 卡说一件已经裁过的事**,
@@ -2003,7 +2003,7 @@ def _guard_breached_rows(conn: Any, *, limit: int) -> list[dict[str, Any]]:
                    guard.last_fired_at AS guard_last_fired_at,
                    -- 🔴 B2-1(2026-09-08)· B 层**最优承接位**带出来 ——
                    --    下面那条 NOT EXISTS 把「B 层有腿」整仓判绿,而**有腿 ≠ 接住了**:
-                   --    真核三只持仓,B 层最优腿分别比 A 层线低 3.8pct / 9.9pct / 8.1pct
+                   --    真核三只持仓,B 层最优腿分别比 A 层线低 Npct / Npct / Npct
                    --    (XXXXXX N vs N · XXXXXX N vs N · XXXXXX N vs N)。
                    --    ⚠️ **不能改成「B 必须 ≥ ratchet_floor 才算承接」** —— A 层线是被击穿的,
                    --    价格已经跌到它下面,任何还活着的 B 腿必然更低 ⇒ 那条判据会**恒红**
@@ -2039,10 +2039,10 @@ def _guard_breached_rows(conn: Any, *, limit: int) -> list[dict[str, Any]]:
               --     ⇒ `arm_side='buy'`),而它的取数面是 `coverage_dossier WHERE status='active'`
               --    **不排除持仓票** ⇒ 一条「跌到 X 就重新研究要不要买」的腿会被当成保护腿,
               --    把一个真正没有下行保护的仓从队列和 18:20 urgent 卡上一起抹掉。
-              --    ⚠️ **刻意不加 `tier='executable'`**:真库实测 300502 唯一的保护腿
-              --    `#1594`(kill① 硬止损 372.30 · kill_materialize)是 `tier='advisory'`,
+              --    ⚠️ **刻意不加 `tier='executable'`**:真库实测 XXXXXX 唯一的保护腿
+              --    `#1594`(kill① 硬止损 N · kill_materialize)是 `tier='advisory'`,
               --    加 tier 判据会让它当天退回「结构上不可销」= 把刚治好的病带回来。
-              --    「advisory 也算保护」是用户2026-08-31 当场拍板的口径:
+              --    「advisory 也算保护」是用户 2026-08-31 当场拍板的口径:
               --    advisory 腿触发时推信息卡给持仓法庭,那就是这个仓的保护机制。
               AND NOT EXISTS (
                   SELECT 1 FROM trigger_ledger p
@@ -2243,8 +2243,8 @@ def _guard_downgraded_rows(conn: Any, *, limit: int) -> list[dict[str, Any]]:
     2026-08-30 加这条排除面是对的(没有它,hard ratchet 让那一行结构上不可销),
     但它把「**有腿**」当成了「**接住了**」—— 而这两件事差一个价位。
 
-    **真核三只持仓(2026-09-08)**:B 层最优腿分别比 A 层线低 **3.8% / 9.9% / 8.1%**
-    (300137 N vs N · 300502 N vs N · 688008 N vs N)。
+    **真核三只持仓(2026-09-08)**:B 层最优腿分别比 A 层线低 **N / N / N**
+    (XXXXXX N vs N · XXXXXX N vs N · XXXXXX N vs N)。
     ⇒ A 层一旦击穿,这个仓的保护位就**被静默放松了 8~10%**,而队列上一行都不会有。
 
     ## 为什么不是「把绿判据改严」
@@ -2439,7 +2439,7 @@ def query_pushed_cards_pg(
     🔴 **为什么它必须存在**:`alert_history` 此前**在全部 MCP server 里零读口**
     ⇒ Cowork 里的 LLM 任务结构上看不见「系统自己今天说过什么」,只能读 PG 台账,
     而台账在 15:25 `eod_sweep` 刚被改写过。2026-08-31 的 `eod_log` 因此把一次
-    **真实的执行缺口**(09:26/14:48 各推过一张 XXXXXX 卖出激活卡)写成了
+    **真实的执行缺口**(N:N/N:N 各推过一张 XXXXXX 卖出激活卡)写成了
     **系统缺口**(「没有任何机制会提醒你」)——两者的修法完全相反。
 
     ⚠️ **清单模式刻意不返 `body`**:整日 40+ 张卡的正文会直接灌爆调用方上下文
@@ -2497,9 +2497,9 @@ def query_pending_rulings_pg(days_back: int = 3, limit: int = 60) -> list[dict[s
     """悬空卖出裁决(判了要卖 · 但没载体也没成交)· 每日开场必扫.
 
     ⚠️ DEC-173 · 治的是 CLAUDE.md「真不动」里那条契约级疫苗的**再次失效**:
-    - 08-03 daily_council 对 XXXXXX / XXXXXX 各裁 reduce_50,**至今零终态**:无 executable
+    - N daily_council 对 XXXXXX / XXXXXX 各裁 reduce_50,**至今零终态**:无 executable
       卖腿、无 cash_ledger 流水、quantity_shares 仍是建仓原值 —— 决议躺在档案里没人问一句。
-    - 08-06 晚会拍板 XXXXXX 从 N 减到 N,08-07 又复核确认(略),**逐腿台账近三天
+    - N 晚会拍板 XXXXXX 从 N 减到 N,N 又复核确认(略),**逐腿台账近三天
       12 行里一行 XXXXXX 都没有**;当天下午实际发生的是反方向连买三笔 N 股,
       仓位不降反升到 14.16%。判断全对,错在**命令下了没人派单,而且系统全程零提示**。
     根因:`record_decision`(裁决归档)与 `record_trade_plan`(真正生成腿并进 playbook_outcomes)
@@ -3323,7 +3323,7 @@ def query_exit_quality_pg(
     🔴 **2026-09-08 `pending_work #433` 补** —— 两张表此前**零 MCP 读口**(全仓 grep 表名 0 命中,
     沙箱无 psql,PG 直连 refused)⇒ 周会 §2 ⑥「真实赔率 × 出场质量」四列 × 四行
     **一个数都取不到**,只能写「量尺积累中」。而这把尺是 DEC-213 §1.4 为治
-    「卖侧胜率不许单独念」(某股 XXXXXX 到过 135 卖在 110、账上记 win、峰→卖回吐 18pp)
+    「卖侧胜率不许单独念」(某股 XXXXXX 到过 N 卖在 N、账上记 win、峰→卖回吐 18pp)
     专门建的 —— **它取不到,那个病就重新隐身了**。
 
     🔑 **聚合口径不在这里算** —— 复用两个既有纯函数
@@ -3569,7 +3569,7 @@ def query_three_section_ledger_pg(
             **_entry,
             "note": (
                 "买入成交相对成交价的当日收盘 / 次日 / 5 日(均 / 中位 · n · 只经前向收益助手)· classes = 入场类别(及 × 前一日是否涨停)·"
-                " doors = 三种入口(当天买 / 次日分歧后的确认 / 买线不买票)· 没带入场类别的(加仓 / 换仓 / 恐慌腿)计 no_class_n ·用户坚持单列 · 读数不是闸"
+                " doors = 三种入口(当天买 / 次日分歧后的确认 / 买线不买票)· 没带入场类别的(加仓 / 换仓 / 恐慌腿)计 no_class_n · 用户坚持单列 · 读数不是闸"
             ),
         },
         "rows": _iso(win_rows[:lim]),
@@ -3643,7 +3643,7 @@ def register_holdings_read_tools(server: FastMCP) -> None:
             "、反贪婪四档(+20/+50/+100/+200%)、各仓 kill 价位比对 **一律仍读 ①未实现口径**。「浮亏/浮盈」按定义就是未实现,把已实现亏损塞进「浮亏」"
             "是类别错误(某股换口径当天就会假穿 −25% 档,而那 N 万是 7 月就发生的旧事不是新回撤)。②只进展示与复盘,**不是任何闸门的输入**。 ⚠️ "
             "`ledger_complete=false` / `ledger_gap_n>0` ⇒ 本周期有成交缺股数或价无法入账,`pnl_pct_net` 返 None(诚实缺省 ·"
-            " 不用反推值冒充真值)· 逐行读 `pnl_basis_note`。 ⚠️ **三口径均不含手续费/印花税/分红/滑点**(用户2026-08-08 授权简化)⇒ "
+            " 不用反推值冒充真值)· 逐行读 `pnl_basis_note`。 ⚠️ **三口径均不含手续费/印花税/分红/滑点**(用户 2026-08-08 授权简化)⇒ "
             "与券商实际有已知系统性小偏差(A 股双边约 0.1-0.3%)· **引用时必须原样标注「不含费用与分红」**,不得当对账依据。 ⭐ **DEC-173 NEW · "
             "`guard`(保护腿在位性 · §4.3 hard ratchet 连带必办项)**:`{status, armed_value, ratchet_floor, "
             "last_fired_at, note}`。`status='breached_no_leg'` = **`position_guard` 这一层(A 层机器 "
@@ -3857,7 +3857,7 @@ def register_holdings_read_tools(server: FastMCP) -> None:
             "DEC-163 批 2 · 持仓论点状态机读取(holding_thesis 0095 · 裁决一次成庭)。"
             " 🧑 **DEC-236(2026-09-24)**:行带 `divergence`"
             "(人机分歧态 `{state: open|closed, opened_at, reason, user_decision_id, court_decision_id, release}` · null = 从未开过)与 "
-            "`thesis_text` 末尾的「🧑用户论点(日期 · id8 · action)」段(人侧判断 / 成交的理由自动追加 · 滚动 3 条)—— 持仓法庭段 A"
+            "`thesis_text` 末尾的「🧑 用户论点(日期 · id8 · action)」段(人侧判断 / 成交的理由自动追加 · 滚动 3 条)—— 持仓法庭段 A"
             "「人机分歧」必答格读这两处:分歧 open 或有比上次庭裁更新的用户论点 ⇒ 必须复述 + 反证 + 终态三选一(接受改裁 / 部分接受改权重 / "
             "不接受则收口卖出预案并 `set_holding_divergence(open)`)。"
             " 持仓法庭(daily_council 段1) 每日必读:对每只 active 持仓读其论点(thesis_text)与"
@@ -4056,7 +4056,7 @@ def register_holdings_read_tools(server: FastMCP) -> None:
     @server.tool(
         name="query_falsifier_scorecard",
         description=(
-            "DEC-235 · **下单夜证伪条件记分卡**(周会 §2 唯一读口 · 2026-09-24用户拍板 a+c)。买入侧近 `days` 天预案:"
+            "DEC-235 · **下单夜证伪条件记分卡**(周会 §2 唯一读口 · 2026-09-24 用户拍板 a+c)。买入侧近 `days` 天预案:"
             "`with_falsifier_n`(带证伪的单)/ `hit_n` + `hit_rate_pct`(存活核判命中被撤 · `veto_rule` 前缀 "
             "`survival_falsifier`)· 🔴 **分母 = `evaluated_n`(真求值:最近一次判词 hit / clear 或已证伪撤单)**;"
             "`not_yet`(执行日尚无收盘)/ `no_data`(表没写)/ 从没轮到求值的单进 `unevaluated_n`,分项在 `unevaluated_by_reason`"
@@ -4098,13 +4098,13 @@ def register_holdings_read_tools(server: FastMCP) -> None:
         description=(
             "悬空承诺总账(批5 · `pending_work` 表)· **weekly_review 批量确认面**。 这些是「设计权威在某个日期/条件下答应要做、而没有任何机制去捞」"
             "的事 ——活体标本:CAL-03 条文自写「4-6 周复评」,第 7 周才被人肉撞见,而那条过期前提一直在压制 core/北极星最需要的 t20 证据。"
-            "🔴 **`categories` 默认 `['defect']`(2026-08-29用户拍板 · migration 0181)** —— 这不是省事,是治病。"
+            "🔴 **`categories` 默认 `['defect']`(2026-08-29 用户拍板 · migration 0181)** —— 这不是省事,是治病。"
             "此前一张表把**五种性质完全不同**的东西混装,于是「45 条未清」这个数**永远清不完**,而其中只有约四分之一是真欠账:"
             "　· `defect` **系统当前行为是错的** ⇒ ✅ **必须清零**,带着它下单是错的"
             "　· `calendar` 靠一个日期或阈值结束 ⇒ 🔴 **不能清零**(清零 = 删掉到期提醒本身 · `due_items` 只取 confirmed)。⚠️ "
             "**例外**:该条目若**另有专职提醒 job**(窗口期日频 dispatcher + 幂等 + 自愈 · 跑本地 scheduler 不随夜链停摆)"
             ",台账条目就是弱化重复,销掉更干净 —— 2026-08-31 `#38`/`#39` 正是这么销的。**先查有没有别的承接方,没有才叫不能清零。**"
-            "　· `research`用户明确委托的一次检验 · 或等一个外部事实 ⇒ ⚠️ **永远清不完**,要求它清零 = 永远不能下单"
+            "　· `research` 用户明确委托的一次检验 · 或等一个外部事实 ⇒ ⚠️ **永远清不完**,要求它清零 = 永远不能下单"
             "(🔴 不登记「攒样本 / 到期裁定」类 · DEC-226)"
             "　· `conclusion` 已经结束了只是没销 ⇒ 搬进地图留指针后销"
             "　· `project` 靠一次专项工时结束 ⇒ 消 = **做掉**,不是删掉"
@@ -4498,7 +4498,7 @@ def register_holdings_read_tools(server: FastMCP) -> None:
             f" 🔴 **`verdict='trend_only'`(计门的新周期 < {EXIT_QUALITY_MIN_NEW_CYCLES})⇒ 只报趋势,"
             "不与基线比、不下「变好/变坏」的结论**(MDE 5.6pp · 铁律 42.1);"
             f"**新周期 = closed_on ≥ {EXIT_QUALITY_NEW_CYCLE_SINCE.isoformat()}**"
-            "(用户2026-09-07 拍板 H · `pending_work #370`:历史已平仓周期不回补卖出流水,只求新周期可测)"
+            "(用户 2026-09-07 拍板 H · `pending_work #370`:历史已平仓周期不回补卖出流水,只求新周期可测)"
             "—— 老周期照常进 `overall` / `by_origin`,但不计门、不进 `vs_baseline_pp`(基线就是老周期算的)。"
             " ⚠️ **`post_exit_t5|t10|t20` 是卖出之后的价格走势 ⇒ 负数 = 卖对了**,别按 alpha 的符号习惯读。"
             " ⚠️ **`unmeasurable_n` 不是 0** —— 账本缺口周期的均价不可信,如实分开报,"
@@ -4749,7 +4749,7 @@ def register_holdings_read_tools(server: FastMCP) -> None:
             "`floors`(当下权益 · 当日盈亏对停手线 · 周停手 · 市场亏钱闸〔开盘锁 `ice_lock_active` · 盘中锁 `quick_gate_hit` · 一句人话 `loss_gate_text`〕· `env.loss_gate`)· "
             "`auction`(09:25:40 竞价全景汇总)· "
             "`arrivals`(当日到价 · status ∈ awaiting_ai 待裁 / watching 看窗中 / ai_resolved 已裁 / timeout_pushed / expired)· "
-            "`directives`(当日指令账:送达时刻 · 快核行 · 依据类 basis_kind + basis_readings ·用户回应 · `superseded` 被改挂取代 · "
+            "`directives`(当日指令账:送达时刻 · 快核行 · 依据类 basis_kind + basis_readings · 用户回应 · `superseded` 被改挂取代 · "
             "`withdrawn` 执行官撤回 · 成交状态 fill_status / filled_at / fill_price)· "
             "`rejections`(当日被本地快核拒掉的买入指令留痕 · reasons = 快核 fails [{key, msg}] · 被拒的指令不在 directives 里)· `quick_check_trial`。"
             "🔴 DEC-341 新块:`playbook`(打法表当前版 · 字段平铺 market_line / top3_readings / books / stock_type / prefer_entries / avoid_entries / "
@@ -5096,8 +5096,8 @@ def register_holdings_read_tools(server: FastMCP) -> None:
         from src.fetch.object_cards import read_object_card
         from src.mcp_shared.trading_session import night_service_date
 
-        # 台账 #1295:票卡键是 6 位代码 —— 调用方发成数字(`300006` · `2771`)由 OptCode 先归一成串,
-        # 不足 6 位的数字串在这里补零(`2771` ⇒ `002771`);线卡键 `reason:<词>` 不是数字串,原样不动
+        # 台账 #1295:票卡键是 6 位代码 —— 调用方发成数字(`XXXXXX` · `N`)由 OptCode 先归一成串,
+        # 不足 6 位的数字串在这里补零(`N` ⇒ `XXXXXX`);线卡键 `reason:<词>` 不是数字串,原样不动
         if key is not None and str(key).strip().isdigit():
             key = str(key).strip().zfill(6)
         try:

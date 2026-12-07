@@ -1,4 +1,4 @@
-"""0226 · expand:`decisions.decision_class` CHECK 加 'forecast'(裁决庭「猜测行」·用户2026-09-07 拍板)
+"""0226 · expand:`decisions.decision_class` CHECK 加 'forecast'(裁决庭「猜测行」· 用户 2026-09-07 拍板)
 
 ## 为什么
 
@@ -18,7 +18,7 @@ contract 不需要:没有旧列要删。
 
 ## 部署顺序(铁律 35 ②)
 
-① `alembic upgrade head`(生产库 ·用户apply)→ ② Cowork 重启(record_decision / query_decisions 新描述与字面量生效)。
+① `alembic upgrade head`(生产库 · 用户 apply)→ ② Cowork 重启(record_decision / query_decisions 新描述与字面量生效)。
 ① 未做时 MCP 传 'forecast' 会被 DB CHECK 拒 ⇒ 庭 spec 写了回退:十秒摘要 + ckpt 各写一行 `FORECAST: …`,不改类硬凑。
 """
 

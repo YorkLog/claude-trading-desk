@@ -2,7 +2,7 @@
 
 ## ① `valid_window` 加 `session_reprice`(DEC-257 ② · 回踩腿每日按前收 −3% 重定价)
 
-DEC-257 ②(2026-09-29用户拍板(略))
+DEC-257 ②(2026-09-29 用户拍板(略))
 的载体 = 一条活的 `below` 买腿,时点 `session_reprice`(今日盘中随时 · 价每天 06:50 由 `pullback_reprice`
 按上一交易日收盘 −3% 重定)。`valid_window` 是闭集 —— 代码侧 `trigger_ledger.VALID_WINDOWS` 与本 CHECK
 (0093 建 · 0109 扩 `t+1_tail`)同一份;新值不进闭集会被 `_arm_one` 静默降成 advisory + NULL

@@ -28,7 +28,7 @@ _HAS_NUM = re.compile(r"\d")
 
 
 def money_hypothesis_errors(who: str, mh: Any) -> list[str]:
-    """`who` = 报错前缀(如「605058」「持仓 XXXXXX」)· 返拒收原因(空 = 合格)."""
+    """`who` = 报错前缀(如「XXXXXX」「持仓 XXXXXX」)· 返拒收原因(空 = 合格)."""
     if not isinstance(mh, dict):
         return [
             f"{who} · money_hypothesis 必填(DEC-289 P4-D · 夜里每票一行资金假设):"

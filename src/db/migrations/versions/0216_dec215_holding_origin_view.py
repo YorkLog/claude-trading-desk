@@ -3,7 +3,7 @@
 ## 病灶(DEC-215 §1.4 · lane-L4 F-09 / Q-D)
 
 一只持仓是**系统建议的**还是 **用户自己买的**,今天没有任何地方答得出来 ⇒ 证据包(略)把
-26 个周期(**100%用户自主成交**)当系统赔率印。`record_execution` 全史只 4 次,**15/15 成交直接
+26 个周期(**100% 用户自主成交**)当系统赔率印。`record_execution` 全史只 4 次,**15/15 成交直接
 `record_decision` 落库 `source=user_dialogue`** ⇒ 连「照系统裁决执行的」也会被判成自主。
 
 ## 🔴 三条现查订正(C 轮总控 2026-09-03 生产现查 · **与 DEC-215 §1.4 原文不符,以本迁移为准**)
@@ -13,7 +13,7 @@
 DEC-215 §1.4 写「`scheduled_task` 或 `parent_decision_id` 指向一条裁决 → system」。现查:该列**已被
 「单日叠加」占用** —— `record_decision.py` 的规则是「单日叠加须指向当日前次买入」,于是 XXXXXX 的三笔
 `add` 的 `parent` 指向的是**同一只票前一笔 `user_dialogue` 的成交行**,不是任何系统裁决。全库买入类
-entry 里 `child=user_dialogue ∧ parent=user_dialogue` 有 **4 笔** ⇒ 按原文口径这 4 笔判 `system`,
+entry 里 `child=user_dialogue ∧ parent=user_dialogue` 有 **N 笔** ⇒ 按原文口径这 N 笔判 `system`,
 **正是本 DEC 要治的那个病的反向**。
 
 ⇒ 本视图判据 = **parent 指向的那条 decision 自己是不是 `scheduled_task`**,而不是「parent 非空」。
@@ -24,7 +24,7 @@ entry 里 `child=user_dialogue ∧ parent=user_dialogue` 有 **4 笔** ⇒ 按�
 
 `cost_basis_history.action` 真实取值五种:`buy` 20 / `add` 10 / `seed` 4 / `trim` 4 /
 **`execution:conditional_buy` 3**。仓库现有的 `exit_quality._BUY_ACTIONS = ("buy","add","add_50","add_100")`
-经 `_history_action` 去前缀后得到 `conditional_buy`,**不在白名单里** ⇒ 那 3 笔真实买入(有股数、有
+经 `_history_action` 去前缀后得到 `conditional_buy`,**不在白名单里** ⇒ 那 N 笔真实买入(有股数、有
 decision_id)被静默漏掉。这正是 `human_machine_divergence.py:73` 写给读者的那条警告的实例
 (「逐个列举会在下次加枚举值时静默漏掉,而漏掉的表现是『分歧变少了』,看起来像好消息」)。
 
@@ -36,8 +36,8 @@ decision_id)被静默漏掉。这正是 `human_machine_divergence.py:73` 写给�
 
 ### ③ 「按股数加权」在全库不可用 ⇒ 每票自选口径 + `weight_basis` 列留痕
 
-DEC-215 §1.4 写「按**股数加权**」。现查:活跃持仓 3 只的 13 笔建仓 entry **全部有 `quantity_shares`**
-✅,但已平仓的 20 笔里 **8 笔缺**。股数与 `qty_pct` 单位不同,**不能混加**。⇒ 每个 (account_id, code)
+DEC-215 §1.4 写「按**股数加权**」。现查:活跃持仓 3 只的 N 笔建仓 entry **全部有 `quantity_shares`**
+✅,但已平仓的 N 笔里 **N 笔缺**。股数与 `qty_pct` 单位不同,**不能混加**。⇒ 每个 (account_id, code)
 内部:该票有权重的 entry 全有股数 ⇒ 按股数;否则整票回退 `qty_pct`。**口径落进第 8 列 `weight_basis`**
 (DEC-215 列清单 7 列 + 本列;不留这一列则「这个 share 按什么算的」不可知 —— 铁律 36.1 第 3 类
 「唯一一处写明的口径」)。

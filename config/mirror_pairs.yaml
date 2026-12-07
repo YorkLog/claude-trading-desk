@@ -374,11 +374,11 @@ pairs:
     compare: invariant
     carriers:
       - file: docs/SYSTEM_SOUL.md
-        where: 盘中作战台两场段(现仍写「清单外只提议〔用户6 位确认码〕」)
+        where: 盘中作战台两场段(现仍写「清单外只提议〔用户 6 位确认码〕」)
         regex: '6 位确认码〕'
         take: count
         expect: 0
-        probe: '清单外只提议〔用户6 位确认码〕(自测合成行)'
+        probe: '清单外只提议〔用户 6 位确认码〕(自测合成行)'
       - file: docs/SYSTEM_SELF_CHECKS.md
         where: 快核 · 程序底线行(现仍写「清单外须确认码 ≤12.5%」)
         regex: '清单外须确认码'

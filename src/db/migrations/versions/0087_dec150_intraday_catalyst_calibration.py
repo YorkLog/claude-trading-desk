@@ -4,7 +4,7 @@ Revision ID: 0087
 Revises: 0086
 Create Date: 2026-06-24
 
-⚠️ DEC-150 钦定(2026-06-24 ·用户拍板 PB1/PB2/PB3 + 使命扩写 DEC-149)· 重大变更需用户当场拍板
+⚠️ DEC-150 钦定(2026-06-24 · 用户拍板 PB1/PB2/PB3 + 使命扩写 DEC-149)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-150-intraday-catalyst-dazban-branch-2026-06-24.md
    + docs/proposals/intraday-catalyst-branch-execution-plan.md §9 B
 
@@ -14,7 +14,7 @@ Create Date: 2026-06-24
 若打板决策(source='scheduled_task' · holding_horizon='t1')与主仓【共用】 model_calibration:
 - 打板快进快出的 t1 结果会【污染】主仓 by_horizon['t1'] 校准;
 - 且打板会【反过来继承】主仓 t1 校准 —— 若主仓 t1 记录差 → 把打板 EV 压到负 → 系统又变懦弱
-  (正是 DEC-150 要治的"抓到凶猛标的却不敢买"的病 ·用户2026-06-24 钦定不能优化回去)。
+  (正是 DEC-150 要治的"抓到凶猛标的却不敢买"的病 · 用户 2026-06-24 钦定不能优化回去)。
 治本:model_calibration 加 account_id 维度 · 每个 system-managed 账户【各算各的】 by_horizon ·
 打板读自己的轨(冷启动 null → 0.50 中性先验 → EV>0 → 敢打 · DEC-134/139 不设硬下限)。
 

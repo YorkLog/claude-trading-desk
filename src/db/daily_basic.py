@@ -6,7 +6,7 @@ tushare `daily_basic`(全市场 pe/pe_ttm/pb/ps_ttm/总市值/流通市值/换�
 单位(写入时已归一 · 见 alembic 0047):
 - total_mv_yi / circ_mv_yi = 亿 · total/float/free_share = 股
 - pe/pe_ttm/pb/ps/ps_ttm = 倍 · dv_ttm/turnover_rate(_f) = % · close = 元
-- 静态股息率 `dv_ratio` 不输出:iFinD 无对应口径,用户2026-09-17 拍板不另接源(DEC-230 §8.2 `#683`)· 用 `dv_ttm`
+- 静态股息率 `dv_ratio` 不输出:iFinD 无对应口径,用户 2026-09-17 拍板不另接源(DEC-230 §8.2 `#683`)· 用 `dv_ttm`
 
 L6:DB 错传播(reader 不裸返 [] · MCP tool 包 ToolError)。
 
@@ -14,7 +14,7 @@ L6:DB 错传播(reader 不裸返 [] · MCP tool 包 ToolError)。
 
 ## ⭐ 阶段 1 项2(2026-08-16)· `valuation_percentile()` —— 治 ISSUE-0815D
 
-**病**:「个股 PB/PS 历史分位**连续四单全部取不到**」(603903 / XXXXXX / XXXXXX / 600353 · **4/4**)。
+**病**:「个股 PB/PS 历史分位**连续四单全部取不到**」(XXXXXX / XXXXXX / XXXXXX / XXXXXX · **4/4**)。
 
 **开工前量化(纪律:答不出「那个数会从多少变到多少」就是没找到真因)** —— 三个候选病因逐个测:
 
@@ -39,10 +39,10 @@ L6:DB 错传播(reader 不裸返 [] · MCP tool 包 ToolError)。
 ### 三条如实回报(不许静默平均掉)
 
 1. **窗口拿不满就说拿不满**:窗口以表内实际最早日为准。`daily_basic_daily` 起点 **2024-01-02**(真核 @2026-08-16 ·
-   3,421,952 行 / N 只)是**回补到哪儿为止,源端并非没有更早的**(2026-10-30 真调 `daily_basic(ts_code='XXXXXX',
+   3,N,N 行 / N 只)是**回补到哪儿为止,源端并非没有更早的**(N-10-30 真调 `daily_basic(ts_code='XXXXXX',
    start_date='20190101', end_date='20231229')` 返 1,214 行 · 2019-01-02 起 ⇒ 补深度另批做,补后表最早日自然前移);回补前最多约 2.5 年,ISSUE 标题的「**五年**分位」按实际窗口说,
    返回体里 `window_requested_days` vs `window_actual_days` 必须都在。
-2. **覆盖率必须显式**:`XXXXXX` 近 631 个交易日里 **`pe_ttm` 只有 75 天为正(N)**
+2. **覆盖率必须显式**:`XXXXXX` 近 N 个交易日里 **`pe_ttm` 只有 75 天为正(N)**
    —— 亏损期 PE 无估值意义。拿那 75 天算「PE 分位」= **只在盈利期里比**,系统性偏乐观。
    (DEC-230 D1 起 iFinD 对亏损股给**负** PE,tushare 时代存空;比率类指标一律只拿 **>0** 的日子算分位。)
    ⇒ 返 `coverage_pct`,低于阈值标 `reliable=false` **并写明理由**,不是悄悄给个数。
@@ -209,7 +209,7 @@ def valuation_percentile(code: str, days_back: int = 365) -> dict[str, Any]:
         cov = (n / rows_n) if rows_n else 0.0
         current = r.get(col)
         reasons: list[str] = []
-        # 🔴 **当前值缺失时分位必须是 None,不是 0** —— 首跑当场撞见:603903 当期无 `pe_ttm`
+        # 🔴 **当前值缺失时分位必须是 None,不是 0** —— 首跑当场撞见:XXXXXX 当期无 `pe_ttm`
         # (亏损),`CASE WHEN w.pe_ttm < cur.pe_ttm` 全为 NULL,`avg(...)` 返回 0.0,
         # 卡面就会读成「PE 分位 0.0 = 一年最便宜」。**那是把缺数据读成了极端结论**,
         # 恰是本函数存在的理由(机器①)的反面教材,所以在此显式拦掉。

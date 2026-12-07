@@ -4,7 +4,7 @@ Revision ID: 0067
 Revises: 0066
 Create Date: 2026-06-10
 
-⚠️ DEC-122 批3-1 钦定(2026-06-10 修复升级计划 ·用户已拍板)
+⚠️ DEC-122 批3-1 钦定(2026-06-10 修复升级计划 · 用户已拍板)
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-122-*.md + docs/FULL-ISSUE-REPORT-2026-06-10.md C3
 

@@ -121,7 +121,7 @@ def upgrade() -> None:
         )
     op.execute(
         "COMMENT ON COLUMN desk_directives.book IS "
-        "'DEC-341 · 执行官写的哪本账:trend 顺势 / contra 逆向 / event 事件(basis_readings.book ·用户坚持没写 = trend)· NULL = 0345 前的旧指令或卖出'"
+        "'DEC-341 · 执行官写的哪本账:trend 顺势 / contra 逆向 / event 事件(basis_readings.book · 用户坚持没写 = trend)· NULL = 0345 前的旧指令或卖出'"
     )
     op.execute(
         "COMMENT ON COLUMN desk_directives.book_effective IS "

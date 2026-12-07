@@ -66,7 +66,7 @@ SURGE_KIND = "mainline_member_surge"
 #: 筹码宽度派生式 —— **单一真相在 `src.core.reading_calibers.CHIP_RANGE_PCT_SQL`**
 #: (2026-09-08 `#474` 从这里提出来给点火榜用;2026-09-17 A4 迁到口径模块,D0 / F0 也 import 它 ——
 #:  F0 此前自己算了一份 70% 区间的「宽」,同名不同义 `#632`)。本模块 re-export 保留旧 import 路径。
-#: 🔴 2026-11-06 筹码换源(用户11-06 拍板):表 = tushare `chip_cost_tushare_daily`,宽 = (95−5)÷50 分位;
+#: 🔴 2026-11-06 筹码换源(用户 11-06 拍板):表 = tushare `chip_cost_tushare_daily`,宽 = (95−5)÷50 分位;
 #:    此前(DEC-230 D7 · iFinD 问财)= 90% 区间宽 ÷ 区间中点 —— 历史行不回算,`gene_note` 写明这条分界(#180 教训)。
 #: 股东户数趋势同理:`holders_trend_sql`(基档 = 间隔 ≥30 天里离 60 天最近的一档 · `#585`)。
 
@@ -145,7 +145,7 @@ WITH chip AS (
 ), lim AS (
     -- 🔴 **DEC-208 · 游资拉板基因(半年窗 · 客观记录零判断)**
     --
-    -- 判据来源 =用户2026-08-31 的画像原文:「小市值 · 筹码结构干净 · 上方压力位小 ·
+    -- 判据来源 = 用户 2026-08-31 的画像原文:「小市值 · 筹码结构干净 · 上方压力位小 ·
     -- 当前热门题材 · **有游资点火拉涨停基因**」。前四条本表已有原料
     -- (`circ_mv_yi` 新增 / `chip_range_pct` + `winner_rate` 已有[上方压力 = 100−winner_rate,
     -- **不另建列**,见 0204] / `theme_keys` 已有),缺的就是这一条。
@@ -465,7 +465,7 @@ def _live_quotes(codes: list[str]) -> dict[str, dict[str, Any]]:
     09-24 生产首跑实证(DEC-237 ② 收尾):`intraday_readings_5min` 当日只覆盖 11 个码(它记的是持仓 / 候选池
     / 在途腿,不是全市场),`daily_quotes` 当日行 15:30 才有 ⇒ 哨兵 09:00~14:55 每 5 分钟物化时,
     46 个昨日强候选**全部无价**,第五点火源盘中恒 0 行 —— 两槽 §4 ① 又回到「候选面物理不可产」。
-    走扳机同一条取数路(`ifind_realtime.quotes` · 行情池 ·用户2026-08-29(略)),
+    走扳机同一条取数路(`ifind_realtime.quotes` · 行情池 · 用户 2026-08-29(略)),
     涨停判据用交易所涨停价(`limit_state`),不用「涨幅 ≥ 9.95%」。
     """
     if not codes:
@@ -489,7 +489,7 @@ def _live_quotes(codes: list[str]) -> dict[str, dict[str, Any]]:
 def pick_surge_members(
     raw: list[dict[str, Any]], homes: dict[str, str | None]
 ) -> dict[str, dict[str, Any]]:
-    """强候选行 → {码: {cluster_key, prev_pct}}(纯函数)· 🔴 DEC-306 一票一源(2026-10-27 研判场未完成清单 · 300494).
+    """强候选行 → {码: {cluster_key, prev_pct}}(纯函数)· 🔴 DEC-306 一票一源(N-10-27 研判场未完成清单 · XXXXXX).
 
     强候选是按**概念成员**挑的(`market_mainline_daily.select_surge`),一只票可在几行里各出现一次。
     归属已认到某条线(`homes[码]` 非空 · 含研判场 / 执行官裁定)⇒ 只认那条线那一行;它不在任何一行的强候选里 ⇒ 不入格

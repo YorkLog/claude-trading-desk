@@ -106,7 +106,7 @@ markers = [
 ]
 # --timeout=600 · DEC-162 P3-21(2026-07-12)· 全局单测超时护栏(pytest-timeout)· 设 600s 宽松档
 #   防慢集成测被误杀 · 只兜挂死的死循环/hang · 需 uv sync 装 pytest-timeout 后生效
-# 🔴 覆盖率不在默认参数里(2026-10-29 · 早期设计负担审计 A1 ·用户拍板):原 `-v --cov=src --cov-report=term-missing
+# 🔴 覆盖率不在默认参数里(2026-10-29 · 早期设计负担审计 A1 · 用户拍板):原 `-v --cov=src --cov-report=term-missing
 #   --cov-fail-under=70`(DEC-009 · 04-24 按 74 个用例写)对「只跑相关子集」恒红(局部覆盖 2~8% · 575 次假红 / 164 会话 ·
 #   188 会话靠 `--no-cov` 绕开),一个小测试文件默认吐 527 行。覆盖率改为按被改模块量的读数(只印不设门):
 #   `uv run python scripts/cov_changed.py [<测试路径> ...]`(缺省模块 = 相对 main 改过的 src/**.py)。

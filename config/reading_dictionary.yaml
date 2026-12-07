@@ -112,7 +112,7 @@ readings:
     sample_unit: account_day
     fresh_minutes: 1
     emergency: "yes"
-    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 500 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
+    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 N 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
     cannot_judge: 不是「今天赚没赚」(那是当日盈亏 · 要剔本金流)
     basis: src/db/battle_plan.py:3931-3950 · src/db/desk_floors.py:467-480
     synonym_family: null
@@ -131,7 +131,7 @@ readings:
     sample_unit: account_day
     fresh_minutes: null
     emergency: "yes"
-    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 500 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
+    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 N 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
     cannot_judge: 不能拿来拦单(现金不够照推、印缺口 · W0-SPEC §4)
     basis: src/core/quick_check.py:353-361 FloorContext.cash · DEC-296
     synonym_family: null
@@ -204,7 +204,7 @@ readings:
     sample_unit: account_day
     fresh_minutes: null
     emergency: "yes"
-    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 500 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
+    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 N 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
     cannot_judge: 不含今天的本金流
     basis: src/db/desk_floors.py:138-150 equity_baselines
     synonym_family: null
@@ -223,7 +223,7 @@ readings:
     sample_unit: account_day
     fresh_minutes: null
     emergency: "yes"
-    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 500 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
+    tolerance: {kind: rel, value: 0.05}  # 账户量级金额只按相对 5%(不设 N 万绝对下限 · 真值为 0 时所引也得是 0 · W3 · 主会话 2026-11-23 定)
     cannot_judge: 不是本周盈亏本身
     basis: src/db/desk_floors.py:146-150
     synonym_family: null
@@ -5117,7 +5117,7 @@ readings:
     fresh_minutes: 12
     emergency: "derived"
     tolerance: null
-    cannot_judge: "买入当天(今日可卖 0 股)只印读数不叫走或留"
+    cannot_judge: "买入当天(今日可卖 N 股)只印读数不叫走或留"
     basis: "行为表 B-9 · 12-03 裁定 7"
     synonym_family: null
     note: "原登记键 holding.lag_hit"
@@ -5155,7 +5155,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.ret_pct"
@@ -5174,7 +5174,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.basket_ret_pct"
@@ -5193,7 +5193,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.bench_ret_pct"
@@ -5212,7 +5212,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.excess_vs_basket"
@@ -5230,7 +5230,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.excess_vs_bench"
@@ -5248,7 +5248,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: {kind: abs, value: 0.05}
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.capture"
@@ -5266,7 +5266,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.post5_stock_pct"
@@ -5284,7 +5284,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: null
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.post5_basket_pct"
@@ -5302,7 +5302,7 @@ readings:
     fresh_minutes: null
     emergency: "no"
     tolerance: {kind: norm_exact}
-    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <5 笔印「样本不足」"
+    cannot_judge: "未扣费(手续费 · 滑点没减 ⇒ 是上界)· 只是读数不当开关 · 样本 <N 笔印「样本不足」"
     basis: "行为表 C-1 · 设计稿第 0 / 6 层 · 写方 trade_ruler.build_ruler"
     synonym_family: null
     note: "原登记键 ruler.tier_at_buy"
@@ -5377,7 +5377,7 @@ readings:
     emergency: "no"
     tolerance: null
     cannot_judge: "不按板块、不按方向分;只数进入日"
-    basis: "路 A 板块 60 天重放 board_state_replay.md ② ·用户12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
+    basis: "路 A 板块 60 天重放 board_state_replay.md ② · 用户 12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
     synonym_family: null
     exposed_at: ["18:20 日报记分与对账段"]
     note: "返回值 agg.n"
@@ -5396,7 +5396,7 @@ readings:
     emergency: "no"
     tolerance: null
     cannot_judge: "群体读数只作背景(DEC-316)· 不当单票买卖理由 · 成分用现成分有后视"
-    basis: "路 A 板块 60 天重放 board_state_replay.md ② ·用户12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
+    basis: "路 A 板块 60 天重放 board_state_replay.md ② · 用户 12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
     synonym_family: null
     exposed_at: ["18:20 日报记分与对账段"]
     note: "返回值 agg.mean"
@@ -5415,7 +5415,7 @@ readings:
     emergency: "no"
     tolerance: null
     cannot_judge: "群体读数只作背景(DEC-316)· 不当单票买卖理由 · 成分用现成分有后视"
-    basis: "路 A 板块 60 天重放 board_state_replay.md ② ·用户12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
+    basis: "路 A 板块 60 天重放 board_state_replay.md ② · 用户 12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
     synonym_family: null
     exposed_at: ["18:20 日报记分与对账段"]
     note: "返回值 agg.lo / agg.hi"
@@ -5434,7 +5434,7 @@ readings:
     emergency: "no"
     tolerance: null
     cannot_judge: "只是区间可不可信的分母(<2 不印区间)· 不说板块强弱"
-    basis: "路 A 板块 60 天重放 board_state_replay.md ② ·用户12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
+    basis: "路 A 板块 60 天重放 board_state_replay.md ② · 用户 12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
     synonym_family: null
     exposed_at: ["18:20 日报记分与对账段"]
     note: "返回值 agg.days"
@@ -5453,7 +5453,7 @@ readings:
     emergency: "no"
     tolerance: null
     cannot_judge: "未满 5 天的不进均值 · 不说这几次之后会怎么走"
-    basis: "路 A 板块 60 天重放 board_state_replay.md ② ·用户12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
+    basis: "路 A 板块 60 天重放 board_state_replay.md ② · 用户 12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
     synonym_family: null
     exposed_at: ["18:20 日报记分与对账段"]
     note: "返回值 n_pending"
@@ -5472,7 +5472,7 @@ readings:
     emergency: "no"
     tolerance: null
     cannot_judge: "只数事件当天 · 维持日的买入不算"
-    basis: "路 A 板块 60 天重放 board_state_replay.md ② ·用户12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
+    basis: "路 A 板块 60 天重放 board_state_replay.md ② · 用户 12-03 17:44 · DEC-342 A-10 · 回执 WO-G"
     synonym_family: null
     exposed_at: ["18:20 日报记分与对账段"]
     note: "返回值 buys"

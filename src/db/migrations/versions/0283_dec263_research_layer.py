@@ -2,7 +2,7 @@
 
 | 项 | 改什么 | 为什么 |
 |---|---|---|
-| E2 ① 卖方覆盖阶段 | `stock_game_state_daily` + `sellside_cov_90d` / `sellside_cov_30d_delta` / `sellside_first_org` / `sellside_first_tier` / `sellside_stage` / `sellside_stale_ratio` / `sellside_parts` | 研报 / 一致预期改作「叙事已公开到什么程度」的温度计(本库检验:首家上修后 20 日 −1.27% vs 基准 −0.53% · n=1,367 · round3 §1.4);过度共识进拥挤读数(C8 同一条减档路);停更率进持仓 kill 预核 |
+| E2 ① 卖方覆盖阶段 | `stock_game_state_daily` + `sellside_cov_90d` / `sellside_cov_30d_delta` / `sellside_first_org` / `sellside_first_tier` / `sellside_stage` / `sellside_stale_ratio` / `sellside_parts` | 研报 / 一致预期改作「叙事已公开到什么程度」的温度计(本库检验:首家上修后 20 日 −1.27% vs 基准 −0.53% · n=N,367 · round3 §1.4);过度共识进拥挤读数(C8 同一条减档路);停更率进持仓 kill 预核 |
 | E2 ③ 机构关注度 | + `survey_orgs_90d` / `survey_orgs_30d_delta` / `survey_type_mix` / `inst_attention_stage` | 调研与投关比研报早 4~12 周且是机构自己去的 ⇒ 研究层排序与博弈四问 Q3 的读数 |
 | E2 ② 机构脚印 | + `block_inst_takeover_20d_yuan` | 大宗机构接盘 20 日 Σ · 建仓签名第六条(与 调研升 / 机构席位净买 并排)· `early_footprint` consensus 源的替代 |
 | E3 资金主体画像 | `active_directions.capital_sponsor jsonb` | 方向级:所在行业公募超配倍数 · 票级公募占流通比 · 建仓签名成员 · 供给日历 · 险资 / 国家队相关度(权重链)· 超配 ≥1.5 进拥挤 · 低配 ≤0.4 进补配空间 · 20:03 `research_layer_fill` 机器写 |

@@ -1,4 +1,4 @@
-"""接线契约层数据面(治本件 ·用户2026-08-29 拍板 · 迁移 0173)
+"""接线契约层数据面(治本件 · 用户 2026-08-29 拍板 · 迁移 0173)
 
 ## 一条 wire 是什么
 
@@ -334,7 +334,7 @@ def upsert_wire(
         if not retired_reason:
             raise WiringContractError(
                 f"wire={wire_id} 退役必须写 retired_reason —— "
-                f"「标退役了事」正是用户2026-08-29 点名要根除的形状"
+                f"「标退役了事」正是用户 2026-08-29 点名要根除的形状"
             )
         detail["retired_reason"] = retired_reason
     else:

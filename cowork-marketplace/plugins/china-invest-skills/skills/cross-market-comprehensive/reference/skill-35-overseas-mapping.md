@@ -4,7 +4,7 @@
 
 # Skill 35 · Overseas Mapping · 海外映射识别(A 股 → 全球同业 1:N 的估值锚坐标)
 
-> 类型:数据类 · 宿主:valuation Comps 海外 peer 估值锚(skill-16)· ICR / 研判场沿链海外节点佐证(`node_supply_chain_mapping.md` · DEC-120 佐证不是主入口)· 周末美股扫底关键映射股 ·用户对话(略);映射表是「凭感觉首版」,代码与财报一律运行时真核。
+> 类型:数据类 · 宿主:valuation Comps 海外 peer 估值锚(skill-16)· ICR / 研判场沿链海外节点佐证(`node_supply_chain_mapping.md` · DEC-120 佐证不是主入口)· 周末美股扫底关键映射股 · 用户对话(略);映射表是「凭感觉首版」,代码与财报一律运行时真核。
 
 ## 一句话定位
 

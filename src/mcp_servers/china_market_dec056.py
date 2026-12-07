@@ -103,7 +103,7 @@ _HK_CODE_RE = re.compile(r"(?:HK\.?)?0*(\d{1,5})\.HK|HK\.?0*(\d{1,5})")
 def hk_thscode(code: str) -> str | None:
     """港股码 → iFinD 实时代码(`6127.HK` · 至少 4 位、去多余前导零)· 不是带港股标记的码 ⇒ None(纯函数).
 
-    🔴 2026-10-14 实证:603127 剧本「H 股 06127 竞价 / 盘中跌 ≥5% ⇒ 放弃」—— 执行官调本工具传 `06127.HK` 返 [],
+    🔴 N-10-14 实证:XXXXXX 剧本「H 股 N 竞价 / 盘中跌 ≥5% ⇒ 放弃」—— 执行官调本工具传 `06127.HK` 返 [],
     原因不在 iFinD(`6127.HK` 实测返 28.46 −0.35%),是 A 股归一化把港股码丢了 ⇒ 剧本条款没有读口(pending_work #931)。
     只认**带港股标记**的写法(`06127.HK` / `6127.HK` / `hk06127` / `HK.06127`),裸数字一律按 A 股走,避免 6 位 A 股码被误吞。
     `06127.HK` 直传 iFinD 报 -4210(五位前导零不收)⇒ 统一成 `int → 至少 4 位`。
@@ -214,7 +214,7 @@ def _ifind_quotes(ths_codes: list[str]) -> list[dict[str, Any]]:
 def _pe_relation(pe_ttm: float | None, pe_static: float | None) -> str:
     """派生 PE 方向标签 · 防"低 PE = 便宜"误读(DEC-086 · 2026-05-30 审计治本)。
 
-    002106 真实误读:evening 把"pe_ttm 42.7 < pe_static 62.71"读成盈利改善 · 实为盈利下行。
+    XXXXXX 真实误读:evening 把"pe_ttm N < pe_static N"读成盈利改善 · 实为盈利下行。
 
     ⚠️⚠️ **口径定案(DEC-173 批2 · 2026-08-08 实测 · 治「同一字段两处权威定义互相矛盾」)**:
     `pe_static`(腾讯/东财「市盈率-动态」)= **总市值 ÷ (最新报告期净利 × 年化系数)**
@@ -230,7 +230,7 @@ def _pe_relation(pe_ttm: float | None, pe_static: float | None) -> str:
 
     **方向标签在真口径下成立(标签本身一直是对的,错的只是写出来的原理)**:
     pe_ttm > pe_static ⇒ 最新季年化利润 > TTM ⇒ 近期在提速 = 改善;
-    pe_ttm < pe_static ⇒ 最新季年化利润 < TTM ⇒ 近期在降温 = 恶化(002106 即此形态)。
+    pe_ttm < pe_static ⇒ 最新季年化利润 < TTM ⇒ 近期在降温 = 恶化(XXXXXX 即此形态)。
     ⚠️ 而按错写的「上年净利」原理反推,`pe_ttm 42.7 < pe_static 62.71` 恰恰会被读成「改善」
     —— **旧 description 教给 LLM 的原理,支持的正是它自己要防的那个误读**。这是本次治本点。
 
@@ -254,7 +254,7 @@ def _market_prefix(code: str) -> str:
     ⚠️ 仅对个股 6 位裸码有效 · 指数代码(000001/000300/399001 等)会误判
     指数必须 caller 显式传 prefix(sh000001 / sh000300 / sz399001)· 走 _normalize_code_with_prefix
     ⚠️ P1-10('920' 窄修 · 2026-07-19 修复批3):北交所 2025-10-09 起存量已全部切换
-    920 号段(920000-920999)· '920' 前缀 → bj;900xxx(沪B)/93x(中证指数)仍走 '9'→sh
+    N 号段(XXXXXX-XXXXXX)· 'N' 前缀 → bj;900xxx(沪B)/93x(中证指数)仍走 '9'→sh
     旧语义不变(窄修不误伤)。⛔ 不动 _normalize_code_with_prefix 的 DEC-056 显式 prefix
     分支(2026-05-18 指数 bug 治本 · 见 :185+)。
     """
@@ -279,7 +279,7 @@ def _normalize_code_with_prefix(c: str) -> str | None:
     1. 'sh000001' / 'sz399001' / 'bj430017'(已带 prefix · 直接用)
     2. 'sh.000001' / 'sz.399001'(BaoStock 风格 · 转 sh000001)
     3. '000001.SH' / '399001.SZ'(Tushare 风格 · 转 sh000001)
-    4. '000001' / 'XXXXXX'(6 位裸码 · 凭首位推 · ⚠️ 指数歧义会错)
+    4. 'N' / 'XXXXXX'(6 位裸码 · 凭首位推 · ⚠️ 指数歧义会错)
 
     返 None · 真核 无法解析(caller 真核 跳过这个 code)
     """

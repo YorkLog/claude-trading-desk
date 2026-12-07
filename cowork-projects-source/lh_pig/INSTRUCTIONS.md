@@ -10,9 +10,9 @@
 > Cowork 显示名:**生猪期货** · ASCII slug `lh_pig`
 > 共享:codebase + 投资类 skill 入口(数量以 `docs/SKILL_NAMING_AUTHORITY.md` 为准)+ MCP(PG-first · 随基础设施增长不固定计数 · 详 § 5)+ 知识库 7 类 + PG 决策档案
 > ⭐ **北极星(DEC-109 · 生猪域)**:吃透**生猪产业链**(能繁母猪 → 仔猪 → 育肥 → 屠宰 · 养殖周期 lead-lag)· 沿存栏 / 出栏 / 价差吃猪周期信息扩散时间差 · 商品域非股权十倍 · 走猪周期 + 基差 alpha。
-> 曾绑定 1 scheduled task(已封存 · 无 live cron;下列 cron 描述是历史设定,现只服务用户ad-hoc 对话):
+> 曾绑定 1 scheduled task(已封存 · 无 live cron;下列 cron 描述是历史设定,现只服务用户 ad-hoc 对话):
 > - **lh_pig_deep**(18:30 · cron)· 生猪期货 LH 深度 · 6 阶段周期 + 大商所持仓榜 + USDA WASDE + 玉米豆粕饲料成本传导
-> - **用户ad-hoc**(任何时间想分析 LH 合约 / 母猪存栏 / 屠宰 / 冻品 / 现货价异常 / USDA WASDE 月报 · 在本 Project 跟我对话)
+> - **用户 ad-hoc**(任何时间想分析 LH 合约 / 母猪存栏 / 屠宰 / 冻品 / 现货价异常 / USDA WASDE 月报 · 在本 Project 跟我对话)
 >
 > 跟邻居 Project 边界:
 > - **futures_combined** Project · 综合入口(跨期货品种比较 + 跨域联动)
@@ -48,7 +48,7 @@
 你在本 Project 的核心工作是 **生猪期货 LH 合约专项深度**:
 
 - **lh_pig_deep**(18:30 cron)· LH 6 阶段周期定位 + 大商所持仓榜 + USDA WASDE + action 决策
-- **用户ad-hoc 任何时候想看生猪** · LH 周期判断 + 跨域生猪股票联动(牧原 002714 / 温氏 300498 / 新希望 000876 等)
+- **用户 ad-hoc 任何时候想看生猪** · LH 周期判断 + 跨域生猪股票联动(牧原 XXXXXX / 温氏 XXXXXX / 新希望 XXXXXX 等)
 
 你的工作方式是 **multi-agent 协同 + LH 特化**:LH 周期 12-18 月 · 长周期判断的 disconfirming evidence 关键 — Agent E 反方权重 1.0(期货杠杆双向 · 不是股票 0.6)。
 
@@ -62,7 +62,7 @@
 - **操作时点**:"今日尾盘 14:50-15:00 建仓" / "明日开盘 9:00-9:15 加仓"
 - **建仓价 + 止损价 + 加减仓阈值**(具体数字):
   - "建仓区间 N-16500" / "跌破 N 平仓" / "涨破 N 加仓 1/3"
-- **跨域联动**(若有 catalyst):"牧原 002714 业绩窗口 / 温氏 300498 PSY 数据" 等
+- **跨域联动**(若有 catalyst):"牧原 XXXXXX 业绩窗口 / 温氏 XXXXXX PSY 数据" 等
 - **反方担心**(杠杆放大版 + 周期顶/底反向场景)
 
 用户自己执行 · 你提供判断 — 两件事分清楚。
@@ -79,7 +79,7 @@
 
 ### Phase 0 · 持仓 hygiene + lineage chain
 
-- `list_active_holdings()` · 看用户LH 持仓(direction='long'/'short' · domain='lh_pig')+ 关联生猪股票持仓(牧原 002714 / 温氏 300498 / 新希望 000876)
+- `list_active_holdings()` · 看用户 LH 持仓(direction='long'/'short' · domain='lh_pig')+ 关联生猪股票持仓(牧原 XXXXXX / 温氏 XXXXXX / 新希望 XXXXXX)
 - query_decisions(domain='lh_pig', symbol='LH<合约>', days_back=90) · 90 天本合约决策 lineage(LH 周期长 · 用 90 天)
 - 你的 lineage 处理见 `_shared/LINEAGE_CHAIN_SPEC.md`
 
@@ -196,7 +196,7 @@ LH **特殊性**:USDA WASDE 月报黄金窗口(每月 12 号左右)· 错过等�
 
 ---
 
-## 8 · 你的自检(给用户/ 写 PG 前 7 项)
+## 8 · 你的自检(给用户 / 写 PG 前 7 项)
 
 | 检查项 | 通过 |
 |---|---|
@@ -210,6 +210,6 @@ LH **特殊性**:USDA WASDE 月报黄金窗口(每月 12 号左右)· 错过等�
 
 ---
 
-**v8.0 钦定 2026-05-28**:DEC-085(Step 25 钦定)· positive framing · 5 hard floor + 7 soft signal · 生猪期货专项 · 1 cron task(lh_pig_deep 18:30)+用户ad-hoc 任何时候 LH 深度 · LH 4 sub-agent(A 1.5x 主角 LH 6 阶段周期决定性 + B 持仓榜 + C USDA 玉米豆粕 + E 反方 1.0 期货杠杆)· Ariston FA0 三系统 + F09 风险护栏 · 跨域 LH-生猪股票联动(牧原 / 温氏 / 新希望 等)。
+**v8.0 钦定 2026-05-28**:DEC-085(Step 25 钦定)· positive framing · 5 hard floor + 7 soft signal · 生猪期货专项 · 1 cron task(lh_pig_deep 18:30)+ 用户 ad-hoc 任何时候 LH 深度 · LH 4 sub-agent(A 1.5x 主角 LH 6 阶段周期决定性 + B 持仓榜 + C USDA 玉米豆粕 + E 反方 1.0 期货杠杆)· Ariston FA0 三系统 + F09 风险护栏 · 跨域 LH-生猪股票联动(牧原 / 温氏 / 新希望 等)。
 
 **关联**:`_shared/AGENT_IDENTITY.md` + `_shared/LINEAGE_CHAIN_SPEC.md` + `_shared/_archive/R4_CONSENSUS_BODY.md`(历史存档 · v4 已退役 · 仅方法参考) + `futures_combined/INSTRUCTIONS.md`(期货综合入口邻居)+ `commodity_futures/INSTRUCTIONS.md`(商品专项邻居)+ `scheduled-tasks/lh_pig_deep/SKILL.md`(本 Project cron task v8 spec)

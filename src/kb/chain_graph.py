@@ -11,7 +11,7 @@
 
 link_role 词表**单一真相** = src/db/active_directions.LINK_ROLE_VALUES(import 不复制 · 防漂移)。
 
-⚠️ DEC-109 Phase 1d 钦定(2026-06-02 ·用户拍板 ship 轻量 validator)· 重大变更需用户当场拍板
+⚠️ DEC-109 Phase 1d 钦定(2026-06-02 · 用户拍板 ship 轻量 validator)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-109-v9-comprehensive-upgrade-blueprint-2026-06-02.md
 """
 

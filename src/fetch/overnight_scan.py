@@ -152,7 +152,7 @@ def run_overnight_scan(now: datetime | None = None) -> dict[str, Any]:
                         "keywords": set(),
                         "titles": [],
                         # 🔴 N1:这只票在命中的快讯里**一次都不是主体** ⇒ 卡一写「被提及」,
-                        #    禁把快讯主体的叙事写到它头上(600547 ≠ 森合高科)
+                        #    禁把快讯主体的叙事写到它头上(XXXXXX ≠ 森合高科)
                         "mention_only": True,
                     },
                 )

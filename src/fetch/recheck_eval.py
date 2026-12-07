@@ -36,7 +36,7 @@ RECHECKS: tuple[Recheck, ...] = (
     Recheck(
         "arrival_router.WATCH_MAX_MIN",
         40,
-        "到价「看」过的次数 ⇒ 按看 → 买 / 放弃 / 到期分布复审看窗上限(只提案 ·用户拍)",
+        "到价「看」过的次数 ⇒ 按看 → 买 / 放弃 / 到期分布复审看窗上限(只提案 · 用户拍)",
         "SELECT count(*) AS n FROM desk_arrival_pending WHERE watch_until IS NOT NULL",
     ),
     Recheck(
@@ -50,7 +50,7 @@ RECHECKS: tuple[Recheck, ...] = (
         "quick_check.DAY_STOP_PCT",
         3,
         "停手线触发而市场不弱(全市场等权 ≥0 ∧ 快闸未锁 · #991)⇒ 复审这种情形改「只印不拦」(10-22 回放:"
-        "账户 −5% 六成落在快闸日 · 市场好而组合 −5% 每天 0.3% · 之后买入 +0.41% · 只提案 ·用户拍)",
+        "账户 −5% 六成落在快闸日 · 市场好而组合 −5% 每天 0.3% · 之后买入 +0.41% · 只提案 · 用户拍)",
         "SELECT count(DISTINCT date) AS n FROM intraday_analysis WHERE task_id = 'day_stop_attribution' "
         "AND analysis_layer->>'market_not_weak' = 'true'",
     ),

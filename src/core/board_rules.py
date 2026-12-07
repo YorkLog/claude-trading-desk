@@ -20,7 +20,7 @@
 ## 三条本模块负责的规则
 
 1. **板别** —— 前缀分类(主板 / 创业板 / 科创板 / 北交所);认不出返 `None`(**不猜**)。
-2. **ST 按生效日期分段**(2026-10-12用户拍板(略)· `pending_work` 补缺):主板风险警示股
+2. **ST 按生效日期分段**(2026-10-12 用户拍板(略)· `pending_work` 补缺):主板风险警示股
    **2026-07-06 前 ±5%,当日起 ±10%**(沪深北三所新版交易规则 · 与主板普通股一致);**未股改公司**(简称
    `S*ST` / `SST` 开头)调入风险警示板**仍 ±5%**;创业板/科创板/北交所的风险警示股**一直是本板幅度**
    (2020 注册制后 ±20% 不因 ST 收窄)。分段而不是直接改常量:历史回放 / 回补仍按当时的规则算。
@@ -97,7 +97,7 @@ _NEW_LISTING_NO_LIMIT_DAYS = {BOARD_CHINEXT: 5, BOARD_STAR: 5, BOARD_BSE: 1, BOA
 _ST_RE = re.compile(r"^\s*(?:S\*ST|SST|\*?\s*ST)(?![A-Za-z])", re.I)
 #: 未股改公司(简称以 `S` 打头的 `S*ST` / `SST`)· 2026-07-06 后仍 ±5%
 _NON_REFORM_ST_RE = re.compile(r"^\s*S\s*\*?\s*ST(?![A-Za-z])", re.I)
-#: 未股改但不带 ST 的票(简称 `S` + 中文 · 如 600182「S佳通」)· 交易所一直 ±5%(2026-10-12 回补调查用 `stk_limit_daily` 核实)
+#: 未股改但不带 ST 的票(简称 `S` + 中文 · 如 XXXXXX「S佳通」)· 交易所一直 ±5%(N-10-12 回补调查用 `stk_limit_daily` 核实)
 _NON_REFORM_PLAIN_RE = re.compile(r"^\s*S(?=[一-鿿])")
 
 
@@ -137,7 +137,7 @@ def _main_st_limit(name: str | None, ref: date) -> float:
 
 
 # rule:redflag.hard_no_bet
-#: 恐慌腿只许这三只宽基 ETF(设计稿 2026-11-01 §4 ·用户拍板)· 代码 → 涨跌幅
+#: 恐慌腿只许这三只宽基 ETF(设计稿 2026-11-01 §4 · 用户拍板)· 代码 → 涨跌幅
 def is_risk_warning_name(name: str | None) -> bool:
     """简称带风险警示 / 退市整理标记(`ST` · `*ST` · `S*ST` · `SST` 前缀 ∨ 含「退」)· 纯函数.
 
@@ -169,7 +169,7 @@ def is_etf_code(code: str | None) -> bool:
     return len(c) == 6 and c.isdigit() and c.startswith(ETF_PREFIXES)
 
 
-#: 🔴 宽线 ETF 腿(2026-11-09用户拍板 · 整链设计稿 §1.12 运行侧):ETF 的涨跌幅按**跟踪市场**认 ——
+#: 🔴 宽线 ETF 腿(2026-11-09 用户拍板 · 整链设计稿 §1.12 运行侧):ETF 的涨跌幅按**跟踪市场**认 ——
 #:   跟踪创业板 / 科创板指数(或双创)的 = ±20%;其余股票型(含主板行业 / 宽基)= ±10%;跨境 / 债券 / 商品 / 货币型交易所同为 ±10%。
 #:   名字认跟踪市场(简称里写的就是跟踪指数 · `config/etf_index_map.yaml` 规则同口径);588 号段 = 科创板 ETF 系列(无名字也认)。
 _ETF_GEM_STAR_RE = re.compile(r"科创|创业板|创业ETF|双创|创成长|创业", re.I)

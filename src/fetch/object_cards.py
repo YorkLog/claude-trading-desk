@@ -842,7 +842,7 @@ def stop_cells(
     data_date: date | None,
     as_of: datetime | None = None,
 ) -> None:
-    """账户卡每仓一行的两条止损(派工单 C 组 C3.4 · 规则 `stop.two_kinds`):结构止损(价 · 口径 · 生效日)· 灾难止损(价 · 生效日)."""
+    """账户卡每仓一行的两条止损(派工单 C 组 CN · 规则 `stop.two_kinds`):结构止损(价 · 口径 · 生效日)· 灾难止损(价 · 生效日)."""
     st = lg.get("structure") or {}
     b.put(
         f"account.pos_structure_stop:{c}",

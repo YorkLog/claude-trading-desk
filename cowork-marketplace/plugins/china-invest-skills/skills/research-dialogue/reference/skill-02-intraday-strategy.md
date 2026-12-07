@@ -27,7 +27,7 @@
 
 | 步 | 读口 | 写什么 |
 |---|---|---|
-| ① 价与量 | `get_realtime_quote_extended(code)`(name 真核 · 涨跌 · 量比 · 距涨跌停)· `query_intraday_path` / 读数表 `intraday_readings_5min` 最新行(`vwap_rel` · `big_net_5m` · `seal_ratio` 等 · 列名见 `endgame_plan` §2.2 第 1 步) | 「X 时段 +a% · 量比 b · 相对 vwap c」一句 |
+| ① 价与量 | `get_realtime_quote_extended(code)`(name 真核 · 涨跌 · 量比 · 距涨跌停)· `query_intraday_path` / 读数表 `intraday_readings_5min` 最新行(`vwap_rel` · `big_net_5m` · `seal_ratio` 等 · 列名见 `endgame_plan` §N 第 1 步) | 「X 时段 +a% · 量比 b · 相对 vwap c」一句 |
 | ② 资金 | `get_main_capital_flow(code)` / `query_individual_capital_flow` · 超大单方向 | 主动买卖方向一句;主力(超大 + 大单)净额的方向与持续天数一句;🔴 中小单净额 ≡ −主力净额(按单子大小分档的净额两侧恒等 · 2026-10-20 现查 5,213 只 0 例外)⇒「超大单净流出 + 中单净流入」是同一个数的两面、不是「主力出货散户接盘」两条证据 · 分量化 / 散户读快审包 money 段的盘中量化活跃度与画像 · 数字读法在 microstructure |
 | ③ 事件 | `search_announcement(code, days=1)` · `get_cls_telegraph(keywords, hours=…)` · `query_event_inbox()` 当日行 | 有公告 / 快讯 = 事件驱动;无 = 板块驱动或资金驱动 |
 | ④ 板块与方向 | `get_board_trade` / `get_sector_rotation` · `query_active_directions(summary=true)` · 就绪包「方向内今日点火」 | 在不在 active 方向内 · 板块是否同步;方向外的点火票只进新簇线索(D6) |

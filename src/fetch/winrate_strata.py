@@ -24,7 +24,7 @@ tn_returns_backfill(decisions.t_alpha 源)+ early_footprint(纯函数 + bulk ups
 🔴 DEC-272(2026-10-07 · 0288 · 量尺体检 #2):每格并排再算一套 `*_x`(`win_rate_pct_x / avg_alpha_x / matured_n_x /
 n_eff_x / …`)= `decisions.t{N}_alpha_x`(决策时刻之后第一个可成交开盘入场 · 减按总市值分档的指数)—— **读数主口径**;
 旧列(决策日收盘基 · 沪深300)语义不变、照写,修前 / 修后同一行并排。为什么:旧尺基价落在能成交之后近 6 小时
-(买入侧 87 笔收益差中位 3.25 个百分点 · 偏乐观 +1.03 个百分点),沪深300 又把小盘风格混进超额;换中证1000 复算庭 t5 胜率 53.9 → 46.1。
+(买入侧 N 笔收益差中位 3.25 个百分点 · 偏乐观 +1.03 个百分点),沪深300 又把小盘风格混进超额;换中证1000 复算庭 tN 胜率 53.9 → 46.1。
 
 ## win 方向语义(DEC-123 治本 + DEC-146 跨管线单一真相 · 走 src.db.action_semantics)
 
@@ -42,7 +42,7 @@ n_eff_x / …`)= `decisions.t{N}_alpha_x`(决策时刻之后第一个可成交�
 - L7:t20_alpha 未成熟(最早决策 ~15 交易日 · 满 20 需 ~1 周)· 早期/link_role 维度
   数据成熟需 4-6 周 · insufficient=True 透明标 · 读数由 MCP query_winrate_strata 端派生(周会只念趋势与 n · 不裁 · DEC-226)
 
-⚠️ DEC-109 Phase 5 钦定(2026-06-02 ·用户拍板装仪器 + F-12 一起修)· 重大变更需用户当场拍板
+⚠️ DEC-109 Phase 5 钦定(2026-06-02 · 用户拍板装仪器 + F-12 一起修)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-109-*.md + docs/proposals/PHASE5_LEARNING_LOOP_FALSIFICATION_DESIGN_2026-06-02.md
 """
 
@@ -76,7 +76,7 @@ logger = get_logger("rule_engine")
 
 # 回看窗口(对齐 backtest_aggregator 180d)
 LOOKBACK_DAYS = 180
-# 单层成熟最小样本(L6 诚实门)· 🔴 DEC-272(2026-10-07 量尺体检 ·用户拍板):= 全仓唯一小样本线
+# 单层成熟最小样本(L6 诚实门)· 🔴 DEC-272(2026-10-07 量尺体检 · 用户拍板):= 全仓唯一小样本线
 #   `src/core/sample_size.SMALL_SAMPLE_N_EFF`(原 5 · 与技能文本 10 / 仪表盘 20 / MCP description 40 四处不一)。
 #   判据仍是 n_eff(算不出时退回行数);不足 ⇒ insufficient=True · win_rate_pct=NULL(只报方向)。
 MIN_SAMPLE = SMALL_SAMPLE_N_EFF
@@ -199,10 +199,10 @@ _FETCH_SQL = """
     ) tq ON TRUE
     WHERE d.domain = 'stocks'
       AND d.voided_at IS NULL
-      -- 2026-09-07 · 猜测行(forecast ·用户拍板 ⑤)不是裁决,不进胜率分层
+      -- 2026-09-07 · 猜测行(forecast · 用户拍板 ⑤)不是裁决,不进胜率分层
       AND COALESCE(d.decision_class, '') <> 'forecast'
       AND d.decision_date >= (CURRENT_DATE - %(lookback)s::int)
-      -- ⚠️ DEC-132 修订(2026-06-16 ·用户拍板)· 学习闭环纯度按【决策来源】而非账户:
+      -- ⚠️ DEC-132 修订(2026-06-16 · 用户拍板)· 学习闭环纯度按【决策来源】而非账户:
       --   只喂系统侧建议 source='scheduled_task'(系统分析 task:r4/evening/morning/endgame/lhb…)·
       --   人工侧 source(user_dialogue / project_dialogue / artifact_recorder / live_trading =
       --   "我自己的决策" · 招商外部仓与 main 里"没按建议"的手动仓一视同仁)照落 decisions +
@@ -508,7 +508,7 @@ def _stratum_values_for_row(row: dict[str, Any]) -> dict[str, str | list[str] | 
         #    ⚠️ 输入缺(无 K 线 / 复权因子未回填 / 无点火日)⇒ 该维**不点亮**:
         #    「从没点过火」与「点过火但已过一个月」在审计里是相反的两桶(+10.0 vs −16.0),
         #    折成同一个桶会把结论抹平。
-        # 2026-09-23用户拍板 A:桶边界按该票板幅查表(与闸同源)· 桶名是分位位置(板幅无关 · 可跨板汇总)
+        # 2026-09-23 用户拍板 A:桶边界按该票板幅查表(与闸同源)· 桶名是分位位置(板幅无关 · 可跨板汇总)
         "pre5_bucket": pre5_bucket(_num_or_none(row.get("pre5_pct")), _lim),
         "pre20_bucket": pre20_bucket(_num_or_none(row.get("pre20_pct")), _lim),
         "dist_ignition_bucket": dist_ignition_bucket(_int_or_none(row.get("dist_ignition_td"))),
@@ -939,7 +939,7 @@ def compute_promise_hit_rate(
 
     🔴 `matured_n` = **到期日已过**的笔数(不是 t20 成熟)· `sample_n` 含未到期的
     ⇒ 两者的差就是「还在跑的承诺」,它必须看得见,不能被折进「没兑现」。
-    🔴 DEC-289 P5(2026-10-16用户拍板(略)):到期没到目标、但到期那天一致看多仍在
+    🔴 DEC-289 P5(2026-10-16 用户拍板(略)):到期没到目标、但到期那天一致看多仍在
     (`renew_confirmed` · 锁仓 / 承接 ∧ 零失效信号 ∧ 仓位仍在)= **带新确认续持** ⇒ 不进失败分母,算「还在跑」;
     无新确认的到期未达仍记一次失败。10 天量的是入场新鲜度,不是持有多久(设计稿 §14)。
     """
@@ -1254,8 +1254,8 @@ def run_winrate_strata(
     # 🔴 DEC-259(0279 · 批 2 B1):每个人群 × 三段纪元(all / pre_0917 / post_0917)—— 读口默认 post_0917,
     #   写侧少算一段 = 那一段的读数结构性为空(与 #428「建了写口没建读口」同型,方向相反)。
     strata = _compute_strata_all_eras(rows, sd, bar_idx, population="all")
-    # 🔴 **第二个人群面(0229 · `pending_work #369` ·用户2026-09-08 拍板 A)**:
-    #   PREREG-D1 / D2 / D5 立闸的依据是 **97 笔系统买入**,而 'all' 面把 observe / hold / sell
+    # 🔴 **第二个人群面(0229 · `pending_work #369` · 用户 2026-09-08 拍板 A)**:
+    #   PREREG-D1 / D2 / D5 立闸的依据是 **N 笔系统买入**,而 'all' 面把 observe / hold / sell
     #   全算进去 ⇒ 到期照 'all' 读会拿**两个总体**相比(现查 pre5 两桶差仅 1.6pp ≪ MDE 17.1,
     #   几乎必然裁 NOT_SUPPORTED,而那个结论测的不是立闸时的那个现象)。
     #   ⚠️ 两面**并存不替换**:'all' 是历史序列(存量 8,000+ 行的语义),不许改口径回填。

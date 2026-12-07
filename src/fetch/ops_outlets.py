@@ -155,7 +155,7 @@ def section_outlet(key: str, red: str | list[str] = "") -> str | None:
     return None
 
 
-NAS_MARKER = Path(r"\\NAS\BOSS\股市数据库") / ".last_success"
+NAS_MARKER = Path(r"\\NAS\share\股市数据库") / ".last_success"
 LOCAL_MARKER = ROOT / "var" / ".backup_last_success"
 UNREACHABLE_MARKER = ROOT / "var" / ".nas_unreachable"
 _STAMP_RE = re.compile(r"(\d{8})_(\d{6})")
@@ -235,7 +235,7 @@ def break_overlap_hours(
 ) -> float:
     """`[start, end)` 与休市停机窗(`src.core.market_break` · 电脑可关着)重叠的小时数.
 
-    停机窗内备份不跑是设计(用户10-16(略))⇒ 这段不算「漏备份」。日历答不出的那天不豁免
+    停机窗内备份不跑是设计(用户 10-16(略))⇒ 这段不算「漏备份」。日历答不出的那天不豁免
     (`window_of` 返 None ⇒ 照常计龄 · 宁可报不漏)。超过 `max_days` 的部分不再逐日查(那么久必是真漏)。
     """
     if window_of is None:
@@ -342,7 +342,7 @@ def render_nas_backup_section(now: datetime) -> list[str]:
     tail = f" · 已转待办 #{got['id']}" if got else " · ⚠️ 转待办没写进去(看日志)"
     return [
         f"──────────\n【NAS 备份】🔴 {j['detail']}(线 {NAS_BACKUP_MAX_AGE_HOURS}h){tail}",
-        "　· 查 `\\\\NAS\\BOSS\\股市数据库\\backup_history.log` 尾部 + Windows 任务计划「China-Invest-Backup」上次结果",
+        "　· 查 `\\\\NAS\\share\\股市数据库\\backup_history.log` 尾部 + Windows 任务计划「China-Invest-Backup」上次结果",
     ]
 
 

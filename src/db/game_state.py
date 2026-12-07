@@ -29,7 +29,7 @@ STOCK_COLS: tuple[str, ...] = (
     "strong_cost_hi",
     "strong_cost_sources",
     "px_vs_strong_cost_pct",
-    # ── 筹码均价带(0322 ·用户2026-10-30 拍板从强手带拆出)──
+    # ── 筹码均价带(0322 · 用户 2026-10-30 拍板从强手带拆出)──
     "chip_cost_mid",
     "chip_cost_lo",
     "chip_cost_hi",

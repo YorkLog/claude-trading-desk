@@ -2,8 +2,8 @@
 
 ## 病根(人话)
 
-`decisions` 表里只有「行」,没有「笔」。同一只票同一天:庭改一版多一行(300308 08-18 一晚三版)、
-几个任务各记一条(XXXXXX 08-03 一天四条:哨兵 / 对话 / 庭)。它们的 T+1 / T+20 结果**完全一样**
+`decisions` 表里只有「行」,没有「笔」。同一只票同一天:庭改一版多一行(XXXXXX N 一晚三版)、
+几个任务各记一条(XXXXXX N 一天四条:哨兵 / 对话 / 庭)。它们的 T+1 / T+20 结果**完全一样**
 (2026-09-18 现查 180 天:43 组同票同日多行,43 组 t1 / t20 alpha 全相等)⇒ 任何按行做的统计
 都把同一笔数了 2~4 次;近 90 天 1,033 行里 **161 行**是重复(DEC-193 §7.1 测过 core 轨 50% 行重复)。
 
@@ -11,7 +11,7 @@
 人机分歧 / 技能复算脚本全按行;`intel_jobs` 推荐质量锚自己手写了一段「同码同日多庭只收当期裁决庭」
 的 NOT EXISTS —— 那正是「各写各的去重」的病。
 
-## 治法(用户2026-09-18 拍板(略))
+## 治法(用户 2026-09-18 拍板(略))
 
 **在数据库里定义一次「一个观察」**,所有算胜率 / alpha / 校准 / 反思的读方**一律读视图**,不再碰原表;
 写口一个字不动、行全留可追溯;守卫测试禁止统计类模块再对原表聚合 alpha。去重只在一处发生,
@@ -25,14 +25,14 @@
 | `stock_key` | `COALESCE(stock_code, '')` | 期货 / 生猪域行 stock_code 可空,JOIN 不许因 NULL 掉行 |
 | `cn_date` | `(decision_date AT TIME ZONE 'Asia/Shanghai')::date` | 与 `tn_returns_backfill._decision_date_to_cn` / strata 的 regime 锚**同一口径**;同沪日的多行 alpha 全等(实证见上) |
 | `side` | 卖侧 6 项 ∪ T+1 降级减仓 ⇒ `short`;`observe / reject / switch / phantom_purge` ⇒ `none`;其余 ⇒ `long` | 与 `action_semantics.win_direction_for_row` **同一份**判据(SQL 由那两个常量与 `t1_deferred_reduce_sql` 渲染);同票同日「减仓」与「持有」是两个判断 |
-| `actor` | `source = 'scheduled_task'` ⇒ `system`,其余 ⇒ `human` | DEC-132 §19 纯度轴:系统 20:41 hold 与用户22:17 hold 不能折成一笔,否则末版是人工时系统那一笔会从 edge 度量里消失 |
+| `actor` | `source = 'scheduled_task'` ⇒ `system`,其余 ⇒ `human` | DEC-132 §19 纯度轴:系统 20:41 hold 与用户 22:17 hold 不能折成一笔,否则末版是人工时系统那一笔会从 edge 度量里消失 |
 
 **代表行 = 末版**(`created_at` 最大,同秒按 `decision_id`)—— 庭的终态就是它当晚的最后一句话。
 随行交出:`rows_n`(改了几版 / 几个任务记过 · **改版本身是信息,DEC-181 讨论过不许丢**)·
 `first_created_at` / `last_created_at` · `task_ids` · `action_types` · `decision_classes` · `version_ids`(按时间)。
 
 **不进视图的行**(它们不是「有结果的判断」):`voided_at` 非空 · `decision_class='execution'`(成交事实回报)·
-`decision_class='forecast'`(猜测行 ·用户2026-09-07 ⑤ · 周会另按 T+1 / T+5 对照)· **`source='mechanical'`(庭前机械预裁行 · DEC-243 D1.3 · 2026-09-25 · migration 0267 重建视图)**。
+`decision_class='forecast'`(猜测行 · 用户 2026-09-07 ⑤ · 周会另按 T+1 / T+5 对照)· **`source='mechanical'`(庭前机械预裁行 · DEC-243 D1.3 · 2026-09-25 · migration 0267 重建视图)**。
 ⚠️ 视图**不替读方做** source / account / domain 过滤 —— 那些是各读方自己的口径(strata 只读
 `actor='system'` 即 `source='scheduled_task'` ∧ `account_id='main'`,列都还在,照旧写)。
 

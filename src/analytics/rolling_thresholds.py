@@ -894,7 +894,7 @@ for _spec in (
         "昨日 ≥3 板票今日跌到 ≤ −半个板幅的只数 · 日 × 桶",
         0.93,
         "high",
-        "原「大面 ≥4」亮 7%(用户2026-10-30 重标时定的频率 5% 同量级)⇒ 上尾 7%",
+        "原「大面 ≥4」亮 7%(用户 2026-10-30 重标时定的频率 5% 同量级)⇒ 上尾 7%",
         integer=True,
         exceed_share=True,
         floor=1,
@@ -1123,7 +1123,7 @@ for _spec in (
 
 # rule:stop.floor_atr
 def _sample_stop_fallback(conn: Any, d: date) -> dict[str, list[float]]:
-    """ATR 读不到时的止损宽度兜底(用户12-04(略)):当天全市场每只票 k × ATR20(%)的**中位**一个样本
+    """ATR 读不到时的止损宽度兜底(用户 12-04(略)):当天全市场每只票 k × ATR20(%)的**中位**一个样本
     (k = `volatility.STOP_FLOOR_ATR_K` · ATR 口径同夜里跨日读数作业:前复权日线 · `atr_pct`)· 一天一个数,滚动窗再取中位."""
     from statistics import median
 
@@ -1156,7 +1156,7 @@ register(
         0.50,
         "high",
         "ATR 读不到时的止损宽度兜底:原写死 8% 比全市场常态窄(12-03 全市场 2 × ATR20 中位 9.9% · 在买的票 13.8%)⇒ 股数偏多;"
-        "用户12-04(略)⇒ 近 20 个交易日每日中位再取中位 · 下限夹 8(`volatility.STOP_FLOOR_FALLBACK_PCT`)",
+        " 用户 12-04(略)⇒ 近 20 个交易日每日中位再取中位 · 下限夹 8(`volatility.STOP_FLOOR_FALLBACK_PCT`)",
         floor=8.0,
         short_td=20,
         long_td=60,

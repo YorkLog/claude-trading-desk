@@ -388,7 +388,7 @@ tables:
       goodwill: goodwill                       # ⭐ DEC-122 批8 商誉 元 → 万元(R1 方案 A
                                                #   goodwill_to_equity<50 财务硬阈值原料 ·
                                                #   skill-6/92 商誉暗雷 · 真测 2026Q1 6920 行)
-      other_equity_instruments: oth_eqt_tools  # ⭐ DEC-241 W1(0264)其他权益工具(永续债 + 优先股)元 → 万元 · 本地 PB 分母 = 归母权益 − 本列(iFinD 普通股股东权益口径 · 601066 / 600755 / 600008 反推逐个吻合)
+      other_equity_instruments: oth_eqt_tools  # ⭐ DEC-241 W1(N)其他权益工具(永续债 + 优先股)元 → 万元 · 本地 PB 分母 = 归母权益 − 本列(iFinD 普通股股东权益口径 · XXXXXX / XXXXXX / XXXXXX 反推逐个吻合)
     unit_conversions:
       total_assets: 0.0001
       shareholders_equity: 0.0001
@@ -424,10 +424,10 @@ tables:
       capex: 0.0001                            # 元 → 万元(对齐 ocf · 本表绝对值列均万元)
 
   # =============================
-  # 游资每日明细(Tier2 · hm_detail · 阶段B · DEC-117 ·用户拍板 2 新表)
+  # 游资每日明细(Tier2 · hm_detail · 阶段B · DEC-117 · 用户拍板 2 新表)
   # ⚠️ 限频分层:1次/分钟 + 1次/小时档并存(DEC-122 批1-3 纠偏:ship 日 4 次真撞
   #    "频率超限(1次/小时)"= 0 行根因之一 · 非单纯 1/min)· EOD 1 call/日 « 任一档 安全
-  # ⚠️ 单位=元(真测 002251 net=buy-sell 守恒 · 6003万量级 · 对齐现有 LHB actions)→ 无换算
+  # ⚠️ 单位=元(真测 XXXXXX net=buy-sell 守恒 · 6003万量级 · 对齐现有 LHB actions)→ 无换算
   # 新表 hot_money_detail(0050)· 与策展 traders/actions 库干净分离(hm_name 自由串 ≠ trader_id UUID)
   # 消费:query_hot_money_detail / lhb_eod_decode / narrative / endgame / r4 Agent C
   # =============================
@@ -473,7 +473,7 @@ tables:
 
   # =============================
   # 涨跌停个股日表(Tier2 · limit_list_d · 阶段B · DEC-117 §12 域④)· 升级 classify_stage
-  # ⚠️ 单位=元(真测 20260605 000031 total_mv=11358730361.6 ÷ daily_basic_daily 113.5873亿
+  # ⚠️ 单位=元(真测 20260605 XXXXXX total_mv=N ÷ daily_basic_daily N亿
   #    = 1.0000e8 → 元 · ≠ daily_basic 万元 · ≠ 个股 moneyflow_dc 万元 · 逐接口真测)→ 无换算!
   # ⚠️ limit_status ← tushare `limit`(U 涨停/D 跌停/Z 炸板 · 列名避 SQL 保留字 limit)
   # 真连板数 limit_times(炸板 NaN→NULL)+ 真封单 fd_amount + 真炸板 open_times
@@ -542,7 +542,7 @@ tables:
   #   # 无 unit_conversions
 
   # =============================
-  # DEC-124 P1(2026-06-10 ·用户拍板"按推荐执行")· kpl 平替天梯原料 + THS 题材库 +
+  # DEC-124 P1(2026-06-10 · 用户拍板"按推荐执行")· kpl 平替天梯原料 + THS 题材库 +
   # 两融杠杆情绪 + 券商金股 · 全字段 2026-06-10 SDK 真调定 · 详 docs/decisions/DEC-124-*.md
   # =============================
 
@@ -593,7 +593,7 @@ tables:
     source_vendor: tushare
     freshness_lag_td: 1                        # ⚠️ DEC-160(2026-07-05):开盘啦 T+1 晚发布(kpl_list 同源节奏 · DEC-159 §4 证伪同款)· 18:30 报表时 max=T-1 是设计节奏非断供 · 原默认 lag=0 致 06-29 起每天非稀疏 stale → daily_fetch_health 恒 urgent 狼来了 · 只改断言不挪取数槽
     field_map:
-      concept_code: ts_code                     # 题材码 000392.KP 全串(非个股不剥)
+      concept_code: ts_code                     # 题材码 XXXXXX.KP 全串(非个股不剥)
       concept_name: name
       con_name: con_name
       description: desc                         # 个股-题材归因一句话(产业链素材)
@@ -749,7 +749,7 @@ tables:
       stock_name: name
 
   # =============================
-  # DEC-125 P2/P3 全接通(2026-06-10 深夜 ·用户拍板"现在全部接通不要推后")
+  # DEC-125 P2/P3 全接通(2026-06-10 深夜 · 用户拍板"现在全部接通不要推后")
   # 全字段 SDK 真调定 · 详 docs/decisions/DEC-125-*.md
   # =============================
 
@@ -853,7 +853,7 @@ tables:
 
   # P2-4 · 筹码分布明细(股池 · 每价位 · Agent C 支撑压力量化)
   chip_distribution_detail:
-    retired: true  # DEC-230 §N(2026-09-17用户拍板 · #683)· tushare cyq_chips 每价位明细与 iFinD 筹码汇总是两套模型(XXXXXX @09-16 获利盘 N vs N)⇒ 停采;成本带改读 iFinD 90% / 70% 成本区间 · 表切换后删(#685)
+    retired: true  # DEC-230 §N(N-09-17 用户拍板 · #683)· tushare cyq_chips 每价位明细与 iFinD 筹码汇总是两套模型(XXXXXX @N 获利盘 N vs N)⇒ 停采;成本带改读 iFinD 90% / 70% 成本区间 · 表切换后删(#685)
     priority: tier2
     tushare_api: cyq_chips
     # ⚠️ DEC-162 P2-1 治本(2026-07-12)· 补 eod_slot: evening(治断供 06-22 起零写入根因)。
@@ -1019,7 +1019,7 @@ tables:
     date_column: trade_date
     target_table: ggt_top10_daily
     source_vendor: tushare
-    # ⚠️ 审计 E 组(2026-06-17 ·用户拍板"停没用的")· 0 reader · 省 quota · eod_slot=none
+    # ⚠️ 审计 E 组(2026-06-17 · 用户拍板"停没用的")· 0 reader · 省 quota · eod_slot=none
     # 不匹配 17/evening 槽 → supplement_all 两定时 job 跳过(手动 backfill slot=None 仍可抓)
     eod_slot: none
     lookback_days: 2
@@ -1067,7 +1067,7 @@ tables:
     source_vendor: tushare
     lookback_days: 8
     allow_empty: true
-    # ⚠️ 审计 E 组(2026-06-17 ·用户拍板"停没用的")· 0 reader · 月度数据原日抓=空转 · eod_slot=none 跳过两定时槽
+    # ⚠️ 审计 E 组(2026-06-17 · 用户拍板"停没用的")· 0 reader · 月度数据原日抓=空转 · eod_slot=none 跳过两定时槽
     eod_slot: none
     call_params:
       index_code: "000300.SH"
@@ -1152,10 +1152,10 @@ tables:
       ex_date: ex_date
       pay_date: pay_date
 
-  # 🔴 2026-10-16(收尾核查 · pending_work #946 恩捷 002812 除息 10-20 实测)· **imp_ann_date 腿 · 第三条腿**
+  # 🔴 N-10-16(收尾核查 · pending_work #946 恩捷 XXXXXX 除息 N 实测)· **imp_ann_date 腿 · 第三条腿**
   #
   # 病:tushare `dividend` 的「实施」行 `ann_date` 是**预案公告日**,实施公告日在 `imp_ann_date`。
-  #   002812 实施行 ann_date=20260825 · imp_ann_date=20261014 · ex_date=20261020;按 imp_ann_date=20261014 一查 13 条实施行,
+  #   XXXXXX 实施行 ann_date=20260825 · imp_ann_date=20261014 · ex_date=20261020;按 imp_ann_date=20261014 一查 13 条实施行,
   #   13 条 ann_date 全 ≠ imp_ann_date。上面两条腿都接不住:ann_date 腿只回看 30 天(8 月预案早出窗)、
   #   ex_date 腿除权当天 17:00 才拉 ⇒ 实施行晚于除权日 06:55 `exright_shift` ⇒ 在途价格腿 / 持仓股数成本不平移
   #   (半年报分红 8 月预案 · 10 月实施,正是这一类)。
@@ -1233,7 +1233,7 @@ tables:
     target_table: stk_account_weekly
     source_vendor: tushare
     iso_date_fields: [stat_date]
-    # ⚠️ 审计 E 组(2026-06-17 ·用户拍板"停没用的")· 0 reader · 周度数据原日抓=空转 · eod_slot=none 跳过两定时槽
+    # ⚠️ 审计 E 组(2026-06-17 · 用户拍板"停没用的")· 0 reader · 周度数据原日抓=空转 · eod_slot=none 跳过两定时槽
     eod_slot: none
     field_map:
       stat_date: date
@@ -1244,9 +1244,9 @@ tables:
 
   # =============================
   # 龙虎榜个股净额(Tier2 · top_list · 阶段B · DEC-117 §12 域①)· raw feed 与策展 actions 分离
-  # ⚠️ 单位=元(真测 000725 amount=19950265964 == daily_quotes.amount 精确 · net=l_buy-l_sell 守恒)→ 无换算
+  # ⚠️ 单位=元(真测 XXXXXX amount=19950265964 == daily_quotes.amount 精确 · net=l_buy-l_sell 守恒)→ 无换算
   # 新表 lhb_list(0054)· 消费:query_lhb_list / get_lhb_detail / 证据包资金段 · 本账号 tushare 积分 15,000(调度器唯一 token `tushare_token`)
-  # 🔴 2026-11-06 起写方 = 专用模块 `src/fetch/tushare_lhb.py`(top_list 19:00 + 21:05 同源复取 ·用户拍板换源)——
+  # 🔴 2026-11-06 起写方 = 专用模块 `src/fetch/tushare_lhb.py`(top_list 19:00 + 21:05 同源复取 · 用户拍板换源)——
   #    本条仍 `retired: true` = **通用映射器不跑它**(同票几个单日原因要合并成一行、行情五列按本库当日行取、窗口榜占比取 tushare,
   #    通用映射器做不了);下面 field_map 只作字段对照留档。
   # =============================
@@ -1347,7 +1347,7 @@ tables:
     target_table: shareholders_history         # 主表偏序补录(非镜像)
     source_vendor: tushare
     conflict_mode: do_nothing                  # 🔴 绝不覆盖 akshare 行(防污染 · 真测纠偏)
-    # 🔴 2026-10-31 数据彻查 T8:<200 是发行前名册人数不是户数(920296 86,804 → 6)· 与 `reading_calibers.MIN_PLAUSIBLE_HOLDERS` 同值
+    # 🔴 N-10-31 数据彻查 T8:<N 是发行前名册人数不是户数(XXXXXX 86,N → 6)· 与 `reading_calibers.MIN_PLAUSIBLE_HOLDERS` 同值
     row_floor: {col: holder_num, min: 200}
     allow_empty: true                          # 非户数公告日 0 行=正常(非 fail)
     eod_slot: both                             # DEC-122 复审 B1-F6:双跑(do_nothing 幂等安全)
@@ -1413,7 +1413,7 @@ tables:
   # ⚠️ 只接 cyq_perf(全市场 5511 行)· 跳 cyq_chips(仅单股 175 行/全市场不可拉 · 真测纠偏)
   # ⚠️ cost 分位/weight_avg/his_low/high=元(茅台 weight_avg 1490)· winner_rate=%(茅台 5.67 套牢重)→ 无换算
   # 新表 chip_distribution_daily(0059)· 消费:query_chip_distribution / skill-27/28 微观 / endgame
-  # 🔴 2026-11-06 筹码换源(用户11-06 拍板):cyq_perf 的现役写入条目是下方 `chip_cost_tushare_daily`(W5 · 2019 起 · 全部读方已改读它);
+  # 🔴 2026-11-06 筹码换源(用户 11-06 拍板):cyq_perf 的现役写入条目是下方 `chip_cost_tushare_daily`(W5 · 2019 起 · 全部读方已改读它);
   #    本条目保持 retired(不往 iFinD 那张历史表写 tushare 行 —— 两套模型混进同一序列会污染宽度 / 获利盘分位)
   # =============================
   chip_distribution_daily:
@@ -1443,7 +1443,7 @@ tables:
 
   # =============================
   # 限售解禁(Tier3 治理 · share_float · DEC-117)· 暗雷防御 · 解禁抛压前瞻 timing
-  # ⚠️ float_share=股(688570 解禁 2.448亿股)· float_ratio=占总股本%(56.54)→ 无换算
+  # ⚠️ float_share=股(XXXXXX 解禁 N亿股)· float_ratio=占总股本%(N)→ 无换算
   # ⚠️ ann_date 日增量(新解禁公告 · 含未来 float_date)· allow_empty(非公告日 0 行)
   # ⚠️ float_date 二级日期列 → iso_date_fields 转 ISO(YYYYMMDD → DATE)
   # 新表 share_float_unlock(0060)· PK(code,float_date,holder_name)· 消费:query_share_float_unlock

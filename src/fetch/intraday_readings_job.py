@@ -565,7 +565,7 @@ def run_intraday_readings(conn: Any, now: _dt.datetime) -> dict[str, Any]:
     # ①c'' W2a 组 3:快照落库之后这一拍的「线 × 时刻」(读库构建 · 不另调行情口 · 失败只记 error)
     facts = build_tick_facts(conn, d, now)
     # ①d G14(2026-10-12)· 点火桶并上全池源:盘中事实卡涨停池快照 st='U' ∪ 本轮快照封板态(原 15 分钟槽池只有
-    #    首封最早 10 只 ∪ 2 板以上 ⇒ 10 点后才封的首板永远进不了桶)· 原池格优先 · `dir_limit_cnt` 同批改按合并池口径(用户2026-10-12 拍板)
+    #    首封最早 10 只 ∪ 2 板以上 ⇒ 10 点后才封的首板永远进不了桶)· 原池格优先 · `dir_limit_cnt` 同批改按合并池口径(用户 2026-10-12 拍板)
     watch_codes: dict[str, dict[str, Any]] = {}
     try:
         with conn.transaction():

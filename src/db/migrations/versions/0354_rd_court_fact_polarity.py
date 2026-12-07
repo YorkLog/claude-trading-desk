@@ -1,4 +1,4 @@
-"""0354 · expand:庭裁硬事实正负面的写口(用户2026-11-27 上午当场拍板(略)· DEC-341 · 回执 WO-COURT)
+"""0354 · expand:庭裁硬事实正负面的写口(用户 2026-11-27 上午当场拍板(略)· DEC-341 · 回执 WO-COURT)
 
 ## 为什么
 
@@ -76,7 +76,7 @@ def upgrade() -> None:
     )
     op.execute(
         "COMMENT ON TABLE fact_polarity_rulings IS "
-        "'硬事实正负面裁定 · 落对象之外的那一路(用户2026-11-27 拍板给庭开写口 · DEC-341 · 规则 judge.fact_polarity)· "
+        "'硬事实正负面裁定 · 落对象之外的那一路(用户 2026-11-27 拍板给庭开写口 · DEC-341 · 规则 judge.fact_polarity)· "
         "写方 desk_act(op=fact_polarity)· 庭夜里核硬事实时裁(daily_council)· 执行官盘中改裁今天没有落对象的硬事实(作战台两场 · "
         "今天已落对象的走 catalyst_polarity)· 一次裁定一行只追加 · 同一写方重复写同值不另起一行 · "
         "读方只有 book_basis.model_polarity_of(与 catalyst_disposals 一起读 · 谁最后裁谁算)· 哨兵核条数与晚到不读本表'"
@@ -97,7 +97,7 @@ def upgrade() -> None:
     op.execute("ALTER TABLE catalyst_disposals ADD COLUMN IF NOT EXISTS prior_ruling jsonb")
     op.execute(
         "COMMENT ON COLUMN catalyst_disposals.prior_ruling IS "
-        "'哨兵落对象时这条硬事实已有的模型裁定(庭 / 执行官在 fact_polarity_rulings 里的那一条 ·用户2026-11-27 拍板给庭开写口)· "
+        "'哨兵落对象时这条硬事实已有的模型裁定(庭 / 执行官在 fact_polarity_rulings 里的那一条 · 用户 2026-11-27 拍板给庭开写口)· "
         "{source, ruling_id, by, at, polarity, why, agreed 沿用为真 · 改判为假} · NULL = 落对象之前没人裁过 · 只有 hf 硬事实才有'"
     )
 

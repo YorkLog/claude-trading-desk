@@ -161,11 +161,11 @@ def check_user_hint_ref(
     c = str(code)
     lk = str(ctx.get("line_key") or "")
     if r["target_kind"] == "stock" and r["target_key"] == c:
-        return True, f"用户{r['at_hm']} 点的就是 {c}", det
+        return True, f"用户 {r['at_hm']} 点的就是 {c}", det
     if lk and r["target_key"] == lk:
-        return True, f"用户{r['at_hm']} 点的 {lk} 是第 ① 行认的对象", det
+        return True, f"用户 {r['at_hm']} 点的 {lk} 是第 ① 行认的对象", det
     if r["target_kind"] == "board" and board_has(conn, str(r["target_key"]), c):
-        return True, f"用户{r['at_hm']} 点的板块 {r['target_key']} 里有 {c}", det
+        return True, f"用户 {r['at_hm']} 点的板块 {r['target_key']} 里有 {c}", det
     return (
         False,
         f"用户提示 #{ref} 点的是 {r['target_key']},不是 {c}、不是它所认的对象、也不是它所在的板块",

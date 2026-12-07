@@ -31,7 +31,7 @@
 | ① 昨晚庭裁了什么 | `query_decisions(task_id='daily_council', days_back=1)` · 庭终稿 | 持仓裁决 n · 线级最强票论点 n · 作战台议案终态 n(夜里不出买单 · DEC-338) |
 | ② 哨兵报了哪些隔夜事实 · 平移了什么 | 哨兵终稿 · `list_trade_plans(trade_date=今日)`(持仓的卖出预案) | 隔夜事实增量条数 · 除权平移的腿(哨兵不放行、不否决 · DEC-338) |
 | ③ 扳机 fired 了什么 · 成交了什么 | `list_trigger_ledger(status='fired')` · 指令账成交 / 挂单 / 当日未成交(`query_battle_plan`)· `query_pushed_cards` | fired n · 成交 n · 未处置 n(fired 未处置不是违规 · DEC-209 描述性) |
-| ④ 执行官下了什么指令 | `query_battle_plan(plan_date=今日)` 的 `directives` / `arrivals` · `query_decisions(task_id='endgame_plan_am' / 'endgame_plan', days_back=1)` | 买(按入场类别分组)/ 卖 / 放过 / 做T / 改档 / 议案 各 n · 快核过 / 拒 ·用户回应(`reason_class` 照抄 · DEC-283) |
+| ④ 执行官下了什么指令 | `query_battle_plan(plan_date=今日)` 的 `directives` / `arrivals` · `query_decisions(task_id='endgame_plan_am' / 'endgame_plan', days_back=1)` | 买(按入场类别分组)/ 卖 / 放过 / 做T / 改档 / 议案 各 n · 快核过 / 拒 · 用户回应(`reason_class` 照抄 · DEC-283) |
 | ⑤ 计划 vs 实际差在哪 | ① ~ ④ 对照 + 成交真价真股数 | 方向 / 时点 / 量三维差,只记不追问 |
 | ⑥ 错过与卖错 | `query_intraday(task_id='opportunity_audit')` · `exit_quality_daily` · `query_playbook_outcomes(days_back=1)` | 事实行(去重只数 · 买 / 卖分号念)· 机会账四格(买了 · 判断不买 · 底线拦了 · 没看见);评判归周会 |
 | ⑦ 偏见对照 | ① ~ ⑥ 里有没有追高 / 锚定 / 处置 / 过度自信的形状 | 「疑似 + 证据行」;四类长期偏见与五类短期情绪的读法在 devil-bias(skill-49 / 48) |

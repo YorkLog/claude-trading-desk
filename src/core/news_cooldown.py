@@ -45,7 +45,7 @@ RETIRED_SOURCES: dict[str, str] = {
     "cls": (
         "2026-10-12 判死(#871):akshare stock_info_global_cls 所依赖的 www.cls.cn/nodeapi/telegraphList "
         "实测 HTTP 404(站点改版 · akshare 内部 10 次重试即所谓「hang」· 45s 超时仍不返 ⇒ 不是超时参数问题);"
-        "库内 source='cls' 历史 0 行;用户2026-10-07 拍板不换源(#833 · 现有 ths / em / futu / sina + 彭博 / 路透已够)"
+        "库内 source='cls' 历史 0 行;用户 2026-10-07 拍板不换源(#833 · 现有 ths / em / futu / sina + 彭博 / 路透已够)"
     ),
 }
 #: 下线源写进共享冷却文件的时长(MCP `get_cls_telegraph` 读同一份文件 ⇒ 不再每调先等它 3 秒)· 每 tick 续期

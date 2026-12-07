@@ -10,14 +10,14 @@
 而这四个数全是**可复算量**:分子 = 收盘 × 总股本(`daily_basic_daily` 每行都有 · tushare 认证列),
 分母 = 财报(`financial_statements` · tushare 四表 · 2023Q1 起 · 零 iFinD 配额)与分红(`dividend_events` 2024-01 起全史)。
 
-## 口径(逐项与 iFinD 对齐 · 2026-09-25 用 XXXXXX 的 09-22 iFinD 行反推验证四个数全部吻合)
+## 口径(逐项与 iFinD 对齐 · N-09-25 用 XXXXXX 的 N iFinD 行反推验证四个数全部吻合)
 
 | 列 | 算式 | 备注 |
 |---|---|---|
 | `pe_ttm` | 总市值 ÷ TTM 归母净利 | TTM = 上年 FY + 本年 YTD − 上年同期 YTD(最新期是年报时 = FY);**亏损为负**(tushare 存空 · iFinD 存负);上年 FY 或上年同期缺 ⇒ **NULL 不猜**(新股 / 北交所不足四季) |
-| `pb` | 总市值 ÷ 最新一期**普通股股东权益**(MRQ · 归母权益 − 其他权益工具[永续债 / 优先股]) | 0264 对账后改:首轮 89.5% 的差全在有永续债的公司(601066 / 600755 / 600008 反推逐个吻合);权益 ≤ 0 ⇒ NULL |
+| `pb` | 总市值 ÷ 最新一期**普通股股东权益**(MRQ · 归母权益 − 其他权益工具[永续债 / 优先股]) | N 对账后改:首轮 N 的差全在有永续债的公司(XXXXXX / XXXXXX / XXXXXX 反推逐个吻合);权益 ≤ 0 ⇒ NULL |
 | `ps_ttm` | 总市值 ÷ TTM 营业总收入 | 收入 ≤ 0 ⇒ NULL |
-| `dv_ttm` | 以最新可用报告期末为锚往前滚 12 个月的**报告期**分红方案(每期取已公告的最高阶段 · **宣告即计入**)每股**税前**现金分红合计 ÷ 收盘 × 100 | 0264 对账后改:首轮 73.3% 的差 = 按除权日滚 12 个月与 iFinD 按报告期滚四期的差(600742 / 600819 / 002961 三例反推吻合);窗内无方案 ⇒ NULL(iFinD 同:09-22 5,567 行里 3,737 非空)|
+| `dv_ttm` | 以最新可用报告期末为锚往前滚 12 个月的**报告期**分红方案(每期取已公告的最高阶段 · **宣告即计入**)每股**税前**现金分红合计 ÷ 收盘 × N | N 对账后改:首轮 N 的差 = 按除权日滚 12 个月与 iFinD 按报告期滚四期的差(XXXXXX / XXXXXX / XXXXXX 三例反推吻合);窗内无方案 ⇒ NULL(iFinD 同:N 5,N 行里 3,N 非空)|
 
 **时点**:某个交易日只用 **公告日 ≤ 该日** 的报表(`announcement_date`);公告日缺时退**法定披露截止日**
 (Q1 4-30 / Q2 8-31 / Q3 10-31 / 年报 次年 4-30)—— 只可能更晚,即更保守,`ann_basis='deadline'` 记在行上。
@@ -136,7 +136,7 @@ def restated_prev(
     企业合并 / 重组 / 追溯调整后两者会差很多(XXXXXX 上年同期原报 N 万 vs 重述 N 万 ⇒ TTM N 万 vs N 万)。
     `fina_indicator.netprofit_yoy` 正是按报告自带比较数算的:yoy = (cur − prev) ÷ |prev| ⇒
     prev > 0 时 prev = cur ÷ (1 + y);prev < 0 时 prev = cur ÷ (1 − y)。两支都可能自洽,用库里原报数的符号定支
-    (重述极少翻符号);11 个抽样 9 个逐位吻合 iFinD,翻符号的那种(600100)如实留差。
+    (重述极少翻符号);11 个抽样 9 个逐位吻合 iFinD,翻符号的那种(XXXXXX)如实留差。
     """
     if ytd_cur is None or stored_prev is None:
         return stored_prev
@@ -192,7 +192,7 @@ def build_pit_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             equity_raw = _f(r.get("shareholders_equity"))
             oth = _f(r.get("other_equity_instruments"))
             # 0264:PB 分母 = 普通股股东权益 = 归母权益 − 其他权益工具(永续债 / 优先股 · iFinD 口径 ·
-            #   601066 12.57e10 − 3.82e10 = 8.76e10 = iFinD 反推值);列缺(旧行未重取)按 0 处理并如实留 NULL 痕
+            #   XXXXXX Ne10 − Ne10 = Ne10 = iFinD 反推值);列缺(旧行未重取)按 0 处理并如实留 NULL 痕
             equity = (equity_raw - (oth or 0.0)) if equity_raw is not None else None
             out.append(
                 {
@@ -282,9 +282,9 @@ x AS (
     ) f ON TRUE
     -- 分红 TTM = iFinD 口径(0264 对账后改):以最新可用报告期末为锚,往前滚 12 个月的**报告期**分红方案
     --   (end_date ∈ (period_end − 1y, period_end]),每个报告期取截至当日已公告的最高阶段(实施 > 股东大会通过 > 预案 > 预披露),
-    --   **宣告即计入**(不等除权)。09-22 对账实证:600742 = FY2025 0.10 + 2025Q3 0.14 + 2026H1 0.15(实施公告 08-29 · 除权 09-30)。
+    --   **宣告即计入**(不等除权)。N 对账实证:XXXXXX = FY2025 N + 2025Q3 N + 2026H1 N(实施公告 N · 除权 N)。
     --   每个报告期取**截至当日最新公告**的那一版(同日多版按 实施 > 股东大会通过 > 预案 > 预披露);
-    --   同一笔分红在 tushare 里可能以「特别分红 end_date=公告日」再记一行(601918 / 601952)⇒ 按 除权日(缺则 公告日+金额)去重;
+    --   同一笔分红在 tushare 里可能以「特别分红 end_date=公告日」再记一行(XXXXXX / XXXXXX)⇒ 按 除权日(缺则 公告日+金额)去重;
     --   CDR(689 段 · 九号公司)每股分红按 1:10 换成每份 CDR。
     LEFT JOIN LATERAL (
         SELECT sum(u.cash_div_tax) AS div12

@@ -1,4 +1,4 @@
-"""0324 · 宽基成分月度快照表 `index_membership_monthly` + 两条写错的列注释订正(纯 expand ·用户2026-10-30(略)· 数据彻查 T4 / T5)
+"""0324 · 宽基成分月度快照表 `index_membership_monthly` + 两条写错的列注释订正(纯 expand · 用户 2026-10-30(略)· 数据彻查 T4 / T5)
 
 ## 为什么
 

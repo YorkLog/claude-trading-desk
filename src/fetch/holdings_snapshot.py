@@ -1,4 +1,4 @@
-"""持仓 EOD 快照 job(DEC-122 批5-8 · 2026-06-10 ·用户拍板③"建")
+"""持仓 EOD 快照 job(DEC-122 批5-8 · 2026-06-10 · 用户拍板③"建")
 
 每交易日 22:50 · holdings(active)× daily_quotes 收盘价 → holdings_eod_snapshot:
 - positions JSONB(每持仓 code/size/cost/close/浮盈%)

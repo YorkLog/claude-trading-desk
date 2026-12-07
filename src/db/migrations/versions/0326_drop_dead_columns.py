@@ -1,4 +1,4 @@
-"""死列 contract(DEC-323 · 死件 `#1027` `#1029` ·用户2026-11-01(略))
+"""死列 contract(DEC-323 · 死件 `#1027` `#1029` · 用户 2026-11-01(略))
 
 `market_game_state_daily.risk_budget_factor`:DEC-283 R8 后无决策读方,0325 那批代码已停写停读。
 `rule_budget_snapshot.instructions_ui_chars / instructions_drift`:Cowork 载体退役后写方读方均已撤。

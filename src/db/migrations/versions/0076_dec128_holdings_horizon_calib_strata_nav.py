@@ -4,7 +4,7 @@ Revision ID: 0076
 Revises: 0075
 Create Date: 2026-06-12
 
-⚠️ DEC-128 三轨期望值机器钦定(2026-06-12 ·用户拍板施工单 §9 + §10.1 本地侧配套 L1-L7)
+⚠️ DEC-128 三轨期望值机器钦定(2026-06-12 · 用户拍板施工单 §9 + §10.1 本地侧配套 L1-L7)
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-128-three-track-ev-machine-2026-06-12.md §4.4
 
@@ -12,7 +12,7 @@ Create Date: 2026-06-12
 
 持仓本体带轨道标签 → position_risk_watch 分轨止损(t1 T+3 强制处置+硬止损 -3~4% /
 swing 结构止损 / core 现行宽止损不动)。存量 3 持仓回填 'core'(PD1:亿道/双环/某股均按
-北极星逻辑买入 ·用户授权预决)。新持仓由 record_decision dispatch 时从决策 holding_horizon 透传。
+北极星逻辑买入 · 用户授权预决)。新持仓由 record_decision dispatch 时从决策 holding_horizon 透传。
 (⚠️ 实际回填结果 · DEC-128 后审计 P3-1 注 2026-06-12:三持仓已于当日 00:34 被用户真实
 清仓 · 本 migration 稍后执行 · UPDATE WHERE closed_at IS NULL 命中 0 行 · 历史 closed 行
 holding_horizon=NULL 为正确终态 · strata 真值源是 decisions 表不受影响。)

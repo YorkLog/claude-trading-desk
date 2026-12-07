@@ -1,6 +1,6 @@
 """高确信断档回访 job(DEC-158 C1 · 0 LLM 纯 SQL · 每日 22:15)
 
-⚠️ DEC-158 钦定(2026-07-04 ·用户拍板)· 重大变更需用户当场拍板
+⚠️ DEC-158 钦定(2026-07-04 · 用户拍板)· 重大变更需用户当场拍板
 详见 docs/proposals/DEC-158-PLAN-execution-chain-overhaul-2026-07-04.md §4 Batch C(C1)
 
 ## 为什么(根因 · 审计 §1)

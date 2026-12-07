@@ -1,7 +1,7 @@
 # 真涨停 vs 假涨停识别(KB · 🔴 P0)
 
 > 主调用 Skill:limit-move-comprehensive(skill-21 / skill-22 / skill-100)· microstructure-comprehensive(集合竞价撤单率)· devil-bias-comprehensive(反方)
-> 核心来源:证监会罚单(何某某 / 唐汉博)+用户真决策(拉萨天团)
+> 核心来源:证监会罚单(何某某 / 唐汉博)+ 用户真决策(拉萨天团)
 
 ## 5 维度判别 hard-code
 

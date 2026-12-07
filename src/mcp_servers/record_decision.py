@@ -120,7 +120,7 @@ ActionLiteral = Literal[
     "cover_short",  # 平空(全部)· stocks domain · holdings.close direction='short' 那条 · T+1 check 同 sell
     "cover_partial",  # 部分平空 · 对称 trim · holdings UPDATE position_size *= (1 - quantity_pct)
     "phantom_purge",  # 清 cost_basis_history phantom entry + WAC 重算 · 必填 phantom_decision_id
-    # DEC-085 v8 P1-2 NEW(2026-05-29 · 上线后审计 · evening SKILL.md final action 对齐 ·用户拍板)
+    # DEC-085 v8 P1-2 NEW(2026-05-29 · 上线后审计 · evening SKILL.md final action 对齐 · 用户拍板)
     "conditional_buy",  # 条件买入 · ⭐ DEC-128 N4(2026-06-12):独立落 PG 'conditional_buy'(0074 enum · 不再折叠 buy)· dispatch 同 buy 组(armed 落池)
     "reduce_30",  # 减 30% · 映射 PG 'reduce_30' · dispatch 同 trim(reduce_pct 默认 0.30)· T+1 enforce
     "clear",  # 清仓 · 映射 PG 'sell' · dispatch 同 sell(全平 + T+1 enforce)
@@ -181,7 +181,7 @@ DomainLiteral = Literal[
 DecisionClassLiteral = Literal["candidate_verdict", "portfolio_action", "execution", "forecast"]
 
 # 🔴 `PositionRoleLiteral`(observe / trial / add / concentrate / exit · DEC-109 Phase 1a 立 · 为漏斗 3「观察 → 试仓 → 集中」
-#    三层晋级设计的确信梯队标签)随 DEC-340 退役删除(2026-11-24 ·用户拍板):三层晋级早已不在,写口从不拿它做判断,
+#    三层晋级设计的确信梯队标签)随 DEC-340 退役删除(2026-11-24 · 用户拍板):三层晋级早已不在,写口从不拿它做判断,
 #    执行官下指令的路(`desk_act`)不带它。`decisions.position_role` 冻结为历史列(`winrate_strata` 历史分层键照读 ·
 #    新行为空),CHECK `ck_decisions_position_role` 与列不动(contract 另开迁移 · 铁律 35)。入参、INSERT 列与
 #    `_DECISIONS_INSERT_COLUMNS` 同批去掉;调用方再传 ⇒ 不落库(工具入口丢弃未知参数 · `DecisionInput` extra=forbid 直接拒 ·
@@ -310,7 +310,7 @@ def _require_fill_shares(*, action: str, quantity_shares: int | None, where: str
     两个写口共用一条判据(`record_decision` 的 execution 通道 + `record_execution` 工具):
     没有股数 ⇒ `holdings.quantity_shares` 落 NULL ⇒ 占比只能沿 `position_size` 这个
     **意图列**假派生(PLAN 1.15 治的正是它),且 `_phantom_purge_raw` 重算无从下手。
-    🔴 2026-09-16 起**减仓侧同样必带股数**(XXXXXX 卖出登记事故治本):原注「卖出/减仓按持仓里的
+    🔴 N-09-16 起**减仓侧同样必带股数**(XXXXXX 卖出登记事故治本):原注「卖出/减仓按持仓里的
     真股数结算,要 LLM 再报一次股数反而会引入第二个真相」方向反了 —— 券商成交单上的股数就是
     唯一真相,比例(`quantity_pct`)才是派生量,而且它的口径按 action 变(买入 = 权益占比 /
     减仓 = 占持仓比例),LLM 在现场换算必然有一天换错(07-17 9cf73d7c · 09-16 6d6a2a65)。
@@ -349,7 +349,7 @@ _KB_REQUIRED_TASKS = frozenset({"daily_council", "weekly_review"})
 #: 闸门 1 内容门:证伪散文最少几字(一句)—— 结构化 `verdict_falsifier` 给了可不写散文
 FALSIFICATION_MIN_CHARS = 8
 
-# ══ 🔴 A1 · Citations 真伪进写口(用户2026-09-28 拍板 · 月审 2026-09 Item 2 · 闸门 8 的第二半)══
+# ══ 🔴 A1 · Citations 真伪进写口(用户 2026-09-28 拍板 · 月审 2026-09 Item 2 · 闸门 8 的第二半)══
 # 病:闸门 8 只核「键归哪一类」,不核「值是不是那一类」。9 月月审抽 12 行:KB 类的值是真
 #   knowledge-base 路径仅 **2/11**(skill 名 / `_shared` spec / 证据包冒 KB **8/11**),HIST 类是真
 #   `decisions.<id>` **9/12**(报告 / candidate_pool 冒 HIST 3/12)⇒ 标签齐 ≠ 引用真。
@@ -642,7 +642,7 @@ def _citation_truth_error(offenders: list[tuple[str, str]], *, gate: str) -> str
     shown = " ; ".join(f"{label} {problem}" for label, problem in offenders[:8])
     more = f" …(另 {len(offenders) - 8} 条)" if len(offenders) > 8 else ""
     return (
-        f"{gate} · Citations 真伪(A1 ·用户2026-09-28 拍板 · 9 月月审:KB 类是真 knowledge-base 路径仅 2/11、"
+        f"{gate} · Citations 真伪(A1 · 用户 2026-09-28 拍板 · 9 月月审:KB 类是真 knowledge-base 路径仅 2/11、"
         f"HIST 类是真 decisions.<id> 仅 9/12 —— 标签齐 ≠ 引用真)· 下列引用不成立:{shown}{more} · "
         f"{_CITATION_TRUTH_HOWTO}"
     )
@@ -686,8 +686,8 @@ from src.analytics.volatility import (  # noqa: E402
 )
 from src.db.trading_days import realize_deadline as _realize_deadline  # noqa: E402
 
-# t1 阶梯(前 20 笔 matured ≤6% · matured≥20 且胜率≥55% 解锁 10%)
-# 🔴 已移除(2026-08-16用户拍板 · DEC-183)· 原 t1 阶梯三常量
+# t1 阶梯(前 N 笔 matured ≤6% · matured≥20 且胜率≥55% 解锁 10%)
+# 🔴 已移除(2026-08-16 用户拍板 · DEC-183)· 原 t1 阶梯三常量
 # `_T1_LADDER_IMMATURE_CAP=0.06 / _T1_LADDER_MATURED_N=20 / _T1_LADDER_WINRATE_PCT=55.0`
 # 语义:matured<20 或 t1 胜率<55% ⇒ 单笔硬砍到 6%(建议侧 raise,不是 advisory)。
 # 移除理由见 DEC-183:它以「我们自己的统计不成熟」为由压低仓位,而**压低仓位又让统计更慢成熟**
@@ -724,7 +724,7 @@ _CONDITIONAL_EXIT_TASKS = frozenset(
 # ⚠️ 只有 endgame_plan:DEC-199 §2.6 给它 t1 受限买入权,产单链 record_decision → record_trade_plan
 #   → **self-arm**(授权依据 = 时序:常规放行方 06:15 在明晨,而尾盘腿 14:48 就要被扳机核对)。
 #   它豁免的是「谁放行」,不是「有没有载体」—— 载体照旧是预案单。
-# 🔴 DEC-283 K10(2026-10-11用户拍板):两场都是执行官 ⇒ 都可 self-arm 自己当日产的单(DEC-244 D5「am 退出」被取代)
+# 🔴 DEC-283 K10(2026-10-11 用户拍板):两场都是执行官 ⇒ 都可 self-arm 自己当日产的单(DEC-244 D5「am 退出」被取代)
 _SELF_ARM_TASKS = frozenset({"endgame_plan", "endgame_plan_am"})
 
 _BUY_SIDE_DENY_TASKS = frozenset({"overnight_sentinel"})
@@ -733,7 +733,7 @@ _BUY_SIDE_DENY_TASKS = frozenset({"overnight_sentinel"})
 #: 不再是「只许收紧的棘轮」;止损盘中只升不降那一半照旧(`tighten_check` · 蓝图 §12.4)。名字沿用(闸门名单 / 测试 / 读方都按它)。
 _INTRADAY_REVIEW_TASKS = frozenset({"endgame_plan", "endgame_plan_am"})
 
-# ══ 🔴 闸门 20 · D0 主力周期段一致性闸(DEC-218 D0 · 2026-09-04用户拍板)══════════════
+# ══ 🔴 闸门 20 · D0 主力周期段一致性闸(DEC-218 D0 · 2026-09-04 用户拍板)══════════════
 # 决策立场 = 主力周期段:买入类必答;🔴 DEC-287 E-1(2026-10-14)起**只有 `distribute` 拒新买**(派发禁新买保留 ·
 #   判据 = 线状态连续两日 ≥2 类 DEC-312);`accumulate` / `unknown` 可买(unknown 必带 unknown_kind + unknown_resolver
 #   「哪条读数成立就改判」· 20b / 20c);旧「买入类 ∧ ≠ early_markup ⇒ 拒收」退役。
@@ -789,7 +789,7 @@ def _court_light(input_data: Any, decision_class: str | None = None) -> bool:
 #   会被本闸当场拒绝 —— 这正是要的效果。
 _RECORD_DECISION_WHITELIST: frozenset[str] = frozenset(
     {
-        "user_dialogue",  #用户真买卖对话(actually_executed=True · eod_log 也借此名义写)
+        "user_dialogue",  # 用户真买卖对话(actually_executed=True · eod_log 也借此名义写)
         "weekly_review",  # 周日晚 周会(念读数 · 只提案不裁 · DEC-226;影子账本记分 v6 #10)
         "daily_council",  # 裁决庭(事件驱动 · 最早 23:00 · 夜里定战略 · 作战计划裁决段 · DEC-283 K1)
         "overnight_sentinel",  # 06:15 隔夜哨兵(白名单否决 · 断流日 sentinel_fallback 代产保护预案时写)
@@ -940,7 +940,7 @@ class DecisionInput(BaseModel):
             "'portfolio_action'(对持仓标的的判断)· "
             "'execution'(直报成交事实 · 必须 actually_executed=true 且 "
             "source ∈ {user_dialogue, live_trading} · 豁免五件套[成交事实不编造信心与证伪])· "
-            "'forecast'(2026-09-07用户拍板 · 裁决庭(略):不受 T≤10 / early_markup 约束时"
+            "'forecast'(2026-09-07 用户拍板 · 裁决庭(略):不受 T≤10 / early_markup 约束时"
             "「我猜明天最大概率大涨的是谁」· action='observe' + stock_name 真核 + 五件套 · "
             "不进扳机 / 下注单 / 候选面 · 周会按 T+1 / T+5 对照 = 给前置条件一把尺)"
         ),
@@ -973,7 +973,7 @@ class DecisionInput(BaseModel):
         ),
     )
     # ⚠️ 0130 阶段 0 A 项 NEW(2026-08-15)· 可证伪声明回路 · **expand 段:optional**
-    # 真核动机:`falsification` 7 月起 636/648 已填、均长 358 字、带 ①②③④ 编号子句,
+    # 真核动机:`falsification` 7 月起 N 已填、均长 358 字、带 ①②③④ 编号子句,
     # 而 `recommendation_outcomes.hit_falsifiable` **82 行全 NULL —— 从上线起没有任何东西判过它**。
     # 🔴 不做散文解析(低召回会在台账上伪装成已覆盖 · 铁律 39)⇒ **在写入时要结构**。
     # contract 段(转 required)等填充率稳定后再走,届时同步本注释。
@@ -1117,7 +1117,7 @@ class DecisionInput(BaseModel):
             "执行后 cost_price + position_size 按剩余 entries WAC 重算 · "
             "若剩 0 entries 走 holdings._close_raw · 防 LLM 误传:phantom_decision_id 不在 history → raise · "
             "其他 action 必须 None(闸门 6 拦)· "
-            "真用场景:5/19 evening 推 LLM phantom decision用户未真买 · 5/22 broker reconcile 才发现 · 调本 action 干净清"
+            "真用场景:5/19 evening 推 LLM phantom decision 用户未真买 · 5/22 broker reconcile 才发现 · 调本 action 干净清"
         ),
     )
 
@@ -1407,8 +1407,8 @@ class DecisionInput(BaseModel):
         None,
         description=(
             "DEC-079 P0-09 + DEC-081(2026-05-25)· 真核用户是否真核执行此决策(boolean)· "
-            "True = broker 真买/卖 /用户confirm / 券商截图 reconcile · 触发 holdings dispatch · "
-            "False = AI 推荐 / cron task /用户skip · ⭐ DEC-081 真核跳过 holdings dispatch · 只落 decisions · 防 phantom · "
+            "True = broker 真买/卖 / 用户 confirm / 券商截图 reconcile · 触发 holdings dispatch · "
+            "False = AI 推荐 / cron task / 用户 skip · ⭐ DEC-081 真核跳过 holdings dispatch · 只落 decisions · 防 phantom · "
             "None(默认) = 待确认 · 兼容老 callers · 仍 dispatch · "
             "cron LLM task 真核必传 False(SKILL.md DEC-081 hard rule)"
         ),
@@ -1427,7 +1427,7 @@ class DecisionInput(BaseModel):
         description=(
             "DEC-158 E2(2026-07-04)· 同日同票同向重复成交回报守卫的显式放行开关:"
             "actually_executed=True 且同 account+code+action 当日已有成交记录 → 默认拒收"
-            "(防口头双录双扣现金)·用户当日真的分两笔买同一只 → 传 True 显式放行"
+            "(防口头双录双扣现金)· 用户当日真的分两笔买同一只 → 传 True 显式放行"
         ),
     )
     outcome_score: int | None = Field(
@@ -1473,7 +1473,7 @@ class DecisionInput(BaseModel):
             "闸门 13 校验:非 None 时必须 ∈ 当前 active 方向(active_directions.status='active')· LLM 不许瞎填"
         ),
     )
-    # ⭐ DEC-198 补时间维度 + DEC-128 三轨解除(2026-08-29 ·用户拍板)
+    # ⭐ DEC-198 补时间维度 + DEC-128 三轨解除(2026-08-29 · 用户拍板)
     realize_window_td: int | None = Field(
         None,
         ge=1,
@@ -1524,7 +1524,7 @@ class DecisionInput(BaseModel):
             "持仓侧必出终态:兑现腿上移 / 减仓议案 · DEC-253 P1;「连板高位 / 人气榜前列」是主升期的形状 · DEC-233)/ "
             "`unknown` 判不出(**可买**,但必带 `unknown_kind` + `unknown_resolver`「哪条读数成立就改判」· 20b / 20c)。 "
             "🔴 **买入类 action 必答**;只有 `distribute` 拒新买(闸门 20 · 派发禁新买);旧「买入必须 = early_markup」已随 DEC-287 E-1 退役 "
-            "(实证:庭买单次日 N n=34 · observe N n=116 含 27 只涨停);**裁决庭(daily_council)每票必答**(候选票 + 持仓法庭每仓);"
+            "(实证:庭买单次日 N n=N · observe N n=N 含 27 只涨停);**裁决庭(daily_council)每票必答**(候选票 + 持仓法庭每仓);"
             "其余任务可选。依据 ≥2 条读数写进 `cycle_phase_basis`(证据包 D0 行)。🔴 **拥挤读数不决定段位**(人气榜位次 · "
             "融资 5 日变动与 60 日分位 · 连板高度与 14 日炸板日数 · 龙虎榜游资出口 · 主力(超大+大)5 日净额 · 股东户数趋势 · "
             "获利盘 / 筹码宽度):它们进**仓位与止损**(缩仓位 / 收止损)—— 实证 AUDIT-2026-09-27 §N:派发 30 条里 20 条只靠它们判出,"
@@ -1617,7 +1617,7 @@ class DecisionInput(BaseModel):
             "次夜证据包「昨庭 observe / reject 复核」页把它与机械读数并排,价升 / 放量的票标 🔴 必答。"
         ),
     )
-    # 🔴 DEC-253 P1(2026-09-27 ·用户拍板 A)· 派发必须落在三判据之一上(写口硬约束 · `_gate_distribute_signal`)
+    # 🔴 DEC-253 P1(2026-09-27 · 用户拍板 A)· 派发必须落在三判据之一上(写口硬约束 · `_gate_distribute_signal`)
     distribute_signal: DistributeSignalLiteral | None = Field(
         None,
         description=(
@@ -1664,10 +1664,10 @@ class DecisionInput(BaseModel):
     user_ack: dict[str, Any] | str | None = Field(
         None,
         description=(
-            "🪦 已退役(DEC-289 P8)· 传了不落库 ·用户坚持买 / 卖走 basis_kind='user_insist'"
+            "🪦 已退役(DEC-289 P8)· 传了不落库 · 用户坚持买 / 卖走 basis_kind='user_insist'"
         ),
     )
-    # 🔴 DEC-287 D-1(2026-10-13用户拍板 方案 C)· 执行官指令的依据类 + 读数(落 desk_directives.basis_kind / basis_readings · 印卡面 · 段 C 打分)
+    # 🔴 DEC-287 D-1(2026-10-13 用户拍板 方案 C)· 执行官指令的依据类 + 读数(落 desk_directives.basis_kind / basis_readings · 印卡面 · 段 C 打分)
     basis_kind: Literal["hard_clause", "discretion", "reading_shift", "user_insist"] | None = (
         Field(
             None,
@@ -1676,7 +1676,7 @@ class DecisionInput(BaseModel):
                 "(见 basis_readings · 规则键 desk.buy_five_lines);卖出带四样读数 + intent。`hard_clause` —— 只给卖出侧:引持仓剧本"
                 "硬条款 stop / falsification / sell_plan[i] / auction.*(stop / falsification 另带 hard_condition 机器核)。"
                 f"`reading_shift` —— 剧本外持仓卖出 · reason_class 同名 · ≥{READING_SHIFT_MIN} 条带 HH:MM 读数 · 只许卖 / 减。"
-                "`user_insist` ——用户坚持而你判断不同:basis_readings 带 user_words(原话)+ desk_view(你的不同意见 · 带读数)· "
+                "`user_insist` —— 用户坚持而你判断不同:basis_readings 带 user_words(原话)+ desk_view(你的不同意见 · 带读数)· "
                 "买卖都收 · 不要求五行 · 快核底线照拦(规则键 desk.user_insist)。"
             ),
         )
@@ -1754,7 +1754,7 @@ class DecisionInput(BaseModel):
             "DEC-244 D6 · skill-61 五偏见综合(0~10 · 可选);≥ `hold_terminal.HOLD_MOTION_SCORE_MIN`(5.0)= 命中(与四档任一即算)。"
         ),
     )
-    # ══ DEC-203 #276④ · 做T 隔离契约(2026-08-29 ·用户问出来的真风险)══════════
+    # ══ DEC-203 #276④ · 做T 隔离契约(2026-08-29 · 用户问出来的真风险)══════════
     t_isolated: bool = Field(
         default=False,
         description=(
@@ -1828,7 +1828,7 @@ class DecisionInput(BaseModel):
             "另三键:`realize_target`(复核点 · 须高于申报价 · 同时是成交后论点行的兑现复核位)· `gap_stop_pct`(次日低开到 −X% 就在竞价走 · 1~20 · "
             "成交当晚 19:05 机器挂次日竞价离场腿)· `base_rate`(**原样抄 `query_form_base_rate` 返回的 `card_line`** · 只作背景)。"
             "不写按天数的条款(`holding.no_calendar`)。🪦 旧的一句 `sell_rule` 已退役(写了拒并指路三支)。"
-            "盘中买入(desk_entry ·用户坚持 · 新开 / 加仓 / 换仓买)都要;缺哪一支 / 哪一键 ⇒ 拒收并点名 · 卡面印「次日预期表」一行。"
+            "盘中买入(desk_entry · 用户坚持 · 新开 / 加仓 / 换仓买)都要;缺哪一支 / 哪一键 ⇒ 拒收并点名 · 卡面印「次日预期表」一行。"
         ),
     )
     stop_basis: Literal["hold_15m", "close", "touch"] | None = Field(
@@ -1856,7 +1856,7 @@ class DecisionInput(BaseModel):
         description=(
             "DEC-128 闸门 14 · 减仓证据闭集(structure_break 结构破坏 / thesis_falsified 逻辑证伪 / "
             "valuation_excess 估值过热 / **target_reached 目标兑现·窗口到期** / distribution 派发段离场 / "
-            "**t_trade 做T 高抛 · discretionary 主观操作 · rebalance 仓位调整**[#786 ·用户自主操作的真实理由 · "
+            "**t_trade 做T 高抛 · discretionary 主观操作 · rebalance 仓位调整**[#786 · 用户自主操作的真实理由 · "
             "成交回报用,不施反证不进闸门 19])· "
             "**trim/reduce_30 必填**(缺 = 拒收 · '浮亏 X%'不是理由 · 自主操作如实选后三值,不填假占位)· "
             "需在 reasons 附数据支撑 · 其他 action 必须 None(字段语义干净)· "
@@ -2203,7 +2203,7 @@ class DecisionInput(BaseModel):
         ),
     )
 
-    # ⚠️ 2026-06-16 审计批4(I3-03 ·用户拍板保守范围)· Hook-era 死列**停写**(expand/contract 步1):
+    # ⚠️ 2026-06-16 审计批4(I3-03 · 用户拍板保守范围)· Hook-era 死列**停写**(expand/contract 步1):
     #   routine_source / hook_source / multi_session_id 是 DEC-065 砍 81 Hook 后的半迁移残留 plumbing
     #   (永久 NULL · 零 caller 填)· 已从 DecisionInput 字段 + 入参 + INSERT SQL + _DECISIONS_INSERT_COLUMNS
     #   一并移除(停止写入路径)· **DB 列暂保留**(实际 DROP COLUMN 走独立 expand/contract 窗口 + 铁律33
@@ -2213,9 +2213,9 @@ class DecisionInput(BaseModel):
     @field_validator("quantity_pct", "target_position_pct", mode="before")
     @classmethod
     def _detect_100x_error(cls, v: float | None, info: ValidationInfo) -> float | None:
-        """真核 Phase 3.3 Bug 3 fix(2026-05-11) · catch 100x scale error 真核 informative message.
+        """真核 Phase N Bug 3 fix(2026-05-11) · catch 100x scale error 真核 informative message.
 
-        真核 first-round 真测真核 LLM 真核 输入 8.0(应是 0.08)· Pydantic default error message 真核**真核 not informative**(只说 'less than or equal to 1')·
+        真核 first-round 真测真核 LLM 真核 输入 N(应是 N)· Pydantic default error message 真核**真核 not informative**(只说 'less than or equal to 1')·
         本 validator 真核 catch 1 < v ≤ 100 真核 raise 详细 hint 真核 LLM 真核 fix。
         DEC-163 批 1:target_position_pct 复用同款守卫(下注单目标权重同为 0-1 小数)。
         """
@@ -2500,7 +2500,7 @@ class DecisionInput(BaseModel):
         纯记账动作豁免(_KB_EXEMPT_ACTIONS:phantom_purge 清 phantom / watch_remove 出池维护 ·
         KB 引用对记账无语义)· 裸 'kb' 键同步纳入识别(生产真实在用 · 防加严误杀存量形态)。
 
-        🔴 闸门 8b(A1 · 2026-09-28用户拍板):上面只核**键**,8b 核**值** —— KB 类文本值必须是
+        🔴 闸门 8b(A1 · 2026-09-28 用户拍板):上面只核**键**,8b 核**值** —— KB 类文本值必须是
         `knowledge-base/` 下存在的文件,HIST 类文本值必须引 decision_id(存在性在写口连库核)。
         判据 / 边界全文见模块级「A1 · Citations 真伪进写口」注释块。
         """
@@ -2757,7 +2757,7 @@ class DecisionInput(BaseModel):
                     f"买入指令归夜庭作战计划与盘中执行官(作战台上午场 / 下午场 · DEC-283)· "
                     f"发现级请改 action='watch_add' 入池 + mark_fast_track 排当晚裁决庭"
                 )
-            # 🔴 兑现窗口 + 兑现依据必填(2026-08-29用户拍板 · DEC-198 补时间维度)
+            # 🔴 兑现窗口 + 兑现依据必填(2026-08-29 用户拍板 · DEC-198 补时间维度)
             #    为什么是买入侧而不是全表:observe / reject / 成交事实回报本来就不该被要求
             #    回答「谁来推」—— 在 DB 层写 NOT NULL 会把诚实的 observe 也拒掉,
             #    那正是哲学第 7 条「不硬凑买入侧」要防的反面。
@@ -2892,7 +2892,7 @@ class DecisionInput(BaseModel):
                     f"5 分钟机器盯(替代人肉多轮重查 · DEC-128 N6)"
                 )
         # ⚠️ DEC-173 批4 F3(b):只有口径没有价 = 无意义(且会让消费侧以为有止损)。
-        # 反过来**不拦**(有价无口径 = 存量 210 笔的常态,按 unknown→close 保守执行)。
+        # 反过来**不拦**(有价无口径 = 存量 N 笔的常态,按 unknown→close 保守执行)。
         # 🔴 位置在闸门15 全块**之后**、与 `return self` 同缩进 —— 首版误插进买入侧分支中间,
         #   把 Kelly 信封那一整段变成 raise 之后的死代码(闸门15 直接失效)。既有守卫真红了 6 个。
         if self.stop_loss_basis is not None and self.stop_loss_trigger is None:
@@ -2929,7 +2929,7 @@ class DecisionInput(BaseModel):
             return self  # 账本记事实(DEC-132 §4.3)· 段不是事实行的义务 · 传了照记
         if self.decision_class == "forecast" and self.action not in _BUY_CLASS_ACTIONS:
             # `#853` ①(2026-10-09 · 10-08 夜庭实测被拦两次):猜测行按定义「不受 T≤10 / early_markup 约束」
-            #   (2026-09-07用户拍板 · action='observe' · 不进扳机 / 下注单 / 候选面)⇒ 不是候选裁决,不施
+            #   (2026-09-07 用户拍板 · action='observe' · 不进扳机 / 下注单 / 候选面)⇒ 不是候选裁决,不施
             #   「庭每票必答段位」;传了照记。买入类 forecast 不存在(仍走下面的买入闸)。
             return self
         if self.action in _BUY_CLASS_ACTIONS:
@@ -3112,7 +3112,7 @@ class DecisionInput(BaseModel):
         above/below 是 trigger_scan 5 分钟机器扫的价格触发器(纯 float 比对 ·
         trigger_scan_job._trigger_matches 对非数字 float() 失败静默 return False)·
         LLM 把人类语义('回调至26-28甜点')塞进 value → 武装空转永不 fire → 漏机会
-        (红线 9 · 06-13 narrative_radar 首跑 3 条文字 value 实证:601899/XXXXXX/XXXXXX)。
+        (红线 9 · N narrative_radar 首跑 3 条文字 value 实证:XXXXXX/XXXXXX/XXXXXX)。
         修:above/below 的 value 必须可 float;区间/文字条件进 confirm;事件类用 type='event'。
         ⚠️ DEC-129 钦定 · 重大变更需用户当场拍板(铁律 11)。
         """
@@ -3244,7 +3244,7 @@ def _ledger_position_before(conn: Any, code: str, account_id: str) -> float | No
 def _position_before_for_mapping(conn: Any, input_data: Any) -> float | None:
     """`trim` 归桶用的 position_before:调用方传了就用;没传而目标 >0 ⇒ 从账本补(2026-10-28 · 只用于归桶,不写回入参).
 
-    病:10-28 夜庭段 A XXXXXX `trim` 目标 5%(实仓 N)没传 position_before ⇒ 减幅算不出 ⇒ 默认 reduce_30(真实减 90%)。
+    病:N 夜庭段 A XXXXXX `trim` 目标 5%(实仓 N)没传 position_before ⇒ 减幅算不出 ⇒ 默认 reduce_30(真实减 90%)。
     """
     pb = getattr(input_data, "position_before", None)
     tgt = getattr(input_data, "target_position_pct", None)
@@ -3284,7 +3284,7 @@ def _map_action_to_pg(
     - trim → 减幅细分(⭐ 2026-07-19 P2-6:position_before 与 target_position_pct 齐备时
       优先按派生真实减幅 (before−target)/before 归桶 · quantity_pct 仅 fallback · 桶界沿既有):
         - target_position_pct == 0 → clear(2026-10-28 · 不看 position_before)
-        - >= 1.0 → clear(清仓 · pydantic schema le=1 真核 1.0 是唯一触发值)
+        - >= N → clear(清仓 · pydantic schema le=1 真核 N 是唯一触发值)
         - > 0.30 → reduce_50
         - 否则(0 ~ 0.30 含)→ reduce_30(默认)
 
@@ -3580,7 +3580,7 @@ def _equity_before_fill(conn: psycopg.Connection[Any], account_id: str) -> float
     """成交前账户权益(现金 + long 持仓市值)· 同一连接读(本事务内尚未扣款)· 读不到 ⇒ None。
 
     买入侧成交回报「股数为主 · 比例派生」用(2026-10-04 情况矩阵):口径 = `accounts.compute_account_equity`
-    (用户2026-06-15 拍板:分母 = 现金 + 持仓市值)。
+    (用户 2026-06-15 拍板:分母 = 现金 + 持仓市值)。
     """
     from src.db.accounts import compute_account_equity
 
@@ -3790,7 +3790,7 @@ def _dispatch_reduce_fill(
     action_label: str,
     reduce_pct: float | None,
 ) -> None:
-    """trim / reduce_30 的 holdings 分派 · **股数为主、比例派生**(2026-09-16 · XXXXXX 治本).
+    """trim / reduce_30 的 holdings 分派 · **股数为主、比例派生**(N-09-16 · XXXXXX 治本).
 
     - 传了 `quantity_shares` 且持仓有真股数 ⇒ 按股数:cash += price×股数 · 股数 ≥ 持股 ⇒ 清仓
       (`_close_raw`),否则 `_reduce_by_shares_raw`;`quantity_pct` 此时只是核对项,不参与结算
@@ -3886,11 +3886,11 @@ def _resolve_sell_fill(
     position_before: float | None,
     target_position_pct: float | None,
 ) -> dict[str, Any]:
-    """成交回报卖出侧:把「卖了多少」定成**股数**(纯函数 · 2026-09-16 XXXXXX 卖出登记事故治本).
+    """成交回报卖出侧:把「卖了多少」定成**股数**(纯函数 · N-09-16 XXXXXX 卖出登记事故治本).
 
     病:`record_execution` 的减仓分支只收 `quantity_pct`,描述没写口径;LLM 手里有「N 股」这个
     事实却只能换算成比例,而它周围所有数字(目标权重 / position_before / 卡面)都是**组合权重**口径,
-    它换出 0.0768(权重差),工具按「占持仓 7.68%」结算成 423 股。同一分支在 `qty=None` 时**静默跳过**
+    它换出 0.0768(权重差),工具按「占持仓 7.68%」结算成 N 股。同一分支在 `qty=None` 时**静默跳过**
     holdings,却仍把决策标成已执行(D2)。
 
     规则(股数是事实 · 比例只作核对 · 判不出即拒,拒的时候把两种口径各折成股数印出来):
@@ -4358,15 +4358,15 @@ def _dispatch_to_holdings_or_candidate_pool(
             (input_data.stock_code,),
         )
 
-    # DEC-081(2026-05-25用户R4 round_1-5 cascade phantom 全 incident 治本)
-    # actually_executed=False 真核 = AI 推荐 /用户未执行 / cron task 触发
+    # DEC-081(2026-05-25 用户 R4 round_1-5 cascade phantom 全 incident 治本)
+    # actually_executed=False 真核 = AI 推荐 / 用户未执行 / cron task 触发
     # 真核跳过 holdings dispatch · 只落 decisions 表 · 防 phantom 污染 holdings(仓位 cascade 扣减)
     # 配套 CLAUDE.md 哲学第 1 条 Authority Level B "AI 永不替用户做决策"
     # 配套 SKILL.md DEC-081 hard rule(20 个 cron task 必传 actually_executed=False)
     # actually_executed=None(默认) → 仍 dispatch · 兼容老 callers + 手动对话场景 + broker_reconcile_user_screenshot
-    # actually_executed=True → dispatch ·用户confirm 已执行 / 券商截图 reconcile
+    # actually_executed=True → dispatch · 用户 confirm 已执行 / 券商截图 reconcile
     #
-    # ⚠️ DEC-109 Phase 6 钦定(2026-06-02 ·用户拍板)· candidate_pool(观察层 watchlist)豁免本 guard:
+    # ⚠️ DEC-109 Phase 6 钦定(2026-06-02 · 用户拍板)· candidate_pool(观察层 watchlist)豁免本 guard:
     #   watch_add/watch_remove 是 watchlist 操作(_add_raw 幂等 · 无仓位 · 无 phantom cascade 风险)·
     #   DEC-081 治的是 holdings 仓位 cascade(5/25 incident 纯 holdings)· 原 guard 顺手跳过 candidate_pool
     #   是过宽误伤 → narrative_radar/sunday_briefing 的 watch_add(必传 actually_executed=False)自 v8
@@ -4471,7 +4471,7 @@ def _dispatch_to_holdings_or_candidate_pool(
         if t1_row is not None:
             last_buy_date = t1_row[0]
             if last_buy_date == today:
-                # DEC-079 P0-10 follow-up(2026-05-23用户Cowork T+1 enforce test verify)
+                # DEC-079 P0-10 follow-up(2026-05-23 用户 Cowork T+1 enforce test verify)
                 # operation 真核统一 't1_enforce_gate' 跟 _validate_t1_enforce 一致 · 真核加 DEC-079 引用
                 # 真因:Cowork test 真核走 dispatch 真核 raise · _validate_t1_enforce 真核 maybe MCP cache 没 reload
                 # · 真核 defensive 双层 T+1 check 真核 layered safety · 真核 message 真核统一
@@ -4714,7 +4714,7 @@ def _dispatch_to_holdings_or_candidate_pool(
         except Exception as arm_err:  # noqa: BLE001 · 拍板⑤ · 意外异常降级保决策本体
             _register_arm_failure(conn, input_data, decision_id, "watch_remove_disarm", arm_err)
     # DEC-079 P1-7 治本(2026-05-23 marathon Phase B3)· 野单自动入候选池
-    # A4 F5:5/22 3 条野单(002428/002281/603458)source='user_dialogue' hold action
+    # A4 F5:5/22 3 条野单(XXXXXX/XXXXXX/XXXXXX)source='user_dialogue' hold action
     # 不在 holdings 也不在 candidate_pool · 决策档案污染 + Skill 70 watchlist-adjust 漏
     # 治本:source='user_dialogue' + stocks domain + hold-class action
     #       · stock 不在 active holdings + 不在 active candidate_pool
@@ -4906,7 +4906,7 @@ def _validate_t1_enforce(input_data: DecisionInput, conn: psycopg.Connection) ->
                 f"闸门 7 · T+1 enforce · stock_code={input_data.stock_code} · "
                 f"holdings.last_buy_date IS NULL(老持仓数据缺位)· "
                 f"你的 sell-class action='{input_data.action}' 当前不可走 · "
-                f"你的处理:用户broker reconcile 真填 last_buy_date 后再试 · "
+                f"你的处理:用户 broker reconcile 真填 last_buy_date 后再试 · "
                 f"或你看 holdings_read 返字段 t1_status='CAN_SELL_TODAY' 时才走 sell"
                 f"(DEC-074 + DEC-079 P0-10 + DEC-085 v8 Step 7 wording)"
             ),
@@ -5113,7 +5113,7 @@ def _resolve_decision_id_tokens(conn: Any, tokens: list[str]) -> dict[str, tuple
 
 
 def _gate_8b_hist_citations_exist(input_data: DecisionInput, conn: psycopg.Connection) -> None:
-    """闸门 8b 连库面(A1 · 2026-09-28用户拍板)· HIST 类引用的 decision_id 必须真存在.
+    """闸门 8b 连库面(A1 · 2026-09-28 用户拍板)· HIST 类引用的 decision_id 必须真存在.
 
     每条 HIST 文本值:**显式声明的 id 全部**唯一命中已存在决策 ∧ 整条**至少一个** id(含散落 hex)唯一命中。
     形状面(零个 id 形 token)已在 pydantic 闸门 8b 拒;本函数只核存在。成交事实回报豁免。
@@ -5162,8 +5162,8 @@ def _gate_8b_hist_citations_exist(input_data: DecisionInput, conn: psycopg.Conne
 def _validate_phantom_purge_target(input_data: DecisionInput, conn: psycopg.Connection) -> None:
     """闸门 11(DEC-083 治本 2026-05-26)· phantom_purge target 真核保护 hard gate
 
-    真因:5/26 evening_recommendation cowork report 真核第 2 次误推 phantom_purge da10b699
-    (target source='user_dialogue' + conf=10 + actually_executed=True ·用户5/25 08:01
+    真因:N evening_recommendation cowork report 真核第 2 次误推 phantom_purge da10b699
+    (target source='user_dialogue' + conf=10 + actually_executed=True · 用户 5/25 08:01
     手工 reconcile 重建 XXXXXX SHORT N)· DEC-081 actually_executed=False guard 真核
     只挡 dispatch · 不挡 INSERT decisions 表脏档案 + 错传 actually_executed=True 漏洞。
 
@@ -5172,7 +5172,7 @@ def _validate_phantom_purge_target(input_data: DecisionInput, conn: psycopg.Conn
     - phantom_decision_id IS NULL · skip(闸门 6 已 reject 真核必填)
     - target 真核 not in PG decisions · raise(orphan FK · 防 LLM 真核传 random UUID)
     - target.source='user_dialogue' AND target.confidence>=8 AND target.actually_executed IS TRUE
-      → raise MCPServerError(任何 agent / cron task 无权 purge用户broker reconcile 真持仓)
+      → raise MCPServerError(任何 agent / cron task 无权 purge 用户 broker reconcile 真持仓)
     - 其他 target · 真核 allow(phantom 误判可清)
 
     位置真核:在 INSERT decisions 表之前 · 双重保护:
@@ -5226,13 +5226,13 @@ def _validate_phantom_purge_target(input_data: DecisionInput, conn: psycopg.Conn
             operation="phantom_purge_user_dialogue_protection",
             root_cause=(
                 f"闸门 11 · phantom_purge target {input_data.phantom_decision_id} "
-                f"真核是用户broker reconcile 真持仓 entry · "
+                f"真核是用户 broker reconcile 真持仓 entry · "
                 f"target.source='user_dialogue' + confidence={target_conf} + "
                 f"actually_executed=True + stock_code={target_stock!r} + "
                 f"task_id={target_task!r} · 任何 agent / cron task 无权 phantom_purge · "
                 f"真核 reject · DEC-083 钦定(2026-05-26)· "
                 f"病史(旧链任务已退役)· 5/26 误推 phantom_purge da10b699"
-                f"(用户5/25 08:01 手工 rescue XXXXXX SHORT N)incident 治本"
+                f"(用户 5/25 08:01 手工 rescue XXXXXX SHORT N)incident 治本"
             ),
         )
 
@@ -5247,7 +5247,7 @@ def _normalize_stock_name(name: str) -> str:
     ⭐ ISSUE-0818B 治本(2026-08-19)· 同款容差扩到**后缀**:科创板/创业板标识后缀
     `-U`(未盈利)/`-W`(同股不同权)/`-WD` —— 实时行情带(腾讯源 `中巨芯-U`)而 `stocks`
     表不带 ⇒ 铁律 12 教「name 以实时行情为准」与闸门 12 按 stocks 核**互相打架**,LLM 照
-    铁律做反而被拒(688549 实发,多一轮往返)。归一层剥后缀,核心名不同仍 raise。
+    铁律做反而被拒(XXXXXX 实发,多一轮往返)。归一层剥后缀,核心名不同仍 raise。
     """
     s = name.strip().replace(" ", "").replace("　", "")
     # 🔴 **交易所临时前缀同样要剥**(2026-09-09 · `DEC-222` 换源时抓到的既有缺陷):
@@ -5270,7 +5270,7 @@ def _normalize_stock_name(name: str) -> str:
 # DEC-085 v8 钦定(2026-05-28 · Step 7)· name verify hard gate
 # 重大变更需用户当场拍板 · 不允许凭感觉删除
 # 详见 docs/plans/V8_UPGRADE_PLAN.md Step 7
-#: 止损与方向图甜点价「同一根线」的判定阈(相对甜点价)·用户2026-09-07 拍板 G(pending_work #323)
+#: 止损与方向图甜点价「同一根线」的判定阈(相对甜点价)· 用户 2026-09-07 拍板 G(pending_work #323)
 STOP_SWEET_OVERLAP_PCT = 0.01
 
 
@@ -5282,9 +5282,9 @@ def stop_sweet_overlap(stop: float | None, sweet: float | None) -> bool:
 
 
 def _validate_stop_vs_sweet(input_data: DecisionInput, conn: psycopg.Connection) -> None:
-    """闸门 23(2026-09-07 ·用户拍板 G · #323):买入类自报止损不得与方向图甜点价重叠.
+    """闸门 23(2026-09-07 · 用户拍板 G · #323):买入类自报止损不得与方向图甜点价重叠.
 
-    688267 实证:长档止损 N 与单链甜点买点 N 实质同价 —— 同一根线上「跌到这里加仓」与
+    XXXXXX 实证:长档止损 N 与单链甜点买点 N 实质同价 —— 同一根线上「跌到这里加仓」与
     「跌到这里止损」并存,优先级从未裁定。拍板:**甜点优先,那一档止损不成立、该档不可下注** ——
     庭改用更宽一档止损(止损须在甜点下方且相对差 ≥ 1%)或 observe + 武装甜点腿。
     读方向图失败 ⇒ 不拦(savepoint 隔离 · 留 warning),闸只在两个数都在时说话。
@@ -5322,7 +5322,7 @@ def _validate_stop_vs_sweet(input_data: DecisionInput, conn: psycopg.Connection)
             root_cause=(
                 f"闸门 23 · 止损 {float(stop):.2f} 与方向图甜点价 {sweet:.2f} 重叠(相对差 < "
                 f"{STOP_SWEET_OVERLAP_PCT:.0%})⇒ 同一根线上一套说加仓一套说止损 · **甜点优先,该档不可下注**"
-                "(用户2026-09-07 拍板 · #323):改用更宽一档止损(须在甜点下方 ≥ 1%),或 observe + 武装甜点腿"
+                "(用户 2026-09-07 拍板 · #323):改用更宽一档止损(须在甜点下方 ≥ 1%),或 observe + 武装甜点腿"
             ),
         )
 
@@ -5633,7 +5633,7 @@ def _flag_hit_text(r: dict[str, Any], width: int) -> str:
 def _gate_redflag_bet_gate(
     input_data: DecisionInput, conn: psycopg.Connection, decision_class_resolved: str | None
 ) -> None:
-    """闸门 18 · **机械红旗不得下注**(v6 语义翻转 · 2026-08-27 拍板 #3/G2 ·用户当场拍板)
+    """闸门 18 · **机械红旗不得下注**(v6 语义翻转 · 2026-08-27 拍板 #3/G2 · 用户当场拍板)
 
     ## 语义翻转:「无档案不得下注」→「机械红旗不得下注」
 
@@ -5667,7 +5667,7 @@ def _gate_redflag_bet_gate(
     再过当日点火资格单(t1_qualifier_daily · `_gate_t1_qualifier_hard` 原样)——
     「先点火后下注」是 t1 的资格面,与排雷门正交。
 
-    ## 主线外票护栏(拍板 #11 ·用户附加条件:不挤占深研票买入)
+    ## 主线外票护栏(拍板 #11 · 用户附加条件:不挤占深研票买入)
 
     已深研面 = active 主线 key_stocks ∪ 活跃持仓(`redflag_gate.is_mainline_or_held`)。
     面外票(机械发现面)庭只有两动作:当晚新簇立项(走 record_active_direction 进研判场,
@@ -5870,7 +5870,7 @@ def _gate_redflag_bet_gate(
 #    可下注但 cap 更小」= 三轨原样回来)。
 
 
-# ⚠️ DEC-170 U3 钦定(2026-07-25 ·用户拍板"进场赔率诚实化" + Step 4 设计稿四问全过)
+# ⚠️ DEC-170 U3 钦定(2026-07-25 · 用户拍板"进场赔率诚实化" + Step 4 设计稿四问全过)
 # 重大变更需用户当场拍板 · 不允许凭感觉删除
 # 详见 docs/decisions/DEC-170-ashare-adaptation-diagnosis-u1-u5-2026-07-25.md + docs/DEC-170-W2-design-2026-07-25.md
 def _position_discount_factor(
@@ -5880,14 +5880,14 @@ def _position_discount_factor(
 ) -> float:
     """U3 位置折价系数 D(纯函数可单测)· 🔴 DEC-314 A-3(2026-10-29)起**只印读数、不乘进仓位**(仓位只按风险预算 ÷ 止损宽度)。
 
-    折价表(设计稿 §1.2 ·用户2026-07-25 拍板初版):
+    折价表(设计稿 §1.2 · 用户 2026-07-25 拍板初版):
     - MA5 偏离:≤+5% → 1.00 · +5~10% → 0.90 · +10~15% → 0.80 · >+15% → 0.70
     - 连板:≤1 → 1.00 · 2 板 → 0.90 · 3 板 → 0.80 · ≥4 板 → 0.65
     - 5 日涨幅全市场分位:<0.90 → 1.00 · 0.90~0.95 → 0.85 · ≥0.95 → 0.75
     - 总 D = max(0.50, ①×②×③)
     - 要素 None(数据缺位)= 该要素 1.0(fail-open · 不惩罚不豁免 · 诚实)
 
-    🔴 **DEC-212 §1.1 / DEC-210 E-1(2026-09-02用户拍板)· 第四要素 `fund_leg1` 已删**
+    🔴 **DEC-212 §1.1 / DEC-210 E-1(2026-09-02 用户拍板)· 第四要素 `fund_leg1` 已删**
     (删除疫苗 · DEC-183 式 —— 这不是「漏了一个参数」,是拍板删的,别加回来)
 
     原第④要素:资金回流 leg1 确认(连 2 日 `super_large_net_inflow` > 0)⇒ `D = max(D, 0.90)`。
@@ -6031,8 +6031,8 @@ def _compute_rr_advisory(input_data: DecisionInput, conn: psycopg.Connection) ->
       → 自报 `base_case`(契约首选 · 不用 bull)→ 自报 `target`(庭交易几何别名)
       → 方向地图 key_stocks.target_price → 留 None
       🔴 `#672`:此前链上没有 `realize_target`,庭显式下调的目标被方向图旧价盖掉 ——
-      XXXXXX @N-16 庭传 N、回执印「目标 N[direction_target] RR=N」(真值 N);
-      002636 @09-11 庭传 84.1、回执按方向图 77.0 算 RR 0.12;002281 @09-17 无 base_case 且不在方向图 ⇒ RR 算不出。
+      XXXXXX @N 庭传 N、回执印「目标 N[direction_target] RR=N」(真值 N);
+      XXXXXX @N 庭传 N、回执按方向图 N 算 RR N;XXXXXX @N 无 base_case 且不在方向图 ⇒ RR 算不出。
 
     ⚠️ **2026-09-08 订正(`pending_work #237`)**:本行原写「`rr_computed` 进反向证据门
     (RR≥线 且 observe → 必传反证)」—— **那已是 DEC-198 时代的口径**。
@@ -6265,7 +6265,7 @@ def _gate_chase_advisory(
 
     买入类 ∧ 🔴追高(判法单一真相 `src/db/ignition.py::chase_level` · 主板 `pre5 > +13%` ∨ `pre20 > +32%` ∨ 现价 > 点火日收盘 ×(1+板幅) · 其余板按板幅折算 · DEC-234 C1)⇒
     ① 系统自己的买入建议必带 `disconfirming_evidence`(一句为什么这个位置仍下),**不写拒收**;
-       成交事实回报 / 做T 腿 /用户自己报的单只记账不拦;
+       成交事实回报 / 做T 腿 / 用户自己报的单只记账不拦;
     ② **腿不因追高降级**(原「above / 竞价直入腿改写 advisory」随 DEC-298 R-2 撤);
     ③ 每次触发都把「追高读数 + 反证字数 `rebuttal_len`」落进 `update_log`(审计键 `dec212_chase_gate` ·
        `#770` ③ 起有反证也记;`rebuttal_len == 0` = 违约)。
@@ -6314,7 +6314,7 @@ def _gate_chase_advisory(
     if channel is not None:
         _note_channel_chase(input_data, ctx, level, why, downgraded, rebuttal)
         return
-    # 必答只管系统自己的买入建议:成交事实回报(账本永不拒记真实成交)· 做T 腿 ·用户自己报的单 一律不拦
+    # 必答只管系统自己的买入建议:成交事实回报(账本永不拒记真实成交)· 做T 腿 · 用户自己报的单 一律不拦
     _system_reco = (
         getattr(input_data, "source", None) == "scheduled_task"
         and getattr(input_data, "decision_class", None) != "execution"
@@ -6333,7 +6333,7 @@ def _gate_chase_advisory(
         )
     note = (
         f"🔴 闸门20(追高 advisory · DEC-212 §1.4)· {code} {level}:{' · '.join(why)}"
-        f" —— 账本读数(⚠️缺陷期系统样本 · 只作读数不作规则依据 · DEC-233 Q4):97 笔系统买入里 pre5>+15% 桶 t20 alpha **−16.5% / win 10%**,"
+        f" —— 账本读数(⚠️缺陷期系统样本 · 只作读数不作规则依据 · DEC-233 Q4):N 笔系统买入里 pre5>+15% 桶 t20 alpha **−16.5% / win 10%**,"
         f"<−5% 桶 +10.1% / win 76%(差 26.6pp > MDE 17.1)。"
         + (
             f"五行买入:第 ⑤ 行反方即反证(`counter.note` {len(rebuttal)} 字 · 不另要 disconfirming_evidence)。"
@@ -6348,7 +6348,7 @@ def _gate_chase_advisory(
         )
     logger.warning(f"gate20_chase_advisory · {note}")
     input_data.advisory_notes.append(note)
-    # 🔴 记账 = **每次触发都记一行**(`#770` ③ ·用户2026-09-28 拍板),`rebuttal_len` 记本笔反证真实字数:
+    # 🔴 记账 = **每次触发都记一行**(`#770` ③ · 用户 2026-09-28 拍板),`rebuttal_len` 记本笔反证真实字数:
     #   ⇒ 带本审计键的行数 = 闸门 20「通电」次数;其中 `rebuttal_len == 0` 的行 = 「无反证追高率」的**分子**;
     #     **分母**仍走 PLAN 3.8 那条 `decisions × daily_quotes` 的 pre5 口径(与关账判据同一条 SQL,不另立分母)。
     #   为什么改:原先只记违约(有反证 ⇒ 不写),9 月闸门 20 触发 3 次、3 次都附了反证 ⇒ 本键 0 行,
@@ -6461,7 +6461,7 @@ def _lock_realize_target(input_data: DecisionInput, conn: psycopg.Connection) ->
 
     `target_prices` 是 freeform jsonb,实测键形态 `base_case` / `target` / `t1`+`t2` /
     `target_base` 五花八门 —— **五个读方各取一个键,三处各一个数**;更要命的是
-    到达当晚被研判场上修(某股 120→129→147→165),于是「到目标兑现」永远差一步:
+    到达当晚被研判场上修(某股 N→N→N→N),于是「到目标兑现」永远差一步:
     价格每次追上目标,目标就往上挪一格。
 
     ## 三件事(顺序不可换)
@@ -6538,7 +6538,7 @@ def _realize_vs_entry_gate(
     """🔴 2026-10-07 检查优化官 G1(用户拍板)· 买入类的兑现价 ≤ 入场价 ⇒ 建议侧拒收.
 
     兑现腿 = 「到兑现价卖 50%」;兑现价若不高于入场价,买入次日首扫就卖一半。病源:方向图里「目标 < 甜点」的
-    `below_price` 票(N-07 现查 N 只,如 XXXXXX 甜点 N / 目标 N)被庭抄进决策目标。
+    `below_price` 票(N 现查 11 只,如 XXXXXX 甜点 N / 目标 N)被庭抄进决策目标。
     入场价 = 自报 `entry` → `entry_*` 取最高(与 RR 复算同口径)→ 立即买入(`action='buy'`)退最新收盘;
     条件单没自报入场价 ⇒ 判不出,不猜(成交钩子按成交成本再核一次)。成交回报(人已买)只提示不拒收。
     """
@@ -6799,7 +6799,7 @@ def _gate_realize_relay(input_data: DecisionInput, conn: Any) -> None:
             component="mcp/record-decision",
             operation="gate_realize_relay",
             root_cause=(
-                f"中继兑现位闸(P2 后半 · DEC-255 ·用户2026-09-28 拍板(略))· "
+                f"中继兑现位闸(P2 后半 · DEC-255 · 用户 2026-09-28 拍板(略))· "
                 f"{code} 改锚 {locked if locked is not None else '(本周期首锁)'} → {new_target}:{reading},"
                 f"而今夜 {ht.court_night_start(cday):%m-%d %H:%M} 起没有本仓的庭卖出侧预案腿价位落在 "
                 f"({lo:g}, {new_target:g}) 之间 ⇒ 本行拒收。二选一:① 先 `record_trade_plan(code='{code}', "
@@ -6894,7 +6894,7 @@ def _counter_evidence_problems(input_data: DecisionInput) -> list[str]:
 def _gate_disconfirming_evidence(
     input_data: DecisionInput, prerank_ref: dict[str, Any] | None = None
 ) -> None:
-    """⚠️ DEC-163 Q2c(2026-07-12 ·用户拍板)· 反向证据门代码闸 · 🔴 DEC-218 D7/D0 换判据(2026-09-04)· 🔴 W1-E E.7 扩段(2026-10-14)
+    """⚠️ DEC-163 Q2c(2026-07-12 · 用户拍板)· 反向证据门代码闸 · 🔴 DEC-218 D7/D0 换判据(2026-09-04)· 🔴 W1-E E.7 扩段(2026-10-14)
 
     治「单向对抗审查」病根①:buy 挨 5 道反方 · observe 挨 0 道 —— 反向证据门(DEC-134)
     在 R4 自检表零行 / postflight 零项 / record_decision 零字段,否决有闸门敢买只有口号。
@@ -7153,7 +7153,7 @@ T_BUY_NOT_A_T = (
 
 
 def _enforce_t_isolation(input_data: DecisionInput, conn: psycopg.Connection) -> None:
-    """做T 隔离契约(DEC-203 #276④ ·用户2026-08-29 问出来的真风险)· 三条硬约束.
+    """做T 隔离契约(DEC-203 #276④ · 用户 2026-08-29 问出来的真风险)· 三条硬约束.
 
     ## 病(它防的是一个**不可观测**的污染)
 
@@ -7588,7 +7588,7 @@ def _gate22_machine_reading(conn: Any, code: str, account_id: str, cday: Any) ->
 
 
 def _gate_style_headwind(input_data: DecisionInput, conn: Any) -> None:
-    """DEC-270 ③(2026-10-04用户拍板(略))· 段 A 持仓行:量能缩量持续 ∧ 所在行业公募超配 ≥1.5×
+    """DEC-270 ③(2026-10-04 用户拍板(略))· 段 A 持仓行:量能缩量持续 ∧ 所在行业公募超配 ≥1.5×
     ⇒ `cycle_phase_basis` 必含一条 `边际买家:` 开头的读数(答不出写 `边际买家:unknown`),缺则拒收。
 
     只管 `daily_council` 的持仓裁决(`decision_class='portfolio_action'` 且该码在 open 持仓里);
@@ -7675,7 +7675,7 @@ def _gate_hold_terminal(input_data: DecisionInput, conn: Any) -> list[dict[str, 
         greed_grade ∈ {强烈, 顶部})**∨ 机器读数**(P2 · 2026-09-28:在场周期该庭日 `exit_quality_daily` 行
         giveback_pct ≥ 2×基线 ∧ capture_ratio < 0 · `_gate22_machine_reading`);
         今夜命中 ∧ 昨庭命中(昨庭 LLM 档 ∨ 昨庭日的机器读数)⇒ 查今夜有没有议案载体(`trade_plans(origin='position_court',
-        卖出侧)` 今夜新建 或 分歧态 open)。🔴 **2026-10-14用户拍板(略)(W1-E E.1)**:没有载体
+        卖出侧)` 今夜新建 或 分歧态 open)。🔴 **2026-10-14 用户拍板(略)(W1-E E.1)**:没有载体
         **不再拒收 hold 行** —— 档位照收照落(`update_log` 两条、卡面不变),命中仍进 `query_pending_rulings().hold_motion_watch`
         (昨庭命中名单照印),只在回执 `advisory_notes` 提示「连续两庭命中 · 建议出议案」并把 `motion_missing=true` 留痕。
         读库失败 ⇒ 只 warning、留痕 `motion.kind='unknown'`(读不到不等于没有议案);**机器侧缺数 / 读失败一律按未命中**,
@@ -7956,7 +7956,7 @@ _DISTRIBUTE_SIGNAL_TXT = (
 
 
 #: DEC-312 · 依据里引到的线状态类 —— 按句(。;;· 逗号分句)核,每类要带数并过门槛;否定句(不成立 / 没有 / 未 …)不算。
-#:   评审回修(2026-10-28):原整段一条宽正则 ⇒「炸板率仅 21% 不成立」「龙头 603528 跌停」都被数成 L(单点 / 否定句),
+#:   评审回修(N-10-28):原整段一条宽正则 ⇒「炸板率仅 21% 不成立」「龙头 XXXXXX 跌停」都被数成 L(单点 / 否定句),
 #:   而证据包自己印的「昨停溢价 −3.5%(n8 · 全市场 +1.3% · 显著转负)」M 匹配不上(中间约 22 字)。
 _CITE_OPEN, _CITE_CLOSE = "(\uff08〔[", ")\uff09〕]"
 _CITE_SEPS = "。;\uff1b\n·,\uff0c"
@@ -8019,7 +8019,7 @@ def _line_state_classes_cited(basis: list[str]) -> int:
 
 # rule:scale.no_upward_label
 def _gate_direction_phase_cite(input_data: DecisionInput) -> None:
-    """🔴 DEC-313(2026-10-29 ·用户Q7(略))· 票级依据引方向级段位一律拒收(庭对候选票的观察 / 否不施 · DEC-327 A-3)(DEC-253 P2 扩到全部取值).
+    """🔴 DEC-313(2026-10-29 · 用户 Q7(略))· 票级依据引方向级段位一律拒收(庭对候选票的观察 / 否不施 · DEC-327 A-3)(DEC-253 P2 扩到全部取值).
 
     施:stocks ∧ 传了 `cycle_phase` ∧ 非成交回报。只核 LLM 传的 `cycle_phase_basis`(机械默认行由写口另行前置 · 不含方向段位)。
     病(设计稿 A8):P2 原只在 `cycle_phase='distribute'` 时滤掉方向级引用,票级 early_markup 引「方向拉升早段」照样写得进 ——
@@ -8053,7 +8053,7 @@ def _gate_direction_phase_cite(input_data: DecisionInput) -> None:
 def _gate_distribute_signal(
     input_data: DecisionInput, ref: dict[str, Any] | None
 ) -> dict[str, Any] | None:
-    """🔴 DEC-253 P1 / P2(2026-09-27 ·用户拍板 A)· 票级派发的判据(DEC-312 起 = 本线线状态 ≥2 类 · 方向级段位引用由 `_gate_direction_phase_cite` 先拒 · DEC-313).
+    """🔴 DEC-253 P1 / P2(2026-09-27 · 用户拍板 A)· 票级派发的判据(DEC-312 起 = 本线线状态 ≥2 类 · 方向级段位引用由 `_gate_direction_phase_cite` 先拒 · DEC-313).
 
     施:stocks ∧ `cycle_phase='distribute'` ∧ 非成交回报(全部任务 · 庭 / 持仓法庭 / 两槽升级同一把尺)。
     - 机器预裁已判派发(`machine_phase='distribute'` · leg guard 同一把尺:DEC-312 线状态连续两日 ≥2 类)⇒ 豁免;
@@ -8272,7 +8272,7 @@ def _gate_reduce_structure_break_confirm(
         operation="gate_reduce_structure_break_confirm",
         root_cause=(
             f"闸门19 · swing 轨 structure_break 减仓缺**连续 {_BREAK_CONFIRM_DAYS} 日收盘破位**"
-            f"(2026-09-02 改判 · DEC-212 §1.2 / DEC-210 E-2用户拍板 · supersede 08-10 资金腿版)· "
+            f"(2026-09-02 改判 · DEC-212 §1.2 / DEC-210 E-2 用户拍板 · supersede 08-10 资金腿版)· "
             f"{input_data.stock_code} 近 {_BREAK_CONFIRM_DAYS} 日收盘 {closes_txt} vs "
             f"{anchor_kind} {anchor_txt} ⇒ 破位天数不足。"
             f"**单日收盘穿越保护位是价格噪声**,不足以单独构成 structure_break —— "
@@ -8291,7 +8291,7 @@ def _gate_reduce_structure_break_confirm(
     )
 
 
-# ⚠️ DEC-170 U5 钦定(2026-07-25 ·用户拍板"同标的单日叠加冷却门")
+# ⚠️ DEC-170 U5 钦定(2026-07-25 · 用户拍板"同标的单日叠加冷却门")
 # 重大变更需用户当场拍板 · 不允许凭感觉删除
 # 详见 docs/decisions/DEC-170-ashare-adaptation-diagnosis-u1-u5-2026-07-25.md + docs/DEC-170-W2-design-2026-07-25.md
 #: 夜里场次(决策写口白名单里除作战台两场与用户对话之外的任务)—— 它们的买入类裁决一律不收(DEC-341)
@@ -8343,7 +8343,7 @@ def _gate_same_day_repeat_buy(input_data: DecisionInput, conn: psycopg.Connectio
     叠加 = 周 N 净值首因 / 永太 3 次)· reflections 规则级教训"浮亏永远不是加仓理由"。
 
     真核规则(北京日界 · voided_at IS NULL · 仅 stocks 买入侧):
-    - 当日第 1 次买入侧 → pass · same_day_seq=1
+    - 当日第 N 次买入侧 → pass · same_day_seq=1
     - 第 2 次及以上 → parent_decision_id 必须 ∈ 当日前次买入侧集合 + incremental_evidence 必填
       (较前次新增了什么事实)· 缺任一 → raise(教育性 · 给出当日前次 id 清单)
     - 第 3 次起 → 追加硬警告(advisory_notes 稳定 token cooldown_seq_N + logger.warning ·
@@ -8467,15 +8467,15 @@ def _gate_same_day_repeat_buy(input_data: DecisionInput, conn: psycopg.Connectio
 #   与三份 spec,且上面第 2 行自带「重大变更需用户当场拍板」而 PLAN 没有一行写要撤闸门 16。
 #   ⇒ C 轮总控 2026-09-03 裁定**保留**,只改注释。
 #   ⚠️ 连带发现(已交总控登记):`candidate_pool` 里 `source='intraday_catalyst'` 仍有 **3 行**
-#   未 removed(002212 / 002580 / 605179)。sleeve 退役后这 3 只若被裁决买入且 LLM 照候选池
+#   未 removed(XXXXXX / XXXXXX / XXXXXX)。sleeve 退役后这 3 只若被裁决买入且 LLM 照候选池
 #   填了 `candidate_source='intraday_catalyst'`,唯一合法目的地只能是 `main` ⇒ **不变式② 会
 #   拒掉一笔合法买入**。方向 fail-closed(不串仓)但代价是**漏一笔**,按哲学 7「载体不静默 · 买点与卖点同为机会」
-#   漏一笔买点同样是错。清理那 3 行是生产数据面,归总控 /用户,不在本工单。
+#   漏一笔买点同样是错。清理那 3 行是生产数据面,归总控 / 用户,不在本工单。
 _INTRADAY_SLEEVE_ACCOUNT = "intraday_catalyst"
 
 
 def _validate_intraday_catalyst_account(input_data: DecisionInput) -> None:
-    """闸门 16 · **打板线已退役 ⇒ 本闸从「隔离」改判为「封口」**(2026-09-03用户拍板).
+    """闸门 16 · **打板线已退役 ⇒ 本闸从「隔离」改判为「封口」**(2026-09-03 用户拍板).
 
     ## 原来守什么(DEC-150 · 2026-06-24)
 
@@ -8487,7 +8487,7 @@ def _validate_intraday_catalyst_account(input_data: DecisionInput) -> None:
 
     ## 为什么改判(**不是删,是换掉它守的那件事**)
 
-    🔴 **用户2026-09-03 当场拍板:打板(盘中催化)这条线不做了。**
+    🔴 **用户 2026-09-03 当场拍板:打板(盘中催化)这条线不做了。**
     现查:sleeve 账户 `cash=0.00` · 零持仓 · **2026-07-31 后零决策**;三个打板 task
     早已随 `DEC-183` 移出闸门 10 白名单(写入进不来)。
 
@@ -8518,7 +8518,7 @@ def _validate_intraday_catalyst_account(input_data: DecisionInput) -> None:
             component="mcp/record-decision",
             operation="intraday_account_gate",
             root_cause=(
-                f"闸门16 · **打板 sleeve 已退役**(DEC-183 ·用户2026-09-03 拍板(略))"
+                f"闸门16 · **打板 sleeve 已退役**(DEC-183 · 用户 2026-09-03 拍板(略))"
                 f"· account_id='{sleeve}' 不再接受新决策(现查:cash=0 · 零持仓 · 2026-07-31 后零决策)。 "
                 f"⇒ 落 account_id='main'。"
                 f"⚠️ 历史行与分账度量口径**全部保留**,只是不再往这个账户写新的。"
@@ -8767,7 +8767,7 @@ def _link_fill_to_plan(
       ① 精确链(成交 decision 或其 parent = 某预案 source)→ 该预案转 `executed`
       ② 兜底:同 code · 方向相容 · 成交日在窗口内 · **唯一**候选 · **且腿命中**(预案已 triggered / partial,
          或某腿已 fired,或成交价落在某腿触发价 ±1% 内)→ 转 `executed`
-      ③ 多候选 / 唯一候选但腿没命中(#787 真核:XXXXXX 09-29 自主做T N 落进持仓法庭预案
+      ③ 多候选 / 唯一候选但腿没命中(#787 真核:XXXXXX N 自主做T N 落进持仓法庭预案
          「225 卖 50% / 182.36 全清」的窗口,两腿都没触发、价位也对不上,却被标 executed)
          → **一张都不标** + `execution_unlinked` 进必办队列,裁决庭段1 认领
       ④ 零候选 → 计划外成交,本处静默(由批2 C-4 人机分歧登记承接,不重复报)
@@ -8956,7 +8956,7 @@ MARKUP_OVERRIDE_PHASES: frozenset[str] = frozenset({"unknown", "accumulate"})
 def _gate_20g_machine_markup_override(
     input_data: DecisionInput, decision_class: str | None, ref: dict[str, Any] | None
 ) -> None:
-    """🔴 闸门 20g(2026-10-07 · 检查优化官 F2 ·用户拍板)· 机器判拉升早段而庭改判 ⇒ 必附反证,且反证不能全是慢尺度.
+    """🔴 闸门 20g(2026-10-07 · 检查优化官 F2 · 用户拍板)· 机器判拉升早段而庭改判 ⇒ 必附反证,且反证不能全是慢尺度.
 
     病(`query_decision_aggregates.phase_vs_machine` · 09-24~09-30):有机械段的庭裁 21 条里 13 条与机器冲突,
     **13 条全是改成 unknown**(其中 12 条机器判 `early_markup`);被改判的 09-27 那 7 只到 09-30 中位 +1.9%,同期全 A −1.17%。
@@ -9150,7 +9150,7 @@ def _record_usage_hit(element: str, trade_date: Any, detail: dict[str, Any]) -> 
 
 # rule:gates.g20_family
 def _gate_20e_game_q(input_data: DecisionInput, decision_class: str | None) -> None:
-    """🔴 闸门 20e(DEC-262 C6 · 🔴 DEC-287 M-4 2026-10-14用户拍板重开)· 票级博弈四问:答了段就必答 · 四键缺一拒 · 无配额.
+    """🔴 闸门 20e(DEC-262 C6 · 🔴 DEC-287 M-4 2026-10-14 用户拍板重开)· 票级博弈四问:答了段就必答 · 四键缺一拒 · 无配额.
 
     施(必答面):`task_id='daily_council'` ∧ stocks ∧ decision_class ∈ candidate_verdict / portfolio_action ∧ `cycle_phase` 已答 ∧ 非成交回报
     ⇒ `game_q` 缺 ⇒ 拒收;其它写方传了也过同一校验(写错就拒 · 不传不管)。
@@ -9292,7 +9292,7 @@ def _gate_20d_verdict_falsifier(
 ) -> None:
     """🔴 DEC-262 C1 闸门 20d'(2026-10-02)· 候选裁决 observe / reject 必带结构化证伪子句 + 解判读数.
 
-    病(P0-a):09-28 庭对 002487 写「若 09-30 放量越 45 则属错失」—— 散文,没有任何 0-LLM 能判;10-01 它 +7.8% 越线,
+    病(P0-a):N 庭对 XXXXXX 写「若 N 放量越 45 则属错失」—— 散文,没有任何 0-LLM 能判;N 它 N 越线,
     次夜庭零字。承诺可核 = 写口要结构(与 DEC-235 预案 falsifier 同形),机器每晚判,命中进必办。
     施:`task_id='daily_council'` ∧ stocks ∧ `decision_class='candidate_verdict'` ∧ action ∈ observe / reject ∧ 非成交回报。
     `verdict_falsifier` 走 `normalize_falsifier`(形状 + 枚举 + 价合理带);`observe_resolver` 可选(🔴 DEC-327 A-3 撤 ≥15 字 · unknown 行沿用 `unknown_resolver`)。
@@ -9503,7 +9503,7 @@ def insert_decision(
     # 🔴 闸门 8b 连库面(A1 · 2026-09-28)· HIST 类引用的 decision_id 必须真存在(形状面在 pydantic 闸门 8b)
     _gate_8b_hist_citations_exist(input_data, conn)
 
-    # DEC-083 闸门 11 · phantom_purge target 真核保护(防误删用户broker reconcile 真持仓)
+    # DEC-083 闸门 11 · phantom_purge target 真核保护(防误删用户 broker reconcile 真持仓)
     # 5/26 evening_recommendation 误推 phantom_purge da10b699 incident 治本
     _validate_phantom_purge_target(input_data, conn)
 
@@ -9519,12 +9519,12 @@ def insert_decision(
     # DEC-338 → DEC-341 · 夜里不出买单:夜里场次的买入类裁决一律拒(恐慌日的宽基改白天尾盘由执行官按逆向账买)
     _gate_night_no_buy_class(input_data, conn, decision_class_resolved)
 
-    # DEC-170 U5 · 闸门 17 · 同标的单日叠加冷却门(第 2 次买入侧必引前次+增量证据 · 第 3 次起硬警告)
+    # DEC-170 U5 · 闸门 17 · 同标的单日叠加冷却门(第 N 次买入侧必引前次+增量证据 · 第 3 次起硬警告)
     _gate_same_day_repeat_buy(input_data, conn)
 
     # t1 阶梯 conn 层调用已 DEC-183(2026-08-16)整链移除(不因胜率/样本量降仓 · 见 L256 注释)
 
-    # DEC-136(2026-06-16 ·用户拍板 A4 轨级风控拆两层)· 既成事实层 advisory(不拦 · INSERT 前置
+    # DEC-136(2026-06-16 · 用户拍板 A4 轨级风控拆两层)· 既成事实层 advisory(不拦 · INSERT 前置
     # over_envelope 旗标 + advisory_notes 回贴)· 建议侧(actually_executed=False)函数内自跳过 → spec 层自查
     # t1 熔断 advisory 调用已 DEC-199 摘除(见 _advise_t1_circuit_breaker 删除说明)
     _compute_rr_advisory(input_data, conn)  # DEC-198 · 系统侧 RR 复算(承接 DEC-144 D1 范式)
@@ -9824,7 +9824,7 @@ def insert_decision(
                 "at": now_cn().isoformat(timespec="seconds"),
             }
         )
-    # 🔴 A1 / A2(2026-09-28 ·用户拍板)· 两条写口机器读数(与 evidence_tag 同法 · 不加列 · 成交事实回报豁免):
+    # 🔴 A1 / A2(2026-09-28 · 用户拍板)· 两条写口机器读数(与 evidence_tag 同法 · 不加列 · 成交事实回报豁免):
     #   A1 · KB / HIST 类里的非文本值(旧计数形)核不了真伪 ⇒ 不拒收但显形(否则它是闸门 8b 的一条暗道);
     #   A2 · 无来源数据句机器计数(DEC-219 · 计数不拦)· 自报 training_data_pct 原样并排,周会 / 月审两个数对着读。
     if not _is_execution_class(input_data):
@@ -10310,7 +10310,7 @@ def _post_commit_hooks(
                 )
     except Exception as _e:  # noqa: BLE001
         logger.warning(
-            f"insert_decision ·用户论点追加失败(不影响决策落库)· {type(_e).__name__}: {_e!s:.120}"
+            f"insert_decision · 用户论点追加失败(不影响决策落库)· {type(_e).__name__}: {_e!s:.120}"
         )
     # ── DEC-237 ①(2026-09-24)· 主线候选 reject 理由缺板面读数 ⇒ 只标不拒(source_chain.board_reading_missing)──
     try:
@@ -10482,7 +10482,7 @@ def _resolve_reflection_decision_id(conn: Any, raw: str) -> str:
 
 
 def write_reflection(input_data: ReflectionInput, conn: Any) -> dict[str, Any]:
-    """record_reflection 写入编排(P3 · 2026-09-28用户拍板):decision_id 真核 → execution_gap 分流 → 幂等 → 插入.
+    """record_reflection 写入编排(P3 · 2026-09-28 用户拍板):decision_id 真核 → execution_gap 分流 → 幂等 → 插入.
 
     - 分流:execution_gap ∧ 卖出侧决策 ∧ origin='owner' 持仓 ∧ 名下腿 fired ∧ 之后零卖出成交 ⇒ **拒收**,
       指路 `set_holding_divergence`(DEC-209「预案 = 参考 · 不追问」· 人机分歧不是执行断层);
@@ -10557,7 +10557,7 @@ def _divergence_route_message(conn: Any, probe: dict[str, Any]) -> str:
         )
     )
     return (
-        f"record_reflection 拒收(P3 · DEC-209「预案 = 参考 · 不追问」+用户2026-09-28 裁定):决策 {did[:8]}"
+        f"record_reflection 拒收(P3 · DEC-209「预案 = 参考 · 不追问」+ 用户 2026-09-28 裁定):决策 {did[:8]}"
         f"({probe.get('action_type')} · {code})是**卖出侧**裁决,持仓来源 origin='owner',名下预案腿已 fired "
         f"{probe.get('fired_n')} 次({first_s} 起)而此后**零卖出成交** ⇒ 这是**人机分歧**,不是 execution_gap"
         f"(执行断层)。分歧谁对由周会人机分歧记分卡(`query_divergence_scorecard`)按后续走势判,不进反思库。{tail} "
@@ -11406,7 +11406,7 @@ def _desk_quick_check(
             raise ValueError(
                 f"闸门 21 · 到价 #{input_data.arrival_id} 已是 {_arr.get('status')}(已裁过 · 别重复裁)"
             )
-        # 🔴 2026-11-12用户拍板:卖出腿没裁 ⇒ 机器已照腿代卖 ⇒ 补判不能再挂这次到价(同一次到价只卖一次)
+        # 🔴 2026-11-12 用户拍板:卖出腿没裁 ⇒ 机器已照腿代卖 ⇒ 补判不能再挂这次到价(同一次到价只卖一次)
         _auto = (
             (_arr.get("facts") or {}).get("auto_sell")
             if isinstance(_arr.get("facts"), dict)
@@ -11445,7 +11445,7 @@ def _desk_quick_check(
                 _superseded.append(_old)
         except _da.DeskActError as e:
             raise ValueError(f"闸门 21 · {e}") from e
-    # 🔴 设计稿 §G(2026-11-09用户拍板 ⑤):指令给区间 + 方向 ⇒ 单价落限价那一端(买 = 上沿:股数 / 栏杆 / 涨跌停都按它核 ·
+    # 🔴 设计稿 §G(2026-11-09 用户拍板 ⑤):指令给区间 + 方向 ⇒ 单价落限价那一端(买 = 上沿:股数 / 栏杆 / 涨跌停都按它核 ·
     #    卖 = 下沿)· 区间留痕进 `price_trace.range`(卡面印 · 段 C 照做按区间打分)· 不给区间 = 旧单价写法照旧
     try:
         _px_lim, _rng = _da.normalize_price_range(
@@ -11761,7 +11761,7 @@ def _resolve_divergence_links(
 ) -> tuple[str | None, str | None, list[str]]:
     """`set_holding_divergence(open)` 的两条外键:核 / 补全成完整 uuid · 返 (庭侧, 人侧, 回执说明).
 
-    pending_work #881 ②(XXXXXX · 2026-10-08 开的分歧态两条外键均 null ⇒ 周会记分回连不上):
+    pending_work #881 ②(XXXXXX · N-10-08 开的分歧态两条外键均 null ⇒ 周会记分回连不上):
     写口原样透传可选参数 ⇒ 不传落 null、传 8 位前缀落短串。现在:
     - **给了** ⇒ 按完整 uuid 或 ≥8 位前缀在 `decisions` 里找同票同账户的唯一一行;庭侧须系统侧来源、人侧须人侧来源
       (`HUMAN_SOURCES`)· 找不到 / 不唯一 / 边不对 ⇒ 拒收(不落一条回连不上的外键)
@@ -11924,7 +11924,7 @@ def build_record_decision_server() -> FastMCP:
             "收盘价型 op 14:57 前不收;"
             "⑦ `candidate_source` 只收取值表里的值、`task_id` 只收闸门 10 白名单(传错拒并列可选值);"
             "⑧ 做T 腿 `t_isolated=true` 与 `t_parent_decision_id` 同带(缺一拒 · 不许自带兑现窗 / 依据);换仓买腿另带 `rotation_of`(配对卖单 · 只管底线豁免);"
-            "盘中买入(desk_entry ·用户坚持)必带 `next_day_plan` 次日预期表 —— 三支 `beat` / `inline` / `miss` 各 {if 能核对的读数句, do 动作} + "
+            "盘中买入(desk_entry · 用户坚持)必带 `next_day_plan` 次日预期表 —— 三支 `beat` / `inline` / `miss` 各 {if 能核对的读数句, do 动作} + "
             "`realize_target`(复核点 · 高于申报价)· `gap_stop_pct`(1~20)· `base_rate`(原样抄 `query_form_base_rate` 返回的 `card_line`)· "
             "不写按天数的条款 · 旧的 `sell_rule` 拒收(`holding.next_day_three_branches`);"
             "`price_range` = [下沿, 上沿](0 < 下沿 ≤ 上沿 · 买按上沿核、卖按下沿 · 给了区间 price 不填或等于限价端)。 "
@@ -12594,7 +12594,7 @@ def build_record_decision_server() -> FastMCP:
         if input_data.advisory_notes:
             result["advisories"] = list(input_data.advisory_notes)
         # ⭐ DEC-158 E4 执行镜子(拍板11 · 人工 conf≥9 买入 → 返回体附 advisory 行 · informational
-        # 不拦截 · 拍板13 主观买入责任在人工层 · 镜子只呈现数据供用户stress-test 自己)
+        # 不拦截 · 拍板13 主观买入责任在人工层 · 镜子只呈现数据供用户 stress-test 自己)
         if (
             input_data.domain == "stocks"
             and input_data.stock_code
@@ -12631,11 +12631,11 @@ def build_record_decision_server() -> FastMCP:
             "唯一的 ≥8 位 hex 前缀(写口补全);不存在 / 前缀歧义 / 用 0 补齐的伪 UUID 一律拒收(伪 id 让失败队列按 decision_id"
             "去重永远对不上,同一条教训被反复写)。applicable_setup dict "
             "{code?,stage?,theme?,domain?}(供 query_reflections @> 匹配)。"
-            " 🔴 **幂等(P3 ·用户2026-09-28 拍板)**:同一 (decision_id, failure_pattern) 已有 status='active' 的反思 ⇒"
+            " 🔴 **幂等(P3 · 用户 2026-09-28 拍板)**:同一 (decision_id, failure_pattern) 已有 status='active' 的反思 ⇒"
             " **不新建行**,原条 `applicable_setup.recurrence_n` +1(原条算第 1 次)并追加 `recurrence_log`(最近 20 次的"
             "时刻 / 写方 / 正文开头),返回 `{reflection_id: 原条 id, status: 'recurrence_counted', recurrence_n, note:"
             "'已存在 · 计数 +1 …'}` —— 同一件事重报是计数,不是新教训(30 日实测 execution_gap 16 条里 6 条是同一决策 b5961d93)。"
-            " 🔴 **execution_gap 分流(DEC-209「预案 = 参考 · 不追问」+用户2026-09-28 裁定)**:决策是卖出侧(含 T+1 降级"
+            " 🔴 **execution_gap 分流(DEC-209「预案 = 参考 · 不追问」+ 用户 2026-09-28 裁定)**:决策是卖出侧(含 T+1 降级"
             "减仓的 hold)∧ 持仓来源 origin='owner'(`v_holding_origin`)∧ 该决策名下预案腿 fired 过 ∧ 之后零卖出成交 ⇒"
             " **拒收**:这是人机分歧,不是执行断层 —— 改调 `set_holding_divergence(code, state='open', reason=<用户论点一句 +"
             " 庭为什么要减 · ≥10 字>, court_decision_id=<该决策>, account_id='main')`(已 open 就什么都不用记)。"
@@ -12702,9 +12702,9 @@ def build_record_decision_server() -> FastMCP:
             "⚠️ 传空值也算写入:`key_stocks=[]` "
             "会把它写成空列表(不是保留)。⚠️ 只想日更四价 → 走 `update_key_stock_prices` 窄更新(COALESCE 是**列级**的,救不了 "
             "key_stocks **JSONB 内部**的整块覆盖)。 direction_key 稳定 slug(如 'ai_compute_chain')· "
-            "direction_name 显示名(如 'AI算力产业链')· thesis 逻辑(产业驱动论点 · 谁来推 · 什么时候推 · 卡点 / 供需;共识上修只作温度计读数,首家上修不是领先信号 · DEC-263 E2)· status ∈ {active, parked, retired}(🔴 **不传 = 保留库内现值;新建时 active** · 2026-09-16 `#589` 同批:此前默认 active 且恒覆写,对 parked 方向只刷 key_stocks 漏传 status 就把它静默拉回候选面)· 🔴 **`parked` 与 `retired` 语义相反,别混**(#424 · 0227 ·用户"
+            "direction_name 显示名(如 'AI算力产业链')· thesis 逻辑(产业驱动论点 · 谁来推 · 什么时候推 · 卡点 / 供需;共识上修只作温度计读数,首家上修不是领先信号 · DEC-263 E2)· status ∈ {active, parked, retired}(🔴 **不传 = 保留库内现值;新建时 active** · 2026-09-16 `#589` 同批:此前默认 active 且恒覆写,对 parked 方向只刷 key_stocks 漏传 status 就把它静默拉回候选面)· 🔴 **`parked` 与 `retired` 语义相反,别混**(#424 · 0227 · 用户 "
             "2026-09-08 拍板):`retired` = **论点死了**(逻辑证伪 / `time_stop_date` 到期 / `ebb_tail` 连续 10 个交易日)⇒ "
-            "要复活须重新立论;`parked` = **这周排不进前 10**(论点没死,只是周日周锚轻会(ICR)按「这条方向现在能供出的最强票有多强 · 资金是不是正在进」排序(距点火只印读数 · 2026-10-23用户拍板)后落到第 11 名往后)⇒ "
+            "要复活须重新立论;`parked` = **这周排不进前 10**(论点没死,只是周日周锚轻会(ICR)按「这条方向现在能供出的最强票有多强 · 资金是不是正在进」排序(距点火只印读数 · 2026-10-23 用户拍板)后落到第 11 名往后)⇒ "
             "**thesis / 链图 / 四价全保留,下周排得回来直接改回 active**。把只是排在后面的方向写成 `retired`,下一个人会拿一条活着的论点当死的读。⚠️ "
             "**总数 ≤10 已不是准入闸**:立项不需要「先退一条」,当场允许超编,由周日周锚轻会(ICR)排序截断结算;两者(active + parked)都不读进点火榜 / 候选面 —— "
             "读方一律 `status='active'`,parked 自动排除。weight 0-1 权重(候选面排序优先级)· valuation_anchor dict 估值锚 "
@@ -13093,7 +13093,7 @@ def build_record_decision_server() -> FastMCP:
             "override_phase(五态 + unknown)/ new_readings(**≥1 条页上没有的新增读数** · 文本数组 · 与 DEC-229 ⑤ 段位软棘轮"
             "同一条纪律:举不出新读数 ⇒ 维持机器读数,不许改写)/ basis(散文 · 可选)。"
             "三道拒收:cluster_id 不在该日主线表 · override 与机器读数相同 · new_readings 空。幂等键 (trade_date, cluster_id, 席) ⇒ 重写覆盖。"
-            "🔴 DEC-277 ②(2026-10-09用户拍板):改写**进当夜预裁** —— 研判场收工后 `evidence_pack_refresh` 重跑预裁,改写簇的票按改写相位排序,"
+            "🔴 DEC-277 ②(2026-10-09 用户拍板):改写**进当夜预裁** —— 研判场收工后 `evidence_pack_refresh` 重跑预裁,改写簇的票按改写相位排序,"
             "机械段位默认(庭写口簇级软棘轮的基准)也按改写相位给,预裁页并印机器读数;夜闸降腿 / 盘中撤腿看本线线状态〔待分流 / 派发确认 · DEC-312〕不读相位,不受影响。"
             "同时进周会「簇级段位记分」念「改写 n / 改写后成员 T+1 / T+5」(读口 `query_cluster_phase_overrides`)。"
             "返落库行(含从主线表抄的 cluster_key / cluster_name / machine_phase)。"
@@ -13603,14 +13603,14 @@ def build_record_decision_server() -> FastMCP:
     @server.tool(
         name="set_holding_divergence",
         description=(
-            "DEC-236 · **人机分歧态开 / 关**(2026-09-24用户拍板 A · XXXXXX 卖腿响 14 次零成交 · 仓位闸超限 Npp 无终态)。"
+            "DEC-236 · **人机分歧态开 / 关**(2026-09-24 用户拍板 A · XXXXXX 卖腿响 14 次零成交 · 仓位闸超限 Npp 无终态)。"
             "分歧态 = 「人不认同庭裁」这个状态在系统里的席位:`state='open'` ⇒ 本仓卖出侧 `record_trade_plan(origin='position_court')` "
             "拒收(`divergence_release` 才放行),分歧在 `query_pending_rulings` 的 `hm_divergence_open`(显形不响铃)与 "
             "`list_holding_theses.divergence` 可见,周会人机分歧记分卡念谁对。"
             " 谁调:裁决庭段 A「人机分歧」必答格三选一之「不接受」(先 `review_trade_plan(action='court_dispose', ruling='人机分歧 · …')` 收掉减仓预案 —— 预案这支笔只有 `ruling`,`ruling_kind` 属 `manage_trigger(court_ruling)`;再开分歧态);"
             "作战台在用户明说(略)时也可开。关:`state='closed'` + `release` ∈ `kill_hit` / `user_agreed`。"
             " 参数:code · state('open'|'closed')· reason(≥10 字 · open 时写「用户论点一句 + 庭为什么不接受」)· "
-            "release(closed 时必填)· user_decision_id / court_decision_id(可选 · 指回两边的决策行 · 完整 uuid 或 ≥8 位前缀 · 写口核同票同账户与边〔庭侧 = 系统来源 · 人侧 =用户来源〕;"
+            "release(closed 时必填)· user_decision_id / court_decision_id(可选 · 指回两边的决策行 · 完整 uuid 或 ≥8 位前缀 · 写口核同票同账户与边〔庭侧 = 系统来源 · 人侧 = 用户来源〕;"
             "不传 ⇒ 写口自动连该票最近一条夜庭决策 / 最近一条人侧决策,回执 `links` 说清连到了谁 · pending_work #881)· account_id(默认 main)。"
             " 前提:该票有 active `holding_thesis`(分歧挂在论点上)。open 已 open ⇒ noop;closed 未 open ⇒ noop。"
         ),
@@ -13699,11 +13699,11 @@ def build_record_decision_server() -> FastMCP:
             "本工具管:建论点 / 改 thesis 正文 / 新增条款 / 改写条款原文(文本变了 = 新条款)/ 论点整体 status / 保护位豁免。"
             " 参数:code(6位)· thesis_text(≥10 字论点)· kill_conditions(非空数组 · 每条"
             " {condition: '跌破20日线且缩量'[必填], metric/threshold/note[可选]} · 持仓法庭逐条可核)·"
-            " 🔴 **DEC-212 §1.2 / DEC-210 E-2(2026-09-02用户拍板)· kill 条款只认三类**:"
+            " 🔴 **DEC-212 §1.2 / DEC-210 E-2(2026-09-02 用户拍板)· kill 条款只认三类**:"
             "① 价格结构(收盘 / MA20 / 保护位 / 破位)② 论点·公告·一致预期证伪(业务不落地 /"
             "立案调查 / 共识下修)③ 目标位兑现(到目标位该兑现)。**资金流不再是 kill 类别**,"
-            "写「主力 5 日净流出」这类条款会被**写侧硬拒**(依据:全史 187 笔,资金流出类 37 笔"
-            "与其余 150 笔 t5/t10/t20 差值全在 MDE 内,而其 t20 中位 +10.6;EOD 主力净流入与次日 ρ=0.0085)"
+            "写「主力 5 日净流出」这类条款会被**写侧硬拒**(依据:全史 N 笔,资金流出类 N 笔"
+            "与其余 N 笔 t5/t10/t20 差值全在 MDE 内,而其 t20 中位 +10.6;EOD 主力净流入与次日 ρ=0.0085)"
             "—— 改写成「收盘连续 2 日跌破 MA20」或「到 X 元兑现 50%」这类。·"
             " 🔴 **ISSUE-0823C2(2026-09-18)· 动态量条款写成比值表达 `metric_ref`**:「跌破当日筹码平均成本 /"
             " WAC 的 −15% / 20 日线」这类条款**别把动态量当天的值抄成静态阈值**(三周后它漂了阈值不跟 ·"
@@ -14079,11 +14079,11 @@ def build_record_decision_server() -> FastMCP:
         name="record_capital_flow",
         description=(
             "DEC-132 · 记录一笔本金存取(capital_flows 账本)+ 同步 accounts.cash。"
-            "用户在 eod_log 回报『转入/转出 X 元本金』时调(本金存取 ≠ 买卖 ≠ 盈亏)。"
+            " 用户在 eod_log 回报『转入/转出 X 元本金』时调(本金存取 ≠ 买卖 ≠ 盈亏)。"
             " amount>0=存入本金 · amount<0=取出(元)· 同步 accounts.cash += amount(原 NULL→激活 capital-aware 派生)。"
             " ⚠️ 本金流绝不算成收益:NAV 单位净值法把本金存取剔除出收益(DEC-132 §4.1)。"
             " 参数:amount(必填 · 正负元 · 小数)· account_id(可选 · 默认 'main' 主账户 · 真实账户名)· "
-            "flow_date(可选 · ISO 日期 'YYYY-MM-DD' · 缺省北京今日)· note(可选 ·用户原话摘要)· "
+            "flow_date(可选 · ISO 日期 'YYYY-MM-DD' · 缺省北京今日)· note(可选 · 用户原话摘要)· "
             "allow_duplicate(可选 · 默认 False · 同账户+同日+同额疑重复登记会拦并报已存在 flow_id · "
             "确认是另一笔独立存取才传 True · DEC-157 治 6/30 误判致重复登记 100 万)。"
             " account_id 须已在 accounts 表(FK · 未知账户报错)。返回 {flow_id, account_id, amount, new_cash}。"
@@ -14164,7 +14164,7 @@ def build_record_decision_server() -> FastMCP:
         name="set_account_cash",
         description=(
             "DEC-132 · EOD 对账设账户可用现金(权威快照 · 绝对值覆盖)。"
-            "用户在 eod_log 回报『当前券商可用资金 X 元』时调 —— 校正盘中买卖未自动扣现金的滞后"
+            " 用户在 eod_log 回报『当前券商可用资金 X 元』时调 —— 校正盘中买卖未自动扣现金的滞后"
             "(系统不在每笔下单扣现金 · 靠此对账从券商真值校准 · 同持仓 reconcile)。"
             " 占比派生分母 = 此 cash + Σ持仓市值;cash 设值后该账户进 capital-aware 派生态。"
             " 参数:cash(必填 · 元 · 当前真实可用现金)· account_id(可选 · 默认 'main')。返回 {account_id, cash}。"
@@ -14197,7 +14197,7 @@ def build_record_decision_server() -> FastMCP:
         name="void_execution",
         description=(
             "DEC-158 E1 · 错误成交冲正(三账本可逆 · 写错即永久治本)。"
-            " 用途:成交记录错了(机器按指令记的成交或手工回报 · 错价/错量/方向填反/重复 ·用户确认后)→ 单事务冲正:"
+            " 用途:成交记录错了(机器按指令记的成交或手工回报 · 错价/错量/方向填反/重复 · 用户确认后)→ 单事务冲正:"
             " ①冲正前 JSON 存档 logs/void_archive/ ②decisions 标 voided(不删行 · 台账诚实)"
             " ③holdings 回滚(buy→purge 内核 · WAC 只取能精确的口径,判不出保持现值 / sell→重开持仓 / "
             "reduce→**精确逆运算**:股数加回 · 成本不动 · 已实现盈亏与回笼资金按 entry 回退 · 不标 gap;"
@@ -14250,7 +14250,7 @@ def build_record_decision_server() -> FastMCP:
             "参数:trigger_id(必填 · 走 list_trigger_ledger 拿)· operation(6 值之一)· reason(必填 ≥20 字 · "
             "撤防/改价/处置理由要可审计 · 太短拒收)· new_value(update_price 必填 · 数字触发价)· new_expiry(update_expiry 必填 "
             "· 'YYYY-MM-DD')· 🔴 **止损盘中只收紧**(交易日 09:15 ~ 15:00 · 持仓的卖出侧保护腿):撤腿 / 线下调 / 到期缩到今天或更早 / "
-            "卖出比例调小 / 人裁撤防 一律拒;**唯一的口 = `user_insist={user_words:用户原话, desk_view: 你的建议(带读数)}`**,"
+            "卖出比例调小 / 人裁撤防 一律拒;**唯一的口 = `user_insist={user_words: 用户原话, desk_view: 你的建议(带读数)}`**,"
             "只给「用户明确坚持」用(三步法走完 · 校验同指令的 user_insist)—— 执行官自己的判断不许用它放松;带了 ⇒ 照办、留痕进这条腿、"
             "回执带「撤 / 放松后本仓下方还剩什么」· ⭐ **ruling_kind(court_ruling 必填 · 四选一)**:`rearm_same`(①按原腿重新武装)/ "
             "`rearm_changed`(②价格已走高改突破腿·竞价腿追入)/ `dispose`(③销账终态,不重挂)/ `hold_as_is`(④按原腿语义维持不动、不产生新腿 "
@@ -14413,7 +14413,7 @@ def build_record_decision_server() -> FastMCP:
                     ) as rcur:
                         ok = rcur.fetchone() is not None
                     # 🔴 `#622`(2026-09-17)· **人裁 dispose 对活腿必须同时撤防**。
-                    #   09-13 段 C 对 002636 两腿只写了 court_ruling(dispose),腿仍 armed、单仍 armed
+                    #   N 段 C 对 XXXXXX 两腿只写了 court_ruling(dispose),腿仍 armed、单仍 armed
                     #   ⇒ 次日 `dead_leg_live_plan` / 哨兵再 veto 一次才补上状态。人裁章与机械章正交并存
                     #   不等于「裁了不动状态」:dispose 的语义就是终态,活腿留着挂 = 决议停在文字上
                     #   (DEC-171「决议必达终态」)。撤防走 `tl_db.disarm`(腿→单联动随之)。
@@ -14752,7 +14752,7 @@ def build_record_decision_server() -> FastMCP:
             "(实证 `#445`:靠下午场**碰巧**把它引进议案才被端上庭)。"
             " / 'resolved'(已办)/ 'dropped'(评审判定不必办)。"
             " 🔴 **resolved / dropped 必须写 resolution 说明** —— 静默放着正是这套机制存在的理由。"
-            "\n🔴 **`category` 五选一 · confirmed 必填(2026-08-29用户拍板 · migration 0181)**:"
+            "\n🔴 **`category` 五选一 · confirmed 必填(2026-08-29 用户拍板 · migration 0181)**:"
             "`defect`(系统当前行为是错的 ⇒ **必须清零**)/ `calendar`(靠一个日期或阈值结束 ⇒ "
             "**不能清零**,清了就没人在那天办 —— ⚠️ **除非它另有专职提醒 job**,那时台账条目是弱化重复,销掉更干净;**先查有没有别的承接方,没有才叫不能清零**)/ "
             "`research`(用户明确委托的一次检验 · 或等一个外部事实 ⇒ **永远清不完**;🔴 不登记(略)类 · DEC-226)/ "
@@ -14774,7 +14774,7 @@ def build_record_decision_server() -> FastMCP:
             "而本工具此前 `item_id` 必填、**只能处置已存在的条目** ⇒ "
             "**那个「硬出口」在工具层根本不存在,规则从写下那天起就无法执行**。"
             "这正是本表要治的病(悬空承诺没人捞)长在了它自己的写口上。"
-            "\n🔴 **铁律 49(2026-09-18用户拍板)· 登记前先答(略)**:"
+            "\n🔴 **铁律 49(2026-09-18 用户拍板)· 登记前先答(略)**:"
             "**能当场解决的禁止登记,直接办**(09-17 夜一轮清账:41 条未结里 30 余条当晚就办掉或判不存在)。"
             "**新建一律必须传 `blocked_by`**(≥15 字 · 被什么具体的东西阻塞 / 何时解除 / 由谁产生,铁律 41.2 三判据),"
             "缺了拒收;它会追加进 item 正文。🔴 2026-10-18 起**定时任务也要写**(原 Cowork 沙箱例外撤 · 载体已退役):"
@@ -14814,7 +14814,7 @@ def build_record_decision_server() -> FastMCP:
                 root_cause=(
                     f"category 必须 ∈ {CATEGORIES} · 收到 {category!r} —— 判准是"
                     "「什么能让它结束」:一次修改=defect / 一个日期或阈值=calendar / "
-                    "一次专项工时=project /用户委托的检验或等外部事实=research(不登记攒样本 · DEC-226)/ 已经结束了只是没销=conclusion"
+                    "一次专项工时=project / 用户委托的检验或等外部事实=research(不登记攒样本 · DEC-226)/ 已经结束了只是没销=conclusion"
                 ),
             )
 
@@ -14983,7 +14983,7 @@ def build_record_decision_server() -> FastMCP:
             ) from e
 
     # ────────────────────────────────────────────────────────
-    # 🔴 DEC-283(2026-10-11用户拍板)· 作战计划写口 + 盘中执行官动作写口
+    # 🔴 DEC-283(2026-10-11 用户拍板)· 作战计划写口 + 盘中执行官动作写口
     # ────────────────────────────────────────────────────────
     @server.tool(
         name="record_battle_plan",
@@ -15141,7 +15141,7 @@ def build_record_decision_server() -> FastMCP:
             "(规则键 arrival.ai_first · desk.two_stage_window)· 买入腿到价不再交执行官,buy / abandon / watch 对买入腿拒收。"
             "② set_gear(target + reasons 每条含数字或时点):下调随时;上调 ≥2 条读数 · 当天一次 · 只升一档 · 周停手线未触发"
             "(规则键 env.loss_gate · env.ice_repair_fast_lane)。市场亏钱闸由机器锁 / 放(读数作业每拍判 · 锁放都推卡 loss_gate_lock / loss_gate_release 叫醒执行官),没有执行官放行口。"
-            "③ directive_response(decision_id + response · 只收历史行的记账形 ·用户坚持走 basis_kind='user_insist' · 规则键 desk.user_insist)。"
+            "③ directive_response(decision_id + response · 只收历史行的记账形 · 用户坚持走 basis_kind='user_insist' · 规则键 desk.user_insist)。"
             "④ pass(被叫醒而此刻不买 · 规则键 desk.pass_must_record):event_ref = 事件行尾的事件号(pulse# / tactic# / panic# / research#)"
             "或 line_key = 规范线键(reason:<词> / board:<板块> / cluster:<簇码>)+ reason 一句带数字或时点 + readings=[{key, v, as_of, stance?}] ≥1 条"
             "(key 必须是读数字典里的键 · 十档 / 委比这类现取不落库的盘口读数写进 reason,不进 readings);"
@@ -15153,7 +15153,7 @@ def build_record_decision_server() -> FastMCP:
             "④′ pass_batch(同一拍 · 同一对象 · 同一理由的多条放过一次写完):items=[{event_ref, codes?, readings?}]"
             "+ reason 一句 + buy_if 一句(可带 watch=true)+ book? / blocked_by? / line_key?;读数不写 ⇒ 机器预填那一拍(成员表 / 线表);"
             "每条照单条 pass 的核、逐条落库(同一个 batch_ref)、回执逐条结果;跨对象 / 跨拍 ⇒ 整批拒并列出怎么分批。"
-            "⑤ withdraw_directive(decision_id + reason 带读数 ·用户坚持撤回另带 user_words):撤回今天还没成交的一张指令。"
+            "⑤ withdraw_directive(decision_id + reason 带读数 · 用户坚持撤回另带 user_words):撤回今天还没成交的一张指令。"
             "⑥ watch_name(codes + note):点名要盯的票 ⇒ 当日进盯盘面(desk_watch_names)。"
             "⑦ initiative_answer(主动出手时点必答 · 规则键 desk.initiative_points):point ∈ 09:35 / 10:00 / 10:30 / 13:05 / 14:00 / 14:30 · "
             "picks = 三本账各一条 [{book ∈ trend / contra / event, code(6 位)| null, why, act ∈ buy / wait, conviction ∈ probe 试错 / confirm 确认 / full 主升"
@@ -15369,7 +15369,7 @@ def build_record_decision_server() -> FastMCP:
                         decision_id=decision_id,
                         reason=reason,
                         send=_buf,
-                        user_words=user_words,  # DEC-332 §5.4 ·用户坚持撤回
+                        user_words=user_words,  # DEC-332 §5.4 · 用户坚持撤回
                     )
                 else:
                     raise _da.DeskActError(

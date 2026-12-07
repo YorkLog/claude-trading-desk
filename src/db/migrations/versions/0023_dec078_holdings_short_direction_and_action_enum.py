@@ -4,7 +4,7 @@ Revision ID: 0023
 Revises: 0022
 Create Date: 2026-05-23
 
-✅ DEC-078 钦定(用户2026-05-23 周六拍板"全做了 周一前肯定能完成")
+✅ DEC-078 钦定(用户 2026-05-23 周六拍板"全做了 周一前肯定能完成")
    ⚠️ 触发:5/22 broker reconcile 暴露 PG 跟真持仓 3 只全错 + 5/19 phantom 死结
    ⚠️ 4 Gap:partial reduce holdings 不动 · short 不支持 · WAC 聚合错 · phantom 无清除
 

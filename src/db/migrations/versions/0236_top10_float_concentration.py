@@ -22,7 +22,7 @@
 
 ## 不是冻结快照(刚被 `p04273` 教育过,所以先验了)
 
-XXXXXX:问财 **N** vs PG `top10_floatholders_periodic`(2026-06-30 期)**N**
+XXXXXX:问财 **N** vs PG `top10_floatholders_periodic`(N-06-30 期)**N**
 —— 差 **Npp**;XXXXXX / XXXXXX 差 N / Npp,方向是**问财更新**(Q3 期 vs 库里 Q2 期)。
 ⇒ 是活数据不是冻结面。
 

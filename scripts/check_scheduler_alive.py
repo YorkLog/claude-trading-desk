@@ -1,4 +1,4 @@
-"""scheduler watchdog · 独立脚本(2026-05-18 治本 ·用户钦定)
+"""scheduler watchdog · 独立脚本(2026-05-18 治本 · 用户钦定)
 
 ⚠️ 关键设计:**独立于 scheduler**(scheduler 死了仍能跑)· 由 OS 级 Task Scheduler 触发
 

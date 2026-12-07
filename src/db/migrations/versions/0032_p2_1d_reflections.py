@@ -12,7 +12,7 @@ Create Date: 2026-05-30
    学习闭环第四块(P1 管道 / 1b 校准 / 1c 先验 之后):失败反思。
    把失败决策概念化成可复用教训(Reflexion/FinCon:去掉反思闭环掉 ~1.5 Sharpe)·
    决策前 query 同类教训避免重蹈覆辙。
-   红线 8 分界:失败识别(纯 SQL · 本批 Claude)↔ 概念化提炼 lesson_text(LLM · part C用户触发 task)。
+   红线 8 分界:失败识别(纯 SQL · 本批 Claude)↔ 概念化提炼 lesson_text(LLM · part C 用户触发 task)。
 
 ## Schema(8 列 · 镜像既有 enum/CHECK 范式)
    reflections(id / decision_id / failure_pattern / lesson_text / applicable_setup

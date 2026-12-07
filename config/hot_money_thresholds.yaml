@@ -9,7 +9,7 @@
 
 hook_63_thresholds:
   # 单笔大单阈值(DEC-026 · 两条 OR 任一命中即入)
-  single_order_amount: 500000        # 单笔成交金额 ≥ 50 万元
+  single_order_amount: 500000        # 单笔成交金额 ≥ N 万元
   single_order_shares: 5000          # 单笔成交股数 ≥ N 股
 
   # 日终聚合阈值(Hook 63 消费 · 阶段 C 实装)

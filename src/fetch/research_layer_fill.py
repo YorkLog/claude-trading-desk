@@ -79,7 +79,7 @@ _SQL_CHIP = (
     "WHERE code = ANY(%(codes)s) AND trade_date <= %(d)s ORDER BY code, trade_date DESC"
 )
 # 🔴 口径陷阱(2026-10-03 干跑抓到 · 铁律 46 ③):`consensus_report_rc.tp` 是 tushare report_rc 的 **利润总额(万元)**,不是目标价
-#    (000733 一行 tp=151,500 vs np=128,700 · 列注释原写「目标价」已改);券商目标价在 `max_price` / `min_price`(近 90 日 38,362 份里 9,144 份有)
+#    (XXXXXX 一行 tp=N,N vs np=N,N · 列注释原写「目标价」已改);券商目标价在 `max_price` / `min_price`(近 90 日 38,N 份里 9,N 份有)
 #    ⇒ 每份取两者中点(只有一边就用那一边),再跨份取中位。
 _SQL_TP = (
     "SELECT substring(ts_code, 1, 6) AS code, "
@@ -171,7 +171,7 @@ def _px_readings(hist: list[dict[str, Any]], ignition_date: date | None) -> dict
     if ignition_date is not None:
         rh = [h for d_, h in highs if d_ >= ignition_date]
         out["round_high"] = max(rh) if rh else None
-    # 更深一档支撑「前低」(2026-10-03用户拍板):近 DEEP_SUPPORT_WINDOW_TD 根里去掉最近 DEEP_SUPPORT_EXCLUDE_RECENT_TD 根的最低价
+    # 更深一档支撑「前低」(2026-10-03 用户拍板):近 DEEP_SUPPORT_WINDOW_TD 根里去掉最近 DEEP_SUPPORT_EXCLUDE_RECENT_TD 根的最低价
     lows = [lo for r in hist if (lo := _f(r.get("low"))) is not None and lo > 0]
     win = (
         lows[-DEEP_SUPPORT_WINDOW_TD:-DEEP_SUPPORT_EXCLUDE_RECENT_TD]

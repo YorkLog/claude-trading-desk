@@ -15,11 +15,11 @@ ISSUE-0823N:仪器不拿自己判为不可用的格子出结论)· **证伪判�
 信息 · 不应进决策叙事)**· 治 C3 噪声带内翻转(n=28 时 ±18pp · -21pp→+9pp 3 run 翻转实证)。
 
 ⚠️ DEC-213 §1.4(2026-09-03 · PLAN 4.13)· 出场质量读数 `derive_exit_quality`:
-**DEC-123 的卖侧 win 只判方向** —— 卖完跌了就算判对 ⇒ 某股 XXXXXX「到过 135 卖在 110」
+**DEC-123 的卖侧 win 只判方向** —— 卖完跌了就算判对 ⇒ 某股 XXXXXX「到过 N 卖在 N」
 (峰→卖回吐 18pp)在账上是一个 win(L7 F-01)。本模块因此多产一份 capture / giveback 读数,
 **要求与任何卖侧胜率并列出现**;单独念胜率会把回吐读成胜利。
 🔴 `#768`(2026-09-28):读数单位是**周期**不是快照行 —— 先按 (account_id, code, cycle_seq) 取最新快照再数;
-门槛只数「新周期」(closed_on ≥ 2026-09-04 ·用户2026-09-07 拍板 H · `pending_work #370`)。
+门槛只数「新周期」(closed_on ≥ 2026-09-04 · 用户 2026-09-07 拍板 H · `pending_work #370`)。
 
 ⚠️ DEC-109 Phase 5 钦定(2026-06-02)· 不允许凭感觉删除 · 详见 DEC-109-*.md + DEC-122-*.md
 """
@@ -101,7 +101,7 @@ EXIT_GIVEBACK_BASELINE: dict[str, float] = {
     "median_pct": 9.6,
     "sd_pct": 9.1,
 }
-#: 两样本比较的最小可检出差(pp)· 目标「中位 9.6 → <5」正处在可检出边缘
+#: 两样本比较的最小可检出差(pp)· 目标「中位 N → <5」正处在可检出边缘
 EXIT_GIVEBACK_MDE_PP = 5.6
 #: ⇒ **n<20 只报趋势与 n**(铁律 42.1 · DEC-213 §1.4);任何 n 都不自动裁,要改出场系数 ⇒ 一句提案交用户(DEC-226)
 EXIT_QUALITY_MIN_NEW_CYCLES = 20
@@ -111,7 +111,7 @@ EXIT_QUALITY_PERMANENT_EXCLUSIONS: dict[tuple[str, str, int], str] = {
         "main",
         "688008",
         1,
-    ): "DEC-173 前 4 笔减仓缺股数 ⇒ 出场均价不可信 ·用户2026-10-12 拍板永久剔除(#859)",
+    ): "DEC-173 前 4 笔减仓缺股数 ⇒ 出场均价不可信 · 用户 2026-10-12 拍板永久剔除(#859)",
 }
 
 
@@ -305,7 +305,7 @@ def derive_exit_quality(
     🔴 `verdict` 只有两态,**没有「好 / 坏」**:
     - `trend_only`:计门的新周期(`closed_on ≥ new_cycle_since` · 拍板 H)< `min_new_cycles`
       ⇒ 只报趋势,不与基线比(铁律 42.1)。基线 n=20 均 12.7 / sd 9.1 ⇒ 两样本 MDE ≈ 5.6pp,
-      目标「中位 9.6 → <5」正在可检出边缘,样本不够时任何「变好了 / 变坏了」都是噪声。
+      目标「中位 N → <5」正在可检出边缘,样本不够时任何「变好了 / 变坏了」都是噪声。
     - `comparable`:新周期够了,`vs_baseline_pp`(**新周期**的回吐中位 − 基线中位)才有意义,且仍要看 MDE。
     `overall` = 全部可算已平仓周期(新 + 老 · 如实报);`new_cycles` = 计门那一群(同形读数)。
     """
@@ -370,7 +370,7 @@ def derive_exit_quality(
         "note": (
             f"计数单位 = 周期,不是快照行(输入 {len(rows)} 行按 account_id+code+cycle_seq "
             f"取最新一行 → {len(cycles)} 个周期):可算已平仓周期 {overall['n']} 个,"
-            f"其中计门的新周期(closed_on ≥ {since_iso} ·用户2026-09-07 拍板 H · 老周期不回补)"
+            f"其中计门的新周期(closed_on ≥ {since_iso} · 用户 2026-09-07 拍板 H · 老周期不回补)"
             f"{new_cycles['n']} 个"
             + (
                 f" ≥ {min_new_cycles} ⇒ 可与基线(中位 {EXIT_GIVEBACK_BASELINE['median_pct']})比,"

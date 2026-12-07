@@ -8,7 +8,7 @@ boards:
 
 defaults:
   dist_to_limit_min_of_limit: 0.20    # 距涨停 ≥0.2L(10cm=2% · 防呆#3;core 轨激活但黄标)
-  min_auction_amount_wan: 100         # 竞价成交额 <100 万放弃(防呆#6 流动性底线)
+  min_auction_amount_wan: 100         # 竞价成交额 <N 万放弃(防呆#6 流动性底线)
   exright_suspect_of_limit: 1.50      # 现价 vs armed 参考价偏离 >1.5L 判疑似除权(防呆#5 板别版)
 
 templates:
@@ -30,7 +30,7 @@ templates:
     hard_reject_mode: advisory        # ⚠ persona 回放样本不足 → 黄标警示不机械弃(20 交易日三维回放后定稿)
     auction_amt_ratio_max: 0.06       # 放量高潮=派发风险(反向于游资模板)
     cancel_rate_max: 0.30
-    # 🔴 `phase_fail: [climax, ebb]` 已删 —— DEC-212 §1.5 / DEC-210 E-5(2026-09-02用户拍板)
+    # 🔴 `phase_fail: [climax, ebb]` 已删 —— DEC-212 §1.5 / DEC-210 E-5(2026-09-02 用户拍板)
     #    原注:「相位闸下沉机械层(07-31 climax 日仍出 3 买入的教训)」。
     #    为什么删:E-5 判五相不再调仓位/窗口/腿型/兑现窗,而「命中相位 ⇒ reject 整条腿」
     #    是腿资格里最硬的一种。求值侧读方(plan_triggers 相位闸)同批整条删除,

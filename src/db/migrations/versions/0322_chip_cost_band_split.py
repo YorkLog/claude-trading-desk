@@ -1,4 +1,4 @@
-"""0322 · `stock_game_state_daily` 加筹码均价带四列(纯 expand ·用户2026-10-30 拍板(略)· 数据彻查 C1)
+"""0322 · `stock_game_state_daily` 加筹码均价带四列(纯 expand · 用户 2026-10-30 拍板(略)· 数据彻查 C1)
 
 ## 为什么
 
@@ -71,7 +71,7 @@ def upgrade() -> None:
     )
     op.execute(
         f"COMMENT ON COLUMN {_TABLE}.strong_cost_mid IS "
-        "'真强手成本带中枢(元)= 大宗机构价 / 机构席 VWAP / 定增 / 增持 / 回购 中位 · 没有真来源 = NULL(用户2026-10-30 · 筹码拆到 chip_cost_*)'"
+        "'真强手成本带中枢(元)= 大宗机构价 / 机构席 VWAP / 定增 / 增持 / 回购 中位 · 没有真来源 = NULL(用户 2026-10-30 · 筹码拆到 chip_cost_*)'"
     )
     op.execute(
         f"COMMENT ON COLUMN {_TABLE}.strong_cost_sources IS "

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""单测两遍同时跑(2026-11-12 ·用户(略)):并行遍(xdist · 不连库)与串行遍(连库清单)同时起.
+"""单测两遍同时跑(2026-11-12 · 用户(略)):并行遍(xdist · 不连库)与串行遍(连库清单)同时起.
 
 - 并行遍:`pytest tests/unit -n <N> --dist loadfile -m "not live and not serial"` —— 工作进程不取测试库互斥锁,
   也不许连库(`tests/conftest` 并行守卫:清单外的用例连库 ⇒ 红并提示加进 `tests/serial_db_tests.txt`)。

@@ -1,7 +1,7 @@
 """DEC-109 Phase 4 · 持仓风险/时间止损 EOD 扫描(漏斗3 双闸砍仓兜底 · 代码层 enforce · 0 LLM)
 
 北极星纪律硬化:防「轻仓变重仓套牢」(头号死法)。
-🔴 2026-10-18(审计 E-4 ·用户拍板):分支① 持有 60 天由(略)降为**持有天数读数**(DEC-289 P5「持有不挂日历」)——
+🔴 2026-10-18(审计 E-4 · 用户拍板):分支① 持有 60 天由(略)降为**持有天数读数**(DEC-289 P5「持有不挂日历」)——
 照算照落 `data_layer.ambush_age_hits`,证据包单印一行「持有天数读数 · 不是风险触发」,不进命中码、不当风险旗。
 机器每个交易日 EOD 真扫 3 条触发 → 写 intraday_analysis → 早盘 evening 07:30 读出折进当日卡。
 **代码层 enforce = 机器兜底不靠 LLM 自觉**(DEC-107 血泪:evening 被 token 截断会漏查)。
@@ -9,9 +9,9 @@
 ## 范式
 
 missed_opportunity_watch(intel_jobs.py:5910 · EOD 22:30 纯 SQL → intraday_analysis → evening Phase 0.5 读)
-完全同构。本 job EOD 22:45 · category='anomaly' · 送达=只进早盘卡(用户2026-06-02 拍板)。
+完全同构。本 job EOD 22:45 · category='anomaly' · 送达=只进早盘卡(用户 2026-06-02 拍板)。
 
-## 3 触发分支(用户2026-06-02 锁定)
+## 3 触发分支(用户 2026-06-02 锁定)
 
 - ① 持仓 60 天兜底(age-based · catalysts 6/417 太稀疏 + position_role 当时 0 写方(2026-11-24 写口入参已退役 · DEC-340)→ 退用持有天数)
   · 语义=**重审 thesis/催化 提醒 · 非自动卖 · 人在环中**(哲学1)· 对所有 active 持仓
@@ -27,7 +27,7 @@ missed_opportunity_watch(intel_jobs.py:5910 · EOD 22:30 纯 SQL → intraday_an
   · active_directions 空 = 合法 0 方向(不抛错)· DB 错传播(scheduler 记 job_fail · 不裸吞)
 - 名称走 stocks.name(铁律12 · holdings.name 可能 NULL · 不凭训练数据)
 
-⚠️ DEC-109 Phase 4 钦定(2026-06-02 ·用户拍板 60天/target留LLM/只进早盘卡)
+⚠️ DEC-109 Phase 4 钦定(2026-06-02 · 用户拍板 60天/target留LLM/只进早盘卡)
 详见 docs/decisions/DEC-109-*.md + docs/proposals/PHASE4_DISCIPLINE_HARDENING_DESIGN_2026-06-02.md
 """
 
@@ -47,7 +47,7 @@ from src.scheduler.registry import scheduled_job
 
 logger = get_logger("rule_engine")
 
-# DEC-109 Phase 4 ·用户钦定 60 自然日(2月无催化兜底 age ping · 实现层阈值可调)
+# DEC-109 Phase 4 · 用户钦定 60 自然日(2月无催化兜底 age ping · 实现层阈值可调)
 AMBUSH_AGE_THRESHOLD_DAYS = 60
 
 # ── Branch ③ · 收盘跌破止损位(name 走 stocks 铁律12)──
@@ -66,8 +66,8 @@ _STOP_LOSS_SQL = """
         ORDER BY code, trade_date DESC
     ),
     -- 🔴 2026-10-18(审计 E-3 附):生效止损 = 在场卖出侧 below 保护腿(最先响的那条 = 价最高)· 没有才退决策止损。
-    --    DEC-291 起(写口改写那一半 DEC-338 已退役)庭 / 执行官写的止损窄于 A 类下限会被改写成下限价落腿,而决策行仍是原值(10-18 现查 XXXXXX 决策 7.89 vs
-    --    保护腿 7.58 · XXXXXX 284.69 vs 279.67)⇒ 拿决策值比收盘会在两价之间报「止损位命中」而保护腿根本没响
+    --    DEC-291 起(写口改写那一半 DEC-338 已退役)庭 / 执行官写的止损窄于 A 类下限会被改写成下限价落腿,而决策行仍是原值(N 现查 XXXXXX 决策 N vs
+    --    保护腿 N · XXXXXX N vs N)⇒ 拿决策值比收盘会在两价之间报「止损位命中」而保护腿根本没响
     guard AS (
         SELECT code, max(value) AS leg_stop
         FROM trigger_ledger

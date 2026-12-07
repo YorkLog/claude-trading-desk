@@ -2,7 +2,7 @@
 
 ## 病:V6 的「当日唯一候选面」没有任何东西记录它自己选得对不对
 
-用户2026-08-30 拍板(略)(见 `f0_nomination.py` 文件头)
+用户 2026-08-30 拍板(略)(见 `f0_nomination.py` 文件头)
 ⇒ `active_directions.key_stocks` 就是 V6 的**当日候选面**,是整条链的输入端。
 
 而现查它的反馈腿是**断的**,断法很具体:
@@ -80,7 +80,7 @@ def upgrade() -> None:
         "COMMENT ON COLUMN direction_stage_daily.status IS "
         "'当日该链状态 active/retired · 退役当天同样落一行(「何时被判死」与「死前名单」是同一问题的两半)'"
     )
-    # 名单查询按 code 反查(「600276 在多少天里进过主线名单」)⇒ GIN
+    # 名单查询按 code 反查(「XXXXXX 在多少天里进过主线名单」)⇒ GIN
     op.execute(
         "CREATE INDEX IF NOT EXISTS ix_direction_stage_daily_key_stocks "
         "ON direction_stage_daily USING gin (key_stocks) "

@@ -51,7 +51,7 @@ _SUFFIXES: tuple[str, ...] = (
 _CONTAINS_MIN_LEN = 3
 _SPLIT_RE = re.compile(r"[/·+、,\uff0c;\uff1b|]")
 _NOISE_RE = re.compile(r"[\s()\uff08\uff09【】\[\]『』「」·]")
-#: 环节名里括号内的 6 位代码(如「跨境电商精品化(300592)」)—— 这是个股不是概念,先剥掉再匹配
+#: 环节名里括号内的 6 位代码(如「跨境电商精品化(XXXXXX)」)—— 这是个股不是概念,先剥掉再匹配
 _CODE_IN_NAME_RE = re.compile(r"[(\uff08]\s*\d{6}\s*[)\uff09]")
 
 
@@ -143,8 +143,8 @@ def resolve_concept_code(
         key=lambda x: (-x[0], x[1], x[2]),
     )
     # 候选带码(`#566` ① · A4):研判场照着回执就能填,不必再去找「取码工具」——
-    # 原文案让人去 `query_concept_flow` 取码,而 iFinD 独有的 `001042_*` 环节板块在那里取不到。
-    # ⚠️ 码跟着每一行走,不按名反查:同名可跨两个命名空间(「炭黑」= 884051.TI 行业 / 001042_301161 概念)
+    # 原文案让人去 `query_concept_flow` 取码,而 iFinD 独有的 `XXXXXX_*` 环节板块在那里取不到。
+    # ⚠️ 码跟着每一行走,不按名反查:同名可跨两个命名空间(「炭黑」= 884051.TI 行业 / XXXXXX_XXXXXX 概念)
     return None, [f"{name}({code})" for sc, name, code in scored[:5] if sc > 0]
 
 

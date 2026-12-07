@@ -53,8 +53,8 @@ from src.core.logging import get_logger
 # 本文件禁止第二处硬编码 watchdog 产物 glob pattern · test_output_naming_contract.py 源文本守卫)
 
 
-# ⚠️ DEC-082 J1 钦定(2026-05-25)· 修 R1 cron 5/25 18:30 真核 fail bug
-# 触发:5/25 18:30 R1 真核 fire 但 124ms fail · err=TypeError: Object of type Decimal is not JSON serializable
+# ⚠️ DEC-082 J1 钦定(2026-05-25)· 修 R1 cron N 18:30 真核 fail bug
+# 触发:N 18:30 R1 真核 fire 但 124ms fail · err=TypeError: Object of type Decimal is not JSON serializable
 # 根因:PG 返 Decimal 类型(amt_yi / turnover_rate 等)· json.dumps 默认不支持
 # 治本:json.dumps default 加 Decimal → float 转换 helper
 # 影响:之前 R1 一直 fail · funnel_r1_YYYYMMDD.json 没生成 · evening_recommendation 缺新候选
@@ -78,7 +78,7 @@ COWORK_OUTPUTS_DIR = ROOT / "var" / "cowork_outputs"
 # 真路径模式:%APPDATA%/Claude/local-agent-mode-sessions/<session-uuid>/<workspace-uuid>/scheduled-tasks.json
 #
 # ⚠️ DEC-084 钦定(2026-05-26)· PM2 daemon 进程下 Path.home() 真核解析边界 bug
-# 触发:5/26 16:00 cowork_endgame_watchdog 报 endgame_md_missing(用户5/25 已 disable)
+# 触发:5/26 16:00 cowork_endgame_watchdog 报 endgame_md_missing(用户 5/25 已 disable)
 # 根因:daemon log 真核证据 "_cowork_layer2_task_enabled · Layer 2 JSON not found · default True" × 5 行
 #       → COWORK_LAYER2_BASE.exists() 真核返 False → fail-safe True → gate 失效
 #       Path.home() 在 pythonw.exe spawn 时某种边界(USERNAME=lixin vs USERPROFILE=Lenovo Windows 重命名 home)真核解析错
@@ -197,7 +197,7 @@ def _resolve_cowork_layer2_base() -> Path:
     3. %LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude/...(MSIX 真实落盘 · DEC-162 P1-1
        · 开机 autostart 包外 daemon 唯一可读路径 · reparse 失明治本)
     4. Path.home()/AppData/Roaming/Claude/...(POSIX-style · 某 daemon 边界不准)
-    5. C:/Users/you/AppData/Roaming/Claude/...(hard-code用户个人机 · 兜底)
+    5. C:/Users/you/AppData/Roaming/Claude/...(hard-code 用户个人机 · 兜底)
 
     全 fail 返路径 5(交调用方 .exists() 判断 · 不 raise)。
     DEC-258(2026-10-02):本体搬进 `_resolve_claude_app_dir`,本函数 = 子目录固定为 Cowork 的别名。
@@ -367,14 +367,14 @@ def _log_cowork_layer2_diag(context: str) -> dict[str, Any]:
 def _cowork_layer2_task_enabled(task_name: str) -> bool:
     """真核 read Layer 2 JSON · 查 task_name 的 enabled 字段(铁律 31 v4 · 2026-05-25 加).
 
-   用户在 Cowork UI 手动 disable task 时 · 此真核返 False · watchdog 真核 skip alert
+    用户在 Cowork UI 手动 disable task 时 · 此真核返 False · watchdog 真核 skip alert
     (治本 endgame_strategy 5/25 disable 后 cowork_endgame_watchdog 每天噪声告警).
 
     Fail-safe default = True **只对「读不到注册表」**:
     - JSON 找不到 / parse error / scheduledTasks 为空 → 返 True(环境问题 · 继续检查 ·
       不允许静默吞错让真 disable bug 漏报 · 红线 9 系统不静默告警精神)
     - 🔴 **注册表可读且非空、task 不在其中 → 返 False(视同退役 · 2026-08-19 审计 B2)**:
-     用户2026-08-18 把 12 个 v3 任务从 Cowork **物理删除**(非 disable)后,旧语义
+      用户 2026-08-18 把 12 个 v3 任务从 Cowork **物理删除**(非 disable)后,旧语义
       「不在 list → True」让 v3 stage 检查全部复活 —— 08-18 实发 2 张假红
       (endgame_md_missing 14:50 / 5 环断 21:00),否则每交易日 08:50/14:50/21:00 各一张。
       「任务被删」与「注册表读不到」是两种情况,旧实现把它们混成了一格。
@@ -478,14 +478,14 @@ def _parse_round_output(content: str) -> dict[str, Any]:
     DEC-075 P0-3 治本(2026-05-21):
     - 旧 parser 仅 match 行首 `action_type:` `confidence:`(yaml block style)
     - 真核 r4 round md 是 buffett 致用户信(自然语言段落内嵌 "action=reject" / "信心 8")
-    - 5/16-5/21 6 天连续 parse fail(judgment=None confidence=None)· 真核证据 logs/db-*.log
+    - N-N 6 天连续 parse fail(judgment=None confidence=None)· 真核证据 logs/db-*.log
     - 治本:regex 宽松 match · 首个有效 action verb 白名单 + 首个 confidence 数字
 
     支持 3 种真核风格:
     1. 老 yaml-block:`action_type: buy` / `confidence: 7`(回归兼容)
     2. JSON-quoted:`"action_type": "add"`(回归兼容)
     3. buffett 信内嵌:`走 reject` / `action=reject` / `走 reject(不进新仓 · 信心 8)` ⭐ NEW
-       + frontmatter-like:`> action_type 矩阵: XXXXXX reject · 688409 observe`
+       + frontmatter-like:`> action_type 矩阵: XXXXXX reject · XXXXXX observe`
                           `> confidence: 8 / 5`
 
     解析失败 → 抛 ValueError(空 md / 无 action verb / 无数字)。
@@ -506,7 +506,7 @@ def _parse_round_output(content: str) -> dict[str, Any]:
                     break
         if stripped.lower().startswith(("confidence:", '"confidence":')):
             value = stripped.split(":", 1)[1].strip().strip('"').strip("'").strip(",").strip()
-            # 真核取首个数字(防"8 / 5"多值)
+            # 真核取首个数字(防"N"多值)
             first_num = _CONFIDENCE_RE.search(value) or re.search(r"(\d+(?:\.\d+)?)", value)
             if first_num is not None:
                 with contextlib.suppress(ValueError):
@@ -677,7 +677,7 @@ def job_r4_aggregate() -> dict[str, Any]:
     DEC-075 P0-3 + P0-5b 治本(2026-05-21):
     - **优先级 1 · PG-first**:走 query_decisions(task_id='r4_consensus_round_N') 真核结构化字段
       真因:LLM 真核走 record_decision MCP 落 PG 时已结构化 action_type enum + confidence int ·
-            md parse 真核 buffett 信难解(5/16-5/21 6 天连续 parse fail)
+            md parse 真核 buffett 信难解(N-N 6 天连续 parse fail)
       要求:alembic 0020 ship(PG decisions 加 task_id 列)+ LLM 真核 record_decision 传 task_id
     - **优先级 2 · md fallback**:走 var/cowork_outputs/r4_consensus_round_N-*.md
       regex 宽松 match(buffett 信内嵌 + 老 yaml block · DEC-075 P0-3 NEW)

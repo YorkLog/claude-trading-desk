@@ -1,8 +1,8 @@
-"""0348 · expand:打法表版本 · 逐行结算 · 登记条件 · 主动出手答法 · 隔夜事实清单 · 落对象 ·用户提示 · (略)· 放过账加被拦(派工单 D · DEC-341 · 2026-11-27)
+"""0348 · expand:打法表版本 · 逐行结算 · 登记条件 · 主动出手答法 · 隔夜事实清单 · 落对象 · 用户提示 · (略)· 放过账加被拦(派工单 D · DEC-341 · 2026-11-27)
 
 ## 为什么
 
-整体修复派工单 D(打法表 · 主动出手 · 登记条件 · 落对象 ·用户提示 · W0-SPEC §2 K6 + K5 写口侧 + K9 写口侧)要落表的东西:
+整体修复派工单 D(打法表 · 主动出手 · 登记条件 · 落对象 · 用户提示 · W0-SPEC §2 K6 + K5 写口侧 + K9 写口侧)要落表的东西:
 
 | 表 / 列 | 装什么 | 规则键 |
 |---|---|---|
@@ -12,7 +12,7 @@
 | `desk_initiative_answers` | 主动出手时点的答法(交易日 · 场次 · 时点 · 三本账各一条 · 重答留上一版)| `desk.initiative_points` |
 | `overnight_fact_list` | 哨兵预核包的隔夜事实清单(昨收之后新出的硬事实 · 收件箱政策 / 快讯急件 · 稳定的 fact_ref · 机器按标题的初判)| `sentinel.catalyst_disposal` |
 | `catalyst_disposals` | 每条隔夜事实落到四选一(进候选池 / 点名盯盘 / 映射到板块或簇 / 不做)+ 三格(级别 · 新鲜度 · 正负面)· 竞价后机器补「资金确认没有」· 盘中执行官改正负面留痕 | `sentinel.catalyst_disposal` · `book.event` |
-| `user_hints` |用户盘中点名的板块 / 票(对象 · 原话 · 时刻)· 不是买单 | `hint.user_as_input` |
+| `user_hints` | 用户盘中点名的板块 / 票(对象 · 原话 · 时刻)· 不是买单 | `hint.user_as_input` |
 | `fact_disputes` | 模型指出「这个数取错了」(哪个对象 · 哪个键 · 机器给的值 · 模型认为的值与出处)· 不改数 · 进日报 | `judge.machine_initial_model_final` |
 | `desk_pass_ledger` 三列 + `kind` 放宽 | `buy_if`(举证对等:哪条读数变了就买)· `blocked_by`(试算被闸拦而没发指令的闸键)· `condition_id`(自动登记的条件)· `kind` 加 `blocked` | `desk.pass_must_record` · `gates.rejections_logged` |
 
@@ -323,7 +323,7 @@ def upgrade() -> None:
         },
     )
 
-    # ── ⑦用户提示 ──
+    # ── ⑦ 用户提示 ──
     op.execute(
         f"""
         CREATE TABLE IF NOT EXISTS user_hints (

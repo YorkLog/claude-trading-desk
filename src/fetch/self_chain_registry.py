@@ -46,7 +46,7 @@ SELF_CHAIN_DISPOSITION: dict[str, dict[str, str]] = {
     "job_fetch_share_pledge_weekly": {
         "disposition": "keep_by_ruling",
         "evidence": (
-            "DEC-230 §9 补记(2026-09-23用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
+            "DEC-230 §9 补记(2026-09-23 用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
             "akshare 东财单源 `stock_gpzy_pledge_ratio_detail_em` 经 `_run_share_pledge_fetch` 写 share_pledge_history 周快照"
             "(控股股东持股口径另由 17:35 `tushare_pledge_holder` 写 `pledge_holder_latest`)。2026-09-17 判据面补认经 helper 的间接调用后才进登记面,此前漏网"
         ),
@@ -54,15 +54,15 @@ SELF_CHAIN_DISPOSITION: dict[str, dict[str, str]] = {
     "job_fetch_share_pledge_retry": {
         "disposition": "keep_by_ruling",
         "evidence": (
-            "DEC-230 §9 补记(2026-09-23用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
+            "DEC-230 §9 补记(2026-09-23 用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
             "周六主任务失败后的每日 20:45 新鲜度兜底,重跑同一个 `_run_share_pledge_fetch`(akshare 东财单源)· 单源下它只是「同源再试一次」"
         ),
     },
     "job_fetch_insider_trades_eod": {
         "disposition": "keep_by_ruling",
         "evidence": (
-            "DEC-230 §9 补记(2026-09-23用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
-            "现状(2026-11-23 · DEC-339 ·用户(略))= tushare 头源写全部列(含职务 / 均价 / 金额)+ akshare 只补行与名字"
+            "DEC-230 §9 补记(2026-09-23 用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
+            "现状(2026-11-23 · DEC-339 · 用户(略))= tushare 头源写全部列(含职务 / 均价 / 金额)+ akshare 只补行与名字"
             "(东财源没有职务 / 变动金额 / 成交均价三列 · 这一路三列整列不写 · 插入留 NULL · 冲突不改)。"
             "此前记录:"
             "2026-09-10 真调 tushare stk_holdertrade(09-08~10)返 314 行:holder_name / holder_type / in_de /"
@@ -74,8 +74,8 @@ SELF_CHAIN_DISPOSITION: dict[str, dict[str, str]] = {
     "job_fetch_southbound_flow_eod": {
         "disposition": "keep_by_ruling",
         "evidence": (
-            "DEC-230 §9 补记(2026-09-23用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
-            "现状(2026-11-23 · DEC-339 ·用户(略))= tushare 写净额 / 累计 · akshare 只作这两列的备源(16:35 / 21:35 COALESCE 补空格 ·"
+            "DEC-230 §9 补记(2026-09-23 用户拍板):质押 / 增减持 / 南向等交易所与公司披露的事实各源一致,不为口径统一换 iFinD ⇒ 现源保留(原「周一 09-21 真调后整表换 iFinD」作废)。"
+            "现状(2026-11-23 · DEC-339 · 用户(略))= tushare 写净额 / 累计 · akshare 只作这两列的备源(16:35 / 21:35 COALESCE 补空格 ·"
             " 06:30 表过期时晨间回补整段重写);akshare 原先补的买入 / 卖出成交额(无读方)与恒指两列(近 60 日 14.3% 有值 ·"
             " 恒指另有 benchmark_quotes HSI 全量)停写 · 列与历史值不动。"
             "此前记录:"

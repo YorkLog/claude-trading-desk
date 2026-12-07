@@ -64,7 +64,7 @@ SELECT name, setting, pending_restart FROM pg_settings WHERE name = 'shared_prel
 
 \echo ''
 \echo '=== DONE · shared_preload_libraries pending PG restart ==='
-\echo 'Next:用户runs in ADMIN PowerShell:'
+\echo 'Next: 用户 runs in ADMIN PowerShell:'
 \echo '  Restart-Service postgresql-x64-16'
 \echo 'Then Claude Code runs:'
 \echo '  psql ... -f scripts/db/02_enable_pg_stat_statements.sql'

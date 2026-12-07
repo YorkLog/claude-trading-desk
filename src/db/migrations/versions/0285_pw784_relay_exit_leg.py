@@ -2,7 +2,7 @@
 
 | 项 | 改什么 | 为什么 |
 |---|---|---|
-| `#784` 中继兑现腿 | `ck_trigger_ledger_leg` + `relay_exit` | DEC-255 P2 后半的**中继兑现位**与 DEC-213 §1.2 的**单键兑现腿**同为 `above · sell`,此前共用腿名 `strength_exit` ⇒ ① 幂等键 `(code, armer, above, sell, leg)` 让两腿互相覆盖,庭只能二选一;② `realize_target_split` 把中继位当兑现价分裂每晚复现(09-28 XXXXXX #2333 225 vs 单键 257)。给中继位自己的腿名,两件病同治;`realize_target_split` / `holding_realize_carrier_unruled` 按腿名(结构)排除它,不是 armer 白名单 |
+| `#784` 中继兑现腿 | `ck_trigger_ledger_leg` + `relay_exit` | DEC-255 P2 后半的**中继兑现位**与 DEC-213 §N 的**单键兑现腿**同为 `above · sell`,此前共用腿名 `strength_exit` ⇒ ① 幂等键 `(code, armer, above, sell, leg)` 让两腿互相覆盖,庭只能二选一;② `realize_target_split` 把中继位当兑现价分裂每晚复现(N XXXXXX #2333 N vs 单键 N)。给中继位自己的腿名,两件病同治;`realize_target_split` / `holding_realize_carrier_unruled` 按腿名(结构)排除它,不是 armer 白名单 |
 
 同批应用层:`trade_plan_tools._UPWARD_LEGS` + `relay_exit`(算子推不出时腿型兜底 ⇒ above)· `final_dashboard_data.LEG_LABELS` 标签 ·
 `record_trade_plan` 同日已 armed 卖出预案**追加腿**(`_leg_append_eligibility`)· `record_decision` 中继位闸提示腿名改 `relay_exit`。

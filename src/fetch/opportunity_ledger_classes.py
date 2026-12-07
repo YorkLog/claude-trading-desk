@@ -10,7 +10,7 @@
 | ④ | `contra` | 逆向候选(打法表逆向账候选池 · 恐慌日的宽基)| `contra_rows`:包 D `playbook.pool_objects(d)['contra']`(研判场写的「前一日被砸的核心」· 票 / 线 / 簇 / 板块展开成票)∪ 当天恐慌格成立时三只宽基(包 A `panic_grid_intraday.panic_grid_today`)· 时刻 = 第一次进表那一版之后第一拍 |
 | ⑤ | `catalyst` | 隔夜催化指向的票(哨兵落对象表)| `catalyst_rows`:包 D `catalyst_disposals.of_day` 里 pool / watch / map 的处置(点到的票 ∪ 落到的对象展开)· 时刻 = 开盘第一拍 |
 | ⑥ | `initiative` | 主动出手时点的提名与登记的条件 | `initiative_rows`:包 D `desk_initiative.answers_of`(带票的提名 · 时刻 = 答的那一刻)∪ `desk_conditions.of_day`(票 / 对象 · 时刻 = 登记那一刻 · 成立没成立记进 desk_ref)|
-| ⑦ | `user_hint` |用户的提示 | `user_rows`:包 D `user_hints.active_targets`(时刻 = 他点的那一刻)|
+| ⑦ | `user_hint` | 用户的提示 | `user_rows`:包 D `user_hints.active_targets`(时刻 = 他点的那一刻)|
 
 每类自己那一天建没建落 `opportunity_class_build_daily`(建了 / 建了 0 行 / 输入读不到没建 / 上游还没有)—— 读方据此分清「0 行」与「没建」,
 不把没建印成 0。一只票可以从几类进 = 几行(主键含来源类)· 执行官那一栏对同一只票同一天是同一个答案(`opportunity_ledger.outcome_for`)。
@@ -48,7 +48,7 @@ SOURCE_CLASS_ZH: dict[str, str] = {
     "contra": "④ 逆向候选",
     "catalyst": "⑤ 隔夜催化指向",
     "initiative": "⑥ 主动出手提名与登记条件",
-    "user_hint": "⑦用户提示",
+    "user_hint": "⑦ 用户提示",
 }
 BUILD_STATUSES: tuple[str, ...] = ("built", "empty", "skipped", "not_built_yet")
 #: 新增的两种时刻(迁移 0351 放宽 CHECK)
@@ -891,13 +891,13 @@ def initiative_rows(
     return rows, _status(rows, "当天没有带票的提名 · 没有登记的条件")
 
 
-# ── ⑦用户的提示 ───────────────────────────────────────────────────
+# ── ⑦ 用户的提示 ───────────────────────────────────────────────────
 
 
 def user_rows(
     conn: Any, cur: Any, d: date, as_of: datetime, desk: Mapping[str, Any]
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """⑦用户的提示:他点的票 / 对象(展开成票)· 时刻 = 他点的那一刻."""
+    """⑦ 用户的提示:他点的票 / 对象(展开成票)· 时刻 = 他点的那一刻."""
     from src.db.user_hints import active_targets
     from src.fetch.opportunity_ledger import FRONT_MAX
 

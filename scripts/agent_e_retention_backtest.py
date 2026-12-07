@@ -19,7 +19,7 @@ t5_alpha +2.08 · 胜率 80% = 弱方向证据(指向"压错"),不足以行动�
 判定(两组 with_alpha 各 ≥15 才判 · 否则 insufficient_data 维持现状):
 1. suppressed avg_t5_alpha < 0 且 < survived → 压对 → 0.6 保留
 2. suppressed avg_t5_alpha > +1.0 且 > survived → 系统性错杀 → 提案:Agent E 输出
-   降 informational(不再压 action/信心)·用户拍板
+   降 informational(不再压 action/信心)· 用户拍板
 3. 其余(方向不清)→ 0.6 保留 + 下一复查周期再看
 
 用法:uv run python scripts/agent_e_retention_backtest.py [--days 90]
@@ -114,7 +114,7 @@ def run(days: int = 90) -> dict[str, dict]:
         elif sup_a > 1.0 and sup_a > sur_a:
             verdict = (
                 "系统性错杀(suppressed α>+1.0 且 >survived)→ 提案:Agent E 输出降"
-                " informational ·用户拍板"
+                " informational · 用户拍板"
             )
         else:
             verdict = "方向不清 → 0.6 保留 + 下一复查周期再看"

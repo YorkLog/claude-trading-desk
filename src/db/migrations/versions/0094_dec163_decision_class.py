@@ -4,7 +4,7 @@ Revision ID: 0094
 Revises: 0093
 Create Date: 2026-07-12
 
-⚠️ DEC-163 钦定(2026-07-12 ·用户四题拍板)· 重大变更需用户当场拍板
+⚠️ DEC-163 钦定(2026-07-12 · 用户四题拍板)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-163-bet-pipeline-reform-2026-07-12.md §5 批 1(度量卫生)
 
 ## 为什么(根因 · 主档 §1)
@@ -13,7 +13,7 @@ Create Date: 2026-07-12
    但同源内"分析判断 vs 成交事实回报"混算(eod_log 执行行 confidence=10 硬标进校准噪声)。
    三分类:candidate_verdict(漏斗对非持仓)/ portfolio_action(对持仓)/ execution(直报成交
    · eod_log 借道 user_dialogue 的行归此类)。execution 行豁免五件套(哲学 2 修订 2026-07-12
-  用户拍板:成交事实不编造信心与证伪 · 分析判断永不豁免)。
+   用户拍板:成交事实不编造信心与证伪 · 分析判断永不豁免)。
 2. **target_position_pct**:下注单目标权重制(DEC-159 qty_pct 扩展不推翻:qty_pct=本次动作
    增量 · target=目标总权重[决策层权威]· position_after 退役为派生展示)。0-1 小数,DB CHECK
    兜底 100x 错位(audit B6 历史事故型)。

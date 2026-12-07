@@ -6,7 +6,7 @@
 
 交易日历取 `daily_quotes` 的 DISTINCT trade_date(与 job 的 `resolve_trade_date` 同源)。
 票级回放的宇宙按**各日**现查(`load_universe(td)`:候选面 ∪ 持仓 ∪ 方向 key_stocks ∪ 主线页成员),所以
-历史日的宇宙是「那天的桌面」而不是今天的 —— 验收数(002487 09-29 有效换手)要那天它在桌上才算得出。
+历史日的宇宙是「那天的桌面」而不是今天的 —— 验收数(XXXXXX N 有效换手)要那天它在桌上才算得出。
 市场级回放顺带印国家队格(nt_flow / nt_return)逐日,供「该窗口应为无回归」核。
 """
 

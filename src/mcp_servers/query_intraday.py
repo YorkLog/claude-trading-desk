@@ -157,7 +157,7 @@ class IntradayQueryInput(BaseModel):
         le=200,
         description="返回条数 · 默认 20 · 最大 200(防 token 爆炸)",
     )
-    # DEC-154 NEW(2026-06-25 ·用户拍板)· 三层素材包瘦身开关
+    # DEC-154 NEW(2026-06-25 · 用户拍板)· 三层素材包瘦身开关
     include_layers: bool = Field(
         True,
         description=(
@@ -590,7 +590,7 @@ def query_intraday_pg(input_data: IntradayQueryInput) -> list[dict[str, Any]]:
         params["category"] = input_data.category
 
     if input_data.stock_code:
-        # ⚠️ DEC-161 G1(2026-07-11)· stock_codes 真核是 **jsonb** 数组(如 ['000001','600000'])·
+        # ⚠️ DEC-161 G1(N-07-11)· stock_codes 真核是 **jsonb** 数组(如 ['N','XXXXXX'])·
         # 旧写法 `@> ARRAY[]::text[]`(把 jsonb 当 text[])运行期报错 · 上周 ≥10 次生产失败砸中 r4/盘中 ·
         # 治本用 jsonb 包含:数组含标量元素 `stock_codes @> to_jsonb(<code>)`(真核 True/False 已验)
         where_clauses.append("stock_codes @> to_jsonb(%(stock_code)s::text)")
@@ -1103,7 +1103,7 @@ def _build_concept_flow_query(
 
 
 # ────────────────────────────────────────────────────────────
-# 5.5 · 行业 / 概念资金流多周期 = 逐日累加(DEC-166 P0-2 · 2026-07-19用户拍板)
+# 5.5 · 行业 / 概念资金流多周期 = 逐日累加(DEC-166 P0-2 · 2026-07-19 用户拍板)
 # ────────────────────────────────────────────────────────────
 # - vendor「N 日排行」流量字段曾被行级审计证伪 = 滞后 N 交易日的单日快照(DEC-166)⇒ 多周期一律按逐日行累加。
 # - DEC-230 D2(2026-09-17):逐日行只有一种 —— iFinD 成分净额求和(`src/fetch/ifind_capflow.py` 19:30 写终值)
@@ -1274,8 +1274,8 @@ def mark_constituent_breaks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def mark_shared_leaders(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """榜上几行的窗末领涨是同一只票 ⇒ 每行标 `leader_shared_n` + 一句读法(纯函数 · 周会 `#1009` ① · 2026-10-25)· 不改数.
 
-    一只票同时挂在好几个概念里 ⇒ 概念累加榜前列可能是同一只票撑起来的几行(10-25 周会:301313 凡拓数创是 4 行的窗末领涨 ·
-    688787 海天瑞声 2 行 · 上周 300006 莱美药业 6 行),读方只能人工看 `leader_stock` 列去重。只标窗末领涨(表里只存这一只),
+    一只票同时挂在好几个概念里 ⇒ 概念累加榜前列可能是同一只票撑起来的几行(N 周会:XXXXXX 凡拓数创是 4 行的窗末领涨 ·
+    XXXXXX 海天瑞声 2 行 · 上周 XXXXXX 莱美药业 6 行),读方只能人工看 `leader_stock` 列去重。只标窗末领涨(表里只存这一只),
     不代表其余成分没有重叠。
     """
     from collections import Counter
@@ -1921,7 +1921,7 @@ def build_query_intraday_server() -> FastMCP:
             "查询 PG active_directions 表 · 活跃主线方向(DEC-109 Phase 1b)· industry_chain_research 周日周锚轻会 / "
             "mainline_review 每晚写 · **「方向内点火榜」的『方向内』口径 = active 方向研究面**;🔴 庭候选面不限于 active 方向(另有市场主线页龙头 / 卡位票 · 方向外机械点火簇 · 研究选票回踩窗 · DEC-233 / DEC-227 / DEC-257 · 方向图缺不是落选理由)。 "
             "include_retired=False(默认)只返 `status='active'` · True 返**全部三态**(含 `retired` 与 `parked` · "
-            "复盘/退役审计 + **周日周锚轻会(ICR)排序截断**用)。 🔴 **`parked` ≠ `retired`**(#424 · 0227 ·用户2026-09-08 拍板)"
+            "复盘/退役审计 + **周日周锚轻会(ICR)排序截断**用)。 🔴 **`parked` ≠ `retired`**(#424 · 0227 · 用户 2026-09-08 拍板)"
             ":`retired` = 论点死了(证伪 / time_stop 到期 / ebb_tail 连续 10 个交易日);`parked` = **这周排不进前 "
             "10**,thesis / 链图 / 四价全保留,下周排得回来直接改回 active。周日周锚轻会(ICR)要对**全部方向(active ∪ parked ∪ 本周新发现)"
             "**统一重排,所以那一档必须传 True;夜链侧(研判场 / 庭 / 点火榜)一律用默认 False —— **parked 不进候选面**。 返回 "
@@ -2583,14 +2583,14 @@ def build_query_intraday_server() -> FastMCP:
             "change_pct_eps/dilution_gap_pp), **up_n/down_n/flat_n**,"
             " **first_up**(窗口内最早一次上修 = 谁先动的), latest_reports[], **sell_side_target**, notes[]}。"
             " 🔴 **`tp` 字段已改名 `total_profit` —— 它是「利润总额」不是目标价**"
-            "(阶段1项4 · ISSUE-0815B · 真核 `tp/np` 全表中位 **1.1833** = 1/(1−所得税率) 的形状,"
+            "(阶段1项4 · ISSUE-0815B · 真核 `tp/np` 全表中位 **N** = 1/(1−所得税率) 的形状,"
             "不是任何价格;字段名 tp 暗示 target price,量级差三个数量级,裸用会得到荒谬结论)。"
             " 🔴 **真目标价在 `sell_side_target`** {orgs_n, target_low_median, target_high_median,"
             " target_high_max, **upside_pct_median**(相对最新收盘), rows[](逐家最新 · 含 org_key 归一名),"
             " dup_orgs{归一名: [原名…]}(ISSUE-0904C · 2026-09-05:同一机构简称/全称按归一名只算一家、只取最新一份;"
             " 非空 = 该票有机构双名,作废旧目标价已被剔出中位)}:"
             "源 = `min_price`/`max_price` —— 两者都有 = 区间价;**只有 min_price = 单点目标价**"
-            "(占多数形态)。真核近 180 天 **14,265/14,283(99.87%)** 落在「目标价/现价 0.5~3」的合理带,"
+            "(占多数形态)。真核近 180 天 **14,N,283(N)** 落在「目标价/现价 N~3」的合理带,"
             "中位 **+26%**;**覆盖 1,643/2,683 只 = 61.2%**(ISSUE 原判「拿不到」**是错的**)。"
             " ⇒ 这是**三档锚 high 端唯一的外部交叉验证腿**;`orgs_n=0` = 该票无卖方目标价"
             "(低覆盖小盘常见 · **不是故障**,但三档锚 high 端此时缺交叉验证,应如实标注)。"
@@ -2941,14 +2941,14 @@ def build_query_intraday_server() -> FastMCP:
     @server.tool(
         name="query_lhb_list",
         description=(
-            "查询 PG lhb_list · 龙虎榜个股净额日表(DEC-117 阶段B 立表)。 🔴 **数据源 = tushare `top_list` 单写**(2026-11-06用户拍板换源 · "
+            "查询 PG lhb_list · 龙虎榜个股净额日表(DEC-117 阶段B 立表)。 🔴 **数据源 = tushare `top_list` 单写**(2026-11-06 用户拍板换源 · "
             "`src/fetch/tushare_lhb.py` 每交易日 19:00 首写 + 21:05 同源复取重写 · source_vendor=tushare;"
             "2026-06-05 ~ 11-06 的历史行是 iFinD 问财写的 · source_vendor=ifind · 同一天只有一家)。"
             " **原因文本两段写法不同**:tushare「日涨幅偏离值达到7%的前5只证券」· 问财「日涨幅偏离值达7%的证券」;"
             "单日榜同票几个原因并成一行(「;」拼接 · 两段一致),窗口累计榜(原因含「累计」)各自一行。"
             " 🔴 **同票同日可有单日榜与三日累计榜两组行,求和前先按榜别去重**(三日榜金额是覆盖那几天的累计、已含当天):"
             "系统读方一律经 `lhb_pg.counted_lhb_keys` —— 单日榜照算 · 三日榜只在覆盖期里没有单日榜时算 · 连续几天的三日榜只算最新一张"
-            "(台账 #1250 · 000595 @11-16 两行相加 98,569,065.04,单日榜实为 1,973,264.22)。"
+            "(台账 #1250 · 000595 @11-16 两行相加 98,569,N,单日榜实为 1,973,N)。"
             " stock_code 6 位(可选 · 按股查龙虎榜史)· days_back 默认 30 · 最大 365(按自然日回溯)· limit 默认 200 · 最大 1000。"
             " 🔴 **表最早 trade_date = 2026-06-05**(@2026-10-12 现查 · 回补才会前移):days_back 超出这一天的部分**不会返回任何行、"
             "也不报错** —— 查 365 天实际只覆盖 2026-06-05 起约 4 个月,别把「更早没行」读成「更早没上过榜」;"
@@ -2992,7 +2992,7 @@ def build_query_intraday_server() -> FastMCP:
             "位(可选 · 按股查谁在席位上买卖)· exalter 营业部名模糊(可选)· side 'buy'(买方席位)/'sell'(卖方席位)(可选 · DEC-230 起表内真值 · 旧 '0'/'1' 仍兼容映射)· days_back 默认 30 · "
             "最大 365 · limit 默认 300 · 最大 1000。 一只票同日可因多个原因上榜 ⇒ 单日榜一组席位(几个单日原因「;」拼成一个 reason)、窗口累计榜另一组(三日累计额)。"
             " 🔴 **同票同日可有单日榜与三日累计榜两组行,求和前先按榜别去重**:系统读方一律经 `lhb_pg.counted_lhb_keys`"
-            "(单日榜照算 · 三日榜只在覆盖期里没有单日榜时算 · 连续几天的三日榜只算最新一张 · 台账 #1250 —— 000595 @11-16 江苏路 单日 −4,061.56 万、三日 +1,899.10 万)。"
+            "(单日榜照算 · 三日榜只在覆盖期里没有单日榜时算 · 连续几天的三日榜只算最新一张 · 台账 #1250 —— 000595 @11-16 江苏路 单日 −4,N 万、三日 +1,N 万)。"
             " 返回 list[dict](trade_date DESC · |净买入| 大优先)· 每条含 "
             "code/trade_date/exalter(营业部名)/side(buy 买方/sell 卖方)/buy/sell/net_buy(均元)"
             "/buy_rate/sell_rate(占比%)/reason/source_vendor + **hm_name**(两家游资派系表按归一席位名认出的派系 · 认不出 = null)"
@@ -3044,7 +3044,7 @@ def build_query_intraday_server() -> FastMCP:
             "侧结构性识别,不再靠本 description 让你逐条判)。`is_subtotal=True` 一律剔,`subtotal_basis` "
             "说明凭什么剔:`literal_total`(字面合计行)/ `sum_of_N_rows`(**它逐分精确等于另外 N 行之和**)/ `none`(真分部)/ "
             "`unknown_*`(截断或组过大 ⇒ 判不出,**别当成不是小计**)。剔完仍需按 `bz_sales` 同额去重(那是别名重复,不是小计)。 🔴 "
-            "**为什么非升档不可**:字面词表抓不到**第二层小计** —— 实测 600737 中粮糖业 2025Q4`食糖贸易` 243.05 亿 = 加工糖 91.05 + 贸易糖 "
+            "**为什么非升档不可**:字面词表抓不到**第二层小计** —— 实测 600737 中粮糖业 2025Q4`食糖贸易` N 亿 = 加工糖 N + 贸易糖 "
             "87.32 + 自产糖 64.68,字面不含「合计」二字,照旧口径会把 **91.7% 的糖收入当成一个分部**,并掩盖「糖业务里 73.4% "
             "是加工+贸易(糖价上涨时属成本端/零弹性通道)、仅 26.6% 自产糖是纯多头」这一关键结构。剔干净后真值(2025Q4 · n=6,435 · k≥2):top1 占比 "
             "**p25/p50/p75 = 0.487 / 0.631 / 0.816** · **≥80% 单一 27.2%**(旧口径只有 1.6%,差 17 倍)· ≥50% "
@@ -3302,7 +3302,7 @@ def build_query_intraday_server() -> FastMCP:
         description=(
             "查询 PG rule_budget_snapshot · **各 LLM 任务规则文本字数读数**"
             "(rule_budget_audit 周日 19:10 写)· weekly_review §5 第 2 步「规则文本字数」的取数口。"
-            " 🔴 **预算线已取消(DEC-279 ⑨ · 2026-10-11用户拍板)**:只是读数,没有(略),不据它压缩或删规则。"
+            " 🔴 **预算线已取消(DEC-279 ⑨ · 2026-10-11 用户拍板)**:只是读数,没有(略),不据它压缩或删规则。"
             " audit_date 指定期 YYYY-MM-DD · None(默认)拿最新一期。"
             " include_disabled=False(默认)滤掉已停用任务"
             "(已退役任务的 disabled spec 仍在账上,会淹没真正要治的 enabled 任务)。"
@@ -3376,7 +3376,7 @@ def build_query_intraday_server() -> FastMCP:
             " ① 有效流通 `eff_float_shares` / `eff_turnover_pct`(流通股 − 锁定类持股:控股及一致行动人 + 国家队系 + 社保养老年金 + "
             "保险/公募/QFII 连续 ≥2 季末不变;`eff_float_basis`=`top10_locked` 才是扣过的,`free_share_fallback` = 无前十大数据退 iFinD 自由流通 · 读数必带 basis)"
             " ② 强手成本带 `strong_cost_mid/lo/hi` + `px_vs_strong_cost_pct`(现价在真强手成本之上多少 % · `strong_cost_sources` 列出用了哪几个锚:大宗机构接盘价 / 机构席 LHB 买入日 VWAP / 定增价 / 增持均价 / 回购均价 · 🔴 没有真来源 = NULL,不是缺数)"
-            " ‖ 筹码均价带 `chip_cost_mid/lo/hi` + `px_vs_chip_cost_pct`(筹码模型 weight_avg / cost_50pct · 模型估算的全体持仓均价,不是强手 ·用户2026-10-30 拆开)"
+            " ‖ 筹码均价带 `chip_cost_mid/lo/hi` + `px_vs_chip_cost_pct`(筹码模型 weight_avg / cost_50pct · 模型估算的全体持仓均价,不是强手 · 用户 2026-10-30 拆开)"
             " ③ 20 日边际身份 `buyer_20d` / `seller_20d`(inst / hotmoney / foreign / passive / margin_retail · `identity_net_yuan` 五路净额)"
             " ④ 被动盘 `passive_flow_yuan`(当日)/ `passive_flow_20d_yuan`(宽基 ETF 份额 Δ × 净值 × 篮子权重 · `not_in_broad_basket` = 不在五只宽基篮子里)"
             " ⑤ 弱手接盘度 `retail_absorb_score` 0~100(户数 Δ · 融资买入占比 · 人气名次 Δ · 热搜概念热度 四件归一 · `retail_absorb_parts.coverage` 几件有数)。"
@@ -3476,7 +3476,7 @@ def build_query_intraday_server() -> FastMCP:
     @server.tool(
         name="query_form_base_rate",
         description=(
-            "🔴 **标准基率工具**(DEC-309 · 2026-10-27用户拍板:**基率只认本工具 · 临时 SQL(adhoc_readonly_sql)算的同形态 / 入场腿 / 次日分布不作依据**)"
+            "🔴 **标准基率工具**(DEC-309 · 2026-10-27 用户拍板:**基率只认本工具 · 临时 SQL(adhoc_readonly_sql)算的同形态 / 入场腿 / 次日分布不作依据**)"
             "—— 「这种形态的票,历史上次日 / T+5 怎么走」。条件(全部可选 · 至少给一个):`board`('10cm' 主板 / '20cm' 创业板科创板)· "
             "`prev_boards`(D−1 连板数 · 0 = D−1 未涨停)· `pct_lo` / `pct_hi`(D 涨幅带 · %)· `sealed`(D 是否封板)· "
             "`close_pos_lo` / `close_pos_hi`(D 收盘在振幅里的位置 0~1 · 一字日〔最高 = 最低〕没有振幅、给了这两个条件就不计)· `form`(D 一致看多形态 lock / absorb / diverge / distribute / none)· "
@@ -3564,7 +3564,7 @@ def build_query_intraday_server() -> FastMCP:
     @server.tool(
         name="adhoc_readonly_sql",
         description=(
-            "**临时复算 / 回测的只读 SQL 入口**(用户2026-10-12 · DEC-285 ⑩)—— 一次性统计(如「炸板且收 ≥+8% 的次日"
+            "**临时复算 / 回测的只读 SQL 入口**(用户 2026-10-12 · DEC-285 ⑩)—— 一次性统计(如「炸板且收 ≥+8% 的次日"
             "回踩分布」「某判据近 60 日命中率」)直接查 PG,**不要去读 `src/` 写脚本**(读 src 会把开发规则注入投资会话)。"
             " 🔴 **DEC-309(2026-10-27):同形态 / 入场腿 / 次日分布这类基率一律走 `query_form_base_rate`,本工具算出的基率不作买卖依据**"
             "(10-26 夜庭终稿 9 处现写基率:n 印行数、不按交易日聚类、不扣持有期重叠,小样本当了决定依据)。"
@@ -4396,7 +4396,7 @@ def build_query_intraday_server() -> FastMCP:
             "stock_code 6 位股票代码(必填)· days_back 默认 30 · 最大 120。 五档:主力 / 超大单 / 大单 / 中单 / 小单 · 单位元 · "
             "`*_pct` = 该档净额 ÷ 当日成交额 × 100。 🔴 **口径唯一真相:主力 = 超大单 + 大单 = `main_net_unified` 列**(PLAN 1.13 / DEC-210 · "
             "全系统同一定义 · 两档任一缺 ⇒ null = 诚实缺位);iFinD 的 `main_net_inflow`(大单净额)与两档和逐行相等。 "
-            "⚠️ 北交所 / 老三板 iFinD 不提供分档 ⇒ 这些票查不到行(不是故障 ·用户2026-09-17 拍板不另接源 · DEC-230 §8.2)。 ⚠️ 日频 EOD(19:30 写当日)· 盘中要资金读数走 "
+            "⚠️ 北交所 / 老三板 iFinD 不提供分档 ⇒ 这些票查不到行(不是故障 · 用户 2026-09-17 拍板不另接源 · DEC-230 §8.2)。 ⚠️ 日频 EOD(19:30 写当日)· 盘中要资金读数走 "
             "`query_intraday_readings`(大单组)。 ⚠️ 2026-09-17 前的旧报告里「主力」曾混用 em / 同花顺 / tushare 口径,与本工具可能不同号。 "
             "microstructure-comprehensive / position-health-comprehensive / company-fundamentals-comprehensive 单股资金流向必读。 "
             "返回 list[dict](trade_date DESC)含 code/trade_date/close_price/change_pct/main_net_unified/main_net_inflow/"
@@ -4405,7 +4405,7 @@ def build_query_intraday_server() -> FastMCP:
             "(同一批票 · 占比同式 · 个股层对账相关 0.973 / 符号一致 91% / 量级差约 9% · iFinD 回补后自动换回 · DEC-254)—— "
             "可读方向与排序,跨日加总时说明含几天东财口径。"
             " 🆕 DEC-283 第二档 G10(2026-10-12 · 0296):`large_order_5m_days=N`(默认 0 = 不带 · 最大 10)⇒ 最近 N 个交易日每行加"
-            " **`large_order_5m`** = **主动买卖差(内外盘)**(字段名沿用「大单」· DEC-026 档线单档成交额 ≥50 万元 ∨ ≥N 股 · 一档 = L1 3 秒快照窗口 · 占成交额中位 75% ⇒ 不是大单 · 主力方向读本工具五档资金流 · 16:30 写 + 次日开盘前补 · 2026-11-06 起只覆盖就绪包要印的票 = 持仓 ∪ armed 腿 ∪ 作战计划 · 每日 `source` 标供数源 ifind / tx_tick_emergency)"
+            " **`large_order_5m`** = **主动买卖差(内外盘)**(字段名沿用「大单」· DEC-026 档线单档成交额 ≥N 万元 ∨ ≥N 股 · 一档 = L1 3 秒快照窗口 · 占成交额中位 75% ⇒ 不是大单 · 主力方向读本工具五档资金流 · 16:30 写 + 次日开盘前补 · 2026-11-06 起只覆盖就绪包要印的票 = 持仓 ∪ armed 腿 ∪ 作战计划 · 每日 `source` 标供数源 ifind / tx_tick_emergency)"
             "全天 5 分钟序列:`columns` / `slots`(槽起点 HH:MM · 买 / 卖 / 中性额 元 · 三类档数 · 主动买 / 卖股数精确拆分)"
             " + `day`(三额合计 · net_amt · 档数 n · `tail_share` = 14:30 起过线档额 ÷ 全天过线档额)。整档金额归主动量大的一侧;"
             " **与上面五档资金流、读数表 big_net、S0 主动大单是三套口径,不互相校验**(与 iFinD 主力净额符号一致只 56%)。缺 ⇒ `large_order_5m=None` +"
@@ -4690,7 +4690,7 @@ def build_query_intraday_server() -> FastMCP:
         )
 
     # ────────────────────────────────────────────────────────────
-    # 审计 E 组(2026-06-17 ·用户拍板"接高管/除权/涨跌停价 3 张")· DEC-125 §3 范式
+    # 审计 E 组(2026-06-17 · 用户拍板"接高管/除权/涨跌停价 3 张")· DEC-125 §3 范式
     # 治"tushare 0071 建表 + yaml 灌但 0 reader = 孤儿"· 闭环消费方见对应技能/spec 工具清单
     # ────────────────────────────────────────────────────────────
 
@@ -4779,7 +4779,7 @@ def build_query_intraday_server() -> FastMCP:
         name="query_actual_controller",
         description=(
             "查询 PG actual_controller_snapshot · 实控人 snapshot(DEC-070 P0.7)。 stock_code 6 位股票代码(必填)。 "
-            "覆盖 = 全 A(2026-08-29 起 · 0183 镜像升格 ·用户拍板;此前只有 backfill 的 106 只且停更于 "
+            "覆盖 = 全 A(2026-08-29 起 · 0183 镜像升格 · 用户拍板;此前只有 backfill 的 106 只且停更于 "
             "2026-05-18,旧快照行仍在)。 数据源 **iFinD `ths_bd` · 每月 slot3 全量刷新**(`source_vendor` 列标来源)。 "
             "company-fundamentals-comprehensive + 实控人变更 = 治理黑天鹅 alpha。 返回 list[dict] 含 "
             "code/snapshot_date/top1_holder_name/top1_holder_pct/ "
@@ -4899,7 +4899,7 @@ def build_query_intraday_server() -> FastMCP:
         name="query_small_cap_ranking",
         description=(
             "查询全 A 小盘股(小盘股猎手主力工具 · DEC-070 P1.5)· 口径与技能 small-cap-tenbagger 同一个:"
-            "**总市值 50 ~ 200 亿(两端含)· 总市值升序**(`src/core/small_cap.py` · 与 china-market.get_small_cap_ranking 同一个函数 · 台账 M075;"
+            "**总市值 50 ~ N 亿(两端含)· 总市值升序**(`src/core/small_cap.py` · 与 china-market.get_small_cap_ranking 同一个函数 · 台账 M075;"
             "原「按成交额升序取最冷 200 只」不看市值,已退役)。 limit 默认 200 · min_mcap_yi / max_mcap_yi 区间亿元(默认 50 / 200 · 放宽收窄照传)·"
             " max_amount_yi 可选(成交额上限亿元 · 默认不限)。 读 `ifind_small_cap_ranking_daily`(code 6 位纯数字可与全系统 JOIN;"
             "旧表 `small_cap_ranking_daily` 用交易所前缀码,别读)。 返回含 **market_cap_yi(总市值 · 亿元)/ "
@@ -5103,7 +5103,7 @@ def build_query_intraday_server() -> FastMCP:
             "(`#389` · 2026-09-08 起不再有指标白名单;`M2_supply` / `CPI_monthly` 这类旧名库里没有行,查了必空。) ⚠️ "
             "各指标**来源不同,看每行 `source`**:CPI_yoy / PPI_yoy / M2_yoy / GDP_q_yoy = iFinD 经济数据库(`ifind_edb` · DEC-230);"
             "PMI = tushare 单源(DEC-230 §8.2)。 社融增量 social_financing_inc / shibor_1y / LPR_1Y / LPR_5Y / PPI_yearly(PPI 重复行)/ "
-            "GDP_yoy(tushare **累计**同比)**已停写并在切换时清出**(用户2026-09-17 · 无流程在用 · 要看联网查)—— 库里若还查得到,"
+            "GDP_yoy(tushare **累计**同比)**已停写并在切换时清出**(用户 2026-09-17 · 无流程在用 · 要看联网查)—— 库里若还查得到,"
             "是待清的旧行,别当现值。 🔴 `GDP_q_yoy` 是**当季**同比。 months_back 默认 24 · "
             "最大 120。 cross-market-comprehensive / macro-info-comprehensive 宏观传导链 · 跟 A 股相关性 60-80%。 "
             "返回 list[dict] 含 indicator/report_date/period_date/value/forecast_value/ "
@@ -5143,7 +5143,7 @@ def build_query_intraday_server() -> FastMCP:
         )
 
     # ────────────────────────────────────────────────────────────
-    # DEC-125 · P1/P2/P3 新数据底座消费工具 9 个(2026-06-10 深夜 ·用户拍板全接通)
+    # DEC-125 · P1/P2/P3 新数据底座消费工具 9 个(2026-06-10 深夜 · 用户拍板全接通)
     # 治"数据入库但 LLM 无消费通道" · 详 docs/decisions/DEC-125-*.md
     # ────────────────────────────────────────────────────────────
 
@@ -5371,7 +5371,7 @@ def build_query_intraday_server() -> FastMCP:
             "返回 ann_date/code/end_date/revenue/n_income/diluted_eps/diluted_roe/ "
             "yoy_net_profit/perf_summary(公告日倒序)。空 = 窗口内无快报(非故障 · 快报集中在 1-2 月/7-8 月)。"
             " 🔴 **`yoy_net_profit` 不是同比增速,是「去年同期修正后净利润」的金额(元)**(tushare `express.yoy_net_profit` 原义 · 表的 PG 列注释写「净利同比 %」是错的 · 2026-10-31 数据彻查订正):"
-            "000028 2026Q3 n_income 9.52 亿 / yoy_net_profit 9.57 亿 ⇒ 同比约 −0.5%;要同比自算 (n_income ÷ yoy_net_profit − 1) × 100,分母 ≤ 0 不算。"
+            "000028 2026Q3 n_income N 亿 / yoy_net_profit N 亿 ⇒ 同比约 −0.5%;要同比自算 (n_income ÷ yoy_net_profit − 1) × 100,分母 ≤ 0 不算。"
         ),
     )
     def query_earnings_express_tool(

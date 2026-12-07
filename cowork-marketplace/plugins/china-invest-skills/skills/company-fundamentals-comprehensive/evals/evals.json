@@ -52,7 +52,7 @@
     {
       "id": 5,
       "prompt": "用户朋友圈推荐 301308 江波龙,从没研究过,帮我起底一下,要不要入候选池?",
-      "expected_output": "按 skill-13:先 name 真核与「在不在 active 方向内」(链图 §2 / key_stocks / 概念成员);14 维逐维「数据 → 读数 → 含义」(C5 用 skill-19:2025-10-31 员工持股平台减持 1.31% 由实控人控制,按公司类 ≥1% 重旗记;C6 指针 valuation;C14 走 governance-risk / redflag 面);写论点(谁来推、什么时候推 → realize_basis 候选或研究层资产)+ cycle_phase ≥2 条读数;verdict = watch_add / observe / reject 之一并给观察腿条件建议;落库 record_decision(action='watch_add'…, decision_class='candidate_verdict', candidate_source='user_friend') + 在方向内时 append_direction_delta,不 mark_fast_track、不给仓位、不写 profile.md。",
+      "expected_output": "按 skill-13:先 name 真核与「在不在 active 方向内」(链图 §2 / key_stocks / 概念成员);14 维逐维「数据 → 读数 → 含义」(C5 用 skill-19:2025-10-31 员工持股平台减持 N 由实控人控制,按公司类 ≥1% 重旗记;C6 指针 valuation;C14 走 governance-risk / redflag 面);写论点(谁来推、什么时候推 → realize_basis 候选或研究层资产)+ cycle_phase ≥2 条读数;verdict = watch_add / observe / reject 之一并给观察腿条件建议;落库 record_decision(action='watch_add'…, decision_class='candidate_verdict', candidate_source='user_friend') + 在方向内时 append_direction_delta,不 mark_fast_track、不给仓位、不写 profile.md。",
       "files": [],
       "assertions": [
         "先答方向内 / 方向外并给依据",

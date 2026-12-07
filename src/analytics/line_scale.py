@@ -1,4 +1,4 @@
-"""线内封板门槛跟线自己的规模比(2026-10-26用户(略)).
+"""线内封板门槛跟线自己的规模比(2026-10-26 用户(略)).
 
 ## 为什么
 
@@ -13,7 +13,7 @@
   「这条线」跨日按**线的身份**认(`line_identity`):词簇线认词族(机器人词簇每天并进当天重合最多的概念行,宿主簇号跟着换 ——
   10-23 在 #631、10-26 在 #603,而 #603 前两天是「燃料电池」),其余认簇码;按簇号回看会漏掉线换宿主之前的那几天
 - 累积系数 = 一天里此刻已封板占当天收盘涨停的中位(`ACCUM_CURVE` · 近一个月 18 个交易日盘中快照)—— 早盘家数还在累积
-- 比例 `LINE_SCALE_RATIO` = 0.3(用户10-26 选(略)· 次日还活着的线一般在峰值的三到五成)· 最低 2 家防「一只票就算一条线」
+- 比例 `LINE_SCALE_RATIO` = 0.3(用户 10-26 选(略)· 次日还活着的线一般在峰值的三到五成)· 最低 2 家防「一只票就算一条线」
 - 峰值算不出(没有页史的线 / 庭写名字的线)⇒ 调用方退回原绝对兜底(`LINE_CONFIRM_UP_DEFAULT`)
 """
 
@@ -239,7 +239,7 @@ def line_identity_from_items(
 
     作战计划 `lines[]` 的 `line_key` / `cluster_ids` 写口原只按梯队 `bench` 推(`battle_plan.line_cluster_ids_of`);
     梯队为空的线 ⇒ 都是空 ⇒ 线脉搏认不领盘中簇、线前提复盘判 no_data。🔴 10-29 实证(庭日 10-28):段 B 梯队备料撞额度后重派,
-    机器人线清单首选 002164(`line_key=mainline:492 · cluster_id=492`)而 `lines` 那条 `line_key=null · cluster_ids=[]`。
+    机器人线清单首选 XXXXXX(`line_key=mainline:492 · cluster_id=N`)而 `lines` 那条 `line_key=null · cluster_ids=[]`。
     已有就原样返回;否则取 `ln.items` 里那几只清单票(清单已随 DEC-338 退役)自带的 `line_key`(多数)与 `cluster_id`(并起来)。
     """
     lk = ln.get("line_key")

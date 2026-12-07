@@ -4,7 +4,7 @@
 
 | 列 | 首轮一致率 | 病根(抽样反推 · 五个样本逐个吻合) |
 |---|---|---|
-| pb | 89.5% | iFinD 的 PB 分母是**普通股股东权益** = 归母权益 − 其他权益工具(永续债 / 优先股):601066 12.57e10 − 3.82e10 = 8.76e10 = iFinD 反推值 |
+| pb | N | iFinD 的 PB 分母是**普通股股东权益** = 归母权益 − 其他权益工具(永续债 / 优先股):XXXXXX Ne10 − Ne10 = Ne10 = iFinD 反推值 |
 | dv_ttm | 73.3% | iFinD 按**报告期**滚四期(最新可用期往前 12 个月的分红方案)且**宣告即计入**,不是按除权日滚 12 个月 |
 
 ⇒ ① `financial_statements.other_equity_instruments`(万元 · tushare `balancesheet_vip.oth_eqt_tools` · yaml 同批加映射);

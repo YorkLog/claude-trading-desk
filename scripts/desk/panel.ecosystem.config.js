@@ -1,6 +1,6 @@
 // 作战面板 pm2 条目(DEC-283 D6-1 · 第二档 S3 · 0-LLM · 只读 · 不推飞书)
 //
-// ⚠️ 2026-10-12用户拍板已并进仓库根 ecosystem.config.js + 自愈名单 REQUIRED_APPS —— 本文件只作单独起停的备用入口。
+// ⚠️ 2026-10-12 用户拍板已并进仓库根 ecosystem.config.js + 自愈名单 REQUIRED_APPS —— 本文件只作单独起停的备用入口。
 // (原说明:那份是 DEC-047 钦定(重大变更需用户当场拍板),
 //    且 3 分钟自愈 watchdog(scripts/ensure_scheduler_up.py)按它恢复 REQUIRED_APPS ——
 //    面板要不要进自愈名单是另一个拍板项(见 docs/SYSTEM_SELF_CHECKS.md(略)行现况列)。

@@ -4,7 +4,7 @@ Revision ID: 0020
 Revises: 0019
 Create Date: 2026-05-21
 
-✅ DEC-075 钦定(2026-05-21 ·用户当场拍板 · 体检 2026-05-21 治本 batch)
+✅ DEC-075 钦定(2026-05-21 · 用户当场拍板 · 体检 2026-05-21 治本 batch)
    ⚠️ 体检报告原诊"DuckDB decisions schema 老 缺三列"实为 PG decisions 真本身没这三列
    ⚠️ 真验证 2026-05-21:PG decisions 72 列 · DuckDB 72 列 · schema 真一致 · 不是 mirror 漏
    ⚠️ 真本质问题:evening SKILL.md `query_decisions(task_id=...)` 永远 fail(无此列)
@@ -16,7 +16,7 @@ Create Date: 2026-05-21
 
 ### 1 · task_id varchar(100) nullable
 
-evening_recommendation SKILL.md 0.1 lineage chain 真核要求:
+evening_recommendation SKILL.md N lineage chain 真核要求:
 - `query_decisions(date=today, task_id='r4_consensus_round_1')` ~ round_5
 - 走 task_id 追溯 R4 5 轮采样 + DAY1 上游 task reasoning + 决策来源审计
 

@@ -1336,7 +1336,7 @@ def _holdings_on_line(
 
     🔴 派工单 C 组 C4(台账 #1337):「最近一拍」按**成员表整体**的拍认(`member_ticks` = 截至此刻成员表出现过的全部拍),
     不再在「带持仓标记的行」里找最近一拍 —— 原写法在清仓之后(成员表那一拍已没有持仓行)退回到清仓前最后一拍,
-    把已清仓的票当持仓叫醒(11-25 XXXXXX 09:31 清仓,10:08 / 10:18 仍发 `holding_line_state`)。
+    把已清仓的票当持仓叫醒(N XXXXXX N:N 清仓,N:N / N:N 仍发 `holding_line_state`)。
     那一拍成员表里没有这条线的持仓行 ⇒ 空。
     """
     tss = [t for t in member_ticks if t <= ts]

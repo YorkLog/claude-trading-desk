@@ -12,7 +12,7 @@
 ## 🔴 基线与判据(DEC-213 §1.4 · 铁律 42.1「不许跑后改判据」)
 
 - **基线**:n=20 个可算周期 · **距峰回吐 均 12.7% / 中位 9.6% / sd 9.1**(`l2_q5.py` 2026-09-02)
-- **MDE**:两样本比较 ≈ **5.6pp**;目标「中位 9.6 → <5」处于**可检出边缘**
+- **MDE**:两样本比较 ≈ **5.6pp**;目标「中位 N → <5」处于**可检出边缘**
   ⇒ 周会只念趋势与 n、不裁(DEC-226 · 原「必须累积 ≥20 个新周期再判」的到期裁定已取消)
 - 🔴 **本判据无法区分**(铁律 42.2 · 落笔时就写死,不许事后补):
   ① **峰值来自极端一日插针的周期** —— 故 `mfe_high` 与 `mfe_close` **两者并列都算**,
@@ -39,7 +39,7 @@
 ## 🔴 两条口径订正(2026-09-03 · PLAN 6.9 · W6-B · **改这里前先读这一段**)
 
 **① 买入侧判据从 action 白名单换成数值补集。** 原 `_BUY_ACTIONS = ("buy","add","add_50","add_100")`
-经 `_history_action` 去前缀后得不到 `conditional_buy` ⇒ 生产里 **6 笔** `execution:conditional_buy`
+经 `_history_action` 去前缀后得不到 `conditional_buy` ⇒ 生产里 **N 笔** `execution:conditional_buy`
 (有股数、有 decision_id 的真实买入)**被静默漏出 `entry_vwap`**,而 `entry_vwap` 是本模块所有
 比率的分母 ⇒ `capture_ratio` / `giveback_pct` 跟着错,且**错的方向看起来正常**。
 现走 `holdings.is_opening_entry`(`qty_pct < 0` 是唯一被排除的那一类),新增买入 action 词不会再漏。
@@ -88,7 +88,7 @@ POST_EXIT_TN = (5, 10, 20)
 #: closed 行回填的回看天数(自然日 · 覆盖 t20 ≈ 28 交易日 + 余量)
 CLOSED_BACKFILL_DAYS = 60
 #: 「新周期」起点(`#337` 触发条件 `closed_on >= 2026-09-04` 同一口径)· 只用于 `unmeasurable_reason` 措辞分两句,
-#: **不进任何判据**:`pending_work #370` 裁定 H(用户2026-09-07)—— 此前关闭的历史周期卖出流水不回补。
+#: **不进任何判据**:`pending_work #370` 裁定 H(用户 2026-09-07)—— 此前关闭的历史周期卖出流水不回补。
 #: 🔴 **单一真相 = 读方** `analytics.winrate_verdict.EXIT_QUALITY_NEW_CYCLE_SINCE`(周会计门口径)· 这里只引用不复制
 #:    (两处各写一份 = 镜像对必漂 · 铁律 40.3 #1)。
 NEW_CYCLE_SINCE = _EXIT_QUALITY_NEW_CYCLE_SINCE
@@ -1152,7 +1152,7 @@ def latest_exit_quality_rows(conn: Any, *, as_of: date_type | None = None) -> di
     """{(code): 最新一行 open 快照} · 证据包读方用(缺行返空 dict,不造行).
 
     🔴 2026-10-12(第 ① 场监控):先取每票**最新一行(不分态)**再留 open —— 原写法先滤 open 再取最新,
-    已清仓的票(XXXXXX 10-09 closed 行在,10-08 open 行仍是「最新 open」)会以「持仓」身份
+    已清仓的票(XXXXXX N closed 行在,N open 行仍是「最新 open」)会以「持仓」身份
     印进证据包「持仓出场质量」段,庭读到一只已不存在的持仓。
     """
     day = as_of or today_cn()

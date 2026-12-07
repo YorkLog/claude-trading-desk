@@ -138,9 +138,9 @@ CONCEPT_CODE_NA_KEY = "concept_code_na"
 #: 并键:旧键最后一档写 `merged_into_key=<新键>` ⇒ 之后同一代码只认新键
 MERGED_INTO_KEY = "merged_into_key"
 MIN_CODE_NA_CHARS = 6
-#: 🔴 `#1078` ②(2026-11-02):`leisure_snack_food` 前后挂过 `001042_307918`(iFinD 环节板块)与 `884233.TI`(同花顺概念)
+#: 🔴 `#1078` ②(N-11-02):`leisure_snack_food` 前后挂过 `XXXXXX_307918`(iFinD 环节板块)与 `884233.TI`(同花顺概念)
 #:   两个命名空间的码 —— 原判据只拦「同一代码挂两把键」,不拦「同一把键换代码」⇒ 补:同键换代码要写理由;另拦格式错的串。
-#:   合法格式 = 概念目录 `ths_concept_index` 里的两种(现查 @2026-11-02:`NNNNNN.XX` 736 · `001042_NNNNNN` 412 · 别无他形;
+#:   合法格式 = 概念目录 `ths_concept_index` 里的两种(现查 @2026-11-02:`NNNNNN.XX` N · `XXXXXX_NNNNNN` N · 别无他形;
 #:   台账历史 607 条带码的全在这两形里)
 CONCEPT_CODE_RE = re.compile(r"^(?:\d{6}\.[A-Z]{2}|001042_\d{6})$")
 CODE_CHANGE_KEY = "concept_code_changed"
@@ -180,14 +180,14 @@ def normalize_covered_codes(metrics: dict[str, Any] | None) -> tuple[list[str] |
     return codes, None
 
 
-#: 理由里的概念代码(同花顺 88xxxx 段 · 可带 `.TI` · iFinD 环节板块 `001042_NNNNNN`)—— 个股码(00 / 30 / 60 / 68 / 92 段)不吃
+#: 理由里的概念代码(同花顺 88xxxx 段 · 可带 `.TI` · iFinD 环节板块 `XXXXXX_NNNNNN`)—— 个股码(00 / 30 / 60 / 68 / 92 段)不吃
 _REASON_CODE_RE = re.compile(
     r"(?<![\d_.])(88\d{4})(?:\.([A-Z]{2}))?(?![\d])|(?<![\d])(001042_\d{6})(?![\d])"
 )
 
 
 def _code_base(c: str) -> str:
-    """概念代码去后缀的 6 位主体(`881132.TI` → `881132` · `001042_307918` 原样)· 比对用(纯函数)."""
+    """概念代码去后缀的 6 位主体(`881132.TI` → `N` · `XXXXXX_307918` 原样)· 比对用(纯函数)."""
     s = str(c or "").strip().upper()
     return s.split(".", 1)[0] if "." in s else s
 
@@ -318,7 +318,7 @@ def check_concept_identity(
         # 🔴 `#1078` ①(2026-11-02):10-19 研判场把 family_doctor_concept(885981.TI 家庭医生)并进
         #    drg_dip_medical_insurance_it(885947.TI)—— 两个概念;此后周会覆盖债查 885981 只看到并走的旧键,
         #    留下的键的结论(10-25 watch · 11-01 exclude)盖不到它,11-01 研判场又在旧键上重评一档
-        #    同一概念在两个命名空间(iFinD 环节板块 `001042_*` / 同花顺 `.TI`)各起过一把键时确实要并 ⇒ 写理由放行(评审 11-02)
+        #    同一概念在两个命名空间(iFinD 环节板块 `XXXXXX_*` / 同花顺 `.TI`)各起过一把键时确实要并 ⇒ 写理由放行(评审 N)
         t_code = _latest_code(conn, merged_into)
         if (
             t_code

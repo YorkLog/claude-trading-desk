@@ -1,15 +1,15 @@
 """研究层机械读数(DEC-263 批 6 · E1 四价拆两层 · E3 资金主体画像 · 2026-10-03)· **纯函数**,取数在 `fetch/research_layer_fill.py`.
 
-## E1 · 四价拆两层(PLAN-2026-10-02-post-upgrade §3.4 方案 A ·用户(略))
+## E1 · 四价拆两层(PLAN-2026-10-02-post-upgrade §3.4 方案 A · 用户(略))
 
 四价四个键本来就是两类:`forward_sweet_price` / `breakout_confirm_price` 是**腿的触发价**(价格结构问题 · 不该由估值生产),
 `target_price` / `exit_price` 是**研究目标**(估值问题)。研究做不出估值时**连腿价都空了**(09-29 现查 13/74 只缺甜点)——
 所以腿价层机器兜底必有,研究目标层三源并排不留空,目标低于现价**照写**并标 `below_price`(那是「已透支」的读数,不是缺位)。
 
-- 甜点 = `max(本轮点火位, 筹码 70% 区间下沿[cost_15pct], MA20)` 里**现价之下最近的一档**;全在现价之上 ⇒ 往下取更深一档(筹码 90% 下沿 / 60 日前低 · 再破则不填 `below_all_supports` · 2026-10-03用户拍板)
+- 甜点 = `max(本轮点火位, 筹码 70% 区间下沿[cost_15pct], MA20)` 里**现价之下最近的一档**;全在现价之上 ⇒ 往下取更深一档(筹码 90% 下沿 / 60 日前低 · 再破则不填 `below_all_supports` · 2026-10-03 用户拍板)
   (那意味着回踩要跌破全部支撑才到,腿照挂,研判场看到依据自己判)。
 - 确认 = 本轮高点 × (1 + 0.5%)(有本轮点火时)· 否则 60 日前高 × (1 + 0.5%)。
-- 目标三源:① `system_eps_pe` = 票级 `system_eps_forward.eps.base`(fy 匹配) × 自身 pe_ttm **近 250 日有效盈利日**中位(0 < pe ≤ 100 的日子 ≥120 才算 · 2026-10-07 `#823`用户拍板 · 原(略)把周期股亏损期的百倍 PE 乘上景气高点 EPS,09-30 回放中位 1.96× 现价 · 佰维 27×;改后中位 1.42× · 最大 2.27× · 周期股有效日不足自动判算不出)
+- 目标三源:① `system_eps_pe` = 票级 `system_eps_forward.eps.base`(fy 匹配) × 自身 pe_ttm **近 250 日有效盈利日**中位(0 < pe ≤ 100 的日子 ≥120 才算 · 2026-10-07 `#823` 用户拍板 · 原(略)把周期股亏损期的百倍 PE 乘上景气高点 EPS,09-30 回放中位 1.96× 现价 · 佰维 27×;改后中位 1.42× · 最大 2.27× · 周期股有效日不足自动判算不出)
   ② `sell_side_median` = 近 90 日券商目标价中位(`consensus_report_rc.max_price / min_price` 中点 · `tp` 列是利润总额不是目标价 · 标「叙事上限」)③ `geometric` = 点火位 × (1 + 2 板幅) 或 60 日前高。
   三个都印;研判场选哪个写 `target_price_source`;机器按现价给每源 `below_price`。
 - 验收格:每方向 ≥80% key_stock 有 `system_eps_forward` **或** `system_eps_not_computable_reason` ∈ {cyclical, loss, restructuring, data_gap}。
@@ -79,7 +79,7 @@ def sweet_fallback(
 ) -> tuple[float | None, str]:
     """甜点兜底 · 返 (价, 依据句)· 候选全缺 ⇒ (None, 'no_candidates').
 
-    🔴 2026-10-03用户拍板(略)(取代批 6 偏离 #6「全在现价之上取最低一档」—— 那一档在现价之上,
+    🔴 2026-10-03 用户拍板(略)(取代批 6 偏离 #6「全在现价之上取最低一档」—— 那一档在现价之上,
     是已被跌破的支撑,不是回踩到了甜点):三档全在现价之上 ⇒ 往下看深两档(筹码 90% 区间下沿 `cost_5pct` ·
     近 `DEEP_SUPPORT_WINDOW_TD` 日截至 `DEEP_SUPPORT_EXCLUDE_RECENT_TD` 日前的前低),取现价之下最近一档;
     深两档也全在上方 ⇒ (None, 'below_all_supports(…)') 如实不填 —— 机器不硬编一个在现价之上的「甜点」。
@@ -165,13 +165,13 @@ def system_eps_pe_target(
     )
 
 
-#: 🔴 reverse-DCF 乐观体检(EPS_DUAL_COLUMN_SPEC §4.1「前置硬闸」· 2026-10-07 检查优化官 G2 ·用户拍板写死公式)
+#: 🔴 reverse-DCF 乐观体检(EPS_DUAL_COLUMN_SPEC §4.1「前置硬闸」· 2026-10-07 检查优化官 G2 · 用户拍板写死公式)
 #:    ① 定义:系统自测 EPS 比市场价隐含的 EPS 高出多少 —— 高出 > 此 ⇒「未过」(降为附注 + devil-bias 复核 · DEC-144)
 #:    ② 口径:隐含 NTM EPS = 现价 ÷ 本票近 250 日有效 pe_ttm 中位(与系统 EPS × PE 目标同一个 PE · `#823`);
 #:       系统 NTM EPS = TTM EPS × (系统 fy EPS ÷ TTM EPS)^(1/h)(h = TTM 截止 → fy 年末的年数;h ≤ 1 直接用 fy EPS)
 #:       —— 把「两年后的 EPS」换到与 TTM 倍数同一时间尺度再比(10-07 ICR 子代理拿 TTM 倍数直比 FY27 EPS,
 #:       高增速票按构造必「未过」:7 只里 4 只是口径假象)
-#:    ③ 初值来源:拍板初值 30%(用户2026-10-07 · 非回测)
+#:    ③ 初值来源:拍板初值 30%(用户 2026-10-07 · 非回测)
 #:    ④ 修正触发:周日 ICR 研究面「未过」占比 > 60% 或 < 5% 连续两周 ⇒ 复审(恒响 / 恒不响都是死闸)
 #:    ⑤ 变更日志:`constant_registry`(`register_constant_change.py`)
 REVERSE_DCF_GAP_MAX = 0.30
@@ -323,7 +323,7 @@ def target_source_drift(key_stocks: list[Any] | None) -> list[dict[str, Any]]:
 
     `target_price` 由研判场 / ICR 选一个来源写入,机器每晚只重算三源、不改 `target_price`(DEC-263);来源当晚值
     后来变了(点火位换了 · 券商中位更新),标签还挂着 ⇒ 卡面 / 预裁 RR 用的是旧数而标签说是新口径。
-    实证 000021 深科技:`target_price` N 标 `geometric`,10-13 几何源 = 点火位 N × N = N(连两夜)。
+    实证 XXXXXX 深科技:`target_price` N 标 `geometric`,N 几何源 = 点火位 N × N = N(连两夜)。
     返每只 {code, source, target, now, pct}(pct = target / now − 1);来源当晚算不出(None)不报。
     """
     out: list[dict[str, Any]] = []

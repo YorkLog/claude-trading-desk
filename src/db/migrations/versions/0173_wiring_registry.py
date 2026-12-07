@@ -1,4 +1,4 @@
-"""0173 · `wiring_registry` 接线契约层(治本件 ·用户2026-08-29 拍板)
+"""0173 · `wiring_registry` 接线契约层(治本件 · 用户 2026-08-29 拍板)
 
 ## 它治什么
 
@@ -31,10 +31,10 @@
    本项目已两次栽在「永远绿的守卫」上(点火席 verify / ISSUE-0818A),
    而**一个永远绿的守卫和没有守卫在 CI 上长得一模一样,前者更坏**。
 2. **`status='grandfathered'` 必须有 `waiver_until` + `waiver_reason`** ——
-   存量断线允许分期,但**不许无到期日**(用户2026-08-29:新增零容忍,存量必须带期限)。
+   存量断线允许分期,但**不许无到期日**(用户 2026-08-29:新增零容忍,存量必须带期限)。
    `waiver_until` 只允许 grandfathered 用,防别的状态偷挂豁免。
 3. **`status='retired'` 必须在 `status_detail` 里写 `retired_reason`** ——
-  用户2026-08-29 原话:(略)。
+   用户 2026-08-29 原话:(略)。
    ⇒ 退役必须**说得出它服务的东西也退了**,不许「标退役了事」。
 
 ## `liveness_sql` 契约
@@ -103,7 +103,7 @@ def upgrade() -> None:
             CONSTRAINT ck_wiring_waiver_scope CHECK (
                 waiver_until IS NULL OR status = 'grandfathered'
             ),
-            -- 🔴 硬约束 3:retired 必须写清依据(不许「标退役了事」·用户08-29 点名)
+            -- 🔴 硬约束 3:retired 必须写清依据(不许「标退役了事」· 用户 08-29 点名)
             CONSTRAINT ck_wiring_retired_needs_reason CHECK (
                 status <> 'retired' OR (status_detail ? 'retired_reason')
             )

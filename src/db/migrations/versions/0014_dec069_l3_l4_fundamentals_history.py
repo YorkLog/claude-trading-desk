@@ -4,7 +4,7 @@ Revision ID: 0014
 Revises: 0013
 Create Date: 2026-05-17
 
-✅ DEC-069 钦定(2026-05-17 ·用户当场拍板"全链 ship A")
+✅ DEC-069 钦定(2026-05-17 · 用户当场拍板"全链 ship A")
    ⚠️ 重大变更需用户当场拍板 · 不允许凭感觉删除任一字段
    ⚠️ 详见 docs/decisions/DEC-069-l3-l4-history-data-layer-2026-05-17.md
 

@@ -54,7 +54,7 @@ module.exports = {
       // 内存上限(防 leak · 600MB 触 graceful restart)
       max_memory_restart: '600M',
     },
-    // DEC-283 第二档 S3 本地作战面板(2026-10-12用户拍板(略)· 只读 · 127.0.0.1:8765 · 自愈名单 REQUIRED_APPS 同批加)
+    // DEC-283 第二档 S3 本地作战面板(2026-10-12 用户拍板(略)· 只读 · 127.0.0.1:8765 · 自愈名单 REQUIRED_APPS 同批加)
     {
       name: 'china-invest-desk-panel',
       namespace: 'china-invest',

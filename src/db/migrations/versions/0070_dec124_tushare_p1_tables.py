@@ -4,7 +4,7 @@ Revision ID: 0070
 Revises: 0069
 Create Date: 2026-06-10
 
-⚠️ DEC-124 钦定(2026-06-10 ·用户拍板"按推荐认真执行" · 方案 A kpl 平替 + P1 四组)
+⚠️ DEC-124 钦定(2026-06-10 · 用户拍板"按推荐认真执行" · 方案 A kpl 平替 + P1 四组)
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-124-*.md + docs/proposals/TUSHARE-CATALOG-AUDIT-2026-06-10.md
 

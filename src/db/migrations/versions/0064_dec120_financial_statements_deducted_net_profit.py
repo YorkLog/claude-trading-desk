@@ -4,7 +4,7 @@ Revision ID: 0064
 Revises: 0063
 Create Date: 2026-06-07
 
-✅ DEC-120 钦定(2026-06-07 ·用户当场拍板 · 接 DEC-116 卡点透镜 · Serenity 方法论增量补全)
+✅ DEC-120 钦定(2026-06-07 · 用户当场拍板 · 接 DEC-116 卡点透镜 · Serenity 方法论增量补全)
    ⚠️ 重大变更需用户当场拍板 · 不允许凭感觉删除字段
    ⚠️ 详见 docs/decisions/DEC-120-serenity-chokepoint-lens-increment-2026-06-07.md
 

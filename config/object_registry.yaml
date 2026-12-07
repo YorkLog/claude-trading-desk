@@ -540,7 +540,7 @@ objects:
     name: "设计稿 §16.3 列的死件"
     status: retired
     decided_by: DEC-338
-    summary: "零读方的旧件:match_futures_varieties 与 54 品种词表 · regime_classifier 的资产配置输出(两件已删 · 提交 6ac0383ca ·用户2026-11-24(略)· docs/audits/major-fix/DECISIONS.md C29);src/funnel(query_decisions 读它两个阈值常量)与 skills_manifest.py(canon_skill / host_skills_telemetry 有在册作业调)现查有现役读方、不是死件,2026-11-24 从本对象拿掉;触发器台账本地网页用户2026-11-23 说还在看,不在此列"
+    summary: "零读方的旧件:match_futures_varieties 与 54 品种词表 · regime_classifier 的资产配置输出(两件已删 · 提交 6ac0383ca · 用户 2026-11-24(略)· docs/audits/major-fix/DECISIONS.md C29);src/funnel(query_decisions 读它两个阈值常量)与 skills_manifest.py(canon_skill / host_skills_telemetry 有在册作业调)现查有现役读方、不是死件,2026-11-24 从本对象拿掉;触发器台账本地网页用户 2026-11-23 说还在看,不在此列"
     aliases: ["死件", "品种标注函数", "资产配置输出"]
     scan_names: ["match_futures_varieties"]
     carriers:

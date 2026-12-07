@@ -138,7 +138,7 @@ CARD_HINTS: dict[str, str] = {
     "target_prices": "jsonb · 兑现腿 / 度量只读 `realize_target` 单键 · 三价必须是终裁值",
     "candidate_source": "市场主线票填 `market_mainline`(0256 起)· `r1_early`(写方 08-28 已停)/ `narrative_radar` / `sunday_briefing` 是已退役任务的历史值(CHECK 仍收 · 新决策别填)",
     "direction_key": "方向 slug · FK `active_directions`",
-    "parent_decision_id": "上游决策 UUID · 议案答复 / 作战台卖出 · 做T 指令(= 段 A 持仓决策 · 写口据它预填五件套 DEC-283 K6)/ 当日第 2 次买入必带 · 五行买入(`desk_entry` · 含恐慌日的宽基)不挂父",
+    "parent_decision_id": "上游决策 UUID · 议案答复 / 作战台卖出 · 做T 指令(= 段 A 持仓决策 · 写口据它预填五件套 DEC-283 K6)/ 当日第 N 次买入必带 · 五行买入(`desk_entry` · 含恐慌日的宽基)不挂父",
     "evidence_tag": "trim / reduce 必填四选一(闸门 14)· 其他 action 必须 None",
     "reason_class": "作战台两场每个动作必带(闸门 21):`desk_entry` = 盘中买入(新开与加仓)唯一依据类 · 五行 · 不挂父 · `basis_kind` ∈ discretion / user_insist;`playbook_clause` = 卖出 / 做T(引持仓剧本条款 · 带 `playbook_ref` · 挂段 A 父)· 买入一律 `desk_entry`(恐慌日的宽基也是 · 逆向账五行);`reading_shift` = 剧本外持仓卖出(只许卖减 · DEC-287 D-1);`"
     + _RET_OFFLIST
@@ -149,7 +149,7 @@ CARD_HINTS: dict[str, str] = {
     "arrival_id": "到价裁定回填(`desk_arrival_pending.id`)· 指令由到价引起时带,写口据它把待裁行结为已裁",
     "offlist_code": "⛔ 已退役(DEC-287 D-2 拆 6 位拍板码 · DEC-289 P8 清单外通道整体退役)· 传了忽略",
     "user_ack": "🪦 已退役(DEC-289 P8 · 随 `" + _RET_OFFLIST + "`)· 传了忽略",
-    "basis_kind": "🔴 DEC-287 D-1 · 执行官指令必带:`discretion`(买入 = 五行;卖出 = 四样读数 + `intent`)/ `hard_clause`(只配 playbook_clause 卖出 ∧ 条款在剧本 · stop / falsification 另带 `hard_condition` 机器核)/ `reading_shift`(剧本外卖出 · ≥ READING_SHIFT_MIN 条 HH:MM 读数)/ 🔴 `user_insist`(DEC-332 §5.4 ·用户坚持而你有分歧 · 买卖都收 · 买入不带五行、五件套照写 · 快核底线照拦)",
+    "basis_kind": "🔴 DEC-287 D-1 · 执行官指令必带:`discretion`(买入 = 五行;卖出 = 四样读数 + `intent`)/ `hard_clause`(只配 playbook_clause 卖出 ∧ 条款在剧本 · stop / falsification 另带 `hard_condition` 机器核)/ `reading_shift`(剧本外卖出 · ≥ READING_SHIFT_MIN 条 HH:MM 读数)/ 🔴 `user_insist`(DEC-332 §5.4 · 用户坚持而你有分歧 · 买卖都收 · 买入不带五行、五件套照写 · 快核底线照拦)",
     "override_of": "🔴 DEC-289 P6 · 推翻 B 类默认先验 ⊆ `override_protocol.OVERRIDE_KINDS`(执行官的五行买入还用得上的是 `hot_money_exit` · `bet_window`;`"
     + _RET_BUYZONE
     + "` 🪦 DEC-338 退役 · `climax_channel` · `new_burst_follower` 不必推翻)· 只对买入类 · 必与 `override_basis` 同带",

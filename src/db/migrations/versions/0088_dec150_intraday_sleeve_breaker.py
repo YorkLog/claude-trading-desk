@@ -4,7 +4,7 @@ Revision ID: 0088
 Revises: 0087
 Create Date: 2026-06-24
 
-⚠️ DEC-150 钦定(2026-06-24 ·用户拍板 PB1/PB2/PB3)· 重大变更需用户当场拍板
+⚠️ DEC-150 钦定(2026-06-24 · 用户拍板 PB1/PB2/PB3)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-150-intraday-catalyst-dazban-branch-2026-06-24.md + 提案 §9 F
 
 ## 为什么(根因)
@@ -18,7 +18,7 @@ Create Date: 2026-06-24
 
 ## 改动(本 migration = expand · 配套 funnel writer + record_decision reader 同批原子部署 · 铁律35)
 
-1. accounts seed 'intraday_catalyst'(name + is_system_managed=true · **cash=NULL** →用户go-live
+1. accounts seed 'intraday_catalyst'(name + is_system_managed=true · **cash=NULL** → 用户 go-live
    走 record_capital_flow 录 100 万本金激活 capital-aware · 同 DEC-132 main 激活范式)。
 2. risk_circuit_breaker_state 加 account_id(NOT NULL default 'main' · 存量回填 main)·
    PK (track) → (track, account_id)。compute 表无 view → 不触铁律33 · 无 FK(同 0082 原设计/model_calibration ·

@@ -1,7 +1,7 @@
 """DEC-110 C1 · drop 7 张死表(已砍机制遗留 · 北极星升级清理批)
 
-钦定:2026-06-03 ·用户授权北极星升级清理批 C1。
-依据:NORTHSTAR_UPGRADE_2026-06-03 PHASE2B §2.1 + PHASE3 C1 · 7 表真核 0 行 + 0 view。
+钦定:2026-06-03 · 用户授权北极星升级清理批 C1。
+依据:NORTHSTAR_UPGRADE_2026-06-03 PHASE2B §N + PHASE3 C1 · 7 表真核 0 行 + 0 view。
 
 7 死表(prod + test 双库真核 0 行 · 0 view 引用):
   1. rule_engine_logs        — rule_engine 砍(DEC-065/076)
@@ -12,7 +12,7 @@
   6. northbound_flow_history — 北向死(2024-08-19 政策中断)
   7. weekly_reverse_info_log — 0 消费
 
-⚠️ 执行真核推翻方案「0 reader」3 处(§0.7 现实>方案 · 根因4「砍机制不删引用」):
+⚠️ 执行真核推翻方案「0 reader」3 处(§N 现实>方案 · 根因4「砍机制不删引用」):
   (A) 4 表(rule_engine_logs/decision_hooks/hook_triggers/weekly_reverse_info_log)是
       mirror_pg_to_duckdb.py MIRROR_TABLES 的活 reader(每日00:30真cron)→ 本批已从
       MIRROR_TABLES 移除 + 改 DEC-075 防回归 test(否则 drop 后 mirror SELECT 报错 exit 4)。

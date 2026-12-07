@@ -5,7 +5,7 @@
 
 🪦 2026-11-16:原 4 个 archive 函数里的三个 —— `archive_futures_quotes`(分钟级行情)· `archive_futures_news`(新闻舆情)·
 `archive_swine_spot`(生猪现货价)—— 的写方作业已随商品封存链停用、满回滚期删除(DEC-337),三个函数没有任何调用方,
-用户2026-11-16 确认后连同只给它们用的 `_FUTURES_MAIN_SYMBOLS` / `_SWINE_KEYWORDS` / `_news_hash` 一并删除;
+用户 2026-11-16 确认后连同只给它们用的 `_FUTURES_MAIN_SYMBOLS` / `_SWINE_KEYWORDS` / `_news_hash` 一并删除;
 三张表 `futures_quotes_archive` / `futures_news_archive` / `swine_spot_archive` 与历史行留着(读口照旧)。
 🪦 2026-11-24:随新闻归档写方一起成了尾巴的新闻 → 品种代码标注函数与 54 品种词表(零调用方 · 只剩单测钉着)按设计稿 §16.3
 死件清单删除(DEC-338);`futures_news_archive.matched_codes` 历史行照旧可读。

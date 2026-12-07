@@ -89,7 +89,7 @@ def upgrade() -> None:
         {
             "source_class": "从哪一类进的名单(七类 · 一只票可从几类进 = 几行)· core_pool 当天两张榜上的对象的核心池(第一段 = 现行的最强的线 × 线内前排)/ "
             "bought 实际买入的票(无论在不在别的名单里)/ board_top 板块强度榜前列而当天没涨停的 / contra 逆向候选 / catalyst 隔夜催化指向的票 / "
-            "initiative 主动出手时点的提名与登记的条件 / user_hint用户的提示 · 迁移 0351 · DEC-341",
+            "initiative 主动出手时点的提名与登记的条件 / user_hint 用户的提示 · 迁移 0351 · DEC-341",
             "sealed_close": "这只票当天收盘封没封涨停(前向收益表 c0_sealed ⇒ 日线收盘对涨停价 ⇒ 最后一拍快照对涨停价 · 取不到 NULL · NULL 不是没封)",
             "buyable": "那一刻买不买得到(那一刻的价在涨停价 = 封死 ⇒ false · 收益格不算)· 全天买不到的 none 行 false · NULL = 迁移 0351 之前的旧行没记",
             "moment": "买得到的时刻 · first_open 线成形后这只票第一拍开着或在回封窗 / reseal 当天第一次回封 / tail 14:50 还开着 / none 全天买不到 / "

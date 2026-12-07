@@ -1,4 +1,4 @@
-"""0315 · `chem_price_daily.freq` 放宽到 month(2026-10-23 ·用户拍板(略)· 纯 expand · 铁律 35)
+"""0315 · `chem_price_daily.freq` 放宽到 month(2026-10-23 · 用户拍板(略)· 纯 expand · 铁律 35)
 
 ## 为什么
 

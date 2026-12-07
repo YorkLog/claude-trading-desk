@@ -1,4 +1,4 @@
-"""DEC-117 · tushare supplement framework(2026-06-05 ship ·用户钦定 · 🔴 DEC-230 起 iFinD 单写 · tushare = 维度表 / 应急口 · 原「付费主源」已不成立)
+"""DEC-117 · tushare supplement framework(2026-06-05 ship · 用户钦定 · 🔴 DEC-230 起 iFinD 单写 · tushare = 维度表 / 应急口 · 原「付费主源」已不成立)
 
 照搬 DEC-073 `ifind_supplement.py` 的 yaml-driven 框架 · tushare SDK 版。
 
@@ -75,7 +75,7 @@ def _span_back_to_prev_trading_day(target: date_type, lookback: int) -> int:
 
 
 #: 「公告日类」日期参数(`#870` 向前补拉 + 非交易日补拉班都按它认)· 🔴 2026-10-16 加 `imp_ann_date`(分红实施公告日):
-#:   tushare `dividend` 的实施行 `ann_date` 是**预案日**(002812 实施行 ann_date=20260825 · imp_ann_date=20261014 ·
+#:   tushare `dividend` 的实施行 `ann_date` 是**预案日**(XXXXXX 实施行 ann_date=20260825 · imp_ann_date=20261014 ·
 #:   ex_date=20261020;按 imp_ann_date=20261014 一查 13 条实施行,13 条 ann_date 都 ≠ imp_ann_date),
 #:   而 `ann_date` 腿只回看 30 天、`ex_date` 腿除权当天 17:00 才拉 ⇒ 半年报分红(8 月预案 · 10 月实施)的实施行
 #:   赶不上除权日 06:55 的 `exright_shift`,在途腿与持仓不平移。实施公告与普通公告同一种晚间 / 周末披露形态 ⇒ 同一套补拉。
@@ -85,9 +85,9 @@ ANN_DATE_PARAMS: frozenset[str] = frozenset({"ann_date", "imp_ann_date"})
 def _forward_ann_days(target: date_type) -> list[date_type]:
     """公告日类表的**向前**补拉日:(target, 下一交易日](`#870` · 2026-10-12).
 
-    交易所把盘后 / 周末 / 节前发布的公告日记到**下一自然日或下一交易日**:600176 中国巨石 10-09(周五)盘后
-    三季报预增 tushare `ann_date=20261010`(周六)、603228 景旺电子同晚 17:54 发布而 iFinD reportDate=10-10、
-    002733 周日 15:31 发布 reportDate=10-12 —— 回拉窗 `[target − N + 1, target]` 永远够不到「今天之后」的公告日,
+    交易所把盘后 / 周末 / 节前发布的公告日记到**下一自然日或下一交易日**:XXXXXX 中国巨石 N(周五)盘后
+    三季报预增 tushare `ann_date=20261010`(周六)、XXXXXX 景旺电子同晚 N:N 发布而 iFinD reportDate=N、
+    XXXXXX 周日 N:N 发布 reportDate=N —— 回拉窗 `[target − N + 1, target]` 永远够不到「今天之后」的公告日,
     周五那批要等到下周一 17:00 才进库(周末扫底与周一哨兵都看不见)。日历不可用 ⇒ 周历近似(仍比只拉到 target 宽)。
     """
     try:
@@ -240,7 +240,7 @@ def _stock_pool_ts_codes(pool_source: str | None = None) -> list[str]:
                     f"tushare by_stock_pool · game_universe 扩面读取失败(退回持仓 ∪ 候选池)· {type(e).__name__}: {e!s:.120}"
                 )
     # P1-10(2026-07-19):北交所 920 号段先判(2025-10-09 存量全切换 920)——
-    # 旧 '9'→.SH 会把 920015 拼成 920015.SH 静默拿不到数据(一致预期/日线缺口共因)· 映射单一出处 `_to_ts_code`
+    # 旧 '9'→.SH 会把 XXXXXX 拼成 XXXXXX 静默拿不到数据(一致预期/日线缺口共因)· 映射单一出处 `_to_ts_code`
     return [_to_ts_code(c) for c in sorted(codes)]
 
 
@@ -1497,7 +1497,7 @@ def supplement_all(target_date: date_type | None = None, slot: str | None = None
     - "17"      = 仅 eod_slot != evening 的表(17:00 盘后即有:daily_basic/资金流/财务等)
     - "evening" = 仅 eod_slot == evening 的表(lhb/涨停/筹码/估值分位类 tushare 晚间 ~18-19 时
       发布 · 17:00 拉必 0 行 = B1 根因 · 挪 19:40 第二轮)· yaml `eod_slot` 字段驱动不写死表名
-    - yaml `eod_slot: both`(DEC-122 复审 B1-F6 ·用户拍板 2026-06-10)= 两槽都跑
+    - yaml `eod_slot: both`(DEC-122 复审 B1-F6 · 用户拍板 2026-06-10)= 两槽都跑
       (ann_date 公告 5 表:D 日 19:40 前晚间披露当晚入库 → 次日 03:30 漏斗可见 ·
       upsert 幂等 · 治"催化剂 PG 链固定 T+1 17:00 迟到")
     """
@@ -1948,7 +1948,7 @@ def job_tushare_supplement_ann_nontrading() -> dict[str, Any]:
     """非交易日 09:30 / 18:30 · 公告日类表补拉(`#870` · 2026-10-12).
 
     病:两班(17:00 / 19:40)只在交易日跑,周五 19:40 之后 tushare 才收录的盘后公告(10-09 那批 tushare 晚间
-    又补进 2 条 10-09 行 + 600176 等记在 10-10 周六)要等**下周一 17:00** 才进库 ⇒ 周日周会扫底 / 周一早盘哨兵
+    又补进 2 条 N 行 + XXXXXX 等记在 N 周六)要等**下周一 N:N** 才进库 ⇒ 周日周会扫底 / 周一早盘哨兵
     `query_earnings_forecast` 读到空。非交易日两槽:09:30 赶周锚日下午的周锚轻会(ICR · 2026-10-29 起接在 `system_maintenance` 之后 · 已不做深研 · 逐链深研在每晚研判场重研位)、18:30 赶 19:30 周会 + 当晚夜链。
     每表照常走 `supplement_table`(回拉 N 日 + 向前补到下一交易日 · upsert 幂等)。
     """
@@ -1981,7 +1981,7 @@ def job_tushare_supplement_ann_nontrading() -> dict[str, Any]:
 
 
 def emergency_main(argv: list[str] | None = None) -> int:
-    """DEC-230 原则 2 · tushare **手动应急**入口(iFinD 确认断流时由施工会话 /用户显式跑).
+    """DEC-230 原则 2 · tushare **手动应急**入口(iFinD 确认断流时由施工会话 / 用户显式跑).
 
     uv run python -m src.fetch.tushare_supplement --emergency daily_basic_daily --date 2026-09-16
 
@@ -2035,7 +2035,7 @@ def quarter_ends_between(start_ymd: str, end_ymd: str) -> list[str]:
 
 
 def backfill_main(argv: list[str] | None = None) -> int:
-    """W1 1.1 / 1.2(PLAN-2026-09-25 §2.A · 拍板 1)· **零 iFinD 配额**的 tushare 历史回补入口(施工会话 /用户显式跑).
+    """W1 1.1 / 1.2(PLAN-2026-09-25 §2.A · 拍板 1)· **零 iFinD 配额**的 tushare 历史回补入口(施工会话 / 用户显式跑).
 
     uv run python -m src.fetch.tushare_supplement --backfill-periods financial_statements financial_statements_income \\
         financial_statements_balancesheet financial_statements_cashflow --from 20230331 --to 20240930

@@ -6,13 +6,13 @@
 
 - 主线研判场:`query_consensus_revision` / `query_research_reports` /
   `query_main_business_segment` / `query_kpl_concept` 四个工具,13 席里 12 席命中;
-- 裁决庭:`record_decision` 对 `XXXXXX` / `601899` 不可用 ⇒ **闸门 18 红旗门与决策档案
+- 裁决庭:`record_decision` 对 `XXXXXX` / `XXXXXX` 不可用 ⇒ **闸门 18 红旗门与决策档案
   当晚对 3xxxxx / 6xxxxx 代码双失效**,4 张 verdict 只能落产物;
 - 个股深备忘批:`record_dossier` 同型,并**经名单门间接卡死整个 deep_memo 写口**
   (名单门读 `decisions`,而两票正因本 bug 没能写进 `decisions`)。
 
 报错原文一律是:
-`code Input should be a valid string [type=string_type, input_value=601899, input_type=int]`
+`code Input should be a valid string [type=string_type, input_value=XXXXXX, input_type=int]`
 
 ## 真根因(不是「schema 无 type 声明」)
 
@@ -23,10 +23,10 @@
 |---|---|
 | `{"type":"string"}`(必填 · 扁平) | `search_announcement` / `get_realtime_quote_extended` / `get_consensus_eps` 全部正常 |
 | `{"anyOf":[{"type":"string"},{"type":"null"}]}`(可选) | 上述四个 query + `record_decision` + `record_dossier` 全挂 |
-| 同一 anyOf 工具但传 `0` 开头代码 | `query_decisions(002354/002179/000938)` 正常 |
+| 同一 anyOf 工具但传 `0` 开头代码 | `query_decisions(XXXXXX/XXXXXX/XXXXXX)` 正常 |
 
 ⇒ 联合模型面对 `anyOf[string,null]` 时,会把「看起来像数字」的 code 写成 JSON number;
-而 `000938` 这类**前导零代码不是合法 JSON number**,只能保持带引号 —— 这解释了为什么
+而 `XXXXXX` 这类**前导零代码不是合法 JSON number**,只能保持带引号 —— 这解释了为什么
 故障恰好只打 3xxxxx / 6xxxxx,且恰好只打可选参数。
 
 ## 修法(只动服务端,因为客户端不在我们手里)
@@ -36,7 +36,7 @@
 避免把「客户端的坏习惯」写成契约。
 
 零填充是安全的:任何**能**以 int 到达的 code 本身就无前导零(有前导零就不是合法 JSON number),
-`str(601899).zfill(6) == "601899"` 恒等;zfill 只对将来可能出现的短整型代码兜底。
+`str(XXXXXX).zfill(6) == "XXXXXX"` 恒等;zfill 只对将来可能出现的短整型代码兜底。
 
 ⚠️ **生效条件**:MCP server 改动**必须重启 Cowork 才对 LLM 生效**(C 组 2026-08-27 钦定)。
 """
@@ -115,7 +115,7 @@ def _mixed_one(x: Any) -> Any:
 def coerce_mixed_code(v: Any) -> Any:
     """A 股 / 港股混用的代码(列表):≥ 100000 的整数照转字符串;**不足 6 位的整数拒收**(不补零);其余原样.
 
-    为什么不跟 `coerce_code` 一样补零:`700` 可以是 A 股 `000700`,也可以是港股 `00700` —— 补成 A 股码是静默猜错
+    为什么不跟 `coerce_code` 一样补零:`N` 可以是 A 股 `XXXXXX`,也可以是港股 `N` —— 补成 A 股码是静默猜错
     (一轮评审 Q4:`get_realtime_quote_extended` 说明明写收港股码,原先整单拒收、改用 `CodeList` 后变成悄悄读成 A 股)。
     """
     if isinstance(v, list):

@@ -1,10 +1,10 @@
-"""下注单「唯一证伪条件」(DEC-235 · 2026-09-24用户拍板 a+c)· 形状 · 判据 · 读数 · 记分 · 0 LLM
+"""下注单「唯一证伪条件」(DEC-235 · 2026-09-24 用户拍板 a+c)· 形状 · 判据 · 读数 · 记分 · 0 LLM
 
 ## 治的病(回执 `RECEIPT-2026-09-24-cowork-week-report-audit.md` §3.1 设计冲突 ①)
 
 本周 8 张 `theme_ignition` 下注单 7 张次晚被庭以「判断变了」撤回(存活 1~2 个交易日),
 而单上写的兑现窗是 3~8 个交易日;08-01 起该 basis 14 张若照单持有 t5 均 +1.62%(n5=6 · 只读方向)。
-下单夜写的证伪条件是可求值的(000725「3 日未站上 6.30」守住了),次晚庭却换了另一把尺
+下单夜写的证伪条件是可求值的(XXXXXX「3 日未站上 N」守住了),次晚庭却换了另一把尺
 (簇家数 / 方向级段位 / 龙头断板)—— **同一个庭对同一只票两晚两把尺 = 每晚重裁**。
 
 ## 契约(三条 · 写死在这里)
@@ -84,7 +84,7 @@ def cluster_direction(f: dict[str, Any] | None) -> str:
 def falsifier_brief(f: Any) -> str:
     """一条结构化证伪的一行读法(纯函数 · 卡面 / 证据包 / 求值页 / 自评页共用 · 2026-11-16 R6).
 
-    `price` ⇒ `price close_below 5.99`(连续 N 日 > 1 时带「×N 日」)· `leader_break` ⇒ `leader_break 002172` ·
+    `price` ⇒ `price close_below N`(连续 N 日 > 1 时带「×N 日」)· `leader_break` ⇒ `leader_break XXXXXX` ·
     `cluster_count` ⇒ `cluster_count 簇 <键> 封板 <N 家`(跌破型)/ `cluster_count 簇 <键> 封板 ≥N 家(上行型)`。
     原先各读方只拼 `kind op 值`,簇型丢了家数下限、也分不出方向。不是 dict / 空 ⇒ 空串(调用方自己印占位)。
     """

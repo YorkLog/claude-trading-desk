@@ -84,7 +84,7 @@ KB_DIR = ROOT / "knowledge-base" / "industry-supply-chain"
 def _load_pe_static_guard() -> Callable[[str], list[str]] | None:
     """复用 postflight_check.py 的 find_pe_static_misuse(单一正则源 · 不复制正则防漂移).
 
-    2026-06-16 某股 XXXXXX 事故治本第 2 道确定性闸:postflight 只扫草稿,本归档闸是数据真落 KB
+    N-06-16 某股 XXXXXX 事故治本第 2 道确定性闸:postflight 只扫草稿,本归档闸是数据真落 KB
     的最后一关——草稿即便没经 postflight,误用也不许进知识库(下游 skill 读 chain.md 选股的真相源)。
     本脚本主会话跑(铁律10)· 全仓在 · importlib 按路径加载即可。
     """

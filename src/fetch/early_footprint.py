@@ -26,7 +26,7 @@ shareholders_history R5 冻结(max 2026-05-15·F-04)· top10_concentration_pct �
 **已成熟(晚4 陈文清 2026-08-21:consensus_history 现 9,654 行 · 「0/87 数周成熟」是
 2026-06 上线时点的旧数,勿再引用)**。
 
-⚠️ DEC-109 Phase 1c 钦定(2026-06-02 ·用户拍板 daily 拍快照 + 全 87 active + 奖励多源印证)
+⚠️ DEC-109 Phase 1c 钦定(2026-06-02 · 用户拍板 daily 拍快照 + 全 87 active + 奖励多源印证)
 ⚠️ DEC-117 阶段D-⑤(2026-06-06)· ④ insider_buying 数据源扩展:高管(insider_trades_history)
    UNION 股东级(holder_trade)+ 回购实施(repurchase_announcements proc∈实施/完成)加分 · **权重不变 6 源**
 详见 docs/decisions/DEC-109-*.md + DEC-117-*.md
@@ -47,7 +47,7 @@ from src.scheduler.registry import scheduled_job
 
 logger = get_logger("rule_engine")
 
-# ── 6 子信号权重(Σ=1.00)· 🔴 DEC-263 E2 ②(2026-10-03用户拍板):consensus 源权重 **归零** ──
+# ── 6 子信号权重(Σ=1.00)· 🔴 DEC-263 E2 ②(2026-10-03 用户拍板):consensus 源权重 **归零** ──
 #    本库检验(round3 §1.4 · 2026-03~09 · n=1,367):同券商同票 45 日内首家 EPS 上修 >2% 后 20 日中位 −1.27% vs 基准 −0.53%,
 #    胜率 46% vs 48%;跟进上修更差(前 20 日已涨 +3.7%)⇒ 「首家上修领先 2~6 周」不成立,它是对已发生价格的追认。
 #    键保留(signals 仍算 · consensus_present 仍透明印),权重 0;其余五维按原比例粗调成整数份额 Σ=1。
@@ -370,7 +370,7 @@ vol AS (
 ),
 -- ⑥ pledge:**当期**质押比例(ISSUE-46 治本 · 2026-08-16 换源)
 --    原实现读 share_pledge_history 取 MAX —— 那是历史累计 ledger,答不出「现在还押着多少」。
---    实测 5 票 5/5 偏高、4/5 真值为 0(XXXXXX 持仓票伪值 43.44 个百分点)。正确源 = tushare
+--    实测 5 票 5/5 偏高、4/5 真值为 0(XXXXXX 持仓票伪值 N 个百分点)。正确源 = tushare
 --    ⚠️ 本段刻意一个百分号字符都不写:psycopg 在 SQL 注释里照样解析占位符,裸百分号后面
 --    跟任意字符都会被当成占位符抛 ProgrammingError。铁律 38③ 记着「第二次是在写这句警告时
 --    又用了一个」—— 本轮连踩两次(先是「43.44 百分号)」,再是警告文里的「裸 百分号 」)。
@@ -390,7 +390,7 @@ insider_events AS (
            -- 🔴 ISSUE-0817M(2026-08-17):`insider_trades_history` 的股数单位是**万股**,
            --    而下面 UNION 进来的 `holder_trade.change_vol` 是**股** ⇒ 差 1 万倍。
            --    两者被 SUM 进同一列 `buy_shares`,而**没有任何东西会报错**。
-           --    实证:601009「江苏交通控股」按万股读 = 持股 15.0000 个百分点(整数),
+           --    实证:XXXXXX「江苏交通控股」按万股读 = 持股 N 个百分点(整数),
            --    按股读只有 0.0015 个百分点;两表中位数 56 vs 563,900 —— 正好 1 万倍。
            --    ⚠️ 上一行刻意写「个百分点」不写百分号:本 SQL **是带参执行的**,
            --       psycopg 在**注释里也解析占位符**,裸百分号会直接抛 ProgrammingError
@@ -458,7 +458,7 @@ _RAW_FETCH_CODES_SQL = _RAW_FETCH_SQL_TEMPLATE.format(universe_cte=_UNIVERSE_COD
 def fetch_raw_evidence() -> list[dict[str, Any]]:
     """6 源 raw 证据(active 候选 LEFT JOIN)· DB 错传播(job 内不裸吞 · L6 scheduler 记 fail)
 
-    SQL 用 CURRENT_DATE 锚 60/70/180d lookback 窗口:真核 PG tz=Asia/Kuala_Lumpur(UTC+8)→
+    SQL 用 CURRENT_DATE 锚 N/180d lookback 窗口:真核 PG tz=Asia/Kuala_Lumpur(UTC+8)→
     CURRENT_DATE = 北京交易日 = today_cn()(2026-06-02 真测一致)· 跟 missed_opportunity_watch 同库范式。
     score_date(行键)由 Python today_cn() 显式传 · lookback 边界 ±1 天对窗口均值无实质影响。
     """
@@ -468,7 +468,7 @@ def fetch_raw_evidence() -> list[dict[str, Any]]:
 
 # ════════════════════ DEC-158 C4 · 池外触发式发现通道 ════════════════════
 
-# ⚠️ DEC-158 C4 钦定(2026-07-04 ·用户拍板)· 治 96% 失明:打分宇宙=池内 220 只 ·
+# ⚠️ DEC-158 C4 钦定(2026-07-04 · 用户拍板)· 治 96% 失明:打分宇宙=池内 220 只 ·
 # 全市场 5216 只永远无脚印分。池外补算按当日事件触发(非全市场每日全算 · 控成本):
 # ① 当日 LHB 上榜(lhb_list 最新交易日)② 大宗折溢价异常(3 天内溢价成交 或 深折价 ≤-8%)
 # ③ 股东户数环比降 >5%(最新快照 35 天内新披露)。高分自动 watch_add 入池
@@ -476,7 +476,7 @@ def fetch_raw_evidence() -> list[dict[str, Any]]:
 # 阈值为启发值首跑校准(施工单 C8 同款纪律):
 # 🔴 `premium_rate` 是**小数**(−0.12 = 折价 12% · 表内全史 −0.46 ~ +0.39)。2026-07-04 首版写成 −8.0
 #    ⇒ 「深折价」一腿对着小数列比 −8.0,**上线起一行都没命中过**(2026-09-17 核:4 月以来每月真实 ≤ −8%
-#    的成交 800 ~ 1,900 笔,命中 0 笔),大宗异常触发只剩「溢价 / 平价成交」一半 · 测试也把种子写成 −9.5 同错
+#    的成交 800 ~ 1,900 笔,命中 N 笔),大宗异常触发只剩「溢价 / 平价成交」一半 · 测试也把种子写成 −9.5 同错
 _DISCOVERY_DEEP_DISCOUNT = -0.08  # 大宗深折价异常阈值(premium_rate ≤ −0.08 = 折价 ≥ 8%)
 _DISCOVERY_HOLDERS_DROP = -0.05  # 股东户数环比降 >5%
 _DISCOVERY_SCORING_CAP = 300  # 单日池外补算上限(预期 50-150 · 超限截断必 log · no silent caps)
@@ -553,7 +553,7 @@ def _select_discovery_rows(
     """cap 截断按信号优先 + 日期盐轮转 · 非字典序(2026-07-05 大排查 P1 治本).
 
     07-04 首跑实证:触发 360 > cap 300 · 旧 [:cap] 继承 SQL ORDER BY code 字典序 →
-    688xxx 全漏 / 沪市只算到 600800(科创板结构性失明 · 违「载体不静默 · 买点与卖点同为机会」)。
+    688xxx 全漏 / 沪市只算到 XXXXXX(科创板结构性失明 · 违「载体不静默 · 买点与卖点同为机会」)。
     排序:① 多源共振优先(len(trigs) DESC)② 同级按 md5(code+日期盐)轮转 →
     超 cap 的尾段隔日见光 · 无板块系统性饿死;超 cap 仍由调用方如实 log(no silent caps)。
     """

@@ -289,7 +289,7 @@ def main() -> int:
         benchmark_map_build,  # noqa: F401 · 0128(2026-08-15)· 个股→行业对照物映射重建 周日 07:30(0 LLM)
         benchmark_style_indices,  # noqa: F401 · DEC-321 · 风格 / 规模六指数日线 19:50(tushare index_daily · 零 iFinD)
         board_status_refresh,  # noqa: F401 · PLAN-2026-09-08 B1-5 · 行动面状态刷新 09-14 */5(0 LLM · 治「卡一 08:50 静态快照不自知过期」· **有变才推**,无变化零推送)
-        broad_pulse,  # noqa: F401 · #948(2026-10-16用户作战台提出)· 宽基脉搏 交易时段每分钟(:20 秒 · 国家队七只旗舰 ETF 5 分钟量能倍数 vs 20 日同时段 · 沪深300 分时拐点 · 保险丝护盘判据 14:30 后滚动 · 落 intraday_analysis(task_id='broad_pulse') · 作战台事件流 BROAD_PULSE 唤醒 + PATROL READINGS「宽基」段 · 0 LLM 不推卡 · 只印读数不进闸)
+        broad_pulse,  # noqa: F401 · #948(2026-10-16 用户作战台提出)· 宽基脉搏 交易时段每分钟(:20 秒 · 国家队七只旗舰 ETF 5 分钟量能倍数 vs 20 日同时段 · 沪深300 分时拐点 · 保险丝护盘判据 14:30 后滚动 · 落 intraday_analysis(task_id='broad_pulse') · 作战台事件流 BROAD_PULSE 唤醒 + PATROL READINGS「宽基」段 · 0 LLM 不推卡 · 只印读数不进闸)
         catalyst_facts,  # noqa: F401 · DEC-287 L-4(2026-10-14)· 催化事实表归并 19:58(公告 / 快讯 / 研报 / 政策 / 龙虎榜 × 强中弱 · 进证据包 F0 兑现线索格「催」· 不加权)
         catalyst_money_confirm,  # noqa: F401 · DEC-341 派工单 D · 落对象竞价后补资金确认 09:27 交易日(只读竞价存档 · 0 LLM)
         chain_archive_job,  # noqa: F401 · 2026-08-17 R2 · chain.md 草稿归档 KB 06:00(0-LLM 结构校验+拷贝+git commit · 治「归档是人工环节 ⇒ 断 44 天而所有自检全绿」· 归档与 commit 解耦:commit 失败不阻塞研究链)
@@ -309,7 +309,7 @@ def main() -> int:
         day_stop_attribution,  # noqa: F401 · #991 ⓑ(2026-10-22)· 停手线触发来源 16:20(按持仓来源拆当日盈亏 · 全市场等权 · 快闸状态 · 只记不闸)→ 18:20 日报一行 · recheck_eval 数「触发而市场不弱」
         dead_object_scan,  # noqa: F401 · AUDIT-2026-10-29 M6 · 死对象扫描 18:14(停用 job 回滚窗到期 / 自检台账孤儿行 / 测试死对象 ⇒ 自动转待办 · 系统维护会处置 · 0 LLM)
         design_usage_ledger,  # noqa: F401 · 整链 1.10(DEC-331 · 2026-11-09)· 「用没用」账 18:15 交易日(新元素每天改了几个动作 · 连续 10 个交易日 0 ⇒ 18:20 日报列死件候选 · 不自动删)
-        desk_auto_fill,  # noqa: F401 · DEC-332 §5.1(2026-11-11用户拍板 · 执行官直接成交期)· 挂单扫 交易日 09:25~15:01 每分钟(在途指令按行情核可成交 ⇒ 走唯一记账路径记成交 · 挂着写原因 · 15:01 收盘竞价核一次后过期 · 0 LLM · 不下真实委托)
+        desk_auto_fill,  # noqa: F401 · DEC-332 §5.1(2026-11-11 用户拍板 · 执行官直接成交期)· 挂单扫 交易日 09:25~15:01 每分钟(在途指令按行情核可成交 ⇒ 走唯一记账路径记成交 · 挂着写原因 · 15:01 收盘竞价核一次后过期 · 0 LLM · 不下真实委托)
         desk_conditions_watch,  # noqa: F401 · DEC-341 派工单 D · 执行官登记的条件每分钟盯(成立 ⇒ WAKE condition_met 必答事件行 · 0 LLM)
         desk_face_cards,  # noqa: F401 · DEC-287 L-5(2026-10-14)· 三张新卡:今日作战面(推送器 / 09:00 兜底调)· 研判场结论首屏(推送器调)· 15:10 收盘一页(本模块 job)
         desk_jobs,  # noqa: F401 · DEC-283(2026-10-11)· 短线作战台 0-LLM 三件:到价交执行官 90 秒超时直推(15 秒扫)· 09:25:40 竞价全景 · 15:45 日终权益(停手线基准)
@@ -349,7 +349,7 @@ def main() -> int:
         ifind_capflow,  # noqa: F401 · DEC-230 D2(2026-09-17)· 资金流三层 iFinD 单写 19:30(个股 p02026 → 大盘全 A 求和 → 行业 / 概念成分求和)· 取代 akshare 30 分钟三档 / tushare 四表 / 池表投影 / 19:40 覆盖 job / 主源覆盖复核
         ifind_chem_price_edb,  # noqa: F401 · #949(2026-10-22)· 化工产品现货价(生意社基准价 / 同花顺周度)iFinD EDB 每日 18:07 近 60 天 upsert(0 LLM)· 证据包方向页「上游读数」列
         ifind_chips,  # noqa: F401 · DEC-230 D7(2026-09-17)iFinD 问财筹码 18:40 + 21:40 · 🔴 2026-11-06 两班 enabled=False(换回 tushare cyq_perf 19:40 单写 · 回滚期至 12-06 · 在册不注入)
-        ifind_earnings_forecast,  # noqa: F401 · 2026-10-12用户拍板 · 业绩预告 iFinD 问财补源 09:55 / 19:55 / 22:55(含非交易日 · 只补 tushare 缺的行 · 永不覆盖 · 行标 ifind · 0 LLM)
+        ifind_earnings_forecast,  # noqa: F401 · 2026-10-12 用户拍板 · 业绩预告 iFinD 问财补源 09:55 / 19:55 / 22:55(含非交易日 · 只补 tushare 缺的行 · 永不覆盖 · 行标 ifind · 0 LLM)
         ifind_eod,  # noqa: F401 · DEC-230 D1(2026-09-17)· iFinD 收盘行情单写方 15:30(daily_quotes / daily_basic_daily / stk_limit_daily · 取代 tushare 头 → 东财 → 新浪 → 腾讯补估值四段换头链)
         ifind_etf_fund,  # noqa: F401 · DEC-230(2026-09-17)· 场内 ETF 净值 / 规模 / 份额 问财单写 19:50 + 08:40(etf_fund_daily 全表 + 旗舰 fd_share)· 取代 16:00 基础接口只写规模 + 06:30 东财补净值两写方拼表 · 治旧份额序列整体晚一天
         ifind_history_drip,  # noqa: F401 · DEC-230 原则 4(2026-09-17)· iFinD 历史整段重取 每天 21:10(个股资金流缺口日 → 个股估值时点历史 · 服务器侧基础池预算硬闸 · 0 LLM)
@@ -360,7 +360,7 @@ def main() -> int:
         ifind_sw_index,  # noqa: F401 · DEC-230 D3-B/C(2026-09-17)· 申万成员(问财)/ 申万日线(ths_hq .SL)/ 申万与宽基估值成分求和 17:25(0 LLM)· 取代 tushare index_member_all / sw_daily / index_dailybasic
         ifind_token_monitor,  # noqa: F401 · DEC-073 · refresh_token 5/3/1d expire alert(DEC-122 批4 · 保活理由=L2 三工具)
         ifind_wencai,  # noqa: F401 · #487/#491 · 问财口两个 job:龙虎榜席位游资标签 19:52 · 股权集中度每月 3 日 05:20(前十大流通股东持股比例合计 · 全市场 5,569 只)
-        ignition_cluster_leads,  # noqa: F401 · 2026-08-30 · 点火线索簇面 20:12(0 LLM)· DEC-203 反馈回路的落点(点火池−研究池 差集 → 环节级簇 → **研判场**新簇立项位)· 同批拆掉 f0_nomination 的主线外机械发现闸(F0 不否决不提权 ·用户拍板)
+        ignition_cluster_leads,  # noqa: F401 · 2026-08-30 · 点火线索簇面 20:12(0 LLM)· DEC-203 反馈回路的落点(点火池−研究池 差集 → 环节级簇 → **研判场**新簇立项位)· 同批拆掉 f0_nomination 的主线外机械发现闸(F0 不否决不提权 · 用户拍板)
         ignition_evidence_ledger,  # noqa: F401 · 2026-10-07 #827 · DEC-227 点火榜证据 kind 前向收益账 20:17(研究面全员 · tN 由 payoff_ledger 16:05 回填)
         ignition_watch_materialize,  # noqa: F401 · 2026-09-08 · 方向图观察腿 0-LLM 物化 23:50 · 治 DEC-214 §1.5 验收判据没达成(现查 52 只有确认位而只有 6 只挂上腿 ⇒ 45 条纯研究层论点点火了也不会被推上庭)· 真根因是载体错配:工具把腿以文字返给 LLM 让它逐条手动武装(铁律 43.1 高危三特征全中)
         index_futures_basis,  # noqa: F401 · pending_work#192(2026-08-18)· 期指近月基差 16:10(逐合约日线→futures_daily_archive + 年化贴水→index_futures_basis_daily · 0 LLM · 只落库不产判断)
@@ -395,7 +395,7 @@ def main() -> int:
         market_panorama,  # noqa: F401 · DEC-270 ⑤(2026-10-04)· 市场全景读数 20:01(六轴 + 龙头接力快读数 + 状态档 × 各打法表现 全史 / 近 120 日 · 0 LLM · 证据包 / 就绪包 / 预裁留席行读)· DEC-283 起尾部写环境档机器锚 env_gear_daily(风险上限,不是预测)
         market_state,  # noqa: F401 · 整链 1.3 / 1.6(DEC-331)· 市场两层状态 20:04 交易日(机器标签 · 近 10 日平滑 · 冒头名额 / 盯盘宽度两列 DEC-338 起停写)+ 上一夜线判断 / 冒头候选结算 · 0 LLM
         micro_proxy,  # noqa: F401 · DEC-171 批1④ · 微盘代理集月快照 每月1-7日 20:00(市值最小400 自建 proxy)
-        minute_watch,  # noqa: F401 · 2026-10-14用户拍板 · 分钟盯盘 交易时段每分钟(持仓 ∪ 清单快照 + 持仓炸板 / 高开走弱事件 · 落 intraday_analysis(task_id='minute_watch') · 作战台事件流同 TACTIC 唤醒 · 0 LLM 不推卡)
+        minute_watch,  # noqa: F401 · 2026-10-14 用户拍板 · 分钟盯盘 交易时段每分钟(持仓 ∪ 清单快照 + 持仓炸板 / 高开走弱事件 · 落 intraday_analysis(task_id='minute_watch') · 作战台事件流同 TACTIC 唤醒 · 0 LLM 不推卡)
         news_entities,  # noqa: F401 · DEC-230 §6.23(2026-09-17)· 外媒认票名录:全 A 公司英文名 问财周日 18:40 刷新(company_profile.english_name 唯一写方 · 0 LLM)
         night_chain_jobs,  # noqa: F401 · v6 组T(2026-08-27)· 夜链 0-LLM 编排:night_readiness 20:20-21:55/5min(核雷达+红旗+证据包→就绪 json)+ evening_delta_pack 22:50(研报/投关/公告增量→庭读物)+ evidence_pack_refresh 22:00-次日17:55/5min(MR_STATUS DONE → 重建重渲 F0 · 庭日翻日前都轮询 · 2026-10-14)· memo_batch_trigger 已随备忘批退役(DEC-218 D2/D4)
         night_chain_status,  # noqa: F401 · DEC-218 D4(2026-09-04)· 夜链状态 08:50:六看门收一 —— 读三份终稿首行 / 各槽「一行退」/ 会话死因串 → night_chain_runs 账本 + 限额停摆登记 + 期望集合 A 面 → 一张 D 类卡;18:20 日报接
@@ -439,7 +439,7 @@ def main() -> int:
         system_map_nightly,  # noqa: F401 · v6 组E(2026-08-27)· 生成物 nightly 18:05(8 份 docs/generated 刷新 + dec_index_check 三格夜核 + git 卫生提交 · 治「靠人记得跑 ⇒ stale 6 天 ⇒ 切换周对着一张旧地图对账」)
         t1_fast_lane,  # noqa: F401 · DEC-199(2026-08-21 晚3)· t1 基因表 17:40 全市场 + 资格单终版 15:35(盘中首版由 event_sentinel 每 5min 物化 · 0 LLM 纯事实)
         tactic_events,  # noqa: F401 · DEC-283 第二档 S4(2026-10-12)· 战术事件 0-LLM 交易时段每 5 分钟(2-57/5 · 清单 ∪ 持仓 · 程序算事件、执行官判成立 · 落 intraday_analysis(task_id='tactic_events'))
-        # DEC-109 Phase 6 退役(2026-06-02 ·用户拍板):second_level_window(auction_tail_30sec/
+        # DEC-109 Phase 6 退役(2026-06-02 · 用户拍板):second_level_window(auction_tail_30sec/
         # open_moment_3sec)2 job 每日 9:24:30/9:30 拉全 A ~5500×34 次写 var/realtime_ticks · 供已删
         # Hook46/35 · 现 0 消费 · 漏斗跑在 9:25 之前喂不进当日 · 9:25 是用户人在环中集合竞价拍板 →
         # 纯浪费(F-08)· 模块 + 2 测试已删 · 详 docs/decisions/DEC-109-*.md
@@ -448,8 +448,8 @@ def main() -> int:
         trader_stats,  # noqa: F401 · DEC-163 批4 · 游资 30 天定量画像 周六 10:00(纯 PG · 出口确认非入场跟随)
         trigger_mirror_reconcile,  # noqa: F401 · pending_work#358 · 触发器镜像对账+自愈 18:05
         tushare_backup,  # noqa: F401 · DEC-245 W4(2026-09-26 · 拍板 6)· 四项事实类 tushare 日更备源核对 + 补缺 17:20 / 20:20(收盘行情 / 大宗 / 板块日 K / 全 A 宇宙 · iFinD 主源不动 · 只写认证列 ON CONFLICT DO NOTHING · 账 tushare_backup_daily → 18:20 日报)
-        tushare_lhb,  # noqa: F401 · 2026-11-06用户拍板 · 龙虎榜 tushare 单写 19:00 + 21:05 同源复取(lhb_list / lhb_inst / actions · top_list / top_inst 全市场各一次 · 取代 DEC-230 D4 问财单写 · 问财那一路实扣行情池)
-        tushare_pledge_holder,  # noqa: F401 · 2026-09-23(`#747` ② ·用户拍板事实类用 tushare · DEC-230 §9)· 控股股东 / 大股东**持股口径**质押比 每交易日 17:35(pledge_detail 每票每股东最新公告行 · 研究面宇宙 · 红旗 20:05 第二腿的数据面 · 表未建 ⇒ 回执 skipped 不抛)
+        tushare_lhb,  # noqa: F401 · 2026-11-06 用户拍板 · 龙虎榜 tushare 单写 19:00 + 21:05 同源复取(lhb_list / lhb_inst / actions · top_list / top_inst 全市场各一次 · 取代 DEC-230 D4 问财单写 · 问财那一路实扣行情池)
+        tushare_pledge_holder,  # noqa: F401 · 2026-09-23(`#747` ② · 用户拍板事实类用 tushare · DEC-230 §9)· 控股股东 / 大股东**持股口径**质押比 每交易日 17:35(pledge_detail 每票每股东最新公告行 · 研究面宇宙 · 红旗 20:05 第二腿的数据面 · 表未建 ⇒ 回执 skipped 不抛)
         tushare_supplement,  # noqa: F401 · DEC-117 · tushare 付费主源 supplement EOD 17:00 + 晚间 19:40 第二轮(DEC-122 批1-1 · 7 张晚间发布表)
         tushare_token_monitor,  # noqa: F401 · DEC-122 批2-3 · tushare token live 探针 每日 08:05(20+ 表唯一来源单点监控)
         us_daily_archive,
@@ -457,7 +457,7 @@ def main() -> int:
         volume_surge_watch,  # noqa: F401 · DEC-229 ④ T1(2026-09-16)· 盘中放量突破候选信息卡 每 5 分钟 09:35~14:55(量比 ≥2 ∧ 涨幅 ≥3% 首版 · 不武装不下单)
         weight_ablation_job,  # noqa: F401 · ISSUE-0817C ④(2026-09-18)· 权重置零遥测 每周日 17:30(chip_persona 五组 + early_footprint.WEIGHTS 逐维置零 → probe_value 进轨2 · 排在 17:50 常量遥测前)
         winrate_strata,  # noqa: F401 · DEC-109 P5 · 分层胜率证伪仪器 EOD 16:15(早期vs主流/龙头早期vs跟随 + 仓位校准)
-        wiring_audit,  # noqa: F401 · 0173/0174(2026-08-29用户拍板)· 接线体检 18:15(逐条跑 wiring_registry 探针 → 机械定状态 · 紧挨 ops_digest 18:20 之前 ⇒ 卡面读到的一定是当天状态 · 治「每条连接都是单边声明、没有机制强制两边都在动」)
+        wiring_audit,  # noqa: F401 · 0173/0174(2026-08-29 用户拍板)· 接线体检 18:15(逐条跑 wiring_registry 探针 → 机械定状态 · 紧挨 ops_digest 18:20 之前 ⇒ 卡面读到的一定是当天状态 · 治「每条连接都是单边声明、没有机制强制两边都在动」)
         workaround_counter,  # noqa: F401 · AUDIT-2026-10-29 M2 · 绕路计数器 07:20(近 24h 会话转录 · 固定绕开写法 / 同一报错首行 / 「不是本次」措辞 · 新出现或连续 3 天 ⇒ 自动转待办 · 0 LLM)
     )
 

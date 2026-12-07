@@ -9,7 +9,7 @@ query_early_footprint + KB 单点失败被夸大成"沙箱未挂" + spec 参数�
 设计边界(诚实):
 - 纯 stdlib · 不连 MCP 不调 LLM(沙箱连不上 china-invest MCP · 已知能力边界)
 - "MCP 是否真调"无法从沙箱验证 · required_mcp_calls 核的是主编排**自报清单**(--calls)·
-  forcing function:漏报/谎报会与报告正文对不上 · 判断质量仍靠 LLM +用户
+  forcing function:漏报/谎报会与报告正文对不上 · 判断质量仍靠 LLM + 用户
 - 校验对象 = 本次产出的文件/字段/清单(读 outputs/ + 飞书 md + manifest)
 
 用法(任务主编排在飞书 md 写完后、收尾前跑 · FAIL 必须修复缺项后重跑):
@@ -305,7 +305,7 @@ def _kb_subpath_exists(subpath: str) -> bool:
     """[KB:<subpath>] 解析:raw / +.md / 短名前缀匹配 任一存在即真(相对 knowledge-base/ 根).
 
     短名前缀匹配:报告常用「tenbagger-genesis/case-013」短名引用真实长名目录
-    「case-013-688076-诺泰生物-多肽CDMO」· 父目录存在且有子项以 leaf 开头即视为真。
+    「case-013-XXXXXX-诺泰生物-多肽CDMO」· 父目录存在且有子项以 leaf 开头即视为真。
     ⚠️ DEC-142:容忍「knowledge-base/」双前缀(LLM 在 [KB:] 内写全前缀 → 相对根解析成双前缀死链误报)。
     """
     subpath = re.sub(r"^knowledge-base/", "", subpath)  # DEC-142 · 双前缀容忍
@@ -541,7 +541,7 @@ def find_pe_static_misuse(text: str) -> list[str]:
 
 
 def check_pe_static_misuse(manifest: dict, texts: dict[str, str], msgs: list[str]) -> bool:
-    """检查(铁律12 + DEC-080/117 · 2026-06-16 某股 XXXXXX 事故治本)· pe_static 禁当便宜/周期底锚.
+    """检查(铁律12 + DEC-080/117 · N-06-16 某股 XXXXXX 事故治本)· pe_static 禁当便宜/周期底锚.
 
     把动态 PE(峰值盈利年化)误当估值便宜锚(高增长/周期峰最近季暴利→年化 PE 压极低=假便宜)→ FAIL。
     判周期顶/底只看 consensus EPS 路径(逐年下台阶=峰非底),便宜用 pe_ttm + forward。
@@ -688,7 +688,7 @@ def check_fired_disposition(
 
     快照里每个 fired 未处置 code 必须出现在报告正文(处置行)· 缺 = FAIL。
     快照缺失/非今日 → 跳过(调度侧未跑 = watchdog 域 · 不误伤;诚实边界:只核
-    「code 是否被提及」· 处置质量仍靠 LLM +用户)。
+    「code 是否被提及」· 处置质量仍靠 LLM + 用户)。
 
     ⚠️ DEC-160 加严(2026-07-05 · 审计 P3-③)· calls 桥粗粒度护栏(A11 同款):
     报告提及 code 只是文字 · 真销账 = manage_trigger dispose(trigger_ledger.mark_disposed
@@ -817,7 +817,7 @@ def check_negative_existence_receipts(manifest: dict, report: str, msgs: list[st
     """检查 14 · 否定存在句必带现查回执(manifest.negative_existence_receipt_required=true 时 · `#596`).
 
     「X 未上市 / A 股无上市载体 / 该环零上市标的」是关于证券宇宙现状的**数据类陈述**(可现查 · 有唯一真值 ·
-    会变),不是推理句。2026-09-11 研判场写「长鑫未上市」而 XXXXXX 07-27 已上市 —— 那句话没有任何回执。
+    会变),不是推理句。N-09-11 研判场写「长鑫未上市」而 XXXXXX N 已上市 —— 那句话没有任何回执。
     本检查只核**有没有回执标记**(`resolve_security` / `company_profile` / 名称检索 / `[WebSearch`),不核真伪;
     只扫本次终稿(同检查 13 · 链图草稿里的历史断言不在本次作者的责任面上)。
     """
@@ -850,7 +850,7 @@ _CITATION_CLASS_RE: dict[str, re.Pattern[str]] = {
 }
 _NO_CITE_TOKEN = "无可引"
 
-# ── A1 · Citations 真伪(用户2026-09-28 拍板 · 与 `record_decision` 闸门 8b **同一把尺**)──────────────
+# ── A1 · Citations 真伪(用户 2026-09-28 拍板 · 与 `record_decision` 闸门 8b **同一把尺**)──────────────
 # 病(9 月月审 Item 2):KB 类是真 knowledge-base 路径仅 2/11(skill 名 / `_shared` spec / 证据包冒 KB 8/11)·
 # HIST 类是真 `decisions.<id>` 9/12(报告冒 HIST)· 归档 157 份报告 `[KB:]` 非空 60 条里 36 条机器不可解析。
 # 原检查 15 只认「有没有 `[KB:` 标签」⇒ `[KB:limit-move-comprehensive …]` 这种 skill 名照样算 KB 类到齐。
@@ -1134,7 +1134,7 @@ _LINEAGE_ROW_ANCHORS: tuple[str, ...] = (
     "跨日 ≥2 confirm",
     "吸筹段票下注写清买点读数",  # DEC-287 E-1(2026-10-14)· 与 LINEAGE §5 第 3 行同批改
     "错措辞走 MCP 真核",
-    # 「reductio_warning」行于 2026-10-14用户拍板删(LINEAGE §5 同批删 · 七行)
+    # 「reductio_warning」行于 2026-10-14 用户拍板删(LINEAGE §5 同批删 · 七行)
     "引用上游态度",
     "盘中买入走五行",  # LINEAGE §5 第 6 行(2026-11-23 W6b · DEC-338:夜里不出买单 ⇒ 原「买入侧候选 ⊆ 候选面」改成五行血缘)
     "parent_decision_id",
@@ -1278,7 +1278,7 @@ def check_pending_rulings_echo(
 ) -> bool:
     """检查 19 · 庭必办队列(20:14 桥文件)每只票本终稿必须提及(manifest.pending_rulings_echo_required).
 
-    🔴 DEC-327 A-4(2026-11-05用户拍板(略)):`verdict_falsified`(庭的观察 / 否被证伪)不再逐只核提及 ——
+    🔴 DEC-327 A-4(2026-11-05 用户拍板(略)):`verdict_falsified`(庭的观察 / 否被证伪)不再逐只核提及 ——
     有这类行时改核终稿 `## 上行证伪汇总` 一节:① 这批有没有共同的错法 ② 有没有哪只今天仍值得买,两问都得有字。
     """
     if not manifest.get("pending_rulings_echo_required"):
@@ -1384,7 +1384,7 @@ def _upside_digest_problem(report: str) -> str | None:
 def check_court_face_coverage(
     manifest: dict, msgs: list[str], report: str, report_path: Path | None = None
 ) -> bool:
-    """检查 20 · 庭候选面必答覆盖(manifest.court_face_coverage_required ·用户2026-10-12 拍板 · DEC-285 ⑨).
+    """检查 20 · 庭候选面必答覆盖(manifest.court_face_coverage_required · 用户 2026-10-12 拍板 · DEC-285 ⑨).
 
     10-11 夜庭 12 只簇上桌成员无决策、终稿与分段无落选行,收工 postflight 却 PASS,
     次晨 08:50 夜链状态卡才报「必答未答 12」—— 庭早已收工。判据与 08:50 那一核同一份
@@ -1440,8 +1440,8 @@ def check_court_final_db_consistency(
 ) -> bool:
     """检查 21 · 庭终稿写的段位 / 兑现依据 = 写口落库的那一个(manifest.court_final_db_consistency_required · 2026-10-27).
 
-    10-26 夜 002422 写口传 `early_markup` · `theme_ignition`,终稿却写「cycle unknown · realize earnings_window」,
-    002881 写口 `early_markup` 而结论行写「段 unknown」—— 叙述件照中间草稿抄,机器与用户读到两套判断。
+    N 夜 XXXXXX 写口传 `early_markup` · `theme_ignition`,终稿却写「cycle unknown · realize earnings_window」,
+    XXXXXX 写口 `early_markup` 而结论行写「段 unknown」—— 叙述件照中间草稿抄,机器与用户读到两套判断。
     判据住 `src.fetch.court_final_consistency`(不抄第二份);只核终稿里**写了的**段位 / 兑现依据,不逼它写;
     读口不可用 / 非开庭夜 ⇒ 如实写明、不拦。
     """
@@ -1492,7 +1492,7 @@ def check_attribution_pending_claim(
 ) -> bool:
     """检查 22 · 研判场第 7 格自报「待裁余 N」不许少于归属页机器仍待裁的只数(manifest.attribution_pending_claim_check · 2026-11-02).
 
-    11-01 夜终稿写「写库 id 186-247 · 待裁余 0」,而 10-30 归属页收工后仍 15 只待裁(301520 风向标在内 · `#1084` ①)——
+    N 夜终稿写「写库 id N-247 · 待裁余 0」,而 N 归属页收工后仍 15 只待裁(XXXXXX 风向标在内 · `#1084` ①)——
     庭与执行官按机器的归属走,终稿却说全裁完了。只核写了余数的终稿(没写不逼);读口不可用如实写「未核」。
     """
     if not manifest.get("attribution_pending_claim_check"):
@@ -1738,7 +1738,7 @@ def main() -> int:
         print("RESULT: PASS")
         return 0
     print(
-        "RESULT: FAIL(修复 ❌ 项后**再跑一次**;第二次仍 FAIL 就如实收尾,把 FAIL 项写进终稿「未完成清单」 · 推送器会把结论写进终稿首行 marker,下游按缺位处理 —— 2026-09-18用户:不许为了 PASS 无限循环)"
+        "RESULT: FAIL(修复 ❌ 项后**再跑一次**;第二次仍 FAIL 就如实收尾,把 FAIL 项写进终稿「未完成清单」 · 推送器会把结论写进终稿首行 marker,下游按缺位处理 —— 2026-09-18 用户:不许为了 PASS 无限循环)"
     )
     return 2
 

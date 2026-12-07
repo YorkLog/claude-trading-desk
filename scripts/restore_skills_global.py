@@ -9,11 +9,11 @@
    现查本机该目录只剩 4 项,其中一项名字就叫 `_DEPRECATED_china-invest-skills_DO-NOT-EDIT.md`。
 2. **它铺的是一整套 v3 内容。** 它拷的是 `backups/skills_global/skill-*/` —— 那 106 个单体
    (2026-08-18 试过归档,被当时 96 处 tests/scripts 引用证伪并回滚 · `pending_work#215` 的销账文写「已归档」与树不符)
-   **已于 2026-09-06 真正 `git mv` 到 `backups/skills_global/_v1_singles/`**(DEC-218 阶段 3 关账 ·用户拍板 · 引用面现查为 0),
+   **已于 2026-09-06 真正 `git mv` 到 `backups/skills_global/_v1_singles/`**(DEC-218 阶段 3 关账 · 用户拍板 · 引用面现查为 0),
    本脚本的 `SRC` 顶层已没有 `skill-*` 目录;它们是 **v3**(含 89 处已从 Cowork 删除的任务名)。照跑 = 把一整套过期内容铺到一个没人读的路径上。
 
 **真的要恢复技能怎么办**:`backups/skills_global/clusters/` 是权威源 →
-`build_skill_zips` 打 29 zip →用户在 Cowork 重传。git 版本史 + NAS 灾备已是权威备份
+`build_skill_zips` 打 29 zip → 用户在 Cowork 重传。git 版本史 + NAS 灾备已是权威备份
 (`ops_jobs.py` 里那句「backup_skills_global 已删 · DEC-097」是同一个结论的另一面)。
 
 ────────────────────────────────────────────────────────────

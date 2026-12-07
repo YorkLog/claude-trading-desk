@@ -53,7 +53,7 @@ logger = get_logger("feishu")
 # 熔断打开期间:send_card 直接降级到队列(daemon 接力)· 不走真 push_card
 # · 用户感知:卡片延迟 60s+(daemon 重试间隔)· 但不丢失
 #
-# 凭感觉项立即落定(用户2026-04-29 钦定 · 不留 1-2 周观察期):
+# 凭感觉项立即落定(用户 2026-04-29 钦定 · 不留 1-2 周观察期):
 # - failure_threshold=5(超过 5 次连续失败 = 飞书 API 真不可用 · 不是偶发)
 # - recovery_timeout=60(1 min 后试探 · 跟 daemon 重试节奏对齐)
 # - 月度审计 · 熔断打开次数 / 总持续时间 · 月度审计阈值触发 RFC 调
@@ -268,7 +268,7 @@ def send_card(
     吞掉第二张就是漏事故。哪个调用点该传什么,**声明在 `tests` 的登记表里并有守卫钉住**,
     不靠人记(铁律 43.2)。
     """
-    # 🔴 DEC-287 G-1 三档路由(2026-10-13用户拍板)· `src/feishu/tiers.py` 单一真相:
+    # 🔴 DEC-287 G-1 三档路由(2026-10-13 用户拍板)· `src/feishu/tiers.py` 单一真相:
     #    面板 / 文件档**不推飞书**,只落 `alert_history`(`routed_panel` / `routed_file`)—— 换载体不砍数量(红线 9);
     #    面板档的行照样被作战台事件流按台账新行唤醒执行官。`tier=` 显式传(推送器按 task_id)优先于前缀。
     #    未登记的键 = phone(fail-open · 宁多勿漏)。

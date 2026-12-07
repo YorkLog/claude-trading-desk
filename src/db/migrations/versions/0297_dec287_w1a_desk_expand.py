@@ -5,7 +5,7 @@
 | 步 | 表 | 变更 |
 |---|---|---|
 | A.2 D-5 两段窗 | `desk_arrival_pending` | 加列 `watch_until timestamptz`(执行官裁「看 N 分钟」的到期时刻 · N ≤ `arrival_router.WATCH_MAX_MIN`)· `verdict` CHECK 加值 `watch` |
-| A.9 ③ 看窗状态(用户2026-10-14 拍板)| `desk_arrival_pending` | `status` CHECK 加值 `watching`(裁 watch ⇒ awaiting_ai → watching;到期未裁 ⇒ 直推原卡一次 ⇒ timeout_pushed;裁 abandon / 买 / 卖 ⇒ ai_resolved)· 开放行部分索引改 `status IN ('awaiting_ai','watching')`;`verdict='wait'` 旧行不动(CHECK 保留 wait 值只为历史行)|
+| A.9 ③ 看窗状态(用户 2026-10-14 拍板)| `desk_arrival_pending` | `status` CHECK 加值 `watching`(裁 watch ⇒ awaiting_ai → watching;到期未裁 ⇒ 直推原卡一次 ⇒ timeout_pushed;裁 abandon / 买 / 卖 ⇒ ai_resolved)· 开放行部分索引改 `status IN ('awaiting_ai','watching')`;`verdict='wait'` 旧行不动(CHECK 保留 wait 值只为历史行)|
 | A.4 D-1 写口 | `desk_directives` | 加列 `basis_kind text`(hard_clause / discretion / reading_shift · CHECK)· `basis_readings jsonb`(discretion 四样读数 / reading_shift ≥3 条带时间戳读数 / hard_clause 的机器核条件) |
 | A.3 D-2 拆 6 位码 | `desk_directives` | 加列 `user_ack jsonb`(清单外买入的用户对话原话 + 时点 · 取代拍板码)· `desk_offlist_proposals` **停写不删**(90 天后另批 contract) |
 | A.7 D-8 轻记账 | `desk_directives` | 加列 `timing_only boolean NOT NULL DEFAULT false`(「认同方向、不认同时点」· `directive_response(timing_only=true)`)|
@@ -132,7 +132,7 @@ def upgrade() -> None:
     )
     op.execute(
         "COMMENT ON COLUMN desk_directives.timing_only IS "
-        "'DEC-287 D-8 ·用户回应(略)的轻记账(directive_response(timing_only=true) · response_note 写一句原话 + 条件)· "
+        "'DEC-287 D-8 · 用户回应(略)的轻记账(directive_response(timing_only=true) · response_note 写一句原话 + 条件)· "
         "段 C 与持仓法庭可读 · 不开 DEC-236 正式分歧'"
     )
     # ── A.11-8 M-6 · 否决范围 ──────────────────────────────────────────
@@ -148,7 +148,7 @@ def upgrade() -> None:
     )
     op.execute(
         "COMMENT ON COLUMN desk_directives.response_scope IS "
-        "'A.11-8 M-6(W0 定)·用户否决的范围:this_directive 只否这一条 / all_reduce_today 当日同仓全部减仓 · 卖出都不要"
+        "'A.11-8 M-6(W0 定)· 用户否决的范围:this_directive 只否这一条 / all_reduce_today 当日同仓全部减仓 · 卖出都不要"
         "(H-3 据此拦同仓后续 reduce / sell;stop 机器核成立 / falsification / reading_shift 新读数除外)· directive_response(scope=…)写'"
     )
     # ── 铁律 33 · 视图带上新列 ─────────────────────────────────────────

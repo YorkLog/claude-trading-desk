@@ -317,14 +317,14 @@ def _signal_alignment_count(snap: MacroSnapshot, regime: str) -> int:
     if (exp["inflation"] == "up" and cpi_up) or (exp["inflation"] == "down" and not cpi_up):
         count += 1
 
-    # 流动性端 · M2 / 10 年国债(若有 · M2 升 + bond 降 真核宽)
+    # 流动性端 · MN 年国债(若有 · M2 升 + bond 降 真核宽)
     if snap.m2_yoy is not None:
         m2_loose = snap.m2_yoy >= 8  # >8% 真核宽松
         # 真核 m2 loose 对应 growth_up 真核**正相关**
         if (exp["growth"] == "up" and m2_loose) or (exp["growth"] == "down" and not m2_loose):
             count += 1
     elif snap.bond_10y_yield is not None:
-        # 国债低 (<2.5%) 真核宽松信号
+        # 国债低 (<N) 真核宽松信号
         bond_loose = snap.bond_10y_yield < 2.5
         if (exp["growth"] == "up" and bond_loose) or (exp["growth"] == "down" and not bond_loose):
             count += 1
@@ -373,7 +373,7 @@ def classify_regime(snap: MacroSnapshot) -> RegimeResult:
     aligned = _signal_alignment_count(snap, quadrant)
 
     # confidence 1-10 · 真核 aligned 同向数 + 信号强度
-    # base = aligned * 2(0/2/4/6/8)+ axis 强度 bonus(growth abs + inflation abs 真核 max 20 真核 /4 = max 5)
+    # base = aligned * 2(N/N/8)+ axis 强度 bonus(growth abs + inflation abs 真核 max 20 真核 /4 = max 5)
     axis_strength_bonus = min(2, (abs(growth_score) + abs(inflation_score)) // 5)
     confidence = max(1, min(10, aligned * 2 + axis_strength_bonus))
 

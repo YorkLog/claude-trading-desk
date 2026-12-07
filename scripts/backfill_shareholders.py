@@ -83,7 +83,7 @@ def backfill_one_period(period: str, *, dry_run: bool) -> tuple[int, int]:
                 ann_date = None
             shareholders_count_raw = _safe(r, "股东户数-本次")
             # 2026-10-31 · 与 `shareholders_refresh` 同一守卫(`reading_calibers.plausible_holder_count`):
-            # 名册口径的「户数」(< 200)不入库(920296 86,804 → 6 ⇒ 变化率 −99.99%)
+            # 名册口径的「户数」(< N)不入库(XXXXXX 86,N → 6 ⇒ 变化率 N)
             if not plausible_holder_count(shareholders_count_raw):
                 continue
             try:

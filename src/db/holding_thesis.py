@@ -1,6 +1,6 @@
 """holding_thesis 持仓论点状态机写层(DEC-163 批 2 · 0095 · 裁决一次成庭)
 
-⚠️ DEC-163 钦定(2026-07-12 ·用户Q1 拍板)· 重大变更需用户当场拍板
+⚠️ DEC-163 钦定(2026-07-12 · 用户 Q1 拍板)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-163-bet-pipeline-reform-2026-07-12.md §5 批 2
 
 设计:
@@ -94,7 +94,7 @@ KILL_EVIDENCE_TAGS: tuple[str, ...] = (
     "valuation_excess",
     "target_reached",
     "distribution",
-    # #786(2026-10-02)·用户自主操作的真实理由(做T 高抛 / 主观 / 调仓)· 镜像 record_decision.EvidenceTagLiteral
+    # #786(2026-10-02)· 用户自主操作的真实理由(做T 高抛 / 主观 / 调仓)· 镜像 record_decision.EvidenceTagLiteral
     "t_trade",
     "discretionary",
     "rebalance",
@@ -289,7 +289,7 @@ def kill_conditions_from_clauses(
     *,
     default_tag: str = "thesis_falsified",
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """下注单 `falsification_clauses` → `holding_thesis.kill_conditions`(纯函数 · DEC-218 §4.1).
+    """下注单 `falsification_clauses` → `holding_thesis.kill_conditions`(纯函数 · DEC-218 §N).
 
     每条子句 `{clause_no, text, due_days, condition:{metric, op, value, ...}, mechanical?, evidence_tag?}`:
     - `condition` = 子句原文(morning 逐条可核的最小结构)
@@ -369,7 +369,7 @@ def seed_thesis_from_clauses(
     thesis_text: str,
     clauses: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """买入成交后:**没有**论点行时,用下注单子句建一份(DEC-218 §4.1 · 成交时 kill 条款)· 返回执.
+    """买入成交后:**没有**论点行时,用下注单子句建一份(DEC-218 §N · 成交时 kill 条款)· 返回执.
 
     已有 active 论点 ⇒ 一个字不动(庭写的论点优先 · `seeded=False, why='exists'`);
     子句全被剔除 / 论点句太短 ⇒ 不建(`seeded=False`),回执里写清为什么。
@@ -405,7 +405,7 @@ def close_theses_of_closed_holdings(conn: Any) -> list[dict[str, Any]]:
 
     🔴 2026-10-14 监控会话(`pending_work #929`):DEC-163 的状态机里「平仓 ⇒ 论点 closed」原由 `eod_log`
     落(本模块头「morning / eod_log 通过 upsert 落状态机」);`eod_log` 随 DEC-218 §4.1 退役,记账迁到
-    作战台 `record_execution`,**收论点这一步没跟着迁** ⇒ XXXXXX(10-09 平)/ XXXXXX(10-12 平)论点一直
+    作战台 `record_execution`,**收论点这一步没跟着迁** ⇒ XXXXXX(N 平)/ XXXXXX(N 平)论点一直
     active,`list_holding_theses` 默认视图把它们当在持仓返回,哨兵 / 庭 kill 核对面每晚多两只幽灵仓。
     判据只认事实:同账户同码 holdings 有行 ∧ 没有一行未平(PK = account_id + code · 重开仓 closed_at 回 NULL
     就不碰)。不改正文与条款,只动 status;重开仓时 upsert 照常把它写回 active(`carry_over` 已处理 closed → active)。
@@ -478,12 +478,12 @@ def upsert_holding_thesis(
         if _RETIRED_CAPITAL_KILL_RE.search(_probe):
             raise ValueError(
                 f"kill_conditions[{i}] 是**资金流类**条款,已随 DEC-212 §1.2 / DEC-210 E-2"
-                f"(2026-09-02用户拍板)退出 kill 类别 · 收到 {_probe.strip()!r}。"
+                f"(2026-09-02 用户拍板)退出 kill 类别 · 收到 {_probe.strip()!r}。"
                 " 卖出侧只认三类:① 价格结构(收盘 / MA20 / 保护位 / 破位)"
                 " ② 论点·公告·一致预期证伪(业务不落地 / 立案调查 / 共识下修)"
                 " ③ 目标位兑现(到目标位该兑现)。"
-                " 依据:全史 187 笔现查,资金流出类 37 笔与其余 150 笔 t5/t10/t20 差值全在 MDE 内,"
-                "而这 37 笔 t20 中位 +10.6(多数一个月后跑赢);EOD 主力净流入与次日涨跌 ρ=0.0085。"
+                " 依据:全史 N 笔现查,资金流出类 N 笔与其余 N 笔 t5/t10/t20 差值全在 MDE 内,"
+                "而这 N 笔 t20 中位 +10.6(多数一个月后跑赢);EOD 主力净流入与次日涨跌 ρ=0.0085。"
                 " ⇒ 请把它改写成上面三类之一(例:「主力 5 日净流出」→「收盘连续 2 日跌破 MA20」"
                 "或「到 X 元兑现 50%」)。资金流保留的角色只剩否决(扳机「非大幅流出」)与事实(证据包资金列)。"
             )
@@ -717,7 +717,7 @@ def mark_one_shot_satisfied(
 
     ⚠️ DEC-173 批3 A6(08-04 组 ISSUE-E · 2026-08-08)· 重大变更需用户当场拍板。
 
-    某股 kill②「反弹纪律位:站上 195 → 逐步减仓」—— 07-21 在 211 执行 reduce_50(卖 N 股,
+    某股 kill②「反弹纪律位:站上 N → 逐步减仓」—— N 在 N 执行 reduce_50(卖 N 股,
     持仓恰好减半),纪律**已经办完**;但没有状态位,08-04 又被当待办报出来。本函数就是那个勾。
 
     保守到什么程度(故意的):

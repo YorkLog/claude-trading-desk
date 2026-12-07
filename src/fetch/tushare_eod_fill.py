@@ -1,6 +1,6 @@
-"""烧穿日收盘表 tushare 填满 + 复权因子 tushare 官方值同步(DEC-321 · 2026-10-31用户拍板)
+"""烧穿日收盘表 tushare 填满 + 复权因子 tushare 官方值同步(DEC-321 · 2026-10-31 用户拍板)
 
-⚠️ DEC-321 钦定(2026-10-31用户:「IFIND 可能真的是我朋友也用了 … 因为额度卡住的尽量以 tushare 为主吧,
+⚠️ DEC-321 钦定(2026-10-31 用户:「IFIND 可能真的是我朋友也用了 … 因为额度卡住的尽量以 tushare 为主吧,
 这个是我们的独有账号」「不同意等周一修复,今天全部修复」)· 修订 DEC-230 原则 2 / DEC-231「应急只写与 iFinD 口径一致的列」。
 重大变更需用户当场拍板 · 详见 docs/decisions/DEC-231-tushare-certified-columns-auto-fallback-2026-09-18.md
 
@@ -32,13 +32,13 @@ iFinD 行情池 / 基础池烧穿的交易日(10-16 · 10-23 · 10-30),`daily_qu
 - `daily_basic_daily.free_share` / `turnover_rate_f` 只补 `source_vendor <> 'ifind'` 行的 NULL(DEC-231 认证列清单随本 DEC 加入这两列后,
   回落行直接带上;本函数补的是清单加入之前已落的断供日行)。
 
-## 复权因子(DEC-321 ·用户:(略))
+## 复权因子(DEC-321 · 用户:(略))
 
 `daily_quotes.adj_factor` 官方值 = tushare `adj_factor`(全市场每日 2 次调用 · 单次上限 5000)· 17:00 / 19:40 两槽由 `tushare_supplement`
 yaml `daily_quotes_adj_factor`(update_only)写;15:30 `ifind_eod` 先写**延续值**(前一日因子 × 前一日收盘 ÷ iFinD `preClose`,
 与 `tushare_backup.derived_factor` 同一条式子)占位,官方值到后由本模块 `sync_adj_factor_official` 把差异行换成官方值,
 并把「延续值与官方值相对差 > 1e-4 的行数」记进回执(= 昨收只到分的舍入 + 真错的并排读数)。
-**历史必须整段同基数回写**(tushare 基数与 iFinD 不同 · 600018 tushare 1.737 vs iFinD 20.85)⇒ `scripts/backfill_adj_factor_tushare.py`。
+**历史必须整段同基数回写**(tushare 基数与 iFinD 不同 · XXXXXX tushare N vs iFinD N)⇒ `scripts/backfill_adj_factor_tushare.py`。
 
 ## 用法
 

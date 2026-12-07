@@ -4,7 +4,7 @@
 - 决策准确度 ~70% → ~88-92%(SkillsBench +16.2pp + Programmatic Tool +8.6pp + Bridgewater 8%→1.6%)
 - 30% codify(规则 deterministic)+ 70% LLM(reasoning)真核 hybrid
 
-⚠️ **Tier A 闲置 codify 已退役清理(2026-06-17 · 全系统审计 §7④ +用户拍板 F 组)**:
+⚠️ **Tier A 闲置 codify 已退役清理(2026-06-17 · 全系统审计 §7④ + 用户拍板 F 组)**:
 - 退役模块(共 5 · 防回归 tombstone 全名单):decision_history_query / trigger_scanner /
   hard_limit_arbiter / skill_invocation_planner / snapshot_builder(游离 codify 模块 · 同批退役)
 - 退役根因:DEC-086(铁律 34)钦定(略)后,这 4 个「30% Python codify」

@@ -67,7 +67,7 @@ from src.db.pool import db_session
 logger = get_logger("fetch")
 
 F0_MECH_TOP_N = 12  # 拍板 #11:每日 top 10-15 截断,取中值
-# 🔴 **`F0_MECH_FUND_Z_MIN = 0.95` 已删**(DEC-212 §1.1 / DEC-210 E-1 · 2026-09-02用户拍板)
+# 🔴 **`F0_MECH_FUND_Z_MIN = 0.95` 已删**(DEC-212 §1.1 / DEC-210 E-1 · 2026-09-02 用户拍板)
 #    它是闸② 资金腿的 z 线,也是渲染侧「资金z证据」入围券的同一判据(两处共用一个常量)。
 #    E-1 把资金流整个撤出「方向依据」⇒ 两处的**消费**同批删,常量随之删干净。
 #    ⚠️ 删除疫苗:别看到「闸② 只剩席位腿」就以为漏了一条,那是拍板删的;
@@ -161,7 +161,7 @@ def _mechanical_rows(as_of: date) -> tuple[list[dict[str, Any]], dict[str, int]]
         for r in lhb_rows:
             _net[str(r["code"])] = _net.get(str(r["code"]), 0.0) + float(r.get("net_amount") or 0)
         lhb = {c for c, v in _net.items() if v > 0}
-        # 🔴 **DEC-212 §1.1 / DEC-210 E-1(2026-09-02用户拍板)· 闸② 的资金 z 腿已整条删除**
+        # 🔴 **DEC-212 §1.1 / DEC-210 E-1(2026-09-02 用户拍板)· 闸② 的资金 z 腿已整条删除**
         #    (删除疫苗 · DEC-183 式 —— 写清删了什么、为什么,别当成漏了再接回来)
         #
         # 删的是:`swing_fund_leg_mkt` 的 z ≥ 0.95 当**入围证据**这一支

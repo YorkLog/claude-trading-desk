@@ -25,7 +25,7 @@
 (3) 负缓存:某 code 当日超时一次 → 当日后续直接快速返回 partial/no_data · 不再起僵尸线程
     (治本 20× retry storm)· data_quality_tag 显式告诉下游 LLM"上游暂慢 · 用部分数据继续 · 别重试"。
 
-⚠️ 2026-06-01 DEC-105 深治本(换源 ·用户拍板"只接质押")· 见 _fetch_pledge_stat_tushare 段:
+⚠️ 2026-06-01 DEC-105 深治本(换源 · 用户拍板"只接质押")· 见 _fetch_pledge_stat_tushare 段:
 DEC-104(3)只防卡死(失败快返)未治数据(akshare 慢端点 → 质押数据缺失降级)。深治本 = 换
 可靠源真拿数据。真测(2026-06-01)tushare pledge_stat **1 调用拉全市场 1062 行 · 新鲜到 T-1 ·
 零反爬** → get_share_pledge_status 改 **tushare primary(全市场 1/日缓存)+ akshare
@@ -42,9 +42,9 @@ fallback + 保留 (1)(2)(3) 超时/缓存兜底**。实控人/大股东 holder �
 ⭐ 2026-08-16 起当期质押快照**已落 PG `pledge_stat_weekly`**(周频 · yaml 管线 evening 槽),
 0-LLM job 一律读表不发 HTTP;本 MCP 仍是 ad-hoc 通道与 akshare 兜底的宿主。
 
-⚠️ DEC-161 G4 深治本(2026-07-11 ·用户拍板 · 体检修复批)· 见 get_insider_trades 段:
+⚠️ DEC-161 G4 深治本(2026-07-11 · 用户拍板 · 体检修复批)· 见 get_insider_trades 段:
 原 get_insider_trades **单源 AKShare stock_share_hold_change_bse(北交所专源)**三缺陷:
-(1) 沪深 code 送北交所专源 **必 KeyError 崩溃**(2026-07-11 live probe 复现 symbol='XXXXXX'→KeyError ·
+(1) 沪深 code 送北交所专源 **必 KeyError 崩溃**(N-07-11 live probe 复现 symbol='XXXXXX'→KeyError ·
     上周 41 次失败无告警);(2) days 只 `records[:days]` 切**条数**不按日期过滤(days=30 却返 2023 记录);
 (3) 返回**中文列名**(代码/姓名/职务/变动日期…)与文档英文 schema 不符。治本三管齐下:
 - **主源换 PG insider_trades_history**(DEC-070 P0.6 · 17:40 写:东财「股东增减持」报表 ak.stock_ggcg_em '全部'
@@ -203,7 +203,7 @@ def _extract_pledge_tushare(records: list[dict[str, Any]], code: str) -> dict[st
         "code": code,
         "name": None,  # pledge_stat 无名称 · 不编造(name verify 走 holdings_read / quote)
         "total_pledge_pct": pledge_pct,
-        # 2026-09-23(`#747` ② ·用户拍板事实类用 tushare):持股口径 = pledge_detail 最新公告行 质押总数÷持股总数(最大持股方)
+        # 2026-09-23(`#747` ② · 用户拍板事实类用 tushare):持股口径 = pledge_detail 最新公告行 质押总数÷持股总数(最大持股方)
         **_largest_holder_pledge(code),
         "pledge_count": latest.get("pledge_count"),
         "recent_pledge_date": _tushare_date_to_iso(end_date) if end_date else None,
@@ -299,7 +299,7 @@ def _map_pg_insider_record(r: dict[str, Any]) -> dict[str, Any]:
     change_pct/before_/after_holding_pct 源不提供 → 诚实 None(段永平不猜 · 不编造 %)。
 
     🔴 **单位:`change_shares` / `hold_after_shares` 是「万股」不是「股」**
-    (ISSUE-0817M · 2026-08-17 实证:601009 江苏交通控股按万股读 = 持股 N 整数)。
+    (ISSUE-0817M · N-08-17 实证:XXXXXX 江苏交通控股按万股读 = 持股 N 整数)。
     本函数**原样透传不换算** —— 换算会与 `after_holding_shares` 这个英文字段名的字面语义打架,
     且下游若已按万股读会被二次放大。**单位声明写在这里与 MCP description,不做隐式转换。**
     ⚠️ `holder_position` / `change_amount` / `avg_price` 只有 tushare 头源写的行(2026-09-10 起)带值;
@@ -544,7 +544,7 @@ def register_shareholder_tools(server: FastMCP) -> None:
             "⇒ 下「无减持」结论前同查 query-intraday `query_holder_trade`(股东级含高管型 G · 表内最早 2026-04-07)+ 本 server "
             "`get_holder_transfers` + china-market `search_announcement(code, keyword='减持')`,并注明查了哪几路。"
             " 🔴 **本工具口径不含询价转让 / "
-            "协议转让 / 转融通出借**(它们走另一套披露通道)——那恰是大额减持最常用的通道(300776 实控人一次走 11.22 亿,本工具返空)。"
+            "协议转让 / 转融通出借**(它们走另一套披露通道)——那恰是大额减持最常用的通道(300776 实控人一次走 N 亿,本工具返空)。"
             "做治理/暗雷/实控人套现判断时**必须同时查 `get_holder_transfers`**,否则金额越大越漏(DEC-173 A3)。"
         ),
     )
@@ -625,7 +625,7 @@ def register_shareholder_tools(server: FastMCP) -> None:
             cutoff = now_cn().date() - timedelta(days=days)
             out: list[dict[str, Any]] = []
             for r in df_to_records(df):
-                # 松散 symbol 过滤会返他股(2026-07-11 probe:symbol=833171 混返 920571)→ 精确 code
+                # 松散 symbol 过滤会返他股(N-07-11 probe:symbol=XXXXXX 混返 XXXXXX)→ 精确 code
                 if str(r.get("代码") or "").zfill(6) != code:
                     continue
                 d = _to_insider_date(r.get("变动日期"))  # days 按日期过滤(非切条数)
@@ -650,14 +650,14 @@ def register_shareholder_tools(server: FastMCP) -> None:
             " 🔴 **这是 get_insider_trades 与 query_holder_trade 两路口径的补集,不是重复**:"
             "询价转让走《计划书→定价情况→结果暨权益变动提示性公告》另一套披露通道,"
             "那两路接口**都查不到**。而它恰是大额减持最常用的通道 —— **金额越大越查不到**"
-            "(300776 帝尔激光 2026-07-10 实控人一次走 11.22 亿,两路全空,只能靠翻公告标题捞到)。"
+            "(300776 帝尔激光 2026-07-10 实控人一次走 N 亿,两路全空,只能靠翻公告标题捞到)。"
             " ⇒ **做治理维度/暗雷/实控人套现判断时,本工具与 get_insider_trades 必须都查**。"
             " 返回 list[dict] · 字段 code / ann_date / title(公告原标题)/ transfer_type /"
             " stage('plan' 计划书 → 'pricing' 定价 → 'result' 已落袋 → 'review' 券商核查)/"
             " url(恒空:iFinD 公告链接是短时效签名,不存 · 原文走 get_announcement_body)/ change_shares / transfer_price /"
             " is_controller(标题含实控人/控股股东)/ source(`ifind_report_query`)。 title 是 iFinD 原样标题,带「简称:」前缀。"
             " ⚠️ **本工具不返回任何持股百分比,是故意的**:公告里的比例分母会被可转债转股、"
-            "股权激励改动(300776 公告写「降至 36.65%」,同分母可比实为 39.8419%→37.8502%,"
+            "股权激励改动(300776 公告写「降至 N%」,同分母可比实为 39.8419%→37.8502%,"
             "真实主动减持仅 1.9917pct)—— 要比例请拿 change_shares ÷ 转让时点总股本自己算,禁裸用公告口径。"
             " ⚠️ **空 list ≠ 没发生**:表内最早 **2026-06-24**(更早的转让未回补 · 2026-09-18 现查),"
             "也可能该票不在扫描 universe(持仓∪候选池∪方向 key_stock)"
@@ -795,7 +795,7 @@ def build_shareholder_server() -> FastMCP:
             "实控人 = iFinD 问财 · 股东转让公告 = iFinD 公告(DEC-230 单源);"
             "股东户数 / 十大股东 = AKShare 东财 · 质押 = tushare(当日拉取失败回落 AKShare)· "
             "高管增减持 = PG insider_trades_history(北交所 PG 空时回落 AKShare)—— 这几项按 DEC-230 §8.1 "
-            "为**披露事实类**,DEC-230 §9 补记(用户2026-09-23 拍板)定为不换源 · 以各工具返回的数据源字段为准;控股股东质押走 tushare pledge_detail 最新公告行(持股口径 `controller_pledge_pct` · 与总股本口径并排)。"
+            "为**披露事实类**,DEC-230 §9 补记(用户 2026-09-23 拍板)定为不换源 · 以各工具返回的数据源字段为准;控股股东质押走 tushare pledge_detail 最新公告行(持股口径 `controller_pledge_pct` · 与总股本口径并排)。"
         ),
     )
     register_shareholder_tools(server)

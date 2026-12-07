@@ -4,7 +4,7 @@ Revision ID: 0028
 Revises: 0027
 Create Date: 2026-05-30
 
-⚠️ 2026-05-30 深度审计治本(docs/FULL-ISSUE-REPORT-2026-05-30.md · P1-1 ·用户拍板即修)
+⚠️ 2026-05-30 深度审计治本(docs/FULL-ISSUE-REPORT-2026-05-30.md · P1-1 · 用户拍板即修)
    真因 = DEC-085 v8(2026-05-28 Step 25)把 record_decision.CandidateSourceLiteral
    + candidate_pool._VALID_SOURCES 扩到 8 值(加 r1_early / sunday_briefing /
    narrative_radar / earnings_pivot),但**漏写 decisions 表 ck_decisions_candidate_source

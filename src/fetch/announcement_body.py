@@ -4,7 +4,7 @@
 
 `search_announcement` 只返标题 + 巨潮 detail 链接,而那一页要 JS 渲染 ⇒ 减持实施情况(实际减了多少股)/
 批复有无限定条款 / 自查有无异常 —— 这类「标题定类、正文定性」的公告,哨兵结构上只能标「未核」推给 am 槽。
-实证 2026-09-10:301071 力量钻石 09-08 18:26「减持股份计划期限届满暨实施情况」—— 标题偏正面(减持窗关闭),
+实证 N-09-10:XXXXXX 力量钻石 N N:N「减持股份计划期限届满暨实施情况」—— 标题偏正面(减持窗关闭),
 而实际减持股数直接决定它推不推翻昨夜庭「筹码收敛 + 成本上移」两条 early_markup 支柱。
 
 ## 取法(DEC-230 · iFinD 单源)
@@ -13,7 +13,7 @@
 (`ft.10jqka.com.cn/standardgwapi/…/download/resource` · 带 token 的短时效签名链接 ⇒ **不落库**,
 与 `announcement_job` 同一条纪律:要用时按日重取)。
 
-2026-09-10 实测 301071 公告号 1225554160:iFinD 下载的原件与巨潮静态 PDF **逐字节同一份**(103,721 字节 · 4 页 ·
+N-09-10 实测 XXXXXX 公告号 1225554160:iFinD 下载的原件与巨潮静态 PDF **逐字节同一份**(N,N 字节 · 4 页 ·
 pypdf 抽出 2,818 字)—— 两家给的都是交易所披露原件,所以 DEC-230 下线巨潮应急路不丢任何口径。
 正文表格里五位股东逐人的减持区间 / 均价 / 股数与「合计 N 股 · 0.1581%」都在。
 
@@ -122,7 +122,7 @@ def docx_text(content: bytes) -> str:
 
     2026-10-04 全链演练修复项 5:沪市「投资者关系活动记录表」一整类原件是 **.docx**(ZIP 头 `PK\\x03\\x04`),
     此前既不是 PDF 也不是 HTML ⇒ 判成「HTML 正文 0 字 · 疑似登录页 / 过期签名」——
-    演练 5 次失败全是这一类(603127 / 603538 / 605287 ×2 / 600760),37 次 PDF 全成功。
+    演练 5 次失败全是这一类(XXXXXX / XXXXXX / XXXXXX ×2 / XXXXXX),37 次 PDF 全成功。
     """
     import zipfile
     from xml.etree import ElementTree as ET
@@ -231,7 +231,7 @@ def fetch_announcement_body(
         ) from e
     body_format = "pdf"
     if not content:
-        # 2026-10-28 哨兵:600838 交易所监管工作函 · 下载 200 但 0 字节 —— 供应商没有这份原件(交易所发函类常见),
+        # N-10-28 哨兵:XXXXXX 交易所监管工作函 · 下载 N 但 0 字节 —— 供应商没有这份原件(交易所发函类常见),
         #   此前落进「HTML 正文 0 字 · 疑似登录页 / 过期签名」⇒ 读的人去怀疑凭据。空原件单独说清楚。
         raise AnnouncementBodyError(
             _COMPONENT,
@@ -242,7 +242,7 @@ def fetch_announcement_body(
     try:
         pages, raw = pdf_text(content)
     except ValueError as e:
-        # `#739`(2026-09-22 · 600141 投资者关系活动记录表):上交所投关记录等一整类原件是 HTML 不是 PDF,
+        # `#739`(N-09-22 · XXXXXX 投资者关系活动记录表):上交所投关记录等一整类原件是 HTML 不是 PDF,
         #   此前整类抛错 ⇒ 铁律 12「公告 / 投关」那一行的证据源对沪市投关记录结构性不可读。HTML ⇒ 剥标签取正文。
         # 2026-10-04 修复项 5:另一整类是 Word .docx(ZIP 头)⇒ 先试 docx;旧版 .doc(OLE 头)无免依赖解析 ⇒ 说清楚再抛。
         docx = docx_text(content)

@@ -8,7 +8,7 @@
 本文件的 CLUSTER_SLUGS = 投资类 skill 入口的**唯一名单**(`docs/SKILL_NAMING_AUTHORITY.md` 引用式指向这里):
 - 每个 cluster 1 ZIP(含 SKILL.md + reference/*.md + evals/ + scripts/ if 有)· 个数以 `--list` 与 `CLUSTER_SLUGS` 为准(铁律 40.3 #4 · 数字不写进文案)
 - standalone 入口已全部并入 cluster reference(skill-58 / skill-70 退役至 `backups/skills_global/_retired/`)
-- (Cowork 时代 · 历史)用户Cowork UI 上传全部 ZIP 后,沙箱里旧的 8 个 standalone 需在 Customize → Skills 手动删除(红线 8)
+- (Cowork 时代 · 历史)用户 Cowork UI 上传全部 ZIP 后,沙箱里旧的 8 个 standalone 需在 Customize → Skills 手动删除(红线 8)
 
 ZIP 内顶层 dir = <cluster-slug> 或 <standalone-slug>(跟 plugin/skills/ 解压后一致)
 
@@ -51,7 +51,7 @@ CLUSTER_SLUGS = [
     "earnings-comprehensive",
     "cross-market-comprehensive",
     "microstructure-comprehensive",
-    # "regulatory-specialty-comprehensive",  # 🪦 DEC-287 L-6(2026-10-14用户拍板减 4)· 内容已拆进 governance-risk / microstructure / limit-move · 目录留档
+    # "regulatory-specialty-comprehensive",  # 🪦 DEC-287 L-6(2026-10-14 用户拍板减 4)· 内容已拆进 governance-risk / microstructure / limit-move · 目录留档
     "commodity-futures-comprehensive",
     "review-attribution-comprehensive",
     # "sentiment-style-comprehensive",  # 🪦 DEC-287 L-6 · 拆进 devil-bias / quant-regime / macro-info

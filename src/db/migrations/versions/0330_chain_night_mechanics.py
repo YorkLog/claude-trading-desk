@@ -17,7 +17,7 @@
 
 🔴 **同迁移重建 `v_desk_directive_ledger`(P1 接缝转来 · #1158 同病 · 2026-11-09)**:作战台指令成交是把**指令那条 decision 自己**
 置 `actually_executed=true` 并在 `update_log` 落 `audit='dec128_execution'`(带 `executed_at` · `record_execution`);视图原先
-`first_fill_at` 只认另起的 `decision_class='execution'` 行 ⇒ 指令自身成交漏算(11-09 XXXXXX 3dc43f37 / XXXXXX 8e957217 被提醒卡报成未执行)。
+`first_fill_at` 只认另起的 `decision_class='execution'` 行 ⇒ 指令自身成交漏算(N XXXXXX 3dc43f37 / XXXXXX 8e957217 被提醒卡报成未执行)。
 现在 `first_fill_at = LEAST(另起成交行最早时刻, 指令自身 dec128_execution 的 executed_at)`(LEAST 忽略 NULL)· 列序 / 类型不变 ·
 DROP + CREATE(铁律 33)· downgrade 还原 0308 的定义。
 

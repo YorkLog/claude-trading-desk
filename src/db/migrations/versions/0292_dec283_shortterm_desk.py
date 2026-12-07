@@ -1,6 +1,6 @@
 """0292 · DEC-283 短线作战台:环境档 · 作战计划 · 到价先交 AI · 指令账 · 日终权益 · 三段账(纯 expand · 铁律 35)
 
-2026-10-11用户拍板 DEC-283(夜里定战略 · 白天 AI 当执行官 · 程序守底线)。本迁移只建表 / 加列 / 放宽一条 CHECK,
+2026-10-11 用户拍板 DEC-283(夜里定战略 · 白天 AI 当执行官 · 程序守底线)。本迁移只建表 / 加列 / 放宽一条 CHECK,
 旧代码零感知(不删列、不收紧任何约束)。
 
 ## 新表
@@ -12,7 +12,7 @@
 | `battle_plan_daily` | MCP `record_battle_plan`(夜庭段 B 收尾)· `desk_act(set_gear / release_ice_lock)` | 快核 · 哨兵 · 就绪包 · 作战台 · 段 C | 作战计划(档位 + 首选 2 / 备选 4 + 持仓剧本)+ 盘中改档日志 |
 | `account_equity_daily` | 15:05 0-LLM job | 停手线(快核)· 18:20 日报 · 周会 | 日终权益(现金 + Σ股数 × 收盘价)+ 当日本金流 |
 | `desk_arrival_pending` | 到价路由 `src/core/arrival_router.py`(三条到价路径共用) | 15 秒超时扫描 job · `desk_events` · `desk_act(arrival_verdict)` | 买入腿 / 兑现腿到价先交 AI,90 秒无应答直推 |
-| `desk_directives` | `record_decision`(盘中指令落库后)· `desk_act(directive_response)` | 视图 `v_desk_directive_ledger` · 段 C 复盘 · 周会三段账 | 指令账薄表:送达时刻 · 快核结果 ·用户回应 |
+| `desk_directives` | `record_decision`(盘中指令落库后)· `desk_act(directive_response)` | 视图 `v_desk_directive_ledger` · 段 C 复盘 · 周会三段账 | 指令账薄表:送达时刻 · 快核结果 · 用户回应 |
 | `desk_offlist_proposals` | `desk_act(propose_offlist)` | `record_decision` 核码 | 清单外提议的用户拍板凭据(只存哈希 · 码只印在飞书卡上) |
 
 ## 加列 / 放宽
@@ -215,7 +215,7 @@ def upgrade() -> None:
     op.execute("CREATE INDEX ix_desk_directives_date ON desk_directives (trade_date)")
     op.execute(
         "COMMENT ON TABLE desk_directives IS 'DEC-283 D7 · 盘中执行官指令账薄表(指令本体 = decisions 行 · 本表只记送达时刻 / "
-        "快核结果 /用户回应)· 视图 v_desk_directive_ledger · 段 C 当日指令复盘与周会三段账读'"
+        "快核结果 / 用户回应)· 视图 v_desk_directive_ledger · 段 C 当日指令复盘与周会三段账读'"
     )
     op.execute(
         """

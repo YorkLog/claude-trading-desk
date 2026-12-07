@@ -4,7 +4,7 @@ Revision ID: 0015
 Revises: 0014
 Create Date: 2026-05-18
 
-✅ DEC-070 钦定(2026-05-18 ·用户拍板"B+C 行业+概念+历史全做 · em→ths 优先级 · 北向软退役")
+✅ DEC-070 钦定(2026-05-18 · 用户拍板"B+C 行业+概念+历史全做 · em→ths 优先级 · 北向软退役")
    ⚠️ 重大变更需用户当场拍板 · 不允许凭感觉删除任一字段
    ⚠️ 详见 docs/decisions/DEC-070-ths-source-migration-2026-05-18.md
 

@@ -1,4 +1,4 @@
-"""筹码分布读取(2026-11-06 起读 tushare `cyq_perf` 单写的 `chip_cost_tushare_daily` ·用户11-06 拍板换源)
+"""筹码分布读取(2026-11-06 起读 tushare `cyq_perf` 单写的 `chip_cost_tushare_daily` · 用户 11-06 拍板换源)
 
 全市场每日筹码(2019 起):`cost_5pct` / `cost_95pct` = 5 / 95 分位成本(90% 筹码区间)· `cost_15pct` / `cost_85pct` = 15 / 85 分位 ·
 `cost_50pct` = 中位成本 · `weight_avg` = 平均成本 · `his_low` / `his_high` = 历史最低 / 最高 · `winner_rate` = 获利盘 %。

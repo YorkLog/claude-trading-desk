@@ -2,7 +2,7 @@
 #   等 enforcement 措辞【已不生效】· 0 生产调用方(详见文件尾部退役说明 + source_preference.py)·
 #   保留作 em→ths 死接口知识库(铁律11)· 真接口失权走 tushare/iFinD 镜像范式(DEC-122/152)。
 #
-# DEC-070 数据源 em→ths 优先级钦定(2026-05-18 ·用户"以后都用现在可用接口"钦定 · 历史)
+# DEC-070 数据源 em→ths 优先级钦定(2026-05-18 · 用户 "以后都用现在可用接口"钦定 · 历史)
 #
 # 钦定 3 条原则(历史 · 现镜像范式取代):
 #   1. em(东方财富)接口反爬严重 · 已知死接口直接 skip
@@ -124,7 +124,7 @@ priority_routing:
 # ───────────── meta ─────────────
 meta:
   version: "v1.0"
-  decided_by: "DEC-070 · 2026-05-18 ·用户"
+  decided_by: "DEC-070 · 2026-05-18 · 用户"
   related_docs:
     - "docs/decisions/DEC-070-ths-source-migration-and-18-new-history-tables-2026-05-18.md"
     - "docs/decisions/DEC-059-data-source-multi-backend-fallback.md"

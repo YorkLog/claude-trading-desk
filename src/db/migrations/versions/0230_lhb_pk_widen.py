@@ -15,9 +15,9 @@
 | `+ net_buy` | 3,247 | 363(10.1%) |
 | **`+ reason + net_buy`** | **3,610** | **0** ✅ |
 
-单票实证 002297 @2026-09-03:vendor 30 行、PG **7** 行;买入侧「机构专用」vendor 给
+单票实证 XXXXXX @2026-09-03:vendor 30 行、PG **7** 行;买入侧「机构专用」vendor 给
 **3 个金额不同**的席位(8.397e7 / 7.032e7 / 6.637e7,**同一个上榜原因**),PG 留 1 个。
-akshare 侧同样多行(`stock_lhb_stock_detail_em` 002297 20260903 买入返 **15** 行)
+akshare 侧同样多行(`stock_lhb_stock_detail_em` XXXXXX 20260903 买入返 **15** 行)
 ⇒ **两个源都供,是 sink 的问题**,不是换源能解决的。
 
 **后果**:`hot-money-comprehensive` 判「机构承接 vs 机构出货」、席位接力链、

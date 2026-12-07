@@ -796,7 +796,7 @@ def add_collaborator(
     """drive.permission_member.create · 给文档/表格加协作者
 
     token        : 多维表格 app_token / 文档 document_id
-    member_id    :用户的 open_id(ou_xxx · 跟 feishu_receive_id 一致)
+    member_id    : 用户的 open_id(ou_xxx · 跟 feishu_receive_id 一致)
     file_type    : "bitable" / "docx" / "doc" / "sheet" / "file" / "wiki" 等
                    (凭感觉区域:不同对象类型字符串待真测确认)
     perm         : "view" / "edit" / "full_access"(管理 · 默认)

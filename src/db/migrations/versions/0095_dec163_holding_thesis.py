@@ -4,7 +4,7 @@ Revision ID: 0095
 Revises: 0094
 Create Date: 2026-07-12
 
-⚠️ DEC-163 钦定(2026-07-12 ·用户Q1 拍板裁决权重构)· 重大变更需用户当场拍板
+⚠️ DEC-163 钦定(2026-07-12 · 用户 Q1 拍板裁决权重构)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-163-bet-pipeline-reform-2026-07-12.md §5 批 2
 
 ## 为什么(主档 §1 病根③ + Q1)

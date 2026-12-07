@@ -220,7 +220,7 @@ def observation_ts_codes() -> list[str]:
 
     🔴 2026-10-03 复审(C5 ① 缺位不判覆盖 87/339 的根因):观察面再并上**博弈表宇宙近 14 个交易日的并集**
     (`tushare_supplement._game_universe_codes` · 候选面 / 方向 key_stocks / 主线页成员)—— D2 两条日尺度读数(DEC-272 ⑨ 起只印不否决)读
-    `chip_dist_tushare_daily`,只给持仓 ∪ 候选池拉等于让 2/3 的候选面票结构上「不判」;用户10-03「配额不是缩小分析面
+    `chip_dist_tushare_daily`,只给持仓 ∪ 候选池拉等于让 2/3 的候选面票结构上「不判」;用户 10-03「配额不是缩小分析面
     的理由」。宇宙那半读失败只少一边(日志留痕)。
     """
     from src.db.pool import db_session
@@ -679,7 +679,7 @@ def read_calibration(conn: Any, today: _dt.date | None = None) -> dict[str, Any]
         out["reconcile"]["l2"] = {"error": f"{type(e).__name__}: {e!s:.80}"}
     # ⑤ W5 · 筹码(tushare 分位表最新日 · 每价位明细码数 / 行数 + 回滚期的 iFinD 同日对账)
     #    W8:统计在 `reconcile_chips`(纯函数 · 对账测试 test_vendor_parity_chip_cost_tushare_daily 钉)· SQL 只取配对行
-    #    🔴 2026-11-06 筹码换源(用户11-06 拍板):iFinD 问财筹码两班停用(回滚期至 2026-12-06)⇒ 之后没有同日配对,
+    #    🔴 2026-11-06 筹码换源(用户 11-06 拍板):iFinD 问财筹码两班停用(回滚期至 2026-12-06)⇒ 之后没有同日配对,
     #       本段照印明细码数(`pending_work #1102` 那类「明细只到 1/3 码」就从这一行看出来),对账半句印「iFinD 已停 · 无配对」;
     #       回滚期满随 `ifind_chips` / `chip_distribution_daily` 一起进删除提议(铁律 53)。
     try:

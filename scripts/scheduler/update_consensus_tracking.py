@@ -3,7 +3,7 @@
 ⚠️ DEC-056 钦定(2026-05-06)· 重大变更需用户当场拍板
    详见 docs/decisions/DEC-056-third-party-data-max-integration.md
 
-定时:**每交易日 EOD 18:00**(DEC-109 Phase 1c 钦定 2026-06-02 ·用户拍板每天拍不每周)
+定时:**每交易日 EOD 18:00**(DEC-109 Phase 1c 钦定 2026-06-02 · 用户拍板每天拍不每周)
   · scheduler cron(APScheduler · job_consensus_snapshot_daily 注册 · scripts/scheduler/main.py import 触发)
   · 原 DEC-056 设计周日 9:00 但 writer 从没注册(只手跑 1 次冻结)→ Phase 1c 治本注册 + 改每日
 
@@ -466,7 +466,7 @@ def _update_stocks_table(code: str, data: dict[str, Any]) -> bool:
       证据包与本处都 import 它,分裂在结构上不可能发生。
 
     真核对照(2026-09-08 · 与审计手算同量级):
-    002463 ⇒ **N×**(pe_ttm N)· 300502 ⇒ **N×**(N)· 688008 ⇒ **N×**(N)。
+    XXXXXX ⇒ **N×**(pe_ttm N)· XXXXXX ⇒ **N×**(N)· XXXXXX ⇒ **N×**(N)。
     (与审计里的 39.6 / 28.5 / 69.4 差在价格日:PG 最新收盘是 09-07。)
 
     ⚠️ EPS ≤ 0(亏损 / 转亏)**不再**在共用 SQL 里剔除(2026-10-31 · `consensus_forward` 口径第 4 条),
@@ -572,7 +572,7 @@ def main(write_kb: bool = True) -> dict[str, int]:
     day_of_week="mon-fri",
 )
 def job_consensus_snapshot_daily() -> dict[str, int]:
-    """DEC-109 Phase 1c(2026-06-02 ·用户钦定每天拍)· EOD 18:00 拍 consensus EPS 快照
+    """DEC-109 Phase 1c(2026-06-02 · 用户钦定每天拍)· EOD 18:00 拍 consensus EPS 快照
 
     治 consensus_history 双断的 writer 半边:原 main() 从没注册(全仓 0 引用 · 只手跑 1 次 ·
     真库 6 行/1 周冻结 2026-05-06)。每交易日 EOD 拍一张 → consensus_history 时序累积 →

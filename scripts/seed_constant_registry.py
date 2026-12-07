@@ -59,7 +59,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "WHERE d IS NOT NULL",
         "🔴 双向:① 季度复跑大样本,系统三买法合并持有 10 日最终赢家不利偏移 p90(两口径取大)> k ⇒ k 偏窄;"
         "两口径都 < k − 0.5 ∧ 随机基线 k − 0.5 不再显著差于 k ⇒ k 偏宽 · "
-        "② 生产庭止损中位长期 < 1.5 ATR(现查的分布)不是改 k 的理由 —— "
+        "② 生产庭止损中位长期 < 1.5 ATR(@2026-10-16 现查 90 日 p50 1.22 / p90 1.93 · n=N)不是改 k 的理由 —— "
         "那是 DEC-228 ① 提示制下庭止损普遍窄于下限,该问的是要不要回到硬下限(报用户)",
         "每季随 scripts/skill_recompute/ 季度重跑同批跑 `uv run python scripts/research/stop_floor_atr_k.py --rebuild "
         "--out docs/audits/evidence/<日期>-stop-floor-atr-k/out.md`(规则写死:Sweeney = 网格中 ≥ 系统三买法合并 H=10 "
@@ -70,8 +70,8 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "640 个入场日 · 结果件 docs/audits/RESULT-2026-10-16-stop-floor-atr-k.md):持有 10 日最终赢家不利偏移 p90 = "
         "收盘口径 1.49 / 盘中口径 1.94 ATR ⇒ Sweeney 1.5 / 2.0,两口径取大 2.0;k=2.0 打掉的最终赢家 收盘 5.2% / 盘中 9.1%"
         "(k=1.5:11.1% / 18.6%);合并桶每股期望 k ∈ [1, 4] 与 2.0 的差 ≤ 0.08pp、|t| < 2(按入场日聚类 · 检出下限约 0.1~0.2pp)⇒ 期望口径分不出;"
-        "随机基线 H=10 k=1.0 显著差于 2.0(四格中三格 t ≤ −2.4)⇒ 维持 2.0。起因 = 2026-08-16 自有 6 笔平仓反推"
-        "(5 笔止损在 1.5σ 内全被打掉),与大样本同向(volatility.py 头注保留)· 文献三重障碍法 τ 常见 1.5~3.0",
+        "随机基线 H=10 k=N 显著差于 N(四格中三格 t ≤ N)⇒ 维持 N。起因 = 2026-08-16 自有 N 笔平仓反推"
+        "(N 笔止损在 1.5σ 内全被打掉),与大样本同向(volatility.py 头注保留)· 文献三重障碍法 τ 常见 1.5~3.0",
     ),
     (
         "position_sizing.RISK_BUDGET_PCT",
@@ -86,13 +86,13 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "AND ledger_gap_n = 0 AND realized_pnl < 0",
         "实际单笔亏损长期**显著低于**预算 ⇒ 止损过宽或被别的闸夹住(查 binding 分布);"
         "**显著高于** ⇒ 止损被跳空穿透 —— 那要改的是 `stop_basis` 不是本预算",
-        "已平仓亏损样本 >= 20 后按实际单笔亏损分布校准(现查 @2026-10-29 holding_cycles 亏损 6 笔);"
+        "已平仓亏损样本 >= 20 后按实际单笔亏损分布校准(现查 @2026-10-29 holding_cycles 亏损 N 笔);"
         "或同时持仓上限 / 单只上限 / 止损下限任一改动时复核(它们决定全部同时止损的总亏损)",
         None,
         "🔴 DEC-315 §B5(2026-10-29 · 按现状重推 · 数不动):1.8% = 单笔打到止损亏净值 1.8% · 同时 ≤4 只(DEC-283 K7)"
         "⇒ 全部同时止损 ≈ −7.2% 净值(跳空穿透是下界);10 月候选面独立仓位中位 13.8%(p10 8.1 / p90 23.7)⇒ 4 只按中位 ≈55% 仓位,"
         "环境档常态只在防守 30% / 空仓 10% 起约束。旧锚(6 仓全止损贴 −25% auto-fallback 线 · 单笔 20% · 三轨)三个前提已不在。"
-        "⚠️ 调它 = 直接调整全系统下注量,**必须走用户拍板**;两个可选锚:A 4 只按中位装满进攻档 ≈3.3% · B 全部止损上限 X% ⇒ X÷4",
+        "⚠️ 调它 = 直接调整全系统下注量,**必须走用户拍板**;两个可选锚:A 4 只按中位装满进攻档 ≈N · B 全部止损上限 X% ⇒ X÷4",
     ),
     # ⭐ DEC-192(2026-08-16)· 真实赔率守恒门 + 结论门
     (
@@ -326,7 +326,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "120",
         "threshold",
         "candidate_pool active 只数 · ⛔ **2026-08-18 起本常量不再是闸,只是观测刻度**"
-        "(#206用户拍板③:POOL_CAP 与 R10 一起作废 · 同 SAFETY_MAX_ACTIVE 的处置)",
+        "(#206 用户拍板③:POOL_CAP 与 R10 一起作废 · 同 SAFETY_MAX_ACTIVE 的处置)",
         "SELECT COUNT(*) AS p95 FROM candidate_pool WHERE removed_at IS NULL",
         # 🔴 旧 saturation_def 是「active 长期远超 cap 而无驱逐 ⇒ 上限形同虚设」——
         #    那句话现在是**反的**:候选池 = 机器盯盘的宇宙(6 个 0-LLM job 拿它当扫描宇宙,
@@ -357,7 +357,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "DESIGN-C 机器② · 上线至 08-09 恒 0 命中",
     ),
-    # ⭐ 2026-08-16用户当场拍板 light 14→21 · 登记它**就是这次改动的归因痕迹**
+    # ⭐ 2026-08-16 用户当场拍板 light 14→21 · 登记它**就是这次改动的归因痕迹**
     #    (同批还动了「吃满周末产能」那条杠杆 ⇒ 两条同时改,必须能分清是哪条造成的后果)
     # ⭐ 2026-08-16 传送带接线(第二条杠杆)· 这两个数决定「存量欠账多久清完 / 谁给谁让路」
     # ── 2026-09-18 · ISSUE-0817C:以下各行此前只在 PG 里(登记面 ① 与迁移 0250 直接写库),
@@ -493,7 +493,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "flag 率 >30% 全市场 ⇒ 线太高(把行业常态当雷);恒 <2% ⇒ 三豁免吃掉了信号",
         "季报季后按 flag 率复评;项目制行业名单变化时同步",
         None,
-        "AUDIT §2 ③ 裁定(600276 RR 4.13 反证)",
+        "AUDIT §2 ③ 裁定(600276 RR N 反证)",
     ),
     (
         "redflag.PLEDGE_HARD_PCT",
@@ -505,7 +505,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "命中数长期 =0 ⇒ 线太高或源断;命中 >100 ⇒ 市场系统性质押潮,线该复评而非机械挡",
         "pledge_stat_weekly 源断供 30 天,或命中数月度环比翻倍",
         None,
-        "AUDIT-2026-08-27 §2 hard③ 钦定(2026-08-27用户拍板 #5)",
+        "AUDIT-2026-08-27 §2 hard③ 钦定(2026-08-27 用户拍板 #5)",
     ),
     (
         "redflag.REDUCTION_WINDOW_MAJOR_EXEC",
@@ -714,7 +714,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "门槛太低(0.5%)⇒ 几乎每天都开腿(回测那两条 +40 / +27bp 的样本是 ≥1.5% 的);太高(3%)⇒ 持仓票十点档到不了,腿永不开",
         "`scripts/review_shadow_t.py` 按 regime × 腿 分桶念;n≥60 持仓日后按事前判据看符号",
         None,
-        "DEC-239 D10 / 数据层拍板 8(用户2026-09-24 / 25)· DEC-249",
+        "DEC-239 D10 / 数据层拍板 8(用户 2026-09-24 / 25)· DEC-249",
     ),
     # ⭐ #919(2026-10-14):影子做T 午后复判时点(十点市场势之外再判一次 · 翻转推更正卡)
     (
@@ -845,7 +845,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "每夜上桌的簇外高标常年 0 只(门槛太高 · 留席又看不到全市场最高标)或十余只(太低 · 许可面失去「漏掉的高标」语义)",
         "周会念「簇外高标上桌只数 · 占留席次数 · 庭裁后 t5」;连续 4 周占留席的那只庭全判 unknown 且无一次下注 ⇒ 复核门槛与留席资格",
         None,
-        "DEC-276(2026-10-08用户拍板(略))· 09-30 7 板 / 10-08 8 板的 600825 新华传媒不在面上 ⇒ 最高板留席落到 4 板票",
+        "DEC-276(2026-10-08 用户拍板(略))· 09-30 7 板 / 10-08 8 板的 600825 新华传媒不在面上 ⇒ 最高板留席落到 4 板票",
     ),
     (
         "court_prerank.CLIMAX_LEADER_MAX_CLUSTER_RANK",
@@ -859,7 +859,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "每夜通道票恒 0 ⇒ 上限太紧或 climax 读数罕见(先查读数再动);一夜 >6 只 ⇒ 太松(庭 top-12 被通道票占去一半)",
         "周会念通道记分(n · 次日开盘入场 t1/t3/t5 超额中位 · 胜率);n≥30 后 t5 超额中位 ≤0 ⇒ 报红提请用户关闭(只报不关 · DEC-253)",
         None,
-        "DEC-253 P3(用户2026-09-27 拍板真开 · 证据人群 = 主线 rank ≤10 · AUDIT-2026-09-27 §3.3)",
+        "DEC-253 P3(用户 2026-09-27 拍板真开 · 证据人群 = 主线 rank ≤10 · AUDIT-2026-09-27 §3.3)",
     ),
     # ════ DEC-261 · 批 3 · 博弈状态表(2026-10-02)· 判据五件 ①~④:定义 = measures · 口径 = distribution_sql · 初值来源 = owner_ref · 修正触发 = recheck_trigger ════
     (
@@ -872,7 +872,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "p95(= 命中率)恒 0 ⇒ 90 日内没有一天算放量 · 阈值可能太高;恒 1 ⇒ 天天放量 · 阈值失去区分(反向同报)",
         "连续 20 个交易日「增量普涨」恒 0 且同期沪深300 20 日 >+8% ⇒ 复审(标签漏掉了一段普涨);每季看近 90 交易日四标签分布(4~9 月历史已于 2026-10-03 回填 · 不必干等 n≥60),任一标签 >70% 即复审",
         None,
-        "DEC-261 D1(用户2026-10-02 拍板四分法照稿 · 初值 = 分位逻辑 0.6 / 0.4 两头留中段,不是回测最优 · B1)",
+        "DEC-261 D1(用户 2026-10-02 拍板四分法照稿 · 初值 = 分位逻辑 0.6 / 0.4 两头留中段,不是回测最优 · B1)",
     ),
     (
         "game_state.TURNOVER_COLD_PCTILE",
@@ -920,8 +920,8 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "取更深一档的票若长期全落在「前低」且距现价 >10% ⇒ 窗太长(前低离得太远不算回踩甜点);全落 below_all_supports ⇒ 窗太短",
         "方向页 ⚙⚠破位票 ≥5 只时按其距现价分布复审(初值 60 = 与 PRIOR_HIGH_WINDOW_TD 同一回看窗)",
         None,
-        "2026-10-03用户拍板(略)(取代批 6 偏离 #6 取在现价之上的最低一档)· 初值 = 前高同窗 60 日(逻辑锚点)· "
-        "回放 09-30:000021 → 前低 31.82(现价 32.83)· 688627 → 368.01(422.80)",
+        "2026-10-03 用户拍板(略)(取代批 6 偏离 #6 取在现价之上的最低一档)· 初值 = 前高同窗 60 日(逻辑锚点)· "
+        "回放 09-30:000021 → 前低 N(现价 N)· 688627 → N(N)",
     ),
     (
         "research_layer.DEEP_SUPPORT_EXCLUDE_RECENT_TD",
@@ -972,7 +972,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "p95 < 50 亿 ⇒ 半年里没有一天到线 · 判据可能永远不触发(国家队没出手也是事实,看大跌日有没有);恒 ≥50 亿 ⇒ 被动盘常态申购把线淹了,改读「大跌日增量」",
         "每季按 nt_flow_yuan 分布与 2025-04-07/08(+47.4 / +44.4 亿份 510300)那类裁判日复审",
         None,
-        "DEC-261 D1 ·用户2026-10-02 拍板 50 亿 · 单位元",
+        "DEC-261 D1 · 用户 2026-10-02 拍板 50 亿 · 单位元",
     ),
     (
         "game_state.VOLUME_AXIS_COLD_SHARE",
@@ -1020,7 +1020,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "judgment:摆「条件锁定占流通比均值 r」;r 恒 0 = 两季数据不足(top10 只有两季)或规则太严 —— 先查数据再动数",
         "top10_floatholders_periodic 积到 ≥4 季后复审 2 vs 3 季",
         None,
-        "F1 拍板(用户2026-10-02:保险 / 公募 / QFII 仅当连续 ≥2 个季末持股不变才算锁定)",
+        "F1 拍板(用户 2026-10-02:保险 / 公募 / QFII 仅当连续 ≥2 个季末持股不变才算锁定)",
     ),
     (
         "game_state.STRONG_COST_WINDOW_TD",
@@ -1119,14 +1119,14 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/fetch/game_state.py::OVERHEAD_REAL_WINDOW_TD",
         "20",
         "window",
-        "⑦b 上方套牢真实成交核对的回看窗(交易日):近 N 日典型价 (高 + 低 + 收) / 3 落在现价 (0, +10%] 的日子成交量 ÷ 有效流通"
+        "⑦b 上方套牢真实成交核对的回看窗(交易日):近 N 日典型价 (高 + 低 + 收) / 3 落在现价 (0, N] 的日子成交量 ÷ 有效流通"
         "(`sig_basis.overhead_check.real_turn_10_pct` · 与模型 overhead_chip_pct_10 并排 · 只印不否决)",
         "SELECT width_bucket((sig_basis->'overhead_check'->>'real_turn_10_pct')::numeric, 0, 100, 10) AS b, count(*) "
         "FROM stock_game_state_daily WHERE sig_basis->'overhead_check' IS NOT NULL AND trade_date >= CURRENT_DATE - 60 GROUP BY 1 ORDER BY 1",
         "窗类不设触顶;window_n 中位 < N(新股 / 长停牌占多)⇒ 读数对一半票不是 N 日口径",
         "与 IDENTITY_WINDOW_TD(20)同一个「一个月」口径每季复审;模型衰减改善(低估标注率连续两季 <2%)⇒ 复审要不要留这一核",
         None,
-        "2026-11-12 主持施工令(全面审计)· 002388 模型上方 +5% 0.52% 而 10-22 ~ 10-27 在 6.6 ~ 7.5 元真实成交约 25.6 亿;"
+        "2026-11-12 主持施工令(全面审计)· 002388 模型上方 N N% 而 10-22 ~ 10-27 在 N ~ N 元真实成交约 N 亿;"
         "初值 = 逻辑(一个月交易日 · 与 20 日身份窗同)",
     ),
     (
@@ -1134,12 +1134,12 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/fetch/game_state.py::OVERHEAD_UNDERSTATE_GAP_PP",
         "20.0",
         "threshold",
-        "⑦b 「⚠ 模型可能低估上方套牢」标注线:近 20 日上方 10% 区间真实成交换手 − 模型 +10% 带筹码占比 ≥ 此(百分点)"
+        "⑦b 「⚠ 模型可能低估上方套牢」标注线:近 20 日上方 10% 区间真实成交换手 − 模型 N 带筹码占比 ≥ 此(百分点)"
         "⇒ 证据包深页博弈行 / F0 博弈格 / 执行官快审包 money 段印一句带两数的提示(只印不否决 · 不是闸)",
         "SELECT width_bucket((sig_basis->'overhead_check'->>'gap_pp')::numeric, -20, 80, 10) AS b, count(*) "
         "FROM stock_game_state_daily WHERE sig_basis->'overhead_check'->>'gap_pp' IS NOT NULL AND trade_date >= CURRENT_DATE - 60 GROUP BY 1 ORDER BY 1",
         "被标占有模型行的票 >40% ⇒ 线太低(标注变噪声);<1% ⇒ 线太高(002388 这类读不出)",
-        "首季周会念「被标票 × 之后 5 日上冲到上方 10% 区间时的回落率」vs 未被标票;分不开 ⇒ 复审线或口径(只提案 ·用户拍)",
+        "首季周会念「被标票 × 之后 5 日上冲到上方 10% 区间时的回落率」vs 未被标票;分不开 ⇒ 复审线或口径(只提案 · 用户拍)",
         None,
         "2026-11-12 主持施工令 · 初值 = 逻辑值(真实换手与模型占比同为「占流通 %」· 差 20pp ≈ 五分之一流通在上方换过手而模型没记)· "
         "11-11 抽核 894 只:模型 2% ~ 10% 那档三分之一真实 ≥15%",
@@ -1161,7 +1161,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/fetch/game_state.py::MARGIN_LIQ_RATIO",
         "0.65",
         "judgment",
-        "融资强平带 = 融资盘估算成本(60 日按融资买入额加权 VWAP)× 此系数;0.65 = 维持担保比例 130% ÷(自有 1 + 融资 1 = 2 倍杠杆):跌到 0.65 × 成本处融资账户整体触及平仓线",
+        "融资强平带 = 融资盘估算成本(60 日按融资买入额加权 VWAP)× 此系数;N = 维持担保比例 130% ÷(自有 1 + 融资 1 = 2 倍杠杆):跌到 N × 成本处融资账户整体触及平仓线",
         "SELECT width_bucket(margin_liq_price / NULLIF((pullback_support_parts->>'close')::numeric, 0), 0, 1.2, 12) AS b, count(*) FROM stock_game_state_daily WHERE margin_liq_price IS NOT NULL AND trade_date >= CURRENT_DATE - 60 GROUP BY 1 ORDER BY 1",
         "强平价 ÷ 现价 全市场 p90 >1(强平带在现价之上 = 成本估太高)或 p50 <0.3(估太低,永远不是支撑候选)⇒ 估成本窗或系数错",
         "券商维持担保线普遍下调(如 120%)或两融保证金比例调整(交易所公告)⇒ 改系数并留痕;回踩腿命中 margin_liq 组 n≥30 后 t5 周会念",
@@ -1265,7 +1265,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "追高桶(pre5 >p90)占系统买入比例目标 <5%;该桶 t5/t20 不再显著弱于其余桶 ⇒ 线可放宽",
         "季度重跑 b8 结构分位 · 周会 §4 ① 每周念 pre5 桶 t5/t20(post_0917)",
         None,
-        "2026-09-23用户拍板 A · 全市场首板 pre5 p90 = 13.1(n=19,698 · 主板)· `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
+        "2026-09-23 用户拍板 A · 全市场首板 pre5 p90 = 13.1(n=19,698 · 主板)· `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
     ),
     (
         "ignition.CHASE_PRE20_HOT",
@@ -1277,7 +1277,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 CHASE_PRE5_HOT(pre20 维)",
         "季度重跑 b8 · 周会 §4 ① 念 pre20 桶",
         None,
-        "2026-09-23用户拍板 A · 全市场首板 pre20 p90 = 31.8 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
+        "2026-09-23 用户拍板 A · 全市场首板 pre20 p90 = 31.8 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
     ),
     (
         "ignition.CHASE_PRE5_WARM",
@@ -1289,7 +1289,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "🟡 桶与 ⚪ 桶 t5 不分 ⇒ 提示无信息量",
         "季度重跑 b8",
         None,
-        "2026-09-23用户拍板 A · 全市场首板 pre5 p75 = 6.2 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
+        "2026-09-23 用户拍板 A · 全市场首板 pre5 p75 = 6.2 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
     ),
     (
         "ignition.CHASE_PRE20_WARM",
@@ -1301,7 +1301,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 CHASE_PRE5_WARM(pre20 维)",
         "季度重跑 b8",
         None,
-        "2026-09-23用户拍板 A · 全市场首板 pre20 p75 = 15.6 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
+        "2026-09-23 用户拍板 A · 全市场首板 pre20 p75 = 15.6 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
     ),
     (
         "ignition.BREAKOUT_PRE5_MIN_PCT",
@@ -1313,7 +1313,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "被下沿挡掉的腿事后 t5 不差于合格腿 ⇒ 下沿过严",
         "季度重跑 b8 · 周会 §4 ② breakout_verdict 三桶腿级 t1/t5",
         None,
-        "2026-09-23用户拍板 A · 全市场首板 pre5 p10 = −8.5 取宽 −9 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
+        "2026-09-23 用户拍板 A · 全市场首板 pre5 p10 = −8.5 取宽 −9 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
     ),
     (
         "ignition.BREAKOUT_PRE5_MAX_PCT",
@@ -1325,7 +1325,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "10-07 周会:前窗合格腿 t5 中位 −7.15(n24)弱于不合格腿 −1.28(n23)—— 与闸本意相反,n≥30 后复核",
         "季度重跑 b8 · 周会 §4 ②",
         None,
-        "2026-09-23用户拍板 A · 与 CHASE_PRE5_HOT 同值单一真相 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
+        "2026-09-23 用户拍板 A · 与 CHASE_PRE5_HOT 同值单一真相 · `scripts/skill_recompute/b8_lm_pg_d2_structure.py`(全市场首板结构分位 · 排 ST · 每季重跑只换数不换规则)",
     ),
     (
         "ignition.BREAKOUT_PRE5_MAX_PCT_THEME",
@@ -1337,7 +1337,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "theme_ignition 腿 pre5 落在 (13, 25] 的事后 t5 显著差 ⇒ 收回到 p90",
         "theme_ignition 腿满 30 条后周会念一次",
         None,
-        "2026-09-23用户拍板 A · 板数逻辑(不是分位):二板龙头约 2.1 板需合法",
+        "2026-09-23 用户拍板 A · 板数逻辑(不是分位):二板龙头约 2.1 板需合法",
     ),
     (
         "ignition.BOARD_STRUCTURE",
@@ -1349,7 +1349,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "某板幅追高桶 t5 不再显著弱于其余桶 ⇒ 该板幅线可放宽(30% 板样本少 n=285)",
         "季度重跑 b8 结构分位(只换数不换规则)· dict 渲染不出 ⇒ 17:50 机器不比,改参靠人工 register_constant_change",
         None,
-        "2026-09-23用户拍板 A(取代 DEC-234 C1 等比折算)· b8_lm_pg_d2_structure.py 10 板 n=19,698 / 20 板 n=2,778 / 30 板 n=285 · 2026-10-07 周会 #826 补登",
+        "2026-09-23 用户拍板 A(取代 DEC-234 C1 等比折算)· b8_lm_pg_d2_structure.py 10 板 n=19,698 / 20 板 n=2,778 / 30 板 n=285 · 2026-10-07 周会 #826 补登",
     ),
     # ⭐ 2026-10-07 检查优化官 F1 / G3 · 簇相位判据抽常量 + 昨停溢价最小样本(用户拍板)
     (
@@ -1367,7 +1367,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "9 月实测昨停票次日涨跌横截面 sd 6.7~7.2 个点 ⇒ 噪声尺 sd/√n 在 n=2 约 5、n=5 约 3.1 个点,配 Z=2 即簇溢价要比全市场"
         "低约 6 个点才判显著。「9 月 19 次判定 15 次 n≤3」是**立这条下限的动机**(旧判据被 1~3 只票驱动),"
         "「旧判据(<0)120 日回测命中簇 t5 +0.18% CI [−1.13, +1.39] 无信息」是换判据的动机 —— 两者都不是 5 的推导依据 · "
-        "2026-10-07用户拍板(DEC-272 ②)· 2026-10-16 DEC-289 §15 C 类重审:保留值,只改写来源说明",
+        "2026-10-07 用户拍板(DEC-272 ②)· 2026-10-16 DEC-289 §15 C 类重审:保留值,只改写来源说明",
     ),
     (
         "mainline.PREMIUM_SIG_Z",
@@ -1379,7 +1379,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同上",
         "同上",
         None,
-        "2026-10-07用户拍板 · 9 月实测 sd 6.7~7.2 个点",
+        "2026-10-07 用户拍板 · 9 月实测 sd 6.7~7.2 个点",
     ),
     (
         "mainline.BLOWUP_MIN_DENOM",
@@ -1391,7 +1391,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "前 12 簇 diverge 因此大面积消失且命中簇无超额差异 ⇒ 复审",
         "随 PREMIUM_SIG_MIN_N 一起复核",
         None,
-        "2026-10-07用户拍板(DEC-272 ②)· 9 月 18 次 ≥30% 判定里 12 次分母 ≤5",
+        "2026-10-07 用户拍板(DEC-272 ②)· 9 月 18 次 ≥30% 判定里 12 次分母 ≤5",
     ),
     (
         "mainline.PHASE_BLOWUP_RATE_MIN",
@@ -1451,9 +1451,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "前 12 簇溢价为 None 占比 > 30% ⇒ 下限过高(读数被大面积抹掉)",
         "18:20 日报 / 周会念到「昨停溢价—(样本不足)」占比 > 30% ⇒ 复审",
         None,
-        "2026-10-07用户拍板(检查优化官 G3)· 初值 2 = MIN_CLUSTER_UP 同一下限 · 9 月回放:63 个第 1 天簇由单票溢价判 diverge → launch,其余相位不变",
+        "2026-10-07 用户拍板(检查优化官 G3)· 初值 2 = MIN_CLUSTER_UP 同一下限 · 9 月回放:63 个第 1 天簇由单票溢价判 diverge → launch,其余相位不变",
     ),
-    # ⭐ 2026-10-07 DEC-272 · 按市值匹配的超额收益基准(量尺体检 #2 ·用户拍板)
+    # ⭐ 2026-10-07 DEC-272 · 按市值匹配的超额收益基准(量尺体检 #2 · 用户拍板)
     (
         "size_benchmark.SIZE_LARGE_MIN_YI",
         "src/core/size_benchmark.py::SIZE_LARGE_MIN_YI",
@@ -1464,7 +1464,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "任一档内 >30% 的票落在对应指数成分市值区间外 ⇒ 分界失效",
         "每季随指数成分调整复核三档分界",
         None,
-        "2026-10-07用户拍板(A 股常用大 / 中 / 小盘分界 · 拍板初值非回测)· 证据:7 月沪深300 −7.48% vs 中证1000 −20.29%",
+        "2026-10-07 用户拍板(A 股常用大 / 中 / 小盘分界 · 拍板初值非回测)· 证据:7 月沪深300 −7.48% vs 中证1000 −20.29%",
     ),
     (
         "size_benchmark.SIZE_MID_MIN_YI",
@@ -1478,7 +1478,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "同上",
     ),
-    # ⭐ 2026-10-07 检查优化官 G2 · reverse-DCF 乐观体检公式写死(EPS_DUAL_COLUMN_SPEC §4.1 ·用户拍板)
+    # ⭐ 2026-10-07 检查优化官 G2 · reverse-DCF 乐观体检公式写死(EPS_DUAL_COLUMN_SPEC §4.1 · 用户拍板)
     (
         "research_layer.REVERSE_DCF_GAP_MAX",
         "src/analytics/research_layer.py::REVERSE_DCF_GAP_MAX",
@@ -1489,7 +1489,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "active 研究面「未过」占比 > 60% 或 < 5% ⇒ 死闸(恒响 / 恒不响)",
         "周日 ICR 研究面未过占比连续两周越界 ⇒ 复审线与口径",
         None,
-        "2026-10-07用户拍板初值 30%(非回测)· 10-07 实算:300308 N / XXXXXX N 未过 · XXXXXX N 过",
+        "2026-10-07 用户拍板初值 30%(非回测)· 10-07 实算:300308 N / XXXXXX N 未过 · XXXXXX N 过",
     ),
     (
         "e1_gap_fade.E1_GAP_PCT",
@@ -1559,7 +1559,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "命中只逼出议案、不卖;若命中后庭的议案几乎全是「不减」⇒ 线太紧,只在误逼上浪费庭的注意力",
         "真实持仓命中 ≥20 次后与全市场模拟并排复核;任何时候都不升级为卖出扳机",
         None,
-        "倍数 2× 是判断值(基线 N = DEC-213 §N 已平仓 20 个周期卖时距峰回吐均值,是出场质量基线不是告警线)· 2026-10-07 量尺复核:真实持仓只 XXXXXX 命中(19 行 · 次开盘→t+5 原始 N);系统腿模拟首次越线 n89(23 天)t5 均值 N · 中位 N · CI [N, +5.49];全市场突破模拟 n6179(404 天)t5 +1.00 / +0.23 ⇒ 越线后是温和反弹不是续跌,不预测下跌,只作复盘提示",
+        "倍数 2× 是判断值(基线 N = DEC-213 §N 已平仓 20 个周期卖时距峰回吐均值,是出场质量基线不是告警线)· 2026-10-07 量尺复核:真实持仓只 XXXXXX 命中(19 行 · 次开盘→t+5 原始 N);系统腿模拟首次越线 n89(23 天)t5 均值 N · 中位 N · CI [N, +N];全市场突破模拟 n6179(404 天)t5 +N / +N ⇒ 越线后是温和反弹不是续跌,不预测下跌,只作复盘提示",
     ),
     (
         "court_prerank.OVERHEAT_FD_RATIO_PCT",
@@ -1571,7 +1571,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高潮龙头里踩中率 ≈1/3(上三分位切点的本义);某项踩中率长期 >60% 或 <10% ⇒ 切点偏离当前分布",
         "通道影子人群(周会 mainline_entry_score)按踩中项数分组的 t5 超额中位不再单调(踩 ≥3 项不再最差)⇒ 复审;改切点须同步重算 OVERHEAT_BASE_RATE_TEXT",
         None,
-        "DEC-272 ⑦ · 2026-10-07用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
+        "DEC-272 ⑦ · 2026-10-07 用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
     ),
     (
         "court_prerank.OVERHEAT_TURNOVER_PCT",
@@ -1583,7 +1583,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高潮龙头里踩中率 ≈1/3(上三分位切点的本义);某项踩中率长期 >60% 或 <10% ⇒ 切点偏离当前分布",
         "通道影子人群(周会 mainline_entry_score)按踩中项数分组的 t5 超额中位不再单调(踩 ≥3 项不再最差)⇒ 复审;改切点须同步重算 OVERHEAT_BASE_RATE_TEXT",
         None,
-        "DEC-272 ⑦ · 2026-10-07用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
+        "DEC-272 ⑦ · 2026-10-07 用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
     ),
     (
         "court_prerank.OVERHEAT_VOL_RATIO_5D",
@@ -1595,7 +1595,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高潮龙头里踩中率 ≈1/3(上三分位切点的本义);某项踩中率长期 >60% 或 <10% ⇒ 切点偏离当前分布",
         "通道影子人群(周会 mainline_entry_score)按踩中项数分组的 t5 超额中位不再单调(踩 ≥3 项不再最差)⇒ 复审;改切点须同步重算 OVERHEAT_BASE_RATE_TEXT",
         None,
-        "DEC-272 ⑦ · 2026-10-07用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
+        "DEC-272 ⑦ · 2026-10-07 用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
     ),
     (
         "court_prerank.OVERHEAT_PRE5_PCT",
@@ -1607,7 +1607,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高潮龙头里踩中率 ≈1/3(上三分位切点的本义);某项踩中率长期 >60% 或 <10% ⇒ 切点偏离当前分布",
         "通道影子人群(周会 mainline_entry_score)按踩中项数分组的 t5 超额中位不再单调(踩 ≥3 项不再最差)⇒ 复审;改切点须同步重算 OVERHEAT_BASE_RATE_TEXT",
         None,
-        "DEC-272 ⑦ · 2026-10-07用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
+        "DEC-272 ⑦ · 2026-10-07 用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
     ),
     (
         "court_prerank.OVERHEAT_MA20_DIST_PCT",
@@ -1619,7 +1619,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高潮龙头里踩中率 ≈1/3(上三分位切点的本义);某项踩中率长期 >60% 或 <10% ⇒ 切点偏离当前分布",
         "通道影子人群(周会 mainline_entry_score)按踩中项数分组的 t5 超额中位不再单调(踩 ≥3 项不再最差)⇒ 复审;改切点须同步重算 OVERHEAT_BASE_RATE_TEXT",
         None,
-        "DEC-272 ⑦ · 2026-10-07用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
+        "DEC-272 ⑦ · 2026-10-07 用户拍板(略)· 切点 = 2024-02~2026-09 主线前 10 簇 climax 同波龙头 n=577(373 天)的上三分位取整;踩 0 / 1 / 2 / ≥3 项 次日开盘入场 t5 超额中位 +0.19 / −4.54 / −3.28 / −8.89(三年同号 · 2024 切点测 2025 样本外同向)· 证据 docs/audits/evidence/2026-10-07-measurement-audit/",
     ),
     (
         "court_prerank.CLIMAX_LEADER_CHANNEL_OPEN",
@@ -1631,7 +1631,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—(开关)",
         "周会 mainline_entry_score 影子人群 t5 超额中位 >0 且 n≥30 ∧ 同口径 CI 不含 0 ⇒ 可提请用户复核重开(翻案门)",
         None,
-        "DEC-253 P3(2026-09-27 · n=13 开)→ DEC-272 ⑦(2026-10-07用户拍板关):回建 n=577 t5 中位 −4.31% 胜率 37%(2024 −5.4 / 2025 −4.9 / 2026 −0.1)= DEC-253 自己的关闭条件已满足;盘中开板按涨停价买 n=116 −9.24%",
+        "DEC-253 P3(2026-09-27 · n=13 开)→ DEC-272 ⑦(2026-10-07 用户拍板关):回建 n=577 t5 中位 −4.31% 胜率 37%(2024 −5.4 / 2025 −4.9 / 2026 −0.1)= DEC-253 自己的关闭条件已满足;盘中开板按涨停价买 n=116 −9.24%",
     ),
     (
         "ignition.IGNITION_RUN_GAP_TD",
@@ -1643,7 +1643,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "run_n 恒 1(没有任何票连成一轮)⇒ 间隔太短;run_n 中位 >4 ⇒ 太长把两段行情连成一段",
         "002487 类(放量 → 首板 → 放量 → 锚位到价)形状的 run_n 分布周会念;DEC-262 C3 首板优先后观察 dist 分布是否仍有 >10 的「出窗假象」",
         None,
-        "DEC-257 #779(2026-09-29用户拍板(略))· 2026-10-02 补登",
+        "DEC-257 #779(2026-09-29 用户拍板(略))· 2026-10-02 补登",
     ),
     (
         "ignition.FIRST_BOARD_ANCHOR_PRIORITY",
@@ -1655,7 +1655,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "预裁行 ignition_source 全是 volume_breakout(首板从不夺锚)⇒ 规则没生效;首板占比 100% ⇒ 其它源形同虚设(都要先查读数)",
         "周会念 ignition_source 分布 + strata ignition_driver 各驱动源 t5(`#860`);002487 09-29 回放 = T9 是上线验收",
         None,
-        "DEC-262 C3(用户2026-10-02 拍板(略)· 治 #785)",
+        "DEC-262 C3(用户 2026-10-02 拍板(略)· 治 #785)",
     ),
     (
         "ignition.RELAY_MIN_DAYS_SINCE_IGNITION",
@@ -1667,7 +1667,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "relay 命中日距锚全部 =5(贴线)⇒ 线太紧;中位 >15 ⇒ 这段早已不是中继",
         "strata ignition_source=relay t5 n≥30 后周会判通道去留(DEC-262 C4 拍板(略))",
         None,
-        "DEC-262 C4(用户2026-10-02 拍板四初值照稿 · 博弈层稿 P1-d)",
+        "DEC-262 C4(用户 2026-10-02 拍板四初值照稿 · 博弈层稿 P1-d)",
     ),
     (
         "ignition.RELAY_HOLD_BOARD_FRACTION",
@@ -1727,7 +1727,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "被本条否决的突破候选 >60% ⇒ 线太紧;恒 0 ⇒ 线太松或筹码分布覆盖面才是问题(先查覆盖)",
         "n≥30 条被否决腿后周会念「被否决 vs 放行」t5;与 OVERHEAD_BANDS_PCT 带宽只动一个",
         None,
-        "DEC-262 C5 ①(用户2026-10-02 拍板(略)· PLAN 升级后体检 §10)→ DEC-272 ⑨(2026-10-07用户拍板降为只印):经典筹码模型重建 2025-01~2026-09 放量突破,系统读数时点(突破前一日)否决组 − 放行组 +0.21pp(D2 底座 · 否掉 73%)· 随便一天 75% 的票 >15%",
+        "DEC-262 C5 ①(用户 2026-10-02 拍板(略)· PLAN 升级后体检 §10)→ DEC-272 ⑨(2026-10-07 用户拍板降为只印):经典筹码模型重建 2025-01~2026-09 放量突破,系统读数时点(突破前一日)否决组 − 放行组 +0.21pp(D2 底座 · 否掉 73%)· 随便一天 75% 的票 >15%",
     ),
     (
         "ignition.EFF_TURNOVER_VETO_PCTILE",
@@ -1739,7 +1739,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "被否决占比 >30% ⇒ 太紧(p95 本应只否 5%);恒 0 ⇒ 等于没有这条",
         "同 OVERHEAD_CHIP_VETO_MAX_PCT",
         None,
-        "DEC-262 C5 ①(用户2026-10-02 拍板(略))→ DEC-272 ⑨(2026-10-07用户拍板降为只印):精确复刻(与系统真值 100% 一致)2025-01~2026-09 放量突破 D2 底座 n≈2.8 万,否决组 − 放行组 t5 −0.04pp [−0.36,+0.29] 两年异号 · 却否掉 69%",
+        "DEC-262 C5 ①(用户 2026-10-02 拍板(略))→ DEC-272 ⑨(2026-10-07 用户拍板降为只印):精确复刻(与系统真值 100% 一致)2025-01~2026-09 放量突破 D2 底座 n≈2.8 万,否决组 − 放行组 t5 −0.04pp [−0.36,+0.29] 两年异号 · 却否掉 69%",
     ),
     (
         "trade_plan_tools.RETAIL_ABSORB_TAKEOVER_PCTILE",
@@ -1751,7 +1751,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "命中率恒 0 ⇒ 成交时从不在 p90(或博弈行没落);恒 >50% ⇒ 分位口径有问题",
         "命中卖出的 t5 回吐周会念(计划 §5 C7)",
         None,
-        "DEC-262 C7(用户2026-10-02 拍板(略))",
+        "DEC-262 C7(用户 2026-10-02 拍板(略))",
     ),
     (
         "trade_plan_tools.RETAIL_TAKEOVER_TAIL_SPLIT",
@@ -1765,7 +1765,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "DEC-262 C7(2026-10-02 · 一半的一半 · 不全清 · DEC-213 处置效应同源)",
     ),
-    # 2026-11-06 筹码换源(用户11-06 拍板 · tushare cyq_perf 单写 `chip_cost_tushare_daily`)· 读方回看窗新判据(铁律 50 五件)
+    # 2026-11-06 筹码换源(用户 11-06 拍板 · tushare cyq_perf 单写 `chip_cost_tushare_daily`)· 读方回看窗新判据(铁律 50 五件)
     (
         "reading_calibers.CHIP_READ_LOOKBACK_DAYS",
         "src/core/reading_calibers.py::CHIP_READ_LOOKBACK_DAYS",
@@ -1982,7 +1982,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "线上行业 >5 个 ⇒ 减档面过宽;恒 0 ⇒ 线太高",
         "Q2 / Q4 全持仓新期落表后复评一次",
         None,
-        "DEC-263 E3 ·用户2026-10-02 拍板(略):电子 1.65 / 通信 1.74 在线上,电力设备 1.13 / 医药 1.22 在线下",
+        "DEC-263 E3 · 用户 2026-10-02 拍板(略):电子 1.65 / 通信 1.74 在线上,电力设备 1.13 / 医药 1.22 在线下",
     ),
     (
         "capital_sponsor.FUND_UNDERWEIGHT_ROOM_X",
@@ -2042,7 +2042,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "key_stocks 里 system_eps_pe / 现价 中位持续 >1.8 或 pe_history_short 占比 >40% ⇒ 窗口与有效上限一起复核",
         "季度重跑 / 周会念 system_eps_pe 被选为 target_price_source 的占比",
         None,
-        "#823 · 2026-10-07用户拍板:原全史中位 09-30 回放 system_eps_pe/现价 中位 1.96 · 最大 27.1(佰维 pe 中位 180.5 × FY26 EPS 28.89);"
+        "#823 · 2026-10-07 用户拍板:原全史中位 09-30 回放 system_eps_pe/现价 中位 1.96 · 最大 27.1(佰维 pe 中位 180.5 × FY26 EPS 28.89);"
         "近 250 日 + 0<pe≤100 回放中位 1.42 · 最大 2.27(n=9 · 存储 4 只有效日不足判算不出)",
     ),
     (
@@ -2056,7 +2056,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "全市场 pe_ttm p90 远离 100(<70 或 >150)⇒ 上限跟着复核",
         "季度重跑",
         None,
-        "#823 · 2026-10-07用户拍板 · 逻辑初值(百倍以上多为利润塌陷期)· 回放见 PE_HISTORY_WINDOW_TD 行",
+        "#823 · 2026-10-07 用户拍板 · 逻辑初值(百倍以上多为利润塌陷期)· 回放见 PE_HISTORY_WINDOW_TD 行",
     ),
     (
         "research_layer.SELL_SIDE_TP_MIN_N",
@@ -2123,7 +2123,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "族簇主线天数恒长(回放 12~14 天)而族内首板占多数 ⇒ 族太宽,宽题材背景冒充一条线",
         "另一条线再现「同线措辞各异 · 整词凑不到 3 只被拆簇」⇒ 拍板加族(不自加)",
         None,
-        "2026-10-04用户拍板 · 全链演练修复项 13 第一档 · 回放 09-28/29/30 族内涨停各 5 家:改前整词词簇 0 个、"
+        "2026-10-04 用户拍板 · 全链演练修复项 13 第一档 · 回放 09-28/29/30 族内涨停各 5 家:改前整词词簇 0 个、"
         "改后各成 1 个 5 家 `reason:机器人` 簇(第 1/5/1 名)· 603949 09-28/29 入簇且为簇龙头 · 非族簇逐字段不变",
     ),
     (
@@ -2139,7 +2139,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "18:20 运维日报【切簇词族 · 首次并入的原词】出现与本线无关的新原词(只是同字)",
         "加排除子串并在提交里写全史回放的修前修后误并次数",
         None,
-        "2026-10-04用户(略)授权 · 全史回放 limit_list_daily U/Z 2024-01-02~2026-09-30 52,235 行:"
+        "2026-10-04 用户(略)授权 · 全史回放 limit_list_daily U/Z 2024-01-02~2026-09-30 52,235 行:"
         "族内保留 5,831 次 · 误并约 56 次(扫地 18 · 手术 / 康复 / 麻醉 12 · 按摩 / 理疗 / 健康 9 · 割草 8 · 玩具 3 · 非机器人减速器 4 · 炒菜 1)· "
         "人工关节类全史 0 次(预防)· 回放 09-29 九阳股份(炒菜机器人)出簇 · 簇 5→4 家 · 603949 仍为龙头",
     ),
@@ -2154,7 +2154,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "某个泛词下的一个具体写法反复在【切簇词族 · 候选】里成对出现(说明那一对其实是同一条线)",
         "研判场第 7 格反复手工把某泛词的两种写法裁进同一条线 ⇒ 复审该词是否改成族或拆出一个具体族",
         None,
-        "2026-10-28 全史体检 docs/audits/evidence/2026-10-28-word-families/(藏线 / 拆线天数 · 逐族变体清单)·用户拍板",
+        "2026-10-28 全史体检 docs/audits/evidence/2026-10-28-word-families/(藏线 / 拆线天数 · 逐族变体清单)· 用户拍板",
     ),
     (
         "market_mainline_daily.FAMILY_CANDIDATE_LOOKBACK_TD",
@@ -2205,7 +2205,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "回执里点名的高相关票与「同一风险组」长期不重合(相关线太松 / 太紧)",
         "周会读集中度回执与终稿集中度格时复核;持仓两两相关(evidence_pack _holdings_corr_line)同一量纲",
         None,
-        "DEC-269 ⑤ 集中度补盲区 · 2026-10-04 初版 · 演练回放 688105 vs 603127 = +0.64",
+        "DEC-269 ⑤ 集中度补盲区 · 2026-10-04 初版 · 演练回放 688105 vs 603127 = +N",
     ),
     (
         "evidence_pack_render.OFFPAGE_HIGH_BOARD_MIN",
@@ -2237,7 +2237,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/fetch/event_sentinel.py::_ANN_SCAN_EVERY_MIN",
         "5",
         "window",
-        "盘中公告流在哨兵 5 分钟班里的拉取间隔(分钟)· 5 = 每班都拉(2026-10-03用户拍板(略)· 原 15)",
+        "盘中公告流在哨兵 5 分钟班里的拉取间隔(分钟)· 5 = 每班都拉(2026-10-03 用户拍板(略)· 原 15)",
         None,
         "盘中公告命中事件的披露→入箱延迟中位 >5 分钟 ⇒ 查 iFinD 披露延迟而不是本常量",
         "公告池 noticeData 周用量 >50%(现查 2.5%)",
@@ -2265,7 +2265,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "状态档(低 / 中 / 高)的参照窗:当日值在截至当日近 N 个交易日分布里的三分位(只用当时已知数据)",
         "SELECT analysis_layer->'states'->>'站上MA20占比' AS lab, COUNT(*) AS n FROM intraday_analysis WHERE task_id = 'market_panorama_daily' AND date >= CURRENT_DATE - 180 GROUP BY 1 ORDER BY 1",
         "某档半年里恒 0 或恒占 >80% ⇒ 参照窗与市场节奏错位(窗太长,档位跟不上环境)",
-        "用户2026-10-04 指出龙头等打法有效期以周 / 月计 ⇒ 条件表已并印近 RECENT_TD 日;若近期列与全史列连续一季方向相反,复审本窗",
+        "用户 2026-10-04 指出龙头等打法有效期以周 / 月计 ⇒ 条件表已并印近 RECENT_TD 日;若近期列与全史列连续一季方向相反,复审本窗",
         None,
         "DEC-270 ⑤ · 逻辑初值:一年交易日(1 年分位与三分位同口径)",
     ),
@@ -2327,7 +2327,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "半年里恒 0 ⇒ 线太严;天天 ≥3 ⇒ 线太松",
         "主板 / 创业板涨跌幅制度变化时复核",
         None,
-        "数据彻查 T5(2026-10-30用户拍板):原固定 −7%,≥3 板里 23.8% 是 ST(±5% 跌不到)· 创业板 / 科创板不到半板 ⇒ 改半个板幅,与线状态一致",
+        "数据彻查 T5(2026-10-30 用户拍板):原固定 −7%,≥3 板里 23.8% 是 ST(±5% 跌不到)· 创业板 / 科创板不到半板 ⇒ 改半个板幅,与线状态一致",
     ),
     (
         "tushare_eod_fill.ADJ_BASE_GUARD_RATIO",
@@ -2370,7 +2370,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/fetch/market_panorama.py::RECENT_TD",
         "120",
         "window",
-        "条件表「近期」列的窗口(交易日)· 龙头等打法有效期以周 / 月计,全史均值会抹平(用户2026-10-04)",
+        "条件表「近期」列的窗口(交易日)· 龙头等打法有效期以周 / 月计,全史均值会抹平(用户 2026-10-04)",
         None,
         "近期列 n 常 <10 ⇒ 窗太短;近期与全史长期同号同幅 ⇒ 近期列没带来新信息,可缩窗",
         "每季念一次近期 vs 全史的方向分歧格数",
@@ -2389,7 +2389,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "WHERE d.task_id='court_prerank' AND d.voided_at IS NULL AND e->>'audit'='dec243_prerank' "
         "AND d.decision_date >= CURRENT_DATE - 30 GROUP BY 1 ORDER BY 1",
         "promoted 恒 0 ⇒ 龙头本来就在自然前 N,留席空转;恒 = 席位数 ⇒ 排序键结构性压龙头(先修键)",
-        "n≥40 个开庭夜后念:留席行的庭 verdict 分布 + 被顶掉的自然第 N−k ~ N 名的 t5 与留席行 t5 并排(只念 ·用户拍)",
+        "n≥40 个开庭夜后念:留席行的庭 verdict 分布 + 被顶掉的自然第 N−k ~ N 名的 t5 与留席行 t5 并排(只念 · 用户拍)",
         None,
         "DEC-270 ④ · 09-29 夜最高板 600825(6 板)自然 #150、同波 #2 000011 自然 #148(高潮簇段位 unknown 排在全部 early_markup 之后)· 4 = top-12 的三分之一",
     ),
@@ -2427,7 +2427,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT date, jsonb_array_length(analysis_layer->'series') AS rounds FROM intraday_analysis "
         "WHERE task_id = 'direction_flow_5min' AND date >= CURRENT_DATE - 30 ORDER BY date DESC",
         "rounds 常 < 7 ⇒ 5 分钟 job 断档,Δ 多数格印 —(先查 job 再动窗)",
-        "两槽终稿引用 Δ 的方向一句与随后 30 分钟走势方向长期无关 ⇒ 复审窗长(只念 ·用户拍)",
+        "两槽终稿引用 Δ 的方向一句与随后 30 分钟走势方向长期无关 ⇒ 复审窗长(只念 · 用户拍)",
         None,
         "DEC-270 3.1-C · 逻辑初值:沿用 spec 原文 30 分钟(源 09-17 删后一直空着)",
     ),
@@ -2464,7 +2464,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "winrate_strata.MIN_SAMPLE / SIMILAR_MIN_SAMPLE · winrate_verdict.VERDICT_MIN_SAMPLE · 先验 min_sample_size · "
         "council_vs_research.SMALL_N 均改为引用本常量(原值 5 / 5 / 5 / 5~3 / 10)",
     ),
-    # ⭐ DEC-277 ③ / ③′(2026-10-09用户拍板)· 哨兵美股两档线 —— ③′ 起**只印冲击读数、不拦任何腿**,
+    # ⭐ DEC-277 ③ / ③′(2026-10-09 用户拍板)· 哨兵美股两档线 —— ③′ 起**只印冲击读数、不拦任何腿**,
     #   旧语义(竞价腿降档 / 全部买入腿不放行)只留作影子账本 `legacy_level`;竞价腿改按方向 β 对自己的带
     (
         "readiness_sentinel_job._US_AUCTION_DEGRADE",
@@ -2498,8 +2498,8 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "两周内 ≥3 次 worst ≤ −4.5%(2020-03 型危机串)⇒ 提请临时恢复「只封竞价腿」",
         "同上",
         None,
-        "DEC-277 ③′ 回测:≤−3.5% 日回踩成交率 22% → 47%(个股)· 回踩 T+5 指数层 Δ +0.90pp(t 1.5 n=49)· 开买 Δ +0.87(t 1.5)"
-        " ⇒ 拦掉的是更便宜的入场;≤−6% 尾部 n=4 读不出(无实证 ·用户定不设尾部保险)",
+        "DEC-277 ③′ 回测:≤−3.5% 日回踩成交率 22% → 47%(个股)· 回踩 T+5 指数层 Δ +0.90pp(t 1.5 n=N)· 开买 Δ +0.87(t 1.5)"
+        " ⇒ 拦掉的是更便宜的入场;≤−6% 尾部 n=4 读不出(无实证 · 用户定不设尾部保险)",
     ),
     (
         "us_gap_beta.US_GAP_BETA_WINDOW",
@@ -2518,7 +2518,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "AI 硬件链对 worst 0.378(t 11.7)/ 其它 0.203;滚动 60 日全市场半年均值 −0.03(2024H2)~ 0.36(2026H1)⇒ 必须滚动不能写死。"
         "上线首算 @2026-10-09:半导体 0.32 · AI 硬件链 0.50 · 其它 0.20(n=59)",
     ),
-    # ⭐ DEC-278 ⑥(2026-10-09用户拍板 R3)· 自主建仓成交钩子的默认止损(决策缺 stop 时)
+    # ⭐ DEC-278 ⑥(2026-10-09 用户拍板 R3)· 自主建仓成交钩子的默认止损(决策缺 stop 时)
     (
         "trade_plan_tools.DEFAULT_STOP_ATR_K",
         "src/mcp_servers/trade_plan_tools.py::DEFAULT_STOP_ATR_K",
@@ -2529,12 +2529,12 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT t.code, t.value AS stop, t.confirm FROM trigger_ledger t "
         "WHERE t.leg = 'conditional_exit' AND t.confirm LIKE '%default_atr%' ORDER BY t.armed_at DESC LIMIT 50",
         "默认止损腿 30 日内被触发后 T+5 平均反弹 >1×ATR(止损太紧 ⇒ 被噪声扫出)或从未触发而持仓最大回撤 >15%(太松)",
-        "累计 ≥10 笔默认止损腿后周会念一次触发率与触发后 T+5",
+        "累计 ≥N 笔默认止损腿后周会念一次触发率与触发后 T+5",
         None,
-        "用户10-09 拍板(略)(卖出侧审视 R3)· XXXXXX / XXXXXX 自主建仓无兑现腿的实证;"
+        "用户 10-09 拍板(略)(卖出侧审视 R3)· XXXXXX / XXXXXX 自主建仓无兑现腿的实证;"
         "下限 8% 防 1.5×ATR 落进噪声带(DEC-228 swing 止损下限 2×ATR 的提示口径)· 上限沿用原最小纪律版 15%",
     ),
-    # ⭐ DEC-278 ④(2026-10-09用户拍板 R1 方向 · 全历史回测定参 · 报告 INTRADAY-REPORT-2026-10-09 §8)
+    # ⭐ DEC-278 ④(2026-10-09 用户拍板 R1 方向 · 全历史回测定参 · 报告 INTRADAY-REPORT-2026-10-09 §8)
     (
         "profit_guard.PROFIT_GUARD_ACTIVATE_PCT",
         "src/fetch/profit_guard.py::PROFIT_GUARD_ACTIVATE_PCT",
@@ -2547,7 +2547,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "R1 腿成交后 10 日内又涨过成交价 + 1×ATR 的比例 >60%(卖飞成本压过回吐)或按同口径复算 S1+S2e 配对差转负",
         "累计 ≥10 条 R1 腿成交后周会念一次卖飞率 / 噪声触发率 / 配对差(修前修后并排)",
         None,
-        "全历史回测 n=48(真实持仓 22 + 庭可执行买腿 26)· 持有 40 日配对差:3% +2.54pp(t3.1)vs 5% +1.91 vs 8% 更低;"
+        "全历史回测 n=N(真实持仓 22 + 庭可执行买腿 26)· 持有 40 日配对差:3% +2.54pp(t3.1)vs 5% +1.91 vs 8% 更低;"
         "全样本 481 同向(+2.26pp t8.1)· 两半时间切分同号 · 上午建议值 5% 只 +1.11",
     ),
     (
@@ -2628,7 +2628,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "默认止损腿 10 日内被噪声洗出(触发后又创新高)比例 >35% ⇒ 下限过窄",
         "默认止损腿累计 ≥10 条成交后周会念一次",
         None,
-        "DEC-278 ⑥(2026-10-09用户拍板 R3 · 卖出侧审视 §3)· 8% = (略)拍板原文 · 非回测定值",
+        "DEC-278 ⑥(2026-10-09 用户拍板 R3 · 卖出侧审视 §3)· 8% = (略)拍板原文 · 非回测定值",
     ),
     (
         "trade_plan_tools.MIN_DISCIPLINE_STOP_PCT",
@@ -2653,7 +2653,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "连续 2 周每晚重研位 ≥4 席(底稿普遍过期 ⇒ 线太严 / 夜链墙钟顶到 05:30)或连续 2 周 0 席且有 ≥2 条底稿 >10 交易日",
         "每周会念一次底稿龄分布与重研位席数(chain_baseline_ages 表)",
         None,
-        "DEC-279 ⑧(2026-10-11用户拍板(略))· 实证:存储周期底稿 09-14 起 13 个交易日未更新",
+        "DEC-279 ⑧(2026-10-11 用户拍板(略))· 实证:存储周期底稿 09-14 起 13 个交易日未更新",
     ),
     (
         "battle_plan.SAME_LINE_MAX",
@@ -2665,7 +2665,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同线 n 恒 =1 ⇒ 庭没用到第二席(或主攻线名写得各不相同 · 先查命名);恒 =2 贴线 ⇒ 看第二只 t5 是否拖累第一只",
         "周会念「同线第二只 vs 第一只」t5 并排(n≥20);第二只系统性更差 ⇒ 提案回一只;两只都好且第三只被拒的夜数多 ⇒ 提案放宽",
         None,
-        "DEC-287 C-1(用户2026-10-13 拍板(略)· 取代 DEC-285 ①「同线一只」:10-12 清单内 +0.4% vs 清单外 +4.8%)",
+        "DEC-287 C-1(用户 2026-10-13 拍板(略)· 取代 DEC-285 ①「同线一只」:10-12 清单内 +0.4% vs 清单外 +4.8%)",
     ),
     (
         "stage_words.LABEL_STALE_TD",
@@ -2680,7 +2680,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "active 方向里过期的占多数 ⇒ 研判场没在维护关系(或 3 天太短 · 周末与长假后集中过期);恒 0 过期 ⇒ 每晚都重判,阈值不起作用",
         "周会念 active 方向关系 / 生命周期过期条数(n≥20 夜);过期占比持续 >30% ⇒ 先查研判场席位轮转,再议放宽到 5",
         None,
-        "DEC-313(用户2026-10-29 Q2(略)· 实证:6 个停放方向的「派发」停在 09-23 / 09-25、依据 0 条,还在挡观察腿)",
+        "DEC-313(用户 2026-10-29 Q2(略)· 实证:6 个停放方向的「派发」停在 09-23 / 09-25、依据 0 条,还在挡观察腿)",
     ),
     (
         "ifind_chem_price_edb.STALE_DAYS",
@@ -2692,7 +2692,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "太紧 ⇒ 长假后首个交易日日频行全标停更(国庆 9 天);太松 ⇒ 真停更的指标(如间苯二胺 2025-07-31 起不更新)几周不被看见",
         "某指标连续两周标停更 ⇒ 现查 iFinD 超级命令该指标是否已「(停)」,是 ⇒ 从 SPOT_INDICATORS 撤下或换代码",
         None,
-        "#949(2026-10-22 ·用户(略))· 初值来源:日频 = 最长休市段 9 个自然日 + 1;周频 = 两期(14 天)+ 2 天发布延迟(R32 当周值 10-16 于 10-19 才更新);月频(0315 · 2026-10-23 CNPI)= 月末值次月发布 + 15 天",
+        "#949(2026-10-22 · 用户(略))· 初值来源:日频 = 最长休市段 9 个自然日 + 1;周频 = 两期(14 天)+ 2 天发布延迟(R32 当周值 10-16 于 10-19 才更新);月频(0315 · 2026-10-23 CNPI)= 月末值次月发布 + 15 天",
     ),
     (
         "ifind_chem_price_edb.COAL_INDEX_TO_CCTD",
@@ -2704,7 +2704,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "偏高 ⇒ 推算价偏高、降档线提前误触;偏低 ⇒ 降档线漏触(系数差 1% ≈ 10 元/吨 · 10-23 推算 1,045 距 1,080 −3.2%)",
         "研判场拿到新的 CCTD 环渤海 5500 公开价,与同日指数之比偏离 8.30 超过 2% ⇒ 以公开价为准、登 Code 会话改系数(register_constant_change)",
         None,
-        "#992(2026-10-23 ·用户(略))· 初值来源:CCTD 四个公开点 ÷ 同日指数 = 8.29~8.33(年初 ≈696 ÷ 83.89 · 由「较年初 +47.27%」倒推 · 9 月上旬 976 ÷ 117.20 · 10-12 1,004 ÷ 120.78 · 10-16 1,025 ÷ 123.64 · CCTD 数取东财 / 新浪 10-19 快讯与研判场条款原文)· n=4 · iFinD 无 CCTD 现货(港口现货平仓价 2022-03 起停)",
+        "#992(2026-10-23 · 用户(略))· 初值来源:CCTD 四个公开点 ÷ 同日指数 = 8.29~8.33(年初 ≈696 ÷ 83.89 · 由「较年初 +47.27%」倒推 · 9 月上旬 976 ÷ 117.20 · 10-12 1,004 ÷ 120.78 · 10-16 1,025 ÷ 123.64 · CCTD 数取东财 / 新浪 10-19 快讯与研判场条款原文)· n=4 · iFinD 无 CCTD 现货(港口现货平仓价 2022-03 起停)",
     ),
     (
         "line_key.COMOVE_RHO_MIN",
@@ -2713,10 +2713,10 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "threshold",
         "DEC-301 A1 走势同线门槛:两只票扣中证1000 后近 COMOVE_WINDOW_TD 个交易日日收益相关 ≥ 本值 ⇒ 逐对算同一线(不传递 · 第三只要和已收两只都直接同线才拒)",
         None,
-        "门槛过低 ⇒ 热门小盘同日涨停的情绪因子把不同题材连成一线(10-21 回放 ρ 0.61~0.63 的桥:002929 ~ 600178);过高 ⇒ 真一注的两只(出版 601999 × 603999 0.80)也漏",
+        "门槛过低 ⇒ 热门小盘同日涨停的情绪因子把不同题材连成一线(10-21 回放 ρ N~N 的桥:002929 ~ 600178);过高 ⇒ 真一注的两只(出版 601999 × 603999 N)也漏",
         "周会念「因走势被拒的第三只 vs 收下的两只」t5 并排(n≥20);被拒的系统性更好 ⇒ 提案抬门槛;同涨同跌被放进的第三只回撤同步 ⇒ 提案降门槛",
         None,
-        "DEC-301 A1(用户2026-10-22(略))· 初值来源:10-21 夜「AI 应用 / 数据要素」缝合线 11 只扣中证1000 40 日两两相关 —— 同一题材子组 0.70~0.86、清单两只 0.19;0.6 是子组下沿",
+        "DEC-301 A1(用户 2026-10-22(略))· 初值来源:10-21 夜「AI 应用 / 数据要素」缝合线 11 只扣中证1000 40 日两两相关 —— 同一题材子组 0.70~0.86、清单两只 0.19;0.6 是子组下沿",
     ),
     (
         "line_key.COMOVE_WINDOW_TD",
@@ -2726,7 +2726,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "DEC-301 A1 走势同线相关的回看窗(交易日 · 以中证1000 交易日为准)",
         None,
         "窗太短 ⇒ 只剩最近几天同日涨停的情绪共振;太长 ⇒ 题材轮动前的旧关系",
-        "改门槛时同批复看 20 / 40 / 60 日三窗分组是否稳定(周会提案 ·用户拍)",
+        "改门槛时同批复看 20 / 40 / 60 日三窗分组是否稳定(周会提案 · 用户拍)",
         None,
         "DEC-301 A1 · 与 10-21 夜并线核实(扣中证1000 后与机器人指数 40 日相关)同一窗",
     ),
@@ -2762,9 +2762,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "单只合计权重上限(含自主仓与加仓)· 闸门 15 本体 + 快核 single_cap · 建议侧超限拒收",
         None,
         "单只 >25% 的仓长期存在 ⇒ 核降仓是否按用户定的时点执行(R6 不逼卖 · 只冻结加仓)",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)",
         None,
-        "DEC-283 D2 / K7(用户2026-10-11 · 原 DEC-214 C-3 单值 20%)",
+        "DEC-283 D2 / K7(用户 2026-10-11 · 原 DEC-214 C-3 单值 20%)",
     ),
     # ══ 包 A(DEC-341 · 2026-11-26)· 逆向账「大跌」的量级 · 恐慌日宽基 · 五行新字段 · 仓位三件 ══
     (
@@ -2775,7 +2775,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "逆向账 drawdown 依据的量级门槛:所引读数须落在这个键自己近 DRAWDOWN_WINDOW_TD 个交易日日频分布最差的这一分位以内(涨跌类取下尾 · 回撤类取上尾)· 不达 ⇒ book_effective=trend(按顺势账过闸)",
         None,
         "逆向账 drawdown 单子里「量级不够 ⇒ 按顺势账」占比连续 4 周 > 80% 或 < 5% ⇒ 分位太严 / 太松",
-        "包 B1 统一滚动门槛模块接上后改由它出数;接上前按 n≥40 笔逆向账单子复审(只提案 ·用户拍)",
+        "包 B1 统一滚动门槛模块接上后改由它出数;接上前按 n≥N 笔逆向账单子复审(只提案 · 用户拍)",
         None,
         "B 类 · DEC-341 主会话补 1(主稿 L258「买入必须引当下的大跌 / 恐慌读数,机器核」)· 方法写死、数滚动",
     ),
@@ -2919,7 +2919,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "五行第 ② 行 stock.fit(这只票的类型〔市值段 · 谁在推 · 位置〕与今天的打法表配不配 · 必答读数不是闸)的最少字数",
         None,
         "通过的 fit 多是套话(与打法表的票型对不上一个词)⇒ 字数线无区分度",
-        "打法表(包 D)上线后 n≥40 笔复审(只提案)",
+        "打法表(包 D)上线后 n≥N 笔复审(只提案)",
         None,
         "B 类 · DEC-341 · WO-A A4.2「≥6 字」",
     ),
@@ -2931,7 +2931,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "五行第 ④ 行 risk.stop_anchor.atr_multiple 他写的与机器真值(申报价到结构止损的宽度% ÷ ATR20% · volatility.stop_width_in_atr)差超过它 ⇒ 拒并回真值",
         None,
         "被拒的倍数里多数差 0.1 ~ 0.2(他按不同那一拍的价算)⇒ 容差偏紧",
-        "上线后 n≥40 笔复审(只提案)",
+        "上线后 n≥N 笔复审(只提案)",
         None,
         "B 类 · DEC-341 · WO-A A4.3「差 >0.1 拒」· 两位小数读数误差的量级",
     ),
@@ -2940,7 +2940,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/db/desk_act.py::STOP_ANCHOR_NARROW_ATR",
         "1.5",
         "threshold",
-        "结构止损离申报价窄于这么多倍日波幅(机器真值 · 读不到 ATR 按他写的)⇒ 必带 risk.stop_note 一句为什么(全盘复盘 12-03 B-8 起 1.5:内部报告 RESULT-2026-10-16 §3 赢家 MAE 收盘口径 p90 1.49 取整;修前 0.5 时 11-30 四笔结构止损 0.39 ~ 0.81 ATR 全部不用写一句为什么)",
+        "结构止损离申报价窄于这么多倍日波幅(机器真值 · 读不到 ATR 按他写的)⇒ 必带 risk.stop_note 一句为什么(全盘复盘 12-03 B-8 起 1.5:内部报告 RESULT-2026-10-16 §3 赢家 MAE 收盘口径 p90 1.49 取整;修前 0.5 时 11-30 四笔结构止损 N ~ 0.81 ATR 全部不用写一句为什么)",
         None,
         "带 stop_note 的窄止损单子 t+1 被止损触发率显著高于其余 ⇒ 门槛该提高",
         "报告同法重算的赢家 MAE p90(收盘口径)离开 [1.25, 1.75] ⇒ 复审(只换数不换规则)",
@@ -3005,7 +3005,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "单只上限按成交额那一半起作用的单子占比开始上升(资金规模长大)⇒ 这条底线开始管事 · 念给用户",
         "只由用户改(A 类 · 不进任何滚动)",
         None,
-        "A 类 · DEC-341(主稿 L424「2% 与 10 两个数属 A 类底线」·用户11-26 收盘后拍板持仓只数动态规则)",
+        "A 类 · DEC-341(主稿 L424「2% 与 10 两个数属 A 类底线」· 用户 11-26 收盘后拍板持仓只数动态规则)",
     ),
     (
         "position_sizing.MAX_HOLDINGS_MIN",
@@ -3063,7 +3063,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "当日权益相对昨收权益(扣当日出入金)的跌幅线 · 触发 ⇒ 当天停新开仓(account_equity_daily 基线)",
         None,
         "触发日次日组合 t1 中位系统性为正 ⇒ 线可能过紧(只提案)",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)· 10-22 全市场回放已先答一半(674 日:两只 20cm 组合 −5% 六成落快闸日 · "
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)· 10-22 全市场回放已先答一半(674 日:两只 20cm 组合 −5% 六成落快闸日 · "
         "之后收盘买到次日收非快闸日 −0.09% vs 基线 +0.19% ⇒ 维持全账户口径 · 报告 INTRADAY-REPORT-2026-10-22 ⑥-9);"
         "机器数「触发而市场不弱(全市场等权 ≥0 ∧ 快闸未锁)」的天数 ≥3 ⇒ 复审这种情形改只印不拦(day_stop_attribution 16:20 · recheck_eval · #991)",
         None,
@@ -3077,7 +3077,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "本周权益相对上周末权益的跌幅线 · 触发 ⇒ 有效环境档降一档到周末",
         None,
         "触发后下周组合 t5 中位系统性为正 ⇒ 线可能过紧(只提案)",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)",
         None,
         "DEC-283 K9",
     ),
@@ -3089,7 +3089,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "环境档 → 总仓位上限(新开与加仓的天花板 · 低于实仓不强制减 R6)· 风险控制不是预测",
         "SELECT gear_effective, COUNT(*) AS n FROM battle_plan_daily GROUP BY 1 ORDER BY 2 DESC",
         "某档下系统买入 t5 alpha 连续 2 月与相邻档无差 ⇒ 提案合档或调上限",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)",
         None,
         "DEC-283 R1 / K8",
     ),
@@ -3101,7 +3101,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "市场亏钱闸上锁线:某一拍 ≥N 个亏钱信号 ⇒ 盘中锁存停新开仓与加仓 · 收盘命中 ⇒ 次日开盘锁(2026-11-16 R1 · env.loss_gate · 阈值不变)",
         "SELECT COUNT(*) FILTER (WHERE quick_gate_close) AS hit, COUNT(*) AS n FROM env_gear_daily",
         "回看快闸日占比约 10% 交易日;上线后占比 >20% 或 <3% ⇒ 复核阈值",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)· 10-22 回放:开盘口径 / 上午指数跌幅早锁都没有提前量、午后锁错过反弹 ⇒ 维持;"
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)· 10-22 回放:开盘口径 / 上午指数跌幅早锁都没有提前量、午后锁错过反弹 ⇒ 维持;"
         "10-23 起六信号逐槽留在 intraday_analysis(task intraday_readings_job · analysis_layer.env_live · #991)⇒ 复审时用 "
         "scripts/research/gate_stop_replay_2026_10_22/ 重跑并加「上午 N 信号」口径",
         None,
@@ -3115,9 +3115,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "市场亏钱闸放行要连续几拍(读数作业 5 分钟一拍 · 含本拍 · 相邻):锁着时这么多拍五个亏钱信号都 ≤ LOSS_GATE_RELEASE_LOSS_MAX 且读数无缺 ⇒ 放(开盘锁与盘中锁一起)",
         "SELECT date, data_layer->>'ts' AS ts, analysis_layer->'env_live'->>'loss_n' AS loss_n FROM intraday_analysis WHERE task_id = 'intraday_readings_job' AND category = 'summary' ORDER BY id DESC LIMIT 300",
         "放了之后 15 分钟内又锁上(再 ≥3)的次数占放行 >30% ⇒ 两拍偏松;开盘锁当天到 11:30 仍没放而全天亏钱信号 ≤1 的日子 >30% ⇒ 偏紧",
-        "周会念「锁与放的分布」(放了之后有没有很快再锁 · 放行时刻 · 放行后 30 分钟跌停与主攻线走向);n≥10 次放行后复审(只提案 ·用户拍)",
+        "周会念「锁与放的分布」(放了之后有没有很快再锁 · 放行时刻 · 放行后 30 分钟跌停与主攻线走向);n≥10 次放行后复审(只提案 · 用户拍)",
         None,
-        "2026-11-16用户当场拍板 R1(略)(docs/audits/receipts/2026-11-16-monday-fix-batch/RULINGS.md);回放 REPLAY-A.md:10-23 13:15 · 11-02 09:45 · 11-13 09:45 放 · 更松的「<3 即放」「≤1 即放」在 10-23 上午跌停扩大前误放(盯盘报告 11-13 ③-1)",
+        "2026-11-16 用户当场拍板 R1(略)(docs/audits/receipts/2026-11-16-monday-fix-batch/RULINGS.md);回放 REPLAY-A.md:10-23 13:15 · 11-02 09:45 · 11-13 09:45 放 · 更松的「<3 即放」「≤1 即放」在 10-23 上午跌停扩大前误放(盯盘报告 11-13 ③-1)",
     ),
     (
         "env_gear.LOSS_GATE_RELEASE_LOSS_MAX",
@@ -3129,7 +3129,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 LOSS_GATE_RELEASE_BEATS(两个数一起看:放了很快又锁 = 偏松 · 弱修复日一直放不了 = 偏紧)",
         "同 LOSS_GATE_RELEASE_BEATS",
         None,
-        "2026-11-16用户当场拍板 R1(略)(docs/audits/receipts/2026-11-16-monday-fix-batch/RULINGS.md);回放 REPLAY-A.md:10-23 13:15 · 11-02 09:45 · 11-13 09:45 放",
+        "2026-11-16 用户当场拍板 R1(略)(docs/audits/receipts/2026-11-16-monday-fix-batch/RULINGS.md);回放 REPLAY-A.md:10-23 13:15 · 11-02 09:45 · 11-13 09:45 放",
     ),
     (
         "env_gear.LOSS_GATE_BEAT_MAX_GAP_MIN",
@@ -3201,7 +3201,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "该信号命中率连续一季偏离回看分布 >2 倍 ⇒ 复核口径与阈值",
         "每季按 668 日回看口径重跑 scripts/env_gear_replay.py(只提案)",
         None,
-        "DEC-283 R1(阈值来源 = 全市场 668 日分布)·用户2026-10-30 拍板随尺子改半个板幅重标 3→4:旧 −7% ≥3 只 120 / 250 / 681 日 5.8% / 6.0% / 13.2%,新半板 ≥3 只 14.2% / 17.6% / 22.9%,新半板 ≥4 只 5.0% / 6.8% / 11.9%",
+        "DEC-283 R1(阈值来源 = 全市场 668 日分布)· 用户 2026-10-30 拍板随尺子改半个板幅重标 3→4:旧 −7% ≥3 只 120 / 250 / 681 日 5.8% / 6.0% / 13.2%,新半板 ≥3 只 14.2% / 17.6% / 22.9%,新半板 ≥4 只 5.0% / 6.8% / 11.9%",
     ),
     (
         "env_gear.BLOWUP_LOSS_MIN",
@@ -3381,9 +3381,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT as_of_date, machine_gear, readings->>'慢档' AS slow, readings->>'冰点修复快通道' AS fast_lane FROM env_gear_daily "
         "WHERE readings ? '冰点修复快通道' ORDER BY 1 DESC",
         "快通道抬档后服务日起 3 日内快闸 ≥2 次 / 季 ⇒ 修复判得太早(只提案)",
-        "每季重跑 scripts/research/env_gear_fast_lane_replay.py:看「被抬的日子 × 服务日昨停溢价 · 3 日内快闸」(只提案 ·用户拍)",
+        "每季重跑 scripts/research/env_gear_fast_lane_replay.py:看「被抬的日子 × 服务日昨停溢价 · 3 日内快闸」(只提案 · 用户拍)",
         None,
-        "DEC-330 B2(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 建议原文「亏钱信号 = 0 ∧ 赚钱信号 ≥2」;"
+        "DEC-330 B2(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 建议原文「亏钱信号 = 0 ∧ 赚钱信号 ≥2」;"
         "回放 2024-01-02 ~ 2026-11-06 688 日:慢档空仓 15 天,抬到防守 5 天 · 服务日昨停溢价均 +3.43%(全样本 +1.88%)· 3 日内快闸 0 / 4",
     ),
     (
@@ -3409,8 +3409,8 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "下限档日子系统新仓 3 日表现连续两季差于空仓档 ⇒ 复审(只提案)",
         "同 ICE_REPAIR_LOSS_MAX",
         None,
-        "DEC-330 B2 ·用户原话(略)· 11-06 对照「剔冰点日算均值」(不限快通道 · 不取高)"
-        "回放改 79 天、抬到进攻 24 天当时不用;2026-11-12用户拍板改为快通道成立时剔冰点重算(见 ICE_REPAIR_MIN_CLEAN_DAYS)",
+        "DEC-330 B2 · 用户原话(略)· 11-06 对照「剔冰点日算均值」(不限快通道 · 不取高)"
+        "回放改 79 天、抬到进攻 24 天当时不用;2026-11-12 用户拍板改为快通道成立时剔冰点重算(见 ICE_REPAIR_MIN_CLEAN_DAYS)",
     ),
     (
         "env_gear.ICE_REPAIR_MIN_CLEAN_DAYS",
@@ -3422,9 +3422,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT as_of_date, machine_gear, readings->>'慢档' AS slow, readings->>'冰点修复快通道' AS fast_lane FROM env_gear_daily "
         "WHERE readings->>'冰点修复快通道' LIKE '%%非冰点日%%' ORDER BY 1 DESC",
         "说明句里「非冰点日只 1 天 · 不重算」一季 ≥ 快通道成立日的一半 ⇒ 窗口太短 / 冰点太密,下限形同虚设(只提案)",
-        "每季重跑 scripts/research/env_gear_fast_lane_replay.py:看剔冰点重算把档抬到正常 / 进攻的日子 × 服务日昨停溢价 · 3 日内快闸(只提案 ·用户拍)",
+        "每季重跑 scripts/research/env_gear_fast_lane_replay.py:看剔冰点重算把档抬到正常 / 进攻的日子 × 服务日昨停溢价 · 3 日内快闸(只提案 · 用户拍)",
         None,
-        "2026-11-12用户当场拍板(略)· 实证 AUDIT-2026-11-06 发现 2(10-30 冰点后修复四天中证500 N 档位却空仓 / 防守);"
+        "2026-11-12 用户当场拍板(略)· 实证 AUDIT-2026-11-06 发现 2(10-30 冰点后修复四天中证500 N 档位却空仓 / 防守);"
         "2 = 逻辑值(5 日窗里至少两天才叫均值 · 与 SLOW_MIN_PERIODS 3 同一思路但窗口已被冰点占掉一部分)",
     ),
     (
@@ -3437,7 +3437,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT as_of_date, machine_gear, readings->>'冰点修复快通道' AS fast_lane FROM env_gear_daily "
         "WHERE readings->>'冰点修复快通道' LIKE '%%封顶%%' ORDER BY 1 DESC",
         "被封顶的日子(重算档进攻 → 正常)服务日起 3 日内快闸率连续两季低于全样本且服务日中证1000 均值高于正常档 ⇒ 封顶可能过严(只提案)",
-        "每季重跑 scripts/research/env_gear_fast_lane_replay.py:看被封顶日 × 服务日 / 3 日中证1000 · 3 日内快闸(只提案 ·用户拍)",
+        "每季重跑 scripts/research/env_gear_fast_lane_replay.py:看被封顶日 × 服务日 / 3 日中证1000 · 3 日内快闸(只提案 · 用户拍)",
         None,
         "2026-11-12 主持复核(用户当晚拍板口径内)· 回放 2024-01-02 ~ 2026-11-11 691 日:不封顶时重算推到进攻 24 天,"
         "其中 2024-01-26 ⇒ 次日快闸 · 3 日中证1000 −9.2%;封顶后「→ 进攻」0 天",
@@ -3456,7 +3456,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "已有说法(多题材票选了别的那条 · 其中 12 条是模型改了机器归属)· 6 条 20 日内都没有(新催化)· 只有 2 条要扩到 11 ~ 20 日才看得到 ⇒ "
         "推翻率来自多题材取舍与新催化,不是回看窗;证据档也不动(推翻句都是下一场新的原因 / 快讯)⇒ 不改(治法在设计稿第 1 层 B2 / B5)",
         None,
-        "DEC-306(用户2026-10-26(略))· 初值 = 下注窗 ≤10 个交易日(闸门 15 · DEC-289 P6):「短期同源」的短期与兑现窗同长 · 非回测",
+        "DEC-306(用户 2026-10-26(略))· 初值 = 下注窗 ≤10 个交易日(闸门 15 · DEC-289 P6):「短期同源」的短期与兑现窗同长 · 非回测",
     ),
     (
         "line_attribution.UNLINED_REVIEW_MIN_DAY_PCT",
@@ -3486,7 +3486,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "周会念「题材休眠后 10 日内同词复出」占新题材比例连续 2 周 > 30% ⇒ 复审",
         "周会念新题材数 / 复出数(只提案)",
         None,
-        "DEC-307(用户2026-10-26 夜 设计七点 C(略))· 初值 = 下注窗 ≤10 个交易日(闸门 15 · DEC-289 P6)· 与 `home_line.HOME_EVIDENCE_LOOKBACK_TD` 同长:说法往回看 10 日,题材也在场 10 日 · 非回测",
+        "DEC-307(用户 2026-10-26 夜 设计七点 C(略))· 初值 = 下注窗 ≤10 个交易日(闸门 15 · DEC-289 P6)· 与 `home_line.HOME_EVIDENCE_LOOKBACK_TD` 同长:说法往回看 10 日,题材也在场 10 日 · 非回测",
     ),
     (
         "line_scale.LINE_SCALE_RATIO",
@@ -3498,7 +3498,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "确认 / 转正 / 放行后 30 分钟内该线转弱的占比与到收盘都没确认的授权线占比连续 2 周偏一边 ⇒ 复审",
         "周会念两个占比(只提案)",
         None,
-        "用户2026-10-26(略)→ 选 0.3(候选 0.3 / 0.4 / 0.5)· 依据 = 近一个月主线页前 12 线次日归属涨停 ÷ 近 5 日峰值(68 线日 · 75 分位 0.35 · 90 分位 0.7 · 峰值 2~5 的小线次日 ≥6 家 0/42)",
+        "用户 2026-10-26(略)→ 选 0.3(候选 0.3 / 0.4 / 0.5)· 依据 = 近一个月主线页前 12 线次日归属涨停 ÷ 近 5 日峰值(68 线日 · 75 分位 0.35 · 90 分位 0.7 · 峰值 2~5 的小线次日 ≥6 家 0/42)",
     ),
     (
         "line_scale.LINE_SCALE_FLOOR",
@@ -3544,7 +3544,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "AI 调档(夜里在机器档上下调一档 · 盘中上调)须写的读数理由条数下限",
         "SELECT jsonb_array_length(gear_reasons) AS n, COUNT(*) FROM battle_plan_daily GROUP BY 1 ORDER BY 1",
         "调档理由长期恰好 2 条且多为复述 ⇒ 门槛形同虚设",
-        "上线后 n≥40 个交易日按调档后 t5 复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日按调档后 t5 复审(只提案 · 用户拍)",
         None,
         "DEC-283 R1 / D3-2 三道防护",
     ),
@@ -3556,7 +3556,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "盘中每天最多上调档次数(下调随时)",
         None,
         "长期从未上调 ⇒ 读数门槛可能过严;天天顶格 ⇒ 过松",
-        "上线后 n≥40 个交易日复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日复审(只提案 · 用户拍)",
         None,
         "DEC-283 D3-2",
     ),
@@ -3582,7 +3582,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "`same_event_dup_failed` 每周出现 >2 次 ⇒ 容差太窄(同事件被补成两行);补源行长期 0 ⇒ 可能太宽",
         "首个预告季(三季报)结束后念一次补源行数与重复告警数(只提案)",
         None,
-        "#870 iFinD 补源(用户2026-10-12 拍板 · 2026 中报 4 只两家公告日 4/4 相同 · 修正预告常隔 1~3 天)",
+        "#870 iFinD 补源(用户 2026-10-12 拍板 · 2026 中报 4 只两家公告日 4/4 相同 · 修正预告常隔 1~3 天)",
     ),
     (
         "ifind_earnings_forecast.WINDOW_BACK_D",
@@ -3796,7 +3796,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "到价买入腿 / 向上兑现腿先交执行官的裁定窗(秒)· 超时原执行卡直推(R9)",
         "SELECT status, COUNT(*) AS n FROM desk_arrival_pending GROUP BY 1",
         "超时直推占比长期 >30% ⇒ 执行官响应跟不上(核 high 档与事件流轮询)",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)",
         None,
         "DEC-283 R9",
     ),
@@ -3810,7 +3810,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "(basis_readings ->> 'market_value')::numeric AS market_value FROM desk_directives "
         "WHERE basis_kind = 'hard_clause' AND basis_readings ? 'market_checked' ORDER BY created_at DESC LIMIT 200",
         "拒收「与盘面对不上」每周 >3 次且差值都在 0.5%~1% ⇒ 容差偏紧(行情口报价与执行官读数源不同);0 次且 observed 恒等于 price_now ⇒ 执行官在抄实时价,核无区分度(只提案)",
-        "上线后 n≥20 条硬条款指令按「observed − 盘面」分布复审(只提案 ·用户拍)",
+        "上线后 n≥20 条硬条款指令按「observed − 盘面」分布复审(只提案 · 用户拍)",
         None,
         "评审 REVIEW-W1-A-2026-10-14 H-3(2026-10-14):机器核核的是自报读数 ⇒ 补盘面对照;0.5% ≈ 主板一个最小变动的 5~10 倍,容两源报价延迟",
     ),
@@ -3823,7 +3823,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT abs((price_trace -> 'next_day_plan' ->> 'gap_stop_pct')::numeric) AS g FROM desk_directives "
         "WHERE price_trace ? 'next_day_plan' ORDER BY created_at DESC LIMIT 200",
         "写进来的值长期贴着上下界(<2% 或 >15%)⇒ 区间不合实际;overnight_stop 腿次日竞价触发率 >50% ⇒ 普遍写得太紧",
-        "上线后 n≥20 条次日竞价离场腿结果复审(只提案 ·用户拍)",
+        "上线后 n≥20 条次日竞价离场腿结果复审(只提案 · 用户拍)",
         None,
         "DEC-309 ③(2026-10-27 · #1019):下界 1% = 主板一个最小有意义的低开;上界 20% = 创业板 / 科创板一个板幅(与尾盘买单 gap_stop_pct 同读法 · gap_stop_down_pct)",
     ),
@@ -3836,7 +3836,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT date, count(*) AS n, max(created_at) - min(created_at) AS span FROM intraday_analysis "
         "WHERE task_id = 'intraday_limit_watch' AND date >= CURRENT_DATE - 10 GROUP BY date ORDER BY date DESC",
         "盘中(09:40 ~ 14:55)两拍涨停池快照间隔经常 >7 分钟 ⇒ 快照 job 本身慢(先查它)或本值偏紧",
-        "上线后两周读涨停池快照间隔分布复审(只提案 ·用户拍)",
+        "上线后两周读涨停池快照间隔分布复审(只提案 · 用户拍)",
         None,
         "DEC-317 独立评审 #3(2026-10-30):涨停池快照 5 分钟一拍 + 2 分钟余量 · 原来没有新鲜度,job 停了分钟盯盘照拿旧快照当现在",
     ),
@@ -3852,7 +3852,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "ORDER BY created_at DESC",
         "盘中临时簇当天收盘在主线页成行 / 被研判场裁成同一条线的比例连续 2 周 <50% ⇒ 误并多(改前缀长度或加停词 · 只提案);"
         "从不成簇而研判场又逐只把同首词的票裁成一条新线 ⇒ 门槛偏严",
-        "周会念「盘中临时簇 → 收盘成行」比例(只提案 ·用户拍)",
+        "周会念「盘中临时簇 → 收盘成行」比例(只提案 · 用户拍)",
         None,
         "#1157(2026-11-09 · 11-09 冰雪 5 只被拆进 4 处):与词簇门槛 MIN_TOKEN_CLUSTER、线脉搏新线门槛 PULSE_NEW_LINE_MIN_UP 同一个 3;"
         "收盘涨停池回放 2025-11-01 ~ 2026-11-09(首个原因词前两字 ≥3 家 ∧ ≥2 写法 ∧ 无单写法 ≥3):同一条线的居多"
@@ -3870,7 +3870,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "jsonb_array_elements(COALESCE(data_layer->'snapshot'->'temp_clusters', '[]'::jsonb)) e "
         "WHERE task_id = 'intraday_limit_watch' AND date >= CURRENT_DATE - 20",
         "撑着的临时簇撑满后多数又回到门槛以上(白撤)⇒ 本值偏短;撑着期间研判场 / 执行官多次说「这条线已经散了」⇒ 偏长(只提案)",
-        "周会念「撑着 → 回到门槛 / 撑满撤掉」两组次数(只提案 ·用户拍)",
+        "周会念「撑着 → 回到门槛 / 撑满撤掉」两组次数(只提案 · 用户拍)",
         None,
         "#1157 评审 M(2026-11-09 · 「票来回跳线」601188 那例):宿主 5 分钟一拍的两拍;非回测",
     ),
@@ -3882,7 +3882,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "定期报告(年度 / 半年度 / 季度报告)公告的催化强弱:披露日 ±3 天那期 financial_statements.net_profit_yoy_pct ≥ 本值 ⇒ 强(标题无强弱词时原来一律弱)",
         "SELECT f.net_profit_yoy_pct FROM financial_statements f WHERE f.announcement_date >= CURRENT_DATE - 120",
         "定期报告判强的只占比长期 >40% 或 <10% ⇒ 看口径(只提案)",
-        "周会念「定期报告 强 / 弱」两组的 T+5 超额并排(只提案 ·用户拍)",
+        "周会念「定期报告 强 / 弱」两组的 T+5 超额并排(只提案 · 用户拍)",
         None,
         "2026-11-02 #1078 ⑨ · 与标题「业绩预增」同一把尺(交易所预增口径 = 净利增 50%)· 上线回放 10-26~10-31 季报 967 份判强 248",
     ),
@@ -3896,9 +3896,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "AVG(EXTRACT(EPOCH FROM (watch_until - verdict_at)) / 60) FILTER (WHERE watch_until IS NOT NULL) AS avg_watch_min "
         "FROM desk_arrival_pending GROUP BY 1, 2",
         "看窗到期直推占「看」的比例长期 >50% ⇒ 执行官在看窗里也不裁(核事件流 / 读数就绪)· 看窗均值贴 5 分钟 ⇒ 上限可能偏短(只提案)",
-        "上线后 n≥40 次到价按「看 → 买 / 放弃 / 到期」分布复审(只提案 ·用户拍)",
+        "上线后 n≥40 次到价按「看 → 买 / 放弃 / 到期」分布复审(只提案 · 用户拍)",
         None,
-        "DEC-287 D-5(2026-10-13用户拍板):10-13 上午场 13 次到价 7 次(略)= 丢扳机(D-desk-am1013)",
+        "DEC-287 D-5(2026-10-13 用户拍板):10-13 上午场 13 次到价 7 次(略)= 丢扳机(D-desk-am1013)",
     ),
     (
         "arrival_router.WATCH_MAX_MIN_TIMED_CLAUSE",
@@ -3909,7 +3909,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT verdict_reason, EXTRACT(EPOCH FROM (watch_until - verdict_at)) / 60 AS watch_min FROM desk_arrival_pending "
         "WHERE watch_until IS NOT NULL AND EXTRACT(EPOCH FROM (watch_until - verdict_at)) / 60 > 5 ORDER BY verdict_at DESC LIMIT 100",
         ">5 分钟的看窗占「看」的比例长期 >30% ⇒ 剧本放弃条款时点写得太晚(是剧本问题不是上限);到期直推占比 >50% ⇒ 执行官在看窗里也不裁(只提案)",
-        "上线后 n≥20 次「看到条款时点」按到期 / 买 / 放弃分布复审(只提案 ·用户拍)",
+        "上线后 n≥20 次「看到条款时点」按到期 / 买 / 放弃分布复审(只提案 · 用户拍)",
         None,
         "评审 REVIEW-W1-A-2026-10-14 M-2(2026-10-14 · W0 定):wait 退役后 HH:MM 条款未到点没有「现在不买」的正当裁定;60 = 剧本条款时点与到价的典型间距上界(600851 09:32→10:00 = 28 分钟)",
     ),
@@ -3922,7 +3922,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT in_direction_basis, count(*) AS n FROM ignition_cluster_leads WHERE in_direction_basis LIKE 'members:%%' "
         "AND trade_date >= now()::date - 30 GROUP BY 1 ORDER BY 2 DESC LIMIT 50",
         "覆盖标里「key 0 · 今日同向 0」不再出现(那类已不算覆盖);研判场新簇立项位连续 4 周报「被方向内挡掉的真线索」⇒ 复审门槛",
-        "研判场或周会报「已在方向内」误挡 / 误放各 ≥2 例 ⇒ 提案(只提案 ·用户拍)",
+        "研判场或周会报「已在方向内」误挡 / 误放各 ≥2 例 ⇒ 提案(只提案 · 用户拍)",
         None,
         "门槛 2 = 原实现值(「染料」整板 8 只因单只重叠被标 ai_compute_chain · 1 只不算);后半条 = #975 ② 研判场三席同报:飞行汽车 eVTOL 138 成员 17 真涨停,只因两只非 key、当日不同向的链图成员被标已在 solid_state_battery_chain 内",
     ),
@@ -3935,9 +3935,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "SELECT in_direction_basis, count(*) AS n FROM ignition_cluster_leads WHERE in_direction_basis LIKE '%%今日同向 0%%' "
         "AND trade_date >= now()::date - 30 GROUP BY 1 ORDER BY 2 DESC LIMIT 50",
         "覆盖标里「key 1 · 今日同向 0」不再出现;研判场新簇立项位报「被方向内挡掉的真线索」或「新簇候选其实就是某方向在动」各 ≥2 例 ⇒ 复审",
-        "研判场或周会报误挡 / 误放各 ≥2 例 ⇒ 提案(只提案 ·用户拍)",
+        "研判场或周会报误挡 / 误放各 ≥2 例 ⇒ 提案(只提案 · 用户拍)",
         None,
-        "2026-10-19 夜 20:12 首跑:飞行汽车(eVTOL)19 只点火只凭电芯材料方向 1 只 key(当日没动)被标覆盖 · 量子科技 13 / 独角兽 12 同形;key ≥2 的毫米波雷达(7)· 数据存储(3)· 信创 / 文化传媒(2)照旧覆盖 ·用户20:3x 拍板(略)",
+        "2026-10-19 夜 20:12 首跑:飞行汽车(eVTOL)19 只点火只凭电芯材料方向 1 只 key(当日没动)被标覆盖 · 量子科技 13 / 独角兽 12 同形;key ≥2 的毫米波雷达(7)· 数据存储(3)· 信创 / 文化传媒(2)照旧覆盖 · 用户 20:3x 拍板(略)",
     ),
     (
         "minute_watch.LEVEL_RECLAIM_MIN",
@@ -3949,7 +3949,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "执行官纪要里出现「同一条线 1 分钟内反复穿越连推几条」⇒ 加大;出现「收回又破而没被叫醒」⇒ 减小",
         "首周读作战台纪要里 holding_level #k 事件与执行官动作是否对得上",
         None,
-        "2026-10-20用户(略)· XXXXXX sell_plan[2]「跌破 N 且 15 分钟不收回」09:31 首破后 10:05 再破无事件 · 逻辑初值 3(一根 1 分钟线的偶然穿越不算收回)",
+        "2026-10-20 用户(略)· XXXXXX sell_plan[2]「跌破 N 且 15 分钟不收回」09:31 首破后 10:05 再破无事件 · 逻辑初值 3(一根 1 分钟线的偶然穿越不算收回)",
     ),
     (
         "minute_watch.LEVEL_MAX_EPISODES",
@@ -3973,7 +3973,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "18:05 回执「换码续接」里档 1 次数比上周掉一半以上 ⇒ 复核是否挡掉了真续接",
         "首周逐次人核档 1 续接对不对(抽 10 例)",
         None,
-        "2026-10-20用户拍板 #980 ③:10-16 低空经济 #493(17 家)→ 10-19 北汽新能源 2 家借走 #493,而低空延续是同龙头 603197 领的飞行汽车 #502",
+        "2026-10-20 用户拍板 #980 ③:10-16 低空经济 #493(17 家)→ 10-19 北汽新能源 2 家借走 #493,而低空延续是同龙头 603197 领的飞行汽车 #502",
     ),
     (
         "market_mainline_daily.RENAME_INHERIT_MIN_OVERLAP",
@@ -4031,7 +4031,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "关键位破 / 守住 / 收回的价格容差(相对比例 · 关键位 × (1 − 它) · tactic_events.below_level;R3 断板次日分流判「破断板日最低 / 收回」同用)",
         None,
         "分流判 pending(既不收回也不破)占比 >40% ⇒ 容差可能过严",
-        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 ·用户拍)",
+        "上线后 n≥40 个交易日按「触发次数 × 后续 t5」复审(只提案 · 用户拍)",
         None,
         "DEC-283 R3",
     ),
@@ -4045,7 +4045,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "待裁占比连续两周 > 50% ⇒ 线过严(概念天然跨线 · 先看对侧列再降线);自动对上的二级平均重叠 < 0.7 ⇒ 线过松",
         "研判场裁的行与自动结果反向(裁到的二级重叠 < 30%)累计 ≥ 5 条 ⇒ 复审口径;周会念「待裁 / 对上」两个数",
         None,
-        "用户2026-10-14 拍板原话(略)(DEC-287 §6.1 M-2 · 非回测)· 首次全量 @2026-10-14:锚 736 · 对上 338(行业 334/347 · 概念 4/389)· 待裁 398 · 一对多 52 · 回放 docs/audits/evidence/2026-10-14-w1f/m2_replay.md",
+        "用户 2026-10-14 拍板原话(略)(DEC-287 §6.1 M-2 · 非回测)· 首次全量 @2026-10-14:锚 736 · 对上 338(行业 334/347 · 概念 4/389)· 待裁 398 · 一对多 52 · 回放 docs/audits/evidence/2026-10-14-w1f/m2_replay.md",
     ),
     (
         "sector_taxonomy.ONE_TO_MANY_TOP2_MIN",
@@ -4069,7 +4069,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "吸筹态占比恒 < 2% ⇒ 线过严;> 30% ⇒ 线过松;命中板块之后 10 日进雷达 ignite / 进主线表的命中率 vs 基率连续四周 CI 跨 0 ⇒ 判据无信息",
         "周会念「吸筹态 → 10 日 ignite / 主线表」命中率 vs 基率(回放脚本同口径 · scripts/replay/m3_sector_accumulation_replay.py)",
         None,
-        "用户2026-10-14 拍板 M-3(略)· 初值取「钱进在前三成、价在后一半」字面(非回测)· 首日 @2026-10-13 干跑:736 板块 · 吸筹态 62 · unknown 1 · 回放 docs/audits/evidence/2026-10-14-w1f/m3_replay.md",
+        "用户 2026-10-14 拍板 M-3(略)· 初值取「钱进在前三成、价在后一半」字面(非回测)· 首日 @2026-10-13 干跑:736 板块 · 吸筹态 62 · unknown 1 · 回放 docs/audits/evidence/2026-10-14-w1f/m3_replay.md",
     ),
     (
         "sector_accumulation.ACC_CHG_PCTL_MAX",
@@ -4120,7 +4120,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "情绪确认态翻转频率 > 每段每 20 日 6 次 ⇒ 窗太短(噪声);< 1 次 ⇒ 窗太长(滞后)· 10-15 回放 60 日 = 2.96 次",
         "周会念「各情绪态 → 下一 5 日环节超额」与翻转频率(回执 ③ 同口径)",
         None,
-        "逻辑推导:用户10-16 §12.1(略)· 情绪是快变量取短端 5 日(一周)",
+        "逻辑推导:用户 10-16 §12.1(略)· 情绪是快变量取短端 5 日(一周)",
     ),
     (
         "segment_lifecycle.MOMENTUM_WINDOW_TD",
@@ -4173,7 +4173,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "待确认行占比连续一周 > 40% ⇒ 判据在噪声里来回跳(先查读数口径);确认态与当日读数全反(如 MA20 上 0% 仍挂上行)⇒ 确认太慢",
         "周会念待确认占比 + 翻转频率",
         None,
-        "用户10-16 §12.1(略)· W5 原文「翻转需约定读数连续 2 日」;判据形状(旧态连续 2 日不成立)"
+        "用户 10-16 §12.1(略)· W5 原文「翻转需约定读数连续 2 日」;判据形状(旧态连续 2 日不成立)"
         "由 10-15 回放海风「欧洲出海单桩」原始趋势 上 → 横 → 下 卡死在上行定出",
     ),
     (
@@ -4355,7 +4355,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "亏钱信号 ≥2 的日子仍印高潮(惯性)⇒ 线没起作用;一周多次由本条翻退潮而次日即回高潮 ⇒ 过敏",
         "周会念五相分布与本条改判次数(显示标签 · 只提案)",
         None,
-        "2026-10-30用户拍板(略)· 10-29 上涨占比 14% · 跌停 42 · 昨停溢价 −0.98% 而惯性留在高潮 · 回放 07-13 ~ 10-29 共 70 个复核日:沿用高潮 8 天,本条改判 2 天(09-10 亏钱 2 · 10-29 亏钱 4)· 阈值 2 = 环境档防守档「亏钱 5 日均 ≥1.2」的单日同量级 · 10-31 补规则命中那一路(10-30 跌停 86 · 上涨 16% 仍印高潮 · 回放 08-17 ~ 10-30 规则命中 11 天改判 2 天)",
+        "2026-10-30 用户拍板(略)· 10-29 上涨占比 14% · 跌停 42 · 昨停溢价 −0.98% 而惯性留在高潮 · 回放 07-13 ~ 10-29 共 70 个复核日:沿用高潮 8 天,本条改判 2 天(09-10 亏钱 2 · 10-29 亏钱 4)· 阈值 2 = 环境档防守档「亏钱 5 日均 ≥1.2」的单日同量级 · 10-31 补规则命中那一路(10-30 跌停 86 · 上涨 16% 仍印高潮 · 回放 08-17 ~ 10-30 规则命中 11 天改判 2 天)",
     ),
     (
         "battle_plan.LATE_CONFIRM_BY_MAX",
@@ -4367,7 +4367,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "晚确认成立时刻集中贴在截止前最后一张快照 ⇒ 截止可能偏早;多为 14:00 后成立且次日溢价为负 ⇒ 偏晚",
         "周会念 list_ready 成立时刻分布与次日读数(只提案)",
         None,
-        "2026-10-30用户(略)· 与 14:30 尾盘必答(DEC-303 B4)同一时刻 —— 过点由尾盘必答接,不另立窗口 · 首登",
+        "2026-10-30 用户(略)· 与 14:30 尾盘必答(DEC-303 B4)同一时刻 —— 过点由尾盘必答接,不另立窗口 · 首登",
     ),
     (
         "sentiment_phase.EBB_LADDER_MIN_PREV",
@@ -4391,7 +4391,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高位分歧日次日接力仍持续赚钱(次日昨停溢价中位 > 全样本)⇒ 这一路判早了",
         "周会念五相分布(显示标签 · 只提案)",
         None,
-        "DEC-330 A5(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 初值 = 旧高潮判据那组读数(主路径高度 ≥5 ∧ 炸板 ≥35% · 备选 ≥4)配负溢价 · 这一路回放新判 11 天",
+        "DEC-330 A5(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 初值 = 旧高潮判据那组读数(主路径高度 ≥5 ∧ 炸板 ≥35% · 备选 ≥4)配负溢价 · 这一路回放新判 11 天",
     ),
     (
         "sentiment_phase.EBB_DIVERGE_BLOWUP_MIN",
@@ -4403,7 +4403,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 EBB_DIVERGE_HEIGHT_MIN",
         "周会念五相分布(显示标签 · 只提案)",
         None,
-        "DEC-330 A5(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 初值 = 旧高潮主路径炸板线 0.35(炸板率日分布 p90 0.398)",
+        "DEC-330 A5(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 初值 = 旧高潮主路径炸板线 0.35(炸板率日分布 p90 0.398)",
     ),
     (
         "sentiment_phase.CLIMAX_ZT_RATIO",
@@ -4415,7 +4415,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "高潮一月 >4 天或连续 3 个月 0 天 ⇒ 复审比例与溢价线",
         "周会念五相分布(显示标签 · 只提案)",
         None,
-        "DEC-330 A5(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 1.3 ≈ 涨停 ÷ 近 20 日中位最热的四分之一(p75 1.28)· 审计建议原文「近 20 日中位 × 1.3」",
+        "DEC-330 A5(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 1.3 ≈ 涨停 ÷ 近 20 日中位最热的四分之一(p75 1.28)· 审计建议原文「近 20 日中位 × 1.3」",
     ),
     (
         "sentiment_phase.CLIMAX_PREM_MIN",
@@ -4427,7 +4427,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 CLIMAX_ZT_RATIO",
         "周会念五相分布(显示标签 · 只提案)",
         None,
-        "DEC-330 A5(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 昨停溢价中位 +1.85% ⇒ ≥2% 在中位之上 · 审计建议原文「昨停溢价 ≥ +2%」",
+        "DEC-330 A5(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 昨停溢价中位 +1.85% ⇒ ≥2% 在中位之上 · 审计建议原文「昨停溢价 ≥ +2%」",
     ),
     (
         "sentiment_phase.CLIMAX_LIMIT_DOWN_MAX",
@@ -4439,7 +4439,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 CLIMAX_ZT_RATIO",
         "周会念五相分布(显示标签 · 只提案)",
         None,
-        "DEC-330 A5(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 跌停日中位 10 ⇒ <10 = 亏钱面比平常小 · 审计建议原文「跌停 < 10 之类」",
+        "DEC-330 A5(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 跌停日中位 10 ⇒ <10 = 亏钱面比平常小 · 审计建议原文「跌停 < 10 之类」",
     ),
     (
         "sentiment_phase.CLIMAX_HEIGHT_FLOOR",
@@ -4451,7 +4451,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 CLIMAX_ZT_RATIO",
         "周会念五相分布(显示标签 · 只提案)",
         None,
-        "DEC-330 A5(2026-11-06用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 4 = 旧高潮备选路径高度线(近 10 日峰值才是主条件 · 审计「连板高度新高」)",
+        "DEC-330 A5(2026-11-06 用户(略))· 审计 AUDIT-2026-11-06 发现 4 · 2024-01-02 ~ 2026-11-06 688 日分布:涨停 ÷ 近 20 日中位 p75 1.28 / p90 1.67 · 昨停溢价中位 +1.85% · 跌停中位 10 / p90 44 · 新判据回放 高潮 34 · 冰点 47 · 退潮 37 · 发酵 319 · 修复 251 · 4 = 旧高潮备选路径高度线(近 10 日峰值才是主条件 · 审计「连板高度新高」)",
     ),
     (
         "sentiment_phase.ZT_MEDIAN_WINDOW",
@@ -4674,7 +4674,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "长期 0 族而台账又有族真死掉(事后发现)⇒ 线过宽",
         "日报【自检上次真响】每天印分母与三类族名;周会念「疑似死透 / 写方无人调用」两个数",
         None,
-        "RETRO-2026-10-14 §4 F3 行原文「>30 天从没响过的列『疑似死透』」(用户10-14 00:5x(略)· 非回测)· "
+        "RETRO-2026-10-14 §4 F3 行原文「>30 天从没响过的列『疑似死透』」(用户 10-14 00:5x(略)· 非回测)· "
         "首跑 @2026-10-14 只读生产:分母 39 · 写方无人调用 2(evening_delivery_drift / orphan_triggers)· 疑似死透 1(folder_pin_missing)· "
         "有测试点名 21 · 已退役 9 · 停用 job 专属 1 · 台账盲 1",
     ),
@@ -4694,7 +4694,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "RETRO-2026-10-14 §4 F3 行原文「连续 ≥14 天同 key 同文案列『恒红无人处置』」(非回测)· "
         "首跑 @2026-10-14 只读生产 0 个;回放真台账:as-of 07-30 direction_health 连续 20 天 + orphan_triggers 14 天 · 08-14 direction_health 31 天 · 08-20 35 天(证明判据对真数据会响)"
-        " · 🔴用户2026-10-14 夜拍板**维持(略)**(不改「近 N 交易日红 ≥ M」):现查近 20 天出现 ≥10 个不同日的键形只有 `ops_digest:#-#-#` 自身 ⇒ 现行判据未漏间歇恒红;周会读数见漏再提",
+        " · 🔴 用户 2026-10-14 夜拍板**维持(略)**(不改「近 N 交易日红 ≥ M」):现查近 20 天出现 ≥10 个不同日的键形只有 `ops_digest:#-#-#` 自身 ⇒ 现行判据未漏间歇恒红;周会读数见漏再提",
     ),
     # ⭐ pending_work #1025(2026-10-29)· 18:20 日报【错误日志新面孔】(src/fetch/errlog_new_faces.py 模块头判据)
     (
@@ -4878,7 +4878,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "阈值太紧 ⇒ 口正常时也挂着(漏成交);太松 ⇒ 拿几分钟前的价成交(成交价失真)",
         "近 20 日挂着原因 stale_quote 占比 >5% 且同时段 minute_watch 报价滞后中位 <30 秒 ⇒ 提案放宽;成交价与同分钟分时价偏离 >0.5% 的笔数 >0 ⇒ 提案收紧",
         None,
-        "DEC-332 §5.1 · 初值 = PG 实测:minute_watch 10-01 ~ 11-09 共 19 个交易日 91,452 行拉取时刻 − trade_time 最大 42 秒 · p99.9 25 秒 · 从无 > 60 秒 · 冷门票(累计成交额 < 3,000 万)469 行最大 27 秒 ⇒ 取约 3 倍最大滞后",
+        "DEC-332 §5.1 · 初值 = PG 实测:minute_watch 10-01 ~ 11-09 共 19 个交易日 91,452 行拉取时刻 − trade_time 最大 42 秒 · p99.9 25 秒 · 从无 > 60 秒 · 冷门票(累计成交额 < N 万)469 行最大 27 秒 ⇒ 取约 3 倍最大滞后",
     ),
     (
         "desk_act.PASS_REASON_MIN_CHARS",
@@ -4915,7 +4915,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "P 当天开机漏跑卡(调度器空窗)反复出现在 14:00 之后 ⇒ 开机时刻晚于线",
         "用户周日开机习惯变化 / 周锚日三棒(系统维护会 · 周锚轻会 · 周会)改时刻时复核",
         None,
-        "DEC-315(2026-10-29用户(略))· 周锚轻会从 10:00 挪到下午、三棒按接力判法排先后,"
+        "DEC-315(2026-10-29 用户(略))· 周锚轻会从 10:00 挪到下午、三棒按接力判法排先后,"
         "原 08:30「补跑要在周锚轻会 10:00 之前做完」的前提不成立(10-18 / 10-25 周日 09:21 / 13:30 开机两次撞车)· 逻辑初值",
     ),
     (
@@ -4980,7 +4980,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "一句带时点的读数就能走 · 想走而凑不够读数只能任机器推卡 = 门槛过高",
         "周会盘中动作记分卡 reading_shift 桶事后看「卖早了」(卖后 T+5 涨回 > 卖价 5%)占比 > 50% 连续两周 ⇒ 提案回调",
         None,
-        "DEC-287 D-1(2026-10-13)初值 3(逻辑推导);DEC-289 P4-B(2026-10-16用户拍板保守方向执行官自由)改 1 · "
+        "DEC-287 D-1(2026-10-13)初值 3(逻辑推导);DEC-289 P4-B(2026-10-16 用户拍板保守方向执行官自由)改 1 · "
         "当时上线漏登本注册表,2026-10-16 部署时补登(铁律 50)",
     ),
     # ⭐ DEC-289 W1 / W4(2026-10-16)· 主驱动板块 + 敞口分组(src/analytics/main_driver.py 模块头判据五件 · 新判据直接上线)
@@ -4998,7 +4998,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "零假设(给票配另一只随机票的候选板块)过线率连续两周 > 20 ⇒ 线被行情离散度抬穿;同一缝合主线成员 has_driver=false > 1/3 ⇒ 复审下调",
         "W7 前瞻校准表「主驱动有无」两组 T+5 超额无差连续四周 ⇒ 提案复审(周会念 · 不自动改)",
         None,
-        "用户2026-10-16 拍板初值 0.5(原始收益)· 独立评审:原始口径随机 1500 只 88 过线、最佳 ρ 中位 0.77 ⇒ 不筛;"
+        "用户 2026-10-16 拍板初值 0.5(原始收益)· 独立评审:原始口径随机 1500 只 88 过线、最佳 ρ 中位 0.77 ⇒ 不筛;"
         "改超额口径后三日现查(随机 1500 只 · 线 0.5 / 0.6 / 0.65 / 0.7):真成员过线 70 / 56 / 49 / 39(10-15)· 70 / 55 / 47 / 39(09-24)· "
         "76 / 63 / 55 / 47(08-28);零假设过线 23 / 13 / 8 / 5 · 25 / 13 / 9 / 6 · 35 / 23 / 18 / 13 ⇒ 取 0.6(零假设 p87 ~ p88)· "
         "全 A 10-15:有驱动 N / N(N · 原始口径 N 时 N)· 七只:沪电 N · 某股 N · 某股 N 过 · 先河 N · 恩捷 N 不过",
@@ -5014,7 +5014,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同票相邻两日主驱动在非近义板块间翻转的占比 > 20 ⇒ 窗太短;换线滞后 > 5 日(缝合主线换了而主驱动没跟)⇒ 窗太长",
         "周会抽看翻转率(相邻两日 same_driver 为假的占比)",
         None,
-        "用户2026-10-16 拍板(略)· 超额口径翻转率(夜里宇宙 370 只):10-14 → 10-15 非近义翻转 17.3(两日都有驱动 231)· "
+        "用户 2026-10-16 拍板(略)· 超额口径翻转率(夜里宇宙 370 只):10-14 → 10-15 非近义翻转 17.3(两日都有驱动 231)· "
         "09-24 → 10-15 N · 强驱动不变(沪电 印制电路板 N → N · 某股 通信设备 N → N)",
     ),
     (
@@ -5040,7 +5040,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "组内同日同向大跌(全部 < −5)而组未并上的反例 ≥ 2 次 / 月 ⇒ 线过高;随机票对过线率 > 8 ⇒ 线过低",
         "周会念敞口组读数与反例",
         None,
-        "用户2026-10-16 拍板(略)· 独立评审:原始口径随机 400 只 21 的票对 ≥0.5、随机 8 只 52 出现 ≥5 只组 ⇒ 不筛;"
+        "用户 2026-10-16 拍板(略)· 独立评审:原始口径随机 400 只 21 的票对 ≥0.5、随机 8 只 52 出现 ≥5 只组 ⇒ 不筛;"
         "超额口径三日(随机 400 只 · 随机 8 只抽 1000 次):票对 ≥0.5 占 4.3 / 3.3 / 6.5(≈ 随机票对 p95)· ≥5 只组 2.0 / 0.4 / 4.9(原始 56 / 20 / 38)· "
         "同行业票对 ≥0.5:印制电路板 46 · 电池化学品 48 · 白酒 50 · 证券 88 ⇒ 值不变口径换超额 · 10-15 PCB 三只两两 0.69 / 0.65 / 0.54",
     ),
@@ -5142,7 +5142,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "主驱动落在属性类概念(macro_policy:国企改革 / 专精特新 / 人民币贬值受益 …)的只数占比 > 5 ⇒ 提案是否也剔除(要用户拍板 · 拍板原文只列 pool / financial_state)",
         "周会念主驱动按 theme_class 分布",
         None,
-        "用户2026-10-16 拍板(略)· ⚠️ 原始口径全 A 10-15:主驱动落 macro_policy 248 只 · 宽概念(>250 成员)831 只(超额口径读数见回执返工段)",
+        "用户 2026-10-16 拍板(略)· ⚠️ 原始口径全 A 10-15:主驱动落 macro_policy 248 只 · 宽概念(>250 成员)831 只(超额口径读数见回执返工段)",
     ),
     # ════ DEC-289 W6 · 一致看多形态 + 失效信号(2026-10-16)· 判据五件 ①~④:定义 = measures · 口径 = distribution_sql · 初值来源 = owner_ref · 修正触发 = recheck_trigger ════
     # 回放读数出处:生产只读干跑 09-15 ~ 10-15(17 日 · 20,009 行 · 历史宇宙)· 回执 docs/audits/receipts/DEC289-W6W7-receipt.md ③
@@ -5190,9 +5190,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "锁仓(非一字封板):换手 < 此 × 常态;一字板豁免(价格全天没离开涨停价 ⇒「更高价没人卖、一直有人买」由盘面构造成立)· 分布 = 收盘封涨停行里判成锁仓的占比",
         'SELECT COALESCE(AVG((form = \'lock\')::int), 0) AS p95, COUNT(*) AS n FROM stock_consensus_daily WHERE trade_date >= CURRENT_DATE - 90 AND form_basis @> \'[{"k": "lim", "v": "U"}]\'::jsonb',
         "封板行里锁仓占比恒 0 ⇒ 线太严(只剩一字);恒 1 ⇒ 换手条件失去区分",
-        "W7 校准表 consensus_form=lock 的 T+5 读数与 n 每周念 ·用户拍板改",
+        "W7 校准表 consensus_form=lock 的 T+5 读数与 n 每周念 · 用户拍板改",
         None,
-        "设计稿 §16-1 原话(略)· 回放 600825 09-21~10-12 十个一字板全判 lock(一字豁免 · 10-09 换手 4.78% = 6× 常态也是)· 17 日全宇宙 lock 67 行",
+        "设计稿 §16-1 原话(略)· 回放 600825 09-21~10-12 十个一字板全判 lock(一字豁免 · 10-09 换手 N% = 6× 常态也是)· 17 日全宇宙 lock 67 行",
     ),
     (
         "consensus.LOCK_SEAL_RATIO_MIN",
@@ -5202,7 +5202,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "锁仓「封单厚」:收盘封单额 ÷ 流通市值 ≥ 此 · 封单额缺 ⇒ 不认锁仓 · 分布 = 封板行封单 / 流通的中位",
         "SELECT COALESCE(percentile_cont(0.5) WITHIN GROUP (ORDER BY (e->>'v')::numeric), 0) AS p95, COUNT(*) AS n FROM stock_consensus_daily s, jsonb_array_elements(s.form_basis) e WHERE s.trade_date >= CURRENT_DATE - 90 AND e->>'k' = 'seal' AND e->>'v' IS NOT NULL",
         "封板行封单中位远高于线 ⇒ 线不起作用(只靠开板 0 与换手区分);远低 ⇒ 绝大多数封板被排除",
-        "lock 占比与 W7 lock 读数同看 ·用户拍板改",
+        "lock 占比与 W7 lock 读数同看 · 用户拍板改",
         None,
         "设计稿 §13.1 庭写改判条件「封单 / 流通 ≥1%」同一刻度 · 回放 600825 一字板封单 / 流通 40.8% → 7.1%(09-21 → 10-12)全在线上",
     ),
@@ -5214,7 +5214,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "「换手高」:换手 ≥ 此 × 常态 —— 承接 / 出货 / 分歧的前提 · 分布 = 判成承接 / 出货 / 分歧的行占比",
         "SELECT COALESCE(AVG((form IN ('absorb', 'distribute', 'diverge'))::int), 0) AS p95, COUNT(*) AS n FROM stock_consensus_daily WHERE trade_date >= CURRENT_DATE - 90",
         "占比恒 0 / 恒 1 ⇒ 线在值域外",
-        "形态分布按月念 ·用户拍板改",
+        "形态分布按月念 · 用户拍板改",
         None,
         "与点火中继「放量 ≥1.5×」同一刻度(逻辑锚点)· 回放 17 日:absorb 415 / distribute 390 / diverge 5,607 / 20,009 行",
     ),
@@ -5226,9 +5226,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "承接「收在高位」:(收 − 低) ÷ (高 − 低) ≥ 此 · 分布 = 承接占比",
         "SELECT COALESCE(AVG((form = 'absorb')::int), 0) AS p95, COUNT(*) AS n FROM stock_consensus_daily WHERE trade_date >= CURRENT_DATE - 90",
         "承接占比恒 0 ⇒ 四件合取太严(多半是身份读数缺)",
-        "W7 absorb 读数每周念 ·用户拍板改",
+        "W7 absorb 读数每周念 · 用户拍板改",
         None,
-        "逻辑推导(收盘在全天振幅上 40% 内)· 回放 605058 10-12 收盘位置 0.67 但距日高 5.3% ⇒ 由回撤件判不成承接、10-13 / 10-15 收在涨停 1.00 判承接",
+        "逻辑推导(收盘在全天振幅上 40% 内)· 回放 605058 10-12 收盘位置 N 但距日高 5.3% ⇒ 由回撤件判不成承接、10-13 / 10-15 收在涨停 N 判承接",
     ),
     (
         "consensus.ABSORB_DRAWDOWN_BOARD_FRAC",
@@ -5495,7 +5495,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "2026-10-16 集成测造数(日均几乎恒等)t ≈ 1e15 撑爆 numeric(8,3) 抓到 · 值 = 表列上限",
     ),
-    # ════ 设计稿 DESIGN-2026-10-20 M2 · 前瞻校准表三栏(迁移 0312 ·用户10-20 15:3x 同意 · 直接上线 · 铁律 50)════
+    # ════ 设计稿 DESIGN-2026-10-20 M2 · 前瞻校准表三栏(迁移 0312 · 用户 10-20 15:3x 同意 · 直接上线 · 铁律 50)════
     (
         "forward_calibration.RECENT60_WINDOW_TD",
         "src/analytics/forward_calibration.py::RECENT60_WINDOW_TD",
@@ -5506,7 +5506,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "不随读数调",
         "近 20 / 近 60 / 全期长期同号 ⇒ 周会念;近 60 与全期反号持续 ⇒ 市场阶段换了,读近期为准",
         None,
-        "设计稿 DESIGN-2026-10-20 §3 M2「最近 20~60 交易日」·用户10-20(略)",
+        "设计稿 DESIGN-2026-10-20 §3 M2「最近 20~60 交易日」· 用户 10-20(略)",
     ),
     (
         "forward_calibration.REGIME_LOOKBACK_TD",
@@ -5545,7 +5545,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "本入口恒 0 只 ⇒ 概念指数没更新或口径太严",
         "近 20 夜本入口上桌票的 T+5 与候选面整体并排念;长期显著差 ⇒ 提案调窗",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 M4-5「板块 2~3 日强度」取下端",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 M4-5「板块 2~3 日强度」取下端",
     ),
     (
         "board_movers.BOARD_TOP_K",
@@ -5557,7 +5557,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "入选常年被少数概念占满 ⇒ 复审",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 M4-5 · 与 MOVERS_MAX / MOVER_PER_BOARD 配套(8 × 3 > 20 ⇒ 总上限才是真约束)",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 M4-5 · 与 MOVERS_MAX / MOVER_PER_BOARD 配套(8 × 3 > 20 ⇒ 总上限才是真约束)",
     ),
     (
         "board_movers.BOARD_MEMBERS_RANGE",
@@ -5569,7 +5569,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "入选概念里泛概念占多 ⇒ 收上限",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 10-19 现查:不限成员数时前列是 7 只的「兵装重组」类小概念",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 10-19 现查:不限成员数时前列是 7 只的「兵装重组」类小概念",
     ),
     (
         "board_movers.MOVER_LIMIT_SHARE",
@@ -5581,7 +5581,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "入选只数长期 <3 ⇒ 门槛偏严",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 §N:涨 5~10% 不封板的 20cm 票是候选面的结构盲区",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 §N:涨 5~10% 不封板的 20cm 票是候选面的结构盲区",
     ),
     (
         "board_movers.SEALED_SHARE",
@@ -5593,7 +5593,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "与涨停池口径改时同批",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 逻辑推导(贴板价四舍五入误差)",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 逻辑推导(贴板价四舍五入误差)",
     ),
     (
         "board_movers.MOVER_PER_BOARD",
@@ -5605,7 +5605,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "同概念被截掉的强票多 ⇒ 复审",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 M4-5 · 防一个概念占满入口",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 设计稿 M4-5 · 防一个概念占满入口",
     ),
     (
         "board_movers.MOVERS_MAX",
@@ -5617,9 +5617,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "长期顶格 ⇒ 复审",
         None,
-        "设计稿 DESIGN-2026-10-20 M4-5(用户10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 庭一晚可读的增量上限(候选面 100~200 只之外加 ≤20)",
+        "设计稿 DESIGN-2026-10-20 M4-5(用户 10-20 拍板执行)· 10-19 回放:入选 8~9 只、5 只当晚不在候选面(北方导航 / 某股 / 金盾股份 / 广东宏大 / 海安集团) · 庭一晚可读的增量上限(候选面 100~200 只之外加 ≤20)",
     ),
-    # ⭐ #948(2026-10-16 ·用户作战台 14:58 提出)· 宽基脉搏 src/fetch/broad_pulse.py 模块头判据五件 · 直接上线(铁律 50 · DEC-226)
+    # ⭐ #948(2026-10-16 · 用户作战台 14:58 提出)· 宽基脉搏 src/fetch/broad_pulse.py 模块头判据五件 · 直接上线(铁律 50 · DEC-226)
     (
         "broad_pulse.SURGE_RATIO",
         "src/fetch/broad_pulse.py::SURGE_RATIO",
@@ -5652,9 +5652,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "量能窗(交易分钟)· 两拍累计量额之差覆盖的 1 分钟线标签个数",
         "SELECT analysis_layer->>'state' AS state, COUNT(*) AS n, COUNT(DISTINCT date) AS days FROM intraday_analysis WHERE task_id = 'broad_pulse' AND category = 'anomaly' AND date >= CURRENT_DATE - 20 GROUP BY 1 ORDER BY 1",
         "窗太长 ⇒ 一两分钟的脉冲被稀释;太短 ⇒ 单笔大单就触发",
-        "执行官 /用户反映事件比肉眼看到的放量晚 ≥3 分钟 ⇒ 缩窗复核",
+        "执行官 / 用户反映事件比肉眼看到的放量晚 ≥3 分钟 ⇒ 缩窗复核",
         None,
-        "与用户10-16 手查的新浪 5 分钟 K 同尺度 · 逻辑初值",
+        "与用户 10-16 手查的新浪 5 分钟 K 同尺度 · 逻辑初值",
     ),
     (
         "broad_pulse.WINDOW_MAX_MIN",
@@ -6633,7 +6633,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "转出的待办多数被系统维护会判 dropped(只是噪声)⇒ 线太紧;连红 2 份的段事后多半也是真病 ⇒ 线太松",
         "系统维护会连续两周对本类待办 dropped ≥ 一半",
         None,
-        "AUDIT-2026-10-29 M4 ·用户10-29 拍板(略)",
+        "AUDIT-2026-10-29 M4 · 用户 10-29 拍板(略)",
     ),
     (
         "ops.STATIC_GREEN_MIN_REPORTS",
@@ -6669,7 +6669,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "同 NEW_MIN_SESSIONS",
         None,
-        "AUDIT-2026-10-29 M2 ·用户10-29 拍板(略)",
+        "AUDIT-2026-10-29 M2 · 用户 10-29 拍板(略)",
     ),
     (
         "workaround.STREAK_MIN_SESSIONS",
@@ -6681,7 +6681,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "同 NEW_MIN_SESSIONS",
         None,
-        "AUDIT-2026-10-29 M2 ·用户10-29 拍板(略)",
+        "AUDIT-2026-10-29 M2 · 用户 10-29 拍板(略)",
     ),
     (
         "workaround.ERROR_TAIL_LINES",
@@ -6705,7 +6705,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "到期待办多数被判「还要留」⇒ 窗太短;停用 job 长期挂着才删 ⇒ 窗太长",
         "系统维护会对本类待办判「还要留」≥ 一半",
         None,
-        "AUDIT-2026-10-29 M6 / §4.2 ·用户10-29 拍板默认 30 天 · 10-29 现查 24 个停用里 12 个已过 30 天",
+        "AUDIT-2026-10-29 M6 / §4.2 · 用户 10-29 拍板默认 30 天 · 10-29 现查 24 个停用里 12 个已过 30 天",
     ),
     (
         "p0.DRIFT_GRACE_MIN",
@@ -6741,7 +6741,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—(读数 · 不是闸 · 不会饱和)",
         "用户要求读数改成别的窗口(如 5 日)或改分母口径(流通市值)",
         None,
-        "AUDIT-2026-10-29 B8 ·用户10-29 拍板(略)",
+        "AUDIT-2026-10-29 B8 · 用户 10-29 拍板(略)",
     ),
     (
         "liquidity.ADV_MIN_DAYS",
@@ -6922,7 +6922,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "—",
         "转出的待办多数被判 dropped(线太紧)或延续项事后证实该早升级(线太松)",
         None,
-        "AUDIT-2026-10-30 T9 设计 ·用户10-30 审计总控口径(略)(接现成 `ops_outlets.RED_STREAK_MIN_REPORTS` = 3)",
+        "AUDIT-2026-10-30 T9 设计 · 用户 10-30 审计总控口径(略)(接现成 `ops_outlets.RED_STREAK_MIN_REPORTS` = 3)",
     ),
     (
         "data_vitals.ZERO_SURGE_CUR",
@@ -7056,7 +7056,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "偏低:周五收盘前行情池烧穿(-4302)而回补没越上限(实盘面涨了);偏高:回补被预算闸拦停而当周实盘面远没用到预留。"
         "量尺 = 18:20 日报【iFinD 逐调用】行情池单日合计扣掉回补调用方",
-        "取数面 / 取数源换(本次 = 筹码 / 龙虎榜问财换 tushare · 盘后主动买卖差收窄到就绪包要印的票)或台账行情池实盘面单日连续 3 个交易日 > 本值 × 0.9",
+        "取数面 / 取数源换(本次 = 筹码 / 龙虎榜问财换 tushare · 盘后主动买卖差收窄到就绪包要印的票)或台账行情池实盘面单日连续 3 个交易日 > 本值 × N",
         None,
         "2026-11-06 重算:实盘面最大日 7,180,018(11-05 台账行情池 − 盘后大单 − 分钟线回补)+ 盘后主动买卖差新取数面 88 只 × 17,737"
         " = 1,560,856 + 台账外未归因日均 1,028,371 = 9,769,245 ⇒ 10,000,000;旧值 8,000,000(2026-09-17 `#693` 按当时落库行数估)",
@@ -7710,7 +7710,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "夜里结算「底图覆盖率」(market.base_map_coverage)连续两周 < 0.8 ⇒ 当天最强的线常在第 10 名之外 ⇒ 复审放宽",
         "主线页排序口径(market_mainline_daily rank)或线键空间改动时复核",
         None,
-        "设计稿 §14.6 B1「主线页前十与升温线每条一席」(用户2026-11-23 拍(略)· DECISIONS.md C4)· 是建议不是算出来的(§14.9 ①)· 原线席 3~5 · 证据包 7 行",
+        "设计稿 §14.6 B1「主线页前十与升温线每条一席」(用户 2026-11-23 拍(略)· DECISIONS.md C4)· 是建议不是算出来的(§14.9 ①)· 原线席 3~5 · 证据包 7 行",
     ),
     (
         "object_cards.EVENT_AHEAD_TD",
@@ -7747,7 +7747,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "执行官 bought 行落在本集合之外的占比 > 30%(连续两周)⇒ 盘面给的机会面比本口径宽 ⇒ 复审",
         "W2 strongest_lines 排序口径改动时复核",
         None,
-        "W0-SPEC §1.9「收盘前最后一拍按 n_sealed 降序的前 5 条」(主会话写 ·用户2026-11-23 知悉 · W0-SPEC §9 第 3 条)",
+        "W0-SPEC §1.9「收盘前最后一拍按 n_sealed 降序的前 5 条」(主会话写 · 用户 2026-11-23 知悉 · W0-SPEC §9 第 3 条)",
     ),
     (
         "opportunity_ledger.EVER_TOP_N",
@@ -7891,7 +7891,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "src/fetch/market_dims.py::SMALLCAP_MCAP_MAX_YI",
         "50.0",
         "threshold",
-        "「小市值票量化活跃度中位」的对象 · 总市值 < 50 亿(daily_quotes.mcap_yi)· 只在画像宇宙(stock_game_state_daily 有 quant_participation 的票)里取",
+        "「小市值票量化活跃度中位」的对象 · 总市值 < N 亿(daily_quotes.mcap_yi)· 只在画像宇宙(stock_game_state_daily 有 quant_participation 的票)里取",
         "SELECT g.trade_date, count(*) AS n FROM stock_game_state_daily g JOIN daily_quotes q ON q.code = g.code AND q.trade_date = g.trade_date WHERE g.trade_date >= current_date - 60 AND g.quant_participation IS NOT NULL AND q.mcap_yi < 50 GROUP BY g.trade_date ORDER BY g.trade_date DESC LIMIT 20",
         "每天落在对象里的票 < 30 只 ⇒ 中位不稳",
         "画像宇宙扩面或小市值样本连续一周 < 30 只",
@@ -8273,7 +8273,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "结构止损 hold_15m 口径:现价 ≤ 结构位连续这么多个连续竞价分钟(午休不计)才算到价 · 首次跌破记时点 · 中途收回到位上清零重计 · 状态住腿上 mechanical_checks.struct_hold(trigger_ledger.hold_gate_step / struct_hold_step)",
         None,
         "hold_15m 腿到价后又收回结构位的比例 / 等 15 分钟多亏掉的幅度(漏卖损失)显著偏高或偏低 ⇒ 分钟数不合适",
-        "包 E 出场质量出 hold_15m 腿「到价后收回」比例与漏卖损失的滚动分布后复审(只提案 ·用户拍)",
+        "包 E 出场质量出 hold_15m 腿「到价后收回」比例与漏卖损失的滚动分布后复审(只提案 · 用户拍)",
         None,
         "B 类 · DEC-341 · W0-SPEC §4.0「跌破后 15 分钟没收回」· 派工单 C2.2 已拍板起步值",
     ),
@@ -9164,7 +9164,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "结构止损 hold_15m 计时:上一次看到现价在结构位下(`struct_hold.last_below_at`)到这一拍隔了超过这么多个连续竞价分钟(午休不计)⇒ 不能再说「连续」 ⇒ 从这一拍重计(行情缺 / 漏拍期间可能回到过线上 · trigger_ledger.hold_gate_step)",
         None,
         "hold_15m 腿「断拍重计」次数占到价前计时次数的比例显著偏高(行情源经常丢拍 ⇒ 止损迟到)或断拍后仍按满分钟到价的误卖复盘出现 ⇒ 复审",
-        "扫描拍距改动时(现在每分钟一拍)· 或包 E 出场质量出 hold_15m「断拍重计」与漏卖 / 误卖的滚动分布后复审(只提案 ·用户拍)",
+        "扫描拍距改动时(现在每分钟一拍)· 或包 E 出场质量出 hold_15m「断拍重计」与漏卖 / 误卖的滚动分布后复审(只提案 · 用户拍)",
         None,
         "B 类 · DEC-341 · 派工单 CFIX 第 8 条起步值(扫描每分钟一拍 · 连丢三拍就不能再说连续)",
     ),
@@ -9432,7 +9432,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "同 OVER_LINE_PCT_10CM",
         "弹性标命中率长期 >50% 或 <3%",
         None,
-        "行为表 C1 · DEC-342 · 批 1 路 A · 初值来源 行为表 C1(小市值 80 亿)",
+        "行为表 C1 · DEC-342 · 批 1 路 A · 初值来源 行为表 C1(小市值 N 亿)",
     ),
     (
         "cross_day_readings.ATR_HIGH_PCTILE",
@@ -9756,7 +9756,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "滚动值长期贴着下限 8(basis = default 或 value = 8)· 或与在买的票 2 × ATR20 中位差一倍以上",
         "每晚 scorecard_cells_daily card = rolling 一行并排印 · 季度复看",
         None,
-        "A 类刻度 ·用户2026-12-04(略)(全盘复盘收尾 · M032 补登时查出原写死 8% 比常态窄:12-03 全市场 2 × ATR20 中位 9.9% · 在买的票 13.8%)",
+        "A 类刻度 · 用户 2026-12-04(略)(全盘复盘收尾 · M032 补登时查出原写死 8% 比常态窄:12-03 全市场 2 × ATR20 中位 9.9% · 在买的票 13.8%)",
     ),
     (
         "job_fail_streak.STREAK_MIN_DAYS",
@@ -9850,7 +9850,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "小盘甜点区下沿(总市值 · 亿元 · 含端点)· B 类",
         None,
         "技能自注待证,无饱和读数",
-        "技能 small-cap-tenbagger 改口径 ·用户指定放宽",
+        "技能 small-cap-tenbagger 改口径 · 用户指定放宽",
         None,
         "行为表 E 小盘 · DEC-342 · 批 1 路 E · 初值来源 技能 small-cap-tenbagger「默认 50-200 亿」(技能自注待证)",
     ),
@@ -9862,7 +9862,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "小盘甜点区上沿(总市值 · 亿元 · 含端点)· B 类",
         None,
         "技能自注待证,无饱和读数",
-        "技能 small-cap-tenbagger 改口径 ·用户指定放宽",
+        "技能 small-cap-tenbagger 改口径 · 用户指定放宽",
         None,
         "行为表 E 小盘 · DEC-342 · 批 1 路 E · 初值来源 同 SWEET_SPOT_MIN_YI",
     ),
@@ -10163,9 +10163,9 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "派发确认默认拦的对象类别(按触发对象键前缀:原因词线 reason · 题材簇 cluster)",
         None,
         "板块派发确认事后 5 日超额进每日对账后 CI 落到 0 以下 ⇒ 复审",
-        "板块派发确认事后 5 日超额进每日对账后 CI 落到 0 以下 ⇒ 复审(契约级 ·用户拍)",
+        "板块派发确认事后 5 日超额进每日对账后 CI 落到 0 以下 ⇒ 复审(契约级 · 用户拍)",
         None,
-        "DEC-342 · 批 2 路 B · B-14 ·用户12-03 17:44(略)+ evidence/board_state_replay.md(去后视 −0.52% [−1.64, +0.61] · 全部跟踪 +0.09% [−0.64, +0.81])· A 类(契约级)",
+        "DEC-342 · 批 2 路 B · B-14 · 用户 12-03 17:44(略)+ evidence/board_state_replay.md(去后视 −0.52% [−1.64, +0.61] · 全部跟踪 +0.09% [−0.64, +0.81])· A 类(契约级)",
     ),
     (
         "quick_check.DISTRIBUTION_MUST_ANSWER_KINDS",
@@ -10259,7 +10259,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "右尾捕获的门槛:篮子期内最大等权涨幅 ≥ 它(%)的那些笔才算捕获率(只作读数 · 不进闸)",
         None,
         "A 类方法句 · 无饱和读数(改的是方法 · 不是数)",
-        "满 20 笔后看 R 以上笔数占比",
+        "满 N 笔后看 R 以上笔数占比",
         None,
         "DEC-342 · 批 2 路 C · C-1 · 初值来源 行为表 C-1 起步值 +10%(L0-CHECKS 强线首板 10 日 90 分位约 +20% 的一半)· B 类起步值",
     ),
@@ -10381,7 +10381,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "A 类方法句 · 无饱和读数(改的是方法 · 不是数)",
         "—",
         None,
-        "DEC-342 · 批 2 路 C · C-1 · 初值来源 设计稿第 6 层「最近 10 笔」· A 类",
+        "DEC-342 · 批 2 路 C · C-1 · 初值来源 设计稿第 6 层「最近 N 笔」· A 类",
     ),
     (
         "desk_selfcheck.FWD5_RECENT_N",
@@ -10452,7 +10452,7 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         None,
         "A 类刻度 · DEC-193(2026-08-16)「20 日 = 与 t_card 既有口径一致」(逻辑初值 · 非回测)· 之后 STOP_FLOOR_ATR_K 2.0 的刻度"
         "(RESULT-2026-10-16 · 系统三买法合并 n=51,641 · 2024-02 ~ 2026-09)与 1.5 倍门槛、扫赢家表都在 ATR20 上量 ⇒ 现值被这三条绑住 · "
-        "现查 @2026-12-04:11-24 起 6 笔带 ATR 留痕的买入指令 ATR20 中位 6.89%(5.65 ~ 10.89 · 读不到 0 笔)· 全市场 12-03 前复权 ATR20 中位 4.96%"
+        "现查 @2026-12-04:11-24 起 N 笔带 ATR 留痕的买入指令 ATR20 中位 6.89%(5.65 ~ 10.89 · 读不到 N 笔)· 全市场 12-03 前复权 ATR20 中位 4.96%"
         "(n=5,577)· 全盘复盘 M032 补登",
     ),
     (
@@ -10467,13 +10467,13 @@ ROWS: list[tuple[str, str, str, str, str, str | None, str, str, str | None, str]
         "percentile_cont(0.5) WITHIN GROUP (ORDER BY 2 * (price_trace->'sizing'->>'atr20_pct')::float8) AS p50 "
         "FROM desk_directives WHERE action = 'buy' AND price_trace->'sizing' ? 'atr20_pct' AND trade_date >= CURRENT_DATE - 90",
         "🔴「偏宽」要对着在买的票核:兜底只有比 2 × ATR20 宽时才是偏宽 —— 现查 @2026-12-04 全市场 12-03 前复权 ATR20 中位 4.96% ⇒ "
-        "2 × ATR20 中位 9.9%,69.6% 的票 2 × ATR20 > 8%;11-24 起 6 笔带 ATR 留痕的买入 2 × ATR20 中位 13.8% ⇒ 对在买的票 8% 比正常下限**窄**"
+        "2 × ATR20 中位 9.9%,69.6% 的票 2 × ATR20 > 8%;11-24 起 N 笔带 ATR 留痕的买入 2 × ATR20 中位 13.8% ⇒ 对在买的票 8% 比正常下限**窄**"
         "(股数反而更大)· 真会用上兜底的是上市头一两天的新股(日波幅远大于 4%)",
         "买入指令里 ATR20 读不到(`price_trace.sizing.atr20_pct` 为空)出现第一笔 ⇒ 复审;2 × 在买的票 ATR20 中位 > 本值(@2026-12-04 已成立 · "
         "见饱和定义)⇒ 提主会话:改按全市场 ATR20 高分位折算(如 2 × p90)还是维持 —— 改它 = 改股数的 A 类刻度,走用户拍板",
         None,
-        "A 类刻度 · 🔴用户2026-12-04(略)⇒ 本值退为滚动键 stop.atr_fallback_pct 的下限与读不到时的值(`volatility.fallback_pct`)· 原 DEC-193(2026-08-16)逻辑初值「新股 / 停牌久 / 数据缺时兜底 · 刻意定得宽」(没有本系统实证 · 当时止损下限还有三轨)· "
-        "现查读数见饱和定义(n=6 笔买入 · 全市场 n=5,577)· 全盘复盘 M032 补登",
+        "A 类刻度 · 🔴 用户 2026-12-04(略)⇒ 本值退为滚动键 stop.atr_fallback_pct 的下限与读不到时的值(`volatility.fallback_pct`)· 原 DEC-193(2026-08-16)逻辑初值「新股 / 停牌久 / 数据缺时兜底 · 刻意定得宽」(没有本系统实证 · 当时止损下限还有三轨)· "
+        "现查读数见饱和定义(n=N 笔买入 · 全市场 n=N,577)· 全盘复盘 M032 补登",
     ),
     (
         "desk_floors.QUICK_GATE_EXPECT_HHMM",
@@ -10540,95 +10540,95 @@ RETIRED: list[tuple[str, str]] = [
     ),
     (
         "sizing.DEVIATION_REL_TOL",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):下偏闸 `_gate_downward_size_deviation` 的相对容差;11-23 起买入行不写目标权重、闸一次没进过判定 ⇒ 闸连两条容差删(推翻 DEC-338 C9「闸本身不删」);原值 0.10",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):下偏闸 `_gate_downward_size_deviation` 的相对容差;11-23 起买入行不写目标权重、闸一次没进过判定 ⇒ 闸连两条容差删(推翻 DEC-338 C9「闸本身不删」);原值 0.10",
     ),
     (
         "sizing.DEVIATION_ABS_TOL",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):同上,下偏闸的绝对容差;原值 0.005",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):同上,下偏闸的绝对容差;原值 0.005",
     ),
     (
         "constants.DB_TRAIL_WINDOW_DAYS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):常量轨2 第二来源「库内留痕重放」的观测窗;只服务下偏闸两条容差 ⇒ 随闸删(constants_job.db_trail_probes 一并删);原值 60",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):常量轨2 第二来源「库内留痕重放」的观测窗;只服务下偏闸两条容差 ⇒ 随闸删(constants_job.db_trail_probes 一并删);原值 60",
     ),
     (
         "game_state.VOLUME_AXIS_RISK_FACTORS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):量能轴两档仓位系数;DEC-283 R8 起不乘进风险预算、0 处读 ⇒ 删(量能轴「缩量持续」标签照活);原值 缩量持续=0.8 常态=1.0",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):量能轴两档仓位系数;DEC-283 R8 起不乘进风险预算、0 处读 ⇒ 删(量能轴「缩量持续」标签照活);原值 缩量持续=0.8 常态=1.0",
     ),
     (
         "quick_check.MAX_HOLDINGS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):快核持仓只数下限的别名;快核已改读 position_sizing.max_holdings_actual、0 处读 ⇒ 删(下限本体 position_sizing.MAX_HOLDINGS_MIN 照登);原值 4(= MAX_HOLDINGS_MIN 别名)",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):快核持仓只数下限的别名;快核已改读 position_sizing.max_holdings_actual、0 处读 ⇒ 删(下限本体 position_sizing.MAX_HOLDINGS_MIN 照登);原值 4(= MAX_HOLDINGS_MIN 别名)",
     ),
     (
         "broad_pulse.LINE_ETF_RESET_RATIO",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):线 ETF 单独叫醒的滞回;W2b 起不再单独叫醒、0 处读 ⇒ 删(规则 readings.line_etf_pulse 原语同批摘);原值 1.5",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):线 ETF 单独叫醒的滞回;W2b 起不再单独叫醒、0 处读 ⇒ 删(规则 readings.line_etf_pulse 原语同批摘);原值 1.5",
     ),
     (
         "ignition.RETEST_WINDOW_TD",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):retest_entry 买腿三参数之一;夜里买腿随 DEC-338 退场、0 处读 ⇒ 删;原值 (1, 3)",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):retest_entry 买腿三参数之一;夜里买腿随 DEC-338 退场、0 处读 ⇒ 删;原值 (1, 3)",
     ),
     (
         "ignition.RETEST_BAND_PCT",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):同上(回踩突破位的带宽);原值 1.0",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):同上(回踩突破位的带宽);原值 1.0",
     ),
     (
         "ignition.RETEST_VOL_RATIO_MAX",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):同上(缩量上限);原值 0.6",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):同上(缩量上限);原值 0.6",
     ),
     (
         "minute_watch.CONV_DEADLINE_FLOOR",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):梯队转正截止下限(DEC-303 B3);梯队转正叫醒随 W2b 退、0 处读 ⇒ 删;原值 14:30",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):梯队转正截止下限(DEC-303 B3);梯队转正叫醒随 W2b 退、0 处读 ⇒ 删;原值 14:30",
     ),
     (
         "tactic_events.MEMBER_FORM_TYPES",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):两类成员表形态事件名的元组;两个事件名常量照活,元组 0 处读 ⇒ 删;原值 reseal_window · no_new_low",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):两类成员表形态事件名的元组;两个事件名常量照活,元组 0 处读 ⇒ 删;原值 reseal_window · no_new_low",
     ),
     (
         "direction_phase_leg_guard.RELAY_TAG",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):DEC-273 Q4 换龙标签;DEC-312 起高度断层「有人接上高度 = 换龙 ⇒ 不成立」已分开换龙与无接棒,标签与它的证伪线计数(recheck_eval 那一条)0 处读 ⇒ 删;原值 「DEC-273 Q4」",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):DEC-273 Q4 换龙标签;DEC-312 起高度断层「有人接上高度 = 换龙 ⇒ 不成立」已分开换龙与无接棒,标签与它的证伪线计数(recheck_eval 那一条)0 处读 ⇒ 删;原值 「DEC-273 Q4」",
     ),
     (
         "expect_settlement.IF_MIN_CHARS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):次日预期表旧写法 {if, do} 的 if 字数门槛;夜里剧本只收 conds 后 0 处读 ⇒ 删;原值 8",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):次日预期表旧写法 {if, do} 的 if 字数门槛;夜里剧本只收 conds 后 0 处读 ⇒ 删;原值 8",
     ),
     (
         "expect_settlement.DO_MIN_CHARS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):同上(do 字数门槛);原值 4",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):同上(do 字数门槛);原值 4",
     ),
     (
         "desk_act.NEXT_DAY_IF_MIN_CHARS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):盘中买入次日预期表每支 if 的字数门槛;三支改成机器编译的 conds 后 0 处读 ⇒ 删;原值 8",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):盘中买入次日预期表每支 if 的字数门槛;三支改成机器编译的 conds 后 0 处读 ⇒ 删;原值 8",
     ),
     (
         "desk_act.NEXT_DAY_DO_MIN_CHARS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):同上(do 字数门槛);原值 2",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):同上(do 字数门槛);原值 2",
     ),
     (
         "expected_value.MCAP_WIN_FACTOR_LADDER",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):市值折价阶梯;DEC-272 ⑧ 起清空(三档全 1.0)⇒ 阶梯已清空为 `()`(私有常量 `_MCAP_WIN_FACTOR_LADDER` 与恒返 1.0 的函数 mcap_win_factor 照留 · 调用方还在)⇒ 种子行撤· 翻案门照旧:全市场首板 / 放量突破按市值档 2×ATR 口径 R 倍数某档相对 <1000 亿显著为负(CI 不含 0 · 两年同号)⇒ 复审;原值 ()",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):市值折价阶梯;DEC-272 ⑧ 起清空(三档全 1.0)⇒ 阶梯已清空为 `()`(私有常量 `_MCAP_WIN_FACTOR_LADDER` 与恒返 1.0 的函数 mcap_win_factor 照留 · 调用方还在)⇒ 种子行撤· 翻案门照旧:全市场首板 / 放量突破按市值档 2×ATR 口径 R 倍数某档相对 <1000 亿显著为负(CI 不含 0 · 两年同号)⇒ 复审;原值 ()",
     ),
     (
         "entry_band.HALF_WIDTH_PCT_MAIN",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):弹性入场带半宽;带只对夜里 executable 买腿算、写方 11-20 起零调用 ⇒ 带的纯函数与账本模块删(tone 尺 entry_band.TONE_PCT 留);原值 0.4",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):弹性入场带半宽;带只对夜里 executable 买腿算、写方 11-20 起零调用 ⇒ 带的纯函数与账本模块删(tone 尺 entry_band.TONE_PCT 留);原值 0.4",
     ),
     (
         "hold_terminal.GUARD_BREACH_TERMINAL_MIN",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):保护线本周期击穿几次起必须有终态;计数的武装方集合 12-03 起为空、队列 guard_breach_terminal 恒 0 行 ⇒ 整条删;原值 3",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):保护线本周期击穿几次起必须有终态;计数的武装方集合 12-03 起为空、队列 guard_breach_terminal 恒 0 行 ⇒ 整条删;原值 3",
     ),
     (
         "hold_terminal.GUARD_BREACH_COUNTED_ARMERS",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):同上(计数的武装方集合 · 已为空);原值 ()",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):同上(计数的武装方集合 · 已为空);原值 ()",
     ),
     (
         "profit_guard.PROFIT_GUARD_SPLIT",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):R1 浮盈保护腿「卖一半」;12-03 B-8 ⑤ 起浮盈保护只抬结构止损、不挂 R1 腿 ⇒ R1 那一族函数连这个比例删;原值 0.5",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):R1 浮盈保护腿「卖一半」;12-03 B-8 ⑤ 起浮盈保护只抬结构止损、不挂 R1 腿 ⇒ R1 那一族函数连这个比例删;原值 0.5",
     ),
     (
         "desk_jobs.PANIC_EXIT_AT",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):恐慌仓到期叫醒的时刻;panic_exit_due 改第 3 个交易日 14:30 复核点后写函数零调用 ⇒ 写函数 · 到期句 · 时刻一起删;原值 14:30",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):恐慌仓到期叫醒的时刻;panic_exit_due 改第 3 个交易日 14:30 复核点后写函数零调用 ⇒ 写函数 · 到期句 · 时刻一起删;原值 14:30",
     ),
     (
         "desk_act.RESEAL_RECENT_MIN",
-        "DEC-342 死件删除(12-03用户22:37(略)· 普查 DEAD-CENSUS):回封买点「最近一次回封事件距今分钟」;写口改认成员表回封窗那一格后 recent_reseal 零生产调用方 ⇒ 函数连常数删;原值 10",
+        "DEC-342 死件删除(12-03 用户 22:37(略)· 普查 DEAD-CENSUS):回封买点「最近一次回封事件距今分钟」;写口改认成员表回封窗那一格后 recent_reseal 零生产调用方 ⇒ 函数连常数删;原值 10",
     ),
     (
         "market_state.ICE_LIMIT_DOWN_MIN",
@@ -10640,19 +10640,19 @@ RETIRED: list[tuple[str, str]] = [
     ),
     (
         "line_pulse.TAIL_LINES_N",
-        "DEC-341 死件删除(派工单 R4 ·用户2026-11-27 确认死件清单):尾盘窗不再列(略)(包 B2 第二段 B2-5.1)· 常量连同 line_pulse.strongest_lines_asof 一起删;原值 5",
+        "DEC-341 死件删除(派工单 R4 · 用户 2026-11-27 确认死件清单):尾盘窗不再列(略)(包 B2 第二段 B2-5.1)· 常量连同 line_pulse.strongest_lines_asof 一起删;原值 5",
     ),
     (
         "etf_line_map.OVERLAP_MIN",
-        "DEC-341 死件删除(派工单 R4 ·用户2026-11-27 确认死件清单):行业 ETF 的重合度门退了(规则 etf.wide_line_leg 改成三样核)· 常量连同 overlap_verdict 一起删;原值 0.30",
+        "DEC-341 死件删除(派工单 R4 · 用户 2026-11-27 确认死件清单):行业 ETF 的重合度门退了(规则 etf.wide_line_leg 改成三样核)· 常量连同 overlap_verdict 一起删;原值 0.30",
     ),
     (
         "etf_line_map.OVERLAP_MIN_MEMBERS",
-        "DEC-341 死件删除(派工单 R4 ·用户2026-11-27 确认死件清单):行业 ETF 的重合度门退了(规则 etf.wide_line_leg 改成三样核)· 常量连同 overlap_verdict 一起删;原值 3",
+        "DEC-341 死件删除(派工单 R4 · 用户 2026-11-27 确认死件清单):行业 ETF 的重合度门退了(规则 etf.wide_line_leg 改成三样核)· 常量连同 overlap_verdict 一起删;原值 3",
     ),
     (
         "minute_watch.PANIC_FALLBACK_UNTIL",
-        "DEC-341 死件删除(派工单 R4 ·用户2026-11-27 确认死件清单):夜里恐慌腿到点事件的兜底随恐慌腿改白天下退场 · 常量连同 desk_jobs.ensure_panic_leg_due 一起删;原值 11:31",
+        "DEC-341 死件删除(派工单 R4 · 用户 2026-11-27 确认死件清单):夜里恐慌腿到点事件的兜底随恐慌腿改白天下退场 · 常量连同 desk_jobs.ensure_panic_leg_due 一起删;原值 11:31",
     ),
     (
         "desk_act.NEXT_DAY_SELL_RULE_MIN",
@@ -10702,7 +10702,7 @@ RETIRED: list[tuple[str, str]] = [
     ),
     (
         "council_vs_research.THREE_GROUP_TRIGGER_WEEKS",
-        "DEC-338 最后一轮清扫(2026-11-23 ·用户(略)):研究选票 vs 庭的块 ⑥「庭三组逐周」(观察 vs 否连续输周触发复核 C2)"
+        "DEC-338 最后一轮清扫(2026-11-23 · 用户(略)):研究选票 vs 庭的块 ⑥「庭三组逐周」(观察 vs 否连续输周触发复核 C2)"
         "统计的是庭对候选票判买 / 观察 / 否,庭不再做这类裁决 ⇒ 恒空,连计算与渲染删;常量已从 council_vs_research 删除;原值 4",
     ),
     (
@@ -10758,43 +10758,43 @@ RETIRED: list[tuple[str, str]] = [
     ),
     (
         "env_gear.ICE_RELEASE_AUCTION_PREMIUM_MIN",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);竞价放行三项退役(竞价不放行),第一项「昨停竞价溢价 >」随之删;原值 0.0",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);竞价放行三项退役(竞价不放行),第一项「昨停竞价溢价 >」随之删;原值 0.0",
     ),
     (
         "env_gear.ICE_RELEASE_LIMIT_DOWN_RATIO_MAX",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);竞价第二项 / 盘中旧四项第一项「跌停 ≤ 昨收(或当天峰值)× 此」随之删;原值 0.5",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);竞价第二项 / 盘中旧四项第一项「跌停 ≤ 昨收(或当天峰值)× 此」随之删;原值 0.5",
     ),
     (
         "env_gear.ICE_RELEASE_LINE_AUCTION_MEAN_MIN",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);竞价第三项「主攻线昨日涨停票竞价均涨幅 >」随之删(读数函数 env_gear_live.main_line_auction 一并删);原值 0.0",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);竞价第三项「主攻线昨日涨停票竞价均涨幅 >」随之删(读数函数 env_gear_live.main_line_auction 一并删);原值 0.0",
     ),
     (
         "env_gear.ICE_RELEASE_LINE_UP_MIN",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「主攻线封板 ≥ 此(绝对兜底)」随之删;原值 8",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「主攻线封板 ≥ 此(绝对兜底)」随之删;原值 8",
     ),
     (
         "env_gear.ICE_RELEASE_BROAD_WINDOW_MIN",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「宽基脉搏向上类在此分钟内」随之删;原值 30",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「宽基脉搏向上类在此分钟内」随之删;原值 30",
     ),
     (
         "env_gear.ICE_RELEASE_BREADTH_RISE_PP",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「上涨占比自日内低点回升 ≥ 此个百分点」随之删;原值 10.0",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「上涨占比自日内低点回升 ≥ 此个百分点」随之删;原值 10.0",
     ),
     (
         "env_gear.ICE_RELEASE_LD_TREND_TICKS",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「跌停不在扩大 · 本拍 ≤ 前 N 拍」随之删;原值 2",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「跌停不在扩大 · 本拍 ≤ 前 N 拍」随之删;原值 2",
     ),
     (
         "env_gear.ICE_RELEASE_HOLD_TICKS",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「跌停连续 N 拍在线下」随之删(「连续两拍」的意思由 LOSS_GATE_RELEASE_BEATS 承接);原值 2",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);盘中旧四项「跌停连续 N 拍在线下」随之删(「连续两拍」的意思由 LOSS_GATE_RELEASE_BEATS 承接);原值 2",
     ),
     (
         "desk_act.ICE_BEAT_MIN_GAP_MIN",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);旧放行按写入时刻认拍(spaced_beats)随之删;新判法按拍的名义时刻 data_layer.ts 判相邻(LOSS_GATE_BEAT_MAX_GAP_MIN);原值 4.5",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);旧放行按写入时刻认拍(spaced_beats)随之删;新判法按拍的名义时刻 data_layer.ts 判相邻(LOSS_GATE_BEAT_MAX_GAP_MIN);原值 4.5",
     ),
     (
         "desk_act.ICE_LD_LOOKBACK_MIN",
-        "DEC-337 R1(2026-11-16 ·用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);旧放行「前两拍跌停回看窗」随之删;原值 16",
+        "DEC-337 R1(2026-11-16 · 用户当场拍板(略)· RULINGS.md):冰点次日锁与盘中快闸的放行 / 解锁改成同一条 —— 相邻两拍五个亏钱信号都是 0 个且读数无缺 ⇒ 放(`env.loss_gate` · 新常量 env_gear.LOSS_GATE_*);旧放行「前两拍跌停回看窗」随之删;原值 16",
     ),
     (
         "desk_act.AUCTION_NOT_CONFIRMED_FIRST_MULT",
@@ -10843,19 +10843,19 @@ RETIRED: list[tuple[str, str]] = [
     ),
     (
         "desk_act.USER_ACK_WINDOW_MIN",
-        "DEC-289 P8(2026-10-16):清单外 +用户一句同意通道退役(写口闸门 21 拒收 offlist_approved)· 凭据四道核函数与常量 2026-10-17 一并删 · 原值 30",
+        "DEC-289 P8(2026-10-16):清单外 + 用户一句同意通道退役(写口闸门 21 拒收 offlist_approved)· 凭据四道核函数与常量 2026-10-17 一并删 · 原值 30",
     ),
     (
         "quick_check.OFFLIST_CAP",
-        "DEC-289 P8(2026-10-16):清单外 +用户一句同意通道退役 · 新主线首笔仓位 = 以损定仓 × desk_act.LINE_NEW_FIRST_SHARE",
+        "DEC-289 P8(2026-10-16):清单外 + 用户一句同意通道退役 · 新主线首笔仓位 = 以损定仓 × desk_act.LINE_NEW_FIRST_SHARE",
     ),
     (
         "game_questions.GAME_Q_MIN_ANSWERED",
-        "DEC-287 M-4(2026-10-14 03:1x用户拍板(略)):原值 2;配额逼人凑两句(违哲学 7),改成四键缺一拒 + unknown 必带「缺 / 无读数」(`validate_game_q` 单一出处)",
+        "DEC-287 M-4(2026-10-14 03:1x 用户拍板(略)):原值 2;配额逼人凑两句(违哲学 7),改成四键缺一拒 + unknown 必带「缺 / 无读数」(`validate_game_q` 单一出处)",
     ),
     (
         "record_decision.SLOW_EVIDENCE_DISCOUNT_STEP",
-        "DEC-287 E-3(2026-10-14用户拍板(略)):原值 0.2 · 反证尺度仍打字母只印",
+        "DEC-287 E-3(2026-10-14 用户拍板(略)):原值 0.2 · 反证尺度仍打字母只印",
     ),
     (
         "record_decision.SLOW_EVIDENCE_DISCOUNT_MAX_STEPS",
@@ -10877,19 +10877,19 @@ RETIRED: list[tuple[str, str]] = [
     ),
     (
         "desk_act.OFFLIST_MAX_FAILED",
-        "DEC-287 D-2(2026-10-13用户拍板):6 位拍板码整条拆除,错码计数随之退役(desk_offlist_proposals 停写不删);常量已从 desk_act 删除",
+        "DEC-287 D-2(2026-10-13 用户拍板):6 位拍板码整条拆除,错码计数随之退役(desk_offlist_proposals 停写不删);常量已从 desk_act 删除",
     ),
     (
         "rule_budget.TASK_BUDGET_OVERRIDES",
-        "DEC-279 ⑨(2026-10-11用户拍板(略)):规则文本预算线取消,常量随之删除;字数照算(rule_budget_snapshot)",
+        "DEC-279 ⑨(2026-10-11 用户拍板(略)):规则文本预算线取消,常量随之删除;字数照算(rule_budget_snapshot)",
     ),
     (
         "mainline.PHASE_EBB_PREMIUM_MAX_PCT",
-        "DEC-272 ②(2026-10-07用户拍板):退潮不再用昨停溢价绝对线 −2%,改(略)显著转负(PREMIUM_SIG_MIN_N / PREMIUM_SIG_Z)",
+        "DEC-272 ②(2026-10-07 用户拍板):退潮不再用昨停溢价绝对线 −2%,改(略)显著转负(PREMIUM_SIG_MIN_N / PREMIUM_SIG_Z)",
     ),
     (
         "game_state.REGIME_RISK_FACTORS",
-        "DEC-270 ②(2026-10-04用户拍板):仓位系数改跟量能轴持续度(VOLUME_AXIS_RISK_FACTORS),当日标签四档退役",
+        "DEC-270 ②(2026-10-04 用户拍板):仓位系数改跟量能轴持续度(VOLUME_AXIS_RISK_FACTORS),当日标签四档退役",
     ),
     (
         "calibration.DEFAULT_EMBARGO_BARS",

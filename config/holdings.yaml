@@ -3,10 +3,10 @@
 # 格式:
 # stocks:
 #   - '000001'   # 6 位裸码(code_normalize 接受)
-#   - '600000'
+#   - 'XXXXXX'
 #
 # A-6 阶段 3 本文件为空占位 · 盘中 job 检测到无持仓会 logger.info 并跳过 · 不 raise。
-#用户可手动编辑添加用于测试 · 生产时由 Skill 自动更新。
+# 用户可手动编辑添加用于测试 · 生产时由 Skill 自动更新。
 #
 # 反偷懒:本文件读取失败(yaml 损坏)不 silent · 由 intraday_jobs._load_holdings raise。
 

@@ -14,9 +14,9 @@ Create Date: 2026-05-30
    + 汇金 ETF 代理(国家队护盘背离)→ 合成攻防档喂 r4_early_scan 链头(拍板-1)。
    两源时点/语义不同(daily_regime 是 06:00 morning · regime_context 是 16:30 evening 收盘后),
    且 daily_regime PK=date 会跟 regime_check 撞 ON CONFLICT · 混入会污染 breadth 单源语义。
-  用户2026-05-30 拍板:三源合一存**独立 regime_context 表**(镜像 DEC-087 benchmark_quotes 独立表范式)。
+   用户 2026-05-30 拍板:三源合一存**独立 regime_context 表**(镜像 DEC-087 benchmark_quotes 独立表范式)。
 
-## 三源范围(用户2026-05-30 拍板:三源 · 两融延 P5)
+## 三源范围(用户 2026-05-30 拍板:三源 · 两融延 P5)
    - breadth(战术·PG 真):复用 regime_check 的 _compute_regime + up_pct
    - four-box(战略·孤儿归宿):china_macro_monthly CPI/PPI/M2(PG)+ PMI(akshare live)→ classify_regime
    - 汇金 ETF(国家队·代理):etf_fund_daily 宽基 + 沪深300 vs breadth 护盘背离 → accumulate/neutral/distribute

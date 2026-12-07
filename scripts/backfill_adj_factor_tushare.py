@@ -1,9 +1,9 @@
-"""复权因子全史回写 · iFinD 基数 → tushare 官方 `adj_factor`(DEC-321 · 2026-10-31用户拍板)
+"""复权因子全史回写 · iFinD 基数 → tushare 官方 `adj_factor`(DEC-321 · 2026-10-31 用户拍板)
 
 ## 它做什么(一件事)
 
 把 `daily_quotes.adj_factor` 全史(2024-01-02 起 · 683 个交易日 · 约 370 万行)换成 tushare 官方因子序列。
-**必须整段同基数**(tushare 基数 ≠ iFinD 基数 · 600018 tushare 1.737 vs iFinD 20.85):`daily_quotes_qfq` 以「该码最新一行的因子」做分母,
+**必须整段同基数**(tushare 基数 ≠ iFinD 基数 · XXXXXX tushare N vs iFinD N):`daily_quotes_qfq` 以「该码最新一行的因子」做分母,
 只回写一段 ⇒ 整段错倍。⇒ 本脚本跑完之前**不要**让新写方(15:30 `ifind_eod` 延续值 / 17:00 yaml `daily_quotes_adj_factor`)上线,
 或者上线与本脚本同一个窗口做(脚本幂等,晚一个交易日再跑一次即把当日行换齐)。
 

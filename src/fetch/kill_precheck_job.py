@@ -10,11 +10,11 @@
 - **ratio 型**(条款带 `metric_ref` · ISSUE-0823C2 · 2026-09-18):当日收盘 ÷ 当日分母读数(筹码成本五列 /
   本账户 WAC / N 日均线 · 词表与语法在 `src/analytics/kill_dynamic_refs`)得无量纲比值,与 `threshold` 比 → hit/clear;
   分母当日无读数 ⇒ **no_data 不报 clear**(点名缺的是哪个分母);复合词照 price 型规则归庭。
-  阈值不随时间漂 —— 这是 300395「收盘跌破 cost_50pct 88.80」那类冻结条款的治法。
+  阈值不随时间漂 —— 这是 XXXXXX「收盘跌破 cost_50pct N」那类冻结条款的治法。
 - **price 型**(metric ∈ 价格族 + threshold 数值 + 方向可解析):收盘价 vs 阈值 → hit/clear;
   条款含复合词(量比/放量/连续/且/同时)→ 价格部分照算出数,verdict=llm_required
   (复合裁定归庭——XXXXXX kill②「放量(量比≥N)收盘跌破 N」型)。
-- 🔴 **capital 型已整类退役**(DEC-212 §1.2 / DEC-210 E-2 · 2026-09-02用户拍板)——
+- 🔴 **capital 型已整类退役**(DEC-212 §1.2 / DEC-210 E-2 · 2026-09-02 用户拍板)——
   见 `_classify` 上方的删除疫苗。卖出侧只认三类:价格结构 / 论点·公告·一致预期 / 目标位兑现。
 - **announcement 型**(命中 kill_materialize._WATCH_VOCAB 词表):
   🔴 **主源 = 巨潮正式披露**(`ths_report_query` 逐票 45 日区间 · `pending_work #476` 2026-09-08 治本),
@@ -24,7 +24,7 @@
   「查了没有」与「没查到」在 kill 面上是两件事)。
   ⚠️ 主源与增量原来是**反的** —— 只有快讯(它自己写着「非全量保证」)⇒ 一条只走正式公告
   的 exclude 类事件(减持/定增/立案/预亏/诉讼)会整片漏掉而预核包照报 clear。
-  实测 XXXXXX @09-07:正式公告 **8 条**,本地快讯源 **0 条**。
+  实测 XXXXXX @N:正式公告 **8 条**,本地快讯源 **0 条**。
 - **logic 型**(其余):llm_required,原文上桌。
 - one_shot 已 satisfied/void 条款跳过(与 kill_materialize 同规则,ISSUE-32 疫苗)。
 
@@ -208,7 +208,7 @@ def holding_ratio_refs(
 
     🔴 `#884`(2026-10-12):20:14 `kill_evening` 与 06:45 `sentinel_am` **两处调用方都必须走这里**。
     此前只有晚间那处并了 `wac`,哨兵那处根本没传 `refs` ⇒ `close/wac` 条款在 sentinel_am 段**恒 no_data**
-    (XXXXXX kill① 09-21 起每个早盘都是「分母 wac 当日无读数」,而 holdings.cost_price=438 一直有值)——
+    (XXXXXX kill① N 起每个早盘都是「分母 wac 当日无读数」,而 holdings.cost_price=N 一直有值)——
     两份手抄的取数,抄漏一份就静默失效。WAC 是 (account, code) 级,不进 code 级的 `_load_market_data`。
     """
     refs = dict(md.get("refs") or {})
@@ -479,11 +479,11 @@ def _attach_formal_announcements(out: dict[str, dict[str, Any]], codes: list[str
     「非全量保证」。⇒ **一条只走正式公告、不上快讯的 exclude 类事件(减持计划 / 定增摊薄 /
     立案调查 / 业绩预亏 / 重大诉讼),会整片漏掉**,而预核包照样报 `clear`。
 
-    **实测(2026-09-08)**:XXXXXX 某股 09-07 有 **8 条**正式公告(限制性股票激励计划首次授予 /
+    **实测(N-09-08)**:XXXXXX 某股 N 有 **8 条**正式公告(限制性股票激励计划首次授予 /
     第三次临时股东会决议 / 内幕知情人自查报告 …),本地快讯源返 **0 条**;
     XXXXXX 某股 cninfo 2 条 vs 本地源 1 条。
-    **真调核过(2026-09-08 · `ths_report_query(['XXXXXX','XXXXXX','XXXXXX'],
-    '2026-09-07','2026-09-08')` 返 11 行,XXXXXX 的 8 条一条不少)。**
+    **真调核过(N-09-08 · `ths_report_query(['XXXXXX','XXXXXX','XXXXXX'],
+    'N-09-07','N-09-08')` 返 11 行,XXXXXX 的 8 条一条不少)。**
 
     ⇒ 正式披露升为**主源**,快讯降为**增量**(两者并集,不互相替代 ——
     快讯有时比公告早,那是它的价值)。
@@ -526,10 +526,10 @@ def _render_md(d: date, per_code: dict[str, list[dict[str, Any]]]) -> str:
         "> 权威数据在 PG `mechanical_precheck_daily(scope='kill_evening')`;本文件为庭读物渲染。",
         "> ✅=机械已核未命中 🔴=机械已核命中 🟡=需庭裁(复合/公告语义/逻辑证伪)⚪=无数据。",
         "> **🟡 与 ⚪ 是庭必须亲自看的;✅ 行机械已核过,不必重算。**",
-        "> 🔴 **DEC-212 §1.2(2026-09-02用户拍板):资金流不再是 kill 类别** —— 卖出侧只认"
+        "> 🔴 **DEC-212 §1.2(2026-09-02 用户拍板):资金流不再是 kill 类别** —— 卖出侧只认"
         "价格结构 / 论点·公告·一致预期 / 目标位兑现三类。下面若还出现「主力…净流出」型条款,"
         "那是**待改写的历史条款**(落 `kill_logic` · 不带机械资金真数),**不是可裁的 kill**:"
-        "正确处置是改写该条款,不是按它减仓。依据 L11 F-04:资金流出类 37 笔与其余 150 笔"
+        "正确处置是改写该条款,不是按它减仓。依据 L11 F-04:资金流出类 N 笔与其余 N 笔"
         "t5/t10/t20 差值全在 MDE 内,且其 t20 中位 **+10.6**(多数一个月后跑赢)。",
         "",
     ]
@@ -726,7 +726,7 @@ def _write_pending_rulings_bridge(conn: psycopg.Connection[Any], d: date) -> Pat
 
     与 DEC-158 B4 的 fired 快照同构:把 `LEDGER_CHECKS(queue=True)` 当晚的行(code / check_key / details)
     落成沙箱也读得到的文件,庭终稿收尾时 `postflight_check.py` 逐行核「code 在不在终稿」——
-    09-17 实证:`rearm_court_escalate` 卡说 XXXXXX 复位第 7 次仍未成交进庭必办,庭终稿零字。
+    N 实证:`rearm_court_escalate` 卡说 XXXXXX 复位第 7 次仍未成交进庭必办,庭终稿零字。
     只核提及不核处置质量(与检查 9 同一诚实边界);产不出不阻断本 job(桥缺 = 检查跳过并写明)。
     """
     import json as _json
@@ -792,7 +792,7 @@ def _write_pending_rulings_bridge(conn: psycopg.Connection[Any], d: date) -> Pat
 @scheduled_job(
     trigger="cron",
     operation="kill_precheck",
-    # 🔴 pending_work #454(用户2026-09-07 拍板 B):庭周日照开,本预核此前 mon-fri + 交易日闸 ⇒ 周日庭首行标
+    # 🔴 pending_work #454(用户 2026-09-07 拍板 B):庭周日照开,本预核此前 mon-fri + 交易日闸 ⇒ 周日庭首行标
     #    `DEP_MISSING: mechanical_precheck_daily(kill_evening)`、段 A 全量自查;改庭日闸(周六不跑)。
     trading_day_only=False,
     day_of_week="*",

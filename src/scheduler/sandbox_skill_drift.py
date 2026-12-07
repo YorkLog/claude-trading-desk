@@ -7,7 +7,7 @@
 
 铁律 40.1 写着:「改 skill 源 → `backups/skills_global/` → **repackage** → **用户传沙箱**」。
 这条链有**三个载体、两个人工动作**,而 `scripts/verify_sandbox_skills.py`(DEC-127 · 2026-06-11)
-早就能做端到端三方核验 —— 🔴 **但它的触发方式是散文:「⚠️用户重传 zip 后必跑」。**
+早就能做端到端三方核验 —— 🔴 **但它的触发方式是散文:「⚠️ 用户重传 zip 后必跑」。**
 
 ⇒ 2026-09-03 我在 D 轮 7.3(`40c19624` · 北京 14:26)改了
 `clusters/review-attribution-comprehensive/reference/skill-47-monthly-audit.md`,

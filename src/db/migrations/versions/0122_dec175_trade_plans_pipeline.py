@@ -4,13 +4,13 @@ Revision ID: 0122
 Revises: 0121
 Create Date: 2026-08-11
 
-⚠️ DEC-175 钦定(2026-08-11 ·用户当场拍板做T 三层架构)· 重大变更需当场拍板
+⚠️ DEC-175 钦定(2026-08-11 · 用户当场拍板做T 三层架构)· 重大变更需当场拍板
    施工权威 = docs/decisions/DEC-175-intraday-t-regularization-2026-08-11.md §6.3
 
 ## 治的病:一张作废的旧单占着「这只票今天这个方向」的位置
 
 唯一键 `(trade_date, account_id, code, side)` **在 expired / vetoed 状态下仍然占位**。
-2026-08-10 实撞:当晚 court_dispose 掉 `9493ece3`(XXXXXX reduce)与 `0115d77d`(XXXXXX reduce)
+N-08-10 实撞:当晚 court_dispose 掉 `9493ece3`(XXXXXX reduce)与 `0115d77d`(XXXXXX reduce)
 之后,同键新单仍被拒(返 `action=rejected, existing_status=expired`),被迫把 `trade_date`
 改写成 **08-12** —— 腿的 `valid_window` 每天有效所以功能不受影响,但**台账上的日期
 从此对不上真实意图**,以后复盘会看糊涂。

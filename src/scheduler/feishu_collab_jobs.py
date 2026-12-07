@@ -2,7 +2,7 @@
 
 🪦 2026-11-16:`feishu_sync_inbound`(多维表 → PG 每 60 秒同步 · 三张 bitable app_token 全 null 从没写进过一行 · 2026-10-13 停用 ·
 停用满回滚期)整个 job 已删(台账 #1212);它调的 `src/feishu/sync.py`(`run_sync_once` 与只给它用的入站同步函数)没有别的调用方,
-2026-11-16用户确认后连同单测一并删除(DEC-337)。
+2026-11-16 用户确认后连同单测一并删除(DEC-337)。
 
 helper:
 - start_ws_if_enabled() · scheduler.start() 后调一次 · 若 feishu.yaml ws_enabled=True 启动长连接

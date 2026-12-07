@@ -71,7 +71,7 @@ INFRA_TABLES = {
 
 DECIDED_NOT_WIRED: dict[str, str] = {
     "ifind_industry_index_history": (
-        "用户2026-10-14 拍板登记不接(不删)· 板块指数日 K 由 `ths_concept_daily` 供数"
+        "用户 2026-10-14 拍板登记不接(不删)· 板块指数日 K 由 `ths_concept_daily` 供数"
         "(1,661 个 `.TI` · 2025-01 起 · DEC-230 D3 `query_industry_index` 读它)· 本表 0018 建后从无写方"
     ),
 }
@@ -548,7 +548,7 @@ def load_retired_tables() -> dict[str, str]:
     """从 tushare 字段映射 yaml 读「有意停采」的表 → 原因。
 
     这类表零消费方是**拍板结果不是缺陷**:`retired: true`(失权/退役)与
-    `eod_slot: none`(2026-06-17用户(略)· 0 reader 省 quota)。
+    `eod_slot: none`(2026-06-17 用户(略)· 0 reader 省 quota)。
     读配置而不是硬编码清单 —— 清单会漂,配置是执行时真读的那份。
     """
     out: dict[str, str] = {}

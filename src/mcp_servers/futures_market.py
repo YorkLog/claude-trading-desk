@@ -580,7 +580,7 @@ def register_futures_market_tools(server: FastMCP) -> None:
             "升贴水异常筛选(2026-07-19 MCP-03 拍板⑪ PG-first 重实现 · 读 PG futures_basis_daily"
             " 最新快照日 · EOD 语义)· |basis_rate| > threshold 的品种清单(商品 54 品种 ·"
             " ⚠️ 表无 IF/IH/IC/IM 期指行 · 见 get_index_futures_basis)。"
-            " threshold 默认 0.02(=2% · 小数)。⚠️ 口径:basis = spot − futures(表真核 ·"
+            " threshold 默认 N(=2% · 小数)。⚠️ 口径:basis = spot − futures(表真核 ·"
             " 商品基差惯例)· basis_rate>0 = 现货升水/期货贴水 · basis_rate<0 = 期货升水。"
             " direction 'all'/'up'(basis_rate>0 现货升水)/'down'(basis_rate<0 期货升水)。"
             " 返回 list[dict] · snapshot_date/symbol/variety/spot_price/futures_price/basis/"

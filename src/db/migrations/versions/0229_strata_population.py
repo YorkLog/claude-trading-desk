@@ -1,4 +1,4 @@
-"""0229 · expand:`decision_winrate_strata` 加 `population` 维(#369 ·用户2026-09-08 拍板 A+B)
+"""0229 · expand:`decision_winrate_strata` 加 `population` 维(#369 · 用户 2026-09-08 拍板 A+B)
 
 ## 为什么
 
@@ -7,7 +7,7 @@
 - **闸** = 追高闸(DEC-212 §1.4 / DEC-210 E-4 · 现行 · 每天在跑):买 5 日已涨 >15% 的票
   必须写 `disconfirming_evidence`。
 - **尺子** = `decision_winrate_strata`(D9 五把尺之一 · 现役)。
-- **错位** = 立闸依据是 lane-L11 F-01 的 **97 笔系统买入**(pre5>+15 桶 t20 跑输 **26.6pp**),
+- **错位** = 立闸依据是 lane-L11 F-01 的 **N 笔系统买入**(pre5>+15 桶 t20 跑输 **26.6pp**),
   而本表的人群是**全部决策类型**(observe / hold / sell 全在内)。
 - **后果** = 2026-09-03 现查全样本(每桶 n=220~323 · n_eff 54~176):
   pre5 >+15% 桶 t20 win 48.08% / alpha +1.36 · <−5% 桶 50.64% / +2.96 ⇒ **桶间差约 1.6pp**,
@@ -30,7 +30,7 @@
    - `buy_side` = `action_type ∈ ('buy','conditional_buy','add')` 的子样本
      —— 与 `winrate_strata._SQL` 里既有的「系统买入」口径同源(那条 SQL 第 558 行
      已经在用 `d.action_type IN ('buy','conditional_buy')`,本轮**不发明第二个口径**,
-     只多收一个 `add`:加仓也是买入侧下注,立闸那 97 笔的口径含它)。
+     只多收一个 `add`:加仓也是买入侧下注,立闸那 N 笔的口径含它)。
 2. PK 扩到 (score_date, stratum_dim, stratum_value, tn_field, **population**)。
 3. 无 view 引用本表(0038 / 0212 两份 migration 都已核过 `pg_views.definition` 零命中)
    ⇒ 铁律 33 N/A,不需要 refresh view。
@@ -66,7 +66,7 @@ def upgrade() -> None:
             comment=(
                 "人群面(#369 · 0229):'all' = 全部决策类型(历史语义 · 存量行全落这里)· "
                 "'buy_side' = action_type ∈ (buy, conditional_buy, add)。"
-                "PREREG-D1 / D2 / D5 到期复核**必须读 buy_side** —— 立闸依据是 97 笔系统买入"
+                "PREREG-D1 / D2 / D5 到期复核**必须读 buy_side** —— 立闸依据是 N 笔系统买入"
             ),
         ),
     )

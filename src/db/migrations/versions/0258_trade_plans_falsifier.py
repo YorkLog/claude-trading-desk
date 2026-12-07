@@ -1,4 +1,4 @@
-"""0258 · expand:`trade_plans` 加 `falsifier` / `falsifier_check` 两列(DEC-235 · 2026-09-24用户拍板 a+c)
+"""0258 · expand:`trade_plans` 加 `falsifier` / `falsifier_check` 两列(DEC-235 · 2026-09-24 用户拍板 a+c)
 
 ## 治什么
 
@@ -18,7 +18,7 @@ expand-only(铁律 35):只加可空列;downgrade 只删这两列。
 ## 部署
 
 ① `alembic upgrade head`(生产库需 `$env:CHINA_INVEST_ALLOW_PROD_MIGRATION="1"`)→ ② `pm2 restart china-invest-scheduler`
-→ ③用户完全重启 Cowork(`record_trade_plan` / `list_trade_plans` MCP 签名改了)。
+→ ③ 用户完全重启 Cowork(`record_trade_plan` / `list_trade_plans` MCP 签名改了)。
 ① 未做:`record_trade_plan` 写 `falsifier` 列报 UndefinedColumn(不静默 · 庭当晚下注单整单失败)。
 
 Revision ID: 0258

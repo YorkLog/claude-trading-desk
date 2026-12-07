@@ -68,7 +68,7 @@ FROM active_directions
 WHERE status = 'active' AND jsonb_array_length(COALESCE(key_stocks, '[]'::jsonb)) > 0
 """
 #: W1-8 ①(DEC-228 ② · N6):近 5 个交易日庭已否的 code —— `candidate_verdict=reject` 或
-#: 腿 `court_ruling_kind='dispose'`。600150 09-10 夜 VETO 后 09-11 06:30 仍被挂并 09:30 推卡 = 反例。
+#: 腿 `court_ruling_kind='dispose'`。XXXXXX N 夜 VETO 后 N N:N 仍被挂并 N:N 推卡 = 反例。
 _SQL_COURT_VETOED = """
 WITH td5 AS (
   SELECT trade_date AS since FROM trade_calendar
@@ -95,7 +95,7 @@ SELECT DISTINCT ON (code) code, close
 
 # ══ `#575`(2026-09-17)· 方向图四价的除权折算(0-LLM · 06:30 挂腿前先对账)══════════════════
 #
-# 病:603456 09-11 除息,本 job 仍按 09-05 定的 `above 16.60` 挂腿而现价 14.51 —— 预案腿有
+# 病:XXXXXX N 除息,本 job 仍按 N 定的 `above N` 挂腿而现价 N —— 预案腿有
 #   `plan_triggers` 防呆 #5(偏离 >1.5L 判 exright_suspect),观察腿没有 ⇒ 除权日误响 / 永不响。
 # 治(坐标平移是机械事实,不是新判断 · 与 `position_guard` 除权成本锚重置同款):
 #   两条腿(与 `position_guard._latest_ex_date` 同一对源 · 「两条腿只会发现更多除权,不会漏掉对方的」):
@@ -592,7 +592,7 @@ def run_ignition_watch_materialize(conn: psycopg.Connection[Any]) -> dict[str, A
 def job_ignition_watch_materialize() -> dict[str, Any]:
     """每交易日**早 06:30** · 方向图观察腿物化(0 LLM)。
 
-    🔴 **时点是这个 job 唯一容易搞错的地方,首版就错了一次(2026-09-08 ·用户追问
+    🔴 **时点是这个 job 唯一容易搞错的地方,首版就错了一次(2026-09-08 · 用户追问
     「以后 Cowork 那边会自动挂吗」时现查抓到)**:
 
     首版排 **23:50**,理由写的是「必须晚于研判场(20:30)与裁决庭」。听起来对,而**现查全错**——

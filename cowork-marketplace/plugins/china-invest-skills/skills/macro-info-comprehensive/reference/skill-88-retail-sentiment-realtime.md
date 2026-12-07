@@ -78,7 +78,7 @@
 ### 类 6 · 百度搜索指数 ASVI(0-10 · ⭐ DEC-095 补 · 数据源待接 adapter)
 
 - **机制**(已覆盖):ASVI(Abnormal Search Volume Index · 异常搜索量)= 散户注意力先行指标 · 个股名/题材百度搜索量突增 = 关注度飙升(常领先股价 1-3 天 · 顶部反向 · Da/Engelberg/Gao 2011 实证)。同属"散户注意力反向"机制(跟类 1-5 同框架)。
-- **数据源**(⭐ DEC-098 P6 task C 零号铁律取证更新 · 2026-05-31):**原假设的 `ak.baidu_search_index`(cookie 版 ASVI)在装的 akshare 1.18.57 已不存在**(`hasattr` 真核 False · index_baidu 同 False)· 唯一百度注意力代理 = `ak.stock_hot_search_baidu(symbol, date, time)`(**无需 cookie**)· **但它是热搜排名 ≠ ASVI 搜索量指数**(Da/Engelberg/Gao 2011 的 abnormal search *volume* · 语义不同)。**当前无 wired adapter** → 接入需用户拍板:① 接受 hot_search 排名作 ASVI 代理(则真测 stock_hot_search_baidu 数据形状 + 建 adapter)· ② 找其它 ASVI 真源(需 cookie / 第三方)· ③ 保持现状(类 1 雪球 + 类 2 抖音已代理散户注意力先行)。
+- **数据源**(⭐ DEC-098 P6 task C 零号铁律取证更新 · 2026-05-31):**原假设的 `ak.baidu_search_index`(cookie 版 ASVI)在装的 akshare N.57 已不存在**(`hasattr` 真核 False · index_baidu 同 False)· 唯一百度注意力代理 = `ak.stock_hot_search_baidu(symbol, date, time)`(**无需 cookie**)· **但它是热搜排名 ≠ ASVI 搜索量指数**(Da/Engelberg/Gao 2011 的 abnormal search *volume* · 语义不同)。**当前无 wired adapter** → 接入需用户拍板:① 接受 hot_search 排名作 ASVI 代理(则真测 stock_hot_search_baidu 数据形状 + 建 adapter)· ② 找其它 ASVI 真源(需 cookie / 第三方)· ③ 保持现状(类 1 雪球 + 类 2 抖音已代理散户注意力先行)。
 - **打分**(接入后):搜索量 30d 分位 95%+ → 10(异常飙升顶部)· 70-95% → 7-9 · 30-70% → 4-6 · <30% → 0-3(冷)。
 - **诚实标注(红线 9)**:adapter 未接 → 本类**暂不计入 composite**(composite 仍 5 类平均 · ASVI 标 `source_presence.asvi=false`)· 现用类 2 抖音 + 类 1 雪球代理散户注意力先行 · adapter 接通后纳入 6 类平均。
 
@@ -127,7 +127,7 @@
 
 ## 抖音大V 喊单细化 + 微信群套路 + 散户狂热反向阈值(2026-05-09 全审计 ship · P0 类 4 中国市场特色补全)
 
-> 真核基础:WebSearch 真核 ✅ 大蓝事件(2024-2025 抖音造神 + 散户跟单) + 陈小群信息造神 + GDP 2024-01 -11.74% 利好兑现下跌
+> 真核基础:WebSearch 真核 ✅ 大蓝事件(2024-2025 抖音造神 + 散户跟单) + 陈小群信息造神 + GDP 2024-01 N 利好兑现下跌
 
 ### 大蓝事件抖音造神真案例(✅ WebSearch 真核 · 2024-2025)
 
@@ -160,7 +160,7 @@
 4. **跟主力数据脱钩**:LHB 主力净流出 + 抖音造神持续(主力反向)
 5. **跟 t60 表现脱钩**:抖音造神后 t60 平均 -10% 至 -20%(印象数 · 待证;人气榜 top 5 连续 ≥5 天 t20 −20.7% / 10.0% n=14 可作旁证)
 
-**真核结论**:5/5 维 ✅ = **抖音财经造神顶部反向信号** · 联动 skill-83 反共识 + skill-49 偏见检查。
+**真核结论**:N 维 ✅ = **抖音财经造神顶部反向信号** · 联动 skill-83 反共识 + skill-49 偏见检查。
 
 **数据来源**:WebSearch 财经媒体 2024-2025 综述真核。
 

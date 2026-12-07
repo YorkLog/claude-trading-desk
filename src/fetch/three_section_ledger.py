@@ -6,7 +6,7 @@
 买入成交的桶 · 没有 ⇒ `holding`)。tN 见 close_trigger ④ / ④a(换尺日起三段行只经前向收益助手 · W8 第 3 组)。
 下面是 D7 原文(夜里那段的描述只作历史)。
 
-用户2026-10-11 拍板 D7:「**从上线那天起按『战法 × 环境档』记账**,不拿旧系统的数;周会念三段账
+用户 2026-10-11 拍板 D7:「**从上线那天起按『战法 × 环境档』记账**,不拿旧系统的数;周会念三段账
 (夜里清单照做会怎样 / 盘中指令照做会怎样 / 实际成交)」。本模块是三段账的**唯一写方**,挂在 19:10
 `close_trigger._backfill_with_conn` 的 ③c(④ tN 回填之前 · 自带 savepoint · 失败只回滚自己);读口 =
 MCP `query_three_section_ledger`(ledger-read)。**不建表、不改约束**:`playbook_outcomes.decision_id` /
@@ -176,7 +176,7 @@ def _slip(side: str, raw: float) -> float:
 def directive_basis(side: str, raw: float, limit: float) -> float:
     """指令照做的基准价 = 夹进当日区间的价 × 滑点,**但不越过指令限价**(限价单成交不会比限价更差).
 
-    2026-10-12 实证:执行官「卖 XXXXXX N 股 ≥348」照做价记成 348 × N = N、「卖 XXXXXX N 股 ≥N」
+    N-10-12 实证:执行官「卖 XXXXXX N 股 ≥N」照做价记成 N × N = N、「卖 XXXXXX N 股 ≥N」
     记成 28.3432 —— 都低于卡上写给用户的限价;买入同理不会高于限价。滑点(design_C)照旧作用在区间价上,只是被限价封顶 / 托底。
     """
     b = _slip(side, raw)
@@ -419,7 +419,7 @@ def collect_sections(
             if bar is None:
                 stats["directive_no_quote"] = stats.get("directive_no_quote", 0) + 1
                 continue
-            # 🔴 设计稿 §G(2026-11-09用户拍板 ⑤):指令给了区间 ⇒ 照做 = 当日进过区间(开盘价夹进区间 · 原与夜里买区同一把尺 · 夜里买区已退役),
+            # 🔴 设计稿 §G(2026-11-09 用户拍板 ⑤):指令给了区间 ⇒ 照做 = 当日进过区间(开盘价夹进区间 · 原与夜里买区同一把尺 · 夜里买区已退役),
             #    限价端 = 买上沿 / 卖下沿;单价指令照旧按指令价(`directive_fill`)
             rng = _directive_range(r.get("price_trace"))
             if rng is not None:

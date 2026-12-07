@@ -1,6 +1,6 @@
 # _shared/EPS_DUAL_COLUMN_SPEC.md · 独立 EPS 系统自测 vs 券商共识双栏(人在环中)· DEC-144 1d/D2/D3
 
-> ⭐ **DEC-144 钦定(2026-06-20 ·用户拍板双栏人在环中方向)· 权威档案 `docs/decisions/DEC-144-funnel-skill-eps-upgrade-2026-06-20.md`**(原施工单已归档 `docs/archive/proposals/FUNNEL-SKILL-EPS-UPGRADE-PROPOSAL-2026-06-20.md` · 只存档不维护)
+> ⭐ **DEC-144 钦定(2026-06-20 · 用户拍板双栏人在环中方向)· 权威档案 `docs/decisions/DEC-144-funnel-skill-eps-upgrade-2026-06-20.md`**(原施工单已归档 `docs/archive/proposals/FUNNEL-SKILL-EPS-UPGRADE-PROPOSAL-2026-06-20.md` · 只存档不维护)
 > ⭐ **使用方(按需 inline Read · 不进 task 顶部常驻 anchor 省 live-read 税)**:
 > 夜链重研位(`_shared/CHAIN_RESEARCH_RECIPE.md` 估值建模)+ **`daily_council`**(持仓判断与票卡论点的双栏 · 夜里裁决庭)。
 >
@@ -48,7 +48,7 @@
 `method` 可省,给则 ∈ {dcf, earnings, chain}。三档可为 null 但**键必须在**。
 *(为绕过 reject 而改塞自由文本 `basis` 会直接断掉 DEC-144 的 typed 落库,正是 DRIFT-01 要防的事。)*
 
-🔴 **票级(2026-09-18 接全 ·用户拍板)**:同一结构也落 `key_stocks[].system_eps_forward` —— **每只拟入 key_stock 各一份**(写口同一 DRIFT-01 守卫,拒收文案带 `key_stocks[i](code)` 定位;方向级那份加 `code` 表明它是锚票的镜像)。机械层读票级:证据包 seg5 印「系统自测 FY PE(base · vs券商中位 gap%)」、方向页同环倍数与 F0 目标价格对券商同财年覆盖 <3 家的票回退票级 base 并标「系统自测·孤证」,没有票级数印「无系统自测」不猜;`eps_shadow_ledger`(18:12 日跑 · migration 0253)按 (code, fy, as_of) 快照做 §5 ② 的影子对账(周会 §3 读方表)。**§5「永不进自动数值项」不变**:三处回退都只上卡面。
+🔴 **票级(2026-09-18 接全 · 用户拍板)**:同一结构也落 `key_stocks[].system_eps_forward` —— **每只拟入 key_stock 各一份**(写口同一 DRIFT-01 守卫,拒收文案带 `key_stocks[i](code)` 定位;方向级那份加 `code` 表明它是锚票的镜像)。机械层读票级:证据包 seg5 印「系统自测 FY PE(base · vs券商中位 gap%)」、方向页同环倍数与 F0 目标价格对券商同财年覆盖 <3 家的票回退票级 base 并标「系统自测·孤证」,没有票级数印「无系统自测」不猜;`eps_shadow_ledger`(18:12 日跑 · migration 0253)按 (code, fy, as_of) 快照做 §5 ② 的影子对账(周会 §3 读方表)。**§5「永不进自动数值项」不变**:三处回退都只上卡面。
 
 用户在卡上裁:**采信系统 / 采信券商 / 存疑**(Authority B · 红线8 人在环中 · 系统从不自动下单)。
 
@@ -60,7 +60,7 @@
 
 build-up EPS 最大风险 = LLM 顺 thesis 编高 EPS(确认偏误)。匿名去锚/三态/共识当上限**治不了根本**(无券商覆盖标的护栏失效)。故重排:
 
-1. **【前置硬闸】reverse-DCF 乐观体检** —— 用当前市值反推市场隐含 EPS/增速,**system_eps 显著高于隐含值 → 不进双栏主位,降为附注 + 强制 `Skill(skill="china-invest-skills:devil-bias-comprehensive")` (skill-39 魔鬼代言)复核**。🔴 **公式写死、机器算、读它不自算(2026-10-07用户拍板 · 检查优化官 G2)**:每晚 20:03 `research_layer_fill` 落 `key_stocks[].reverse_dcf` —— 隐含 NTM EPS = 现价 ÷ 本票近 250 日有效 pe_ttm 中位(0<pe≤100 · ≥120 日);系统 NTM EPS = TTM EPS 按几何增速折到 12 个月(TTM → `system_eps_forward` 的 fy 年末;不足 1 年直接用 fy EPS)—— **不拿 TTM 倍数直比两年后的 EPS**(10-07 自造口径把高增速票按构造判未过,7 只里 4 只是假象);系统高出隐含 > 30%(`REVERSE_DCF_GAP_MAX`)⇒ `passed=false` = 未过;算不出(TTM 亏损 / 有效 PE 不足)如实 `passed=null` 不猜。证据包方向页「研究层」行印「reverse-DCF 未过 n/m」。⚠️ 倍数压缩中的高增速票(现 PE 远低于 250 日中位)会稳定判未过 —— 那正是「市场不信增速能延续」的读数,按本条降附注 + 复核,不是公式错。**这是唯一不靠 LLM 自报、有市场价当外部锚的真约束。**
+1. **【前置硬闸】reverse-DCF 乐观体检** —— 用当前市值反推市场隐含 EPS/增速,**system_eps 显著高于隐含值 → 不进双栏主位,降为附注 + 强制 `Skill(skill="china-invest-skills:devil-bias-comprehensive")` (skill-39 魔鬼代言)复核**。🔴 **公式写死、机器算、读它不自算(2026-10-07 用户拍板 · 检查优化官 G2)**:每晚 20:03 `research_layer_fill` 落 `key_stocks[].reverse_dcf` —— 隐含 NTM EPS = 现价 ÷ 本票近 250 日有效 pe_ttm 中位(0<pe≤100 · ≥120 日);系统 NTM EPS = TTM EPS 按几何增速折到 12 个月(TTM → `system_eps_forward` 的 fy 年末;不足 1 年直接用 fy EPS)—— **不拿 TTM 倍数直比两年后的 EPS**(10-07 自造口径把高增速票按构造判未过,7 只里 4 只是假象);系统高出隐含 > 30%(`REVERSE_DCF_GAP_MAX`)⇒ `passed=false` = 未过;算不出(TTM 亏损 / 有效 PE 不足)如实 `passed=null` 不猜。证据包方向页「研究层」行印「reverse-DCF 未过 n/m」。⚠️ 倍数压缩中的高增速票(现 PE 远低于 250 日中位)会稳定判未过 —— 那正是「市场不信增速能延续」的读数,按本条降附注 + 复核,不是公式错。**这是唯一不靠 LLM 自报、有市场价当外部锚的真约束。**
 2. 【辅助】匿名去锚:先不看券商目标价/现价 build-up。
 3. 【辅助】三态:必出 bear/base/bull,非单点。
 4. 【辅助】共识当上限:超券商 max X% 标「激进·需额外催化证据」。

@@ -12,7 +12,7 @@ Create Date: 2026-05-30
    alpha = 个股 T+N return − 沪深300(000300)T+N return(decisions.py:321 钦定单一基准)。
    但 daily_quotes 只存个股(数据源 ak.stock_zh_a_spot_em 是个股接口 · 不含指数)·
    alpha 算不出 → backtest_aggregator.recommended_priors(读 t20_alpha)恒空 → 1c 真先验空转。
-  用户2026-05-30 拍板:指数日线存**独立 benchmark_quotes 表**(不污染个股表语义)·
+   用户 2026-05-30 拍板:指数日线存**独立 benchmark_quotes 表**(不污染个股表语义)·
    benchmark_quotes.get_benchmark_tn_return 复用 daily_quotes 同款 OFFSET 交易日逻辑算基准 return。
 
 ## Schema(镜像 daily_quotes 但精简 · 指数无 pe/pb/mcap 语义)

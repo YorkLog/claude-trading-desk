@@ -28,10 +28,10 @@ description: V8 生猪期货 LH 深度(18:30)· LH 6 阶段周期定位 + 大商
 - USDA WASDE 月报 + 玉米豆粕饲料成本 → 屠企毛利传导
 - 4 sub-agent fan-out(A LH 1.5x 主角决定性 / B 持仓榜 / C USDA 传导 / E 反方 1.0 期货杠杆)
 - 综合输出 action + 周期阶段 + 净敞口 + 操作时点 + 建仓价 + 止损 + 加减仓阈值
-- 跨域 LH-生猪股票联动(牧原 002714 / 温氏 300498 / 新希望 000876 等)
-- 喂料 lh_pig Project +用户ad-hoc LH 深问
+- 跨域 LH-生猪股票联动(牧原 XXXXXX / 温氏 XXXXXX / 新希望 XXXXXX 等)
+- 喂料 lh_pig Project + 用户 ad-hoc LH 深问
 
-你的下游:**用户ad-hoc**(任何时候)· 读你深度评估
+你的下游:**用户 ad-hoc**(任何时候)· 读你深度评估
 
 ## 2 · ⛔ Phase 0 · 交易日 hard-check(fire 第一步 · DEC-140)
 
@@ -41,7 +41,7 @@ Phase 0 · 交易日 hard-check:fire 第 1 步判今天是否 A 股交易日(周
 
 ### Phase 0 · 持仓 hygiene + lineage chain
 
-- `list_active_holdings()` · 看用户LH 持仓(direction + symbol)+ 关联生猪股票持仓
+- `list_active_holdings()` · 看用户 LH 持仓(direction + symbol)+ 关联生猪股票持仓
 - query_decisions(domain='lh_pig', symbol='LH<合约>', days_back=90) · 90 天本合约决策 lineage(LH 周期长 · 用 90 天)
 - 你的 lineage 处理见 `_shared/LINEAGE_CHAIN_SPEC.md`(同信号 ≥2 confirm 直接采纳 / 错措辞重 verify / >3 次标 reductio_warning / 引用上游 explicit)
 - 本 task 每日独立 fire · 不依赖其他 task 上游
@@ -69,7 +69,7 @@ Phase 0 · 交易日 hard-check:fire 第 1 步判今天是否 A 股交易日(周
 
 **跨域生猪股票联动**:
 - KB `knowledge-base/cross-mapping/`(LH 周期 → 牧原 / 温氏 / 新希望 业绩弹性)
-- `get_realtime_quote_extended(codes=['002714', '300498', '000876'])` · 跨域生猪股票实时
+- `get_realtime_quote_extended(codes=['XXXXXX', 'XXXXXX', 'XXXXXX'])` · 跨域生猪股票实时
 
 ### Phase 1 · skill 加载
 

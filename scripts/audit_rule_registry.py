@@ -4,8 +4,8 @@
   ① 定时任务 spec 与共享身份件 `cowork-projects-source/scheduled-tasks/**/*.md`(不含 `_archive/` `_retired/`)
   ② 技能簇源 `backups/skills_global/clusters/**/*.md`(插件目录是它的生成物,不重复扫)
   ⑧ 定时任务 stub `backups/layer1_stubs/**/SKILL.md`(含 frontmatter `description` · 不含 `_retired/` · 2026-10-29 A25)
-  ②′ 现状 / 契约 / 地图 / 说明书(`DOC_FILES` · 2026-10-26 补 ·用户(略)):
-     `CLAUDE.md` · `docs/SYSTEM_NOW.md` · `docs/SYSTEM_SOUL.md` · `docs/MAP-*.md` · `docs/USER_GUIDE.md` —— 投资会话 /用户照着读的现状文字。
+  ②′ 现状 / 契约 / 地图 / 说明书(`DOC_FILES` · 2026-10-26 补 · 用户(略)):
+     `CLAUDE.md` · `docs/SYSTEM_NOW.md` · `docs/SYSTEM_SOUL.md` · `docs/MAP-*.md` · `docs/USER_GUIDE.md` —— 投资会话 / 用户照着读的现状文字。
      实证:10-26 线规模门槛上线后 SYSTEM_NOW §2(决策必读)仍写「主攻线封板 ≥8」· CLAUDE.md 哲学 7 仍写「所属 = 票的主簇」(DEC-306 已取代)
      · 地图三处「追高减分」(证据包早印「追高读数 · 只印不闸」)—— 扫描面不含它们,一处都没报。
      这几份里旧说法常以「防误用对照」出现(「旧 → 新」· 🪦 墓碑行 · 「旧文里的『…』还生效 | 已随 DEC-287 整组取代」),
@@ -14,7 +14,7 @@
      `DEC_INDEX` 只扫「现行读法 →」指针所在的那一句(见下)。
   ③ `src/**/*.py` 的字符串文案(AST 取字符串常量:MCP 说明 / 报错 · 飞书卡 · 证据包 · 快核与写口拒收文案 …)——
      docstring 在 `src/mcp_servers/` 算 `mcp`(可能就是工具说明);别处的 docstring 与全部 `#` 注释算 `src-note`(DEC-314 B-3 · 改闸的人第一眼读的);
-     `src/db/migrations/` 不扫(迁移是历史)(2026-10-20 扩面 ·用户(略))
+     `src/db/migrations/` 不扫(迁移是历史)(2026-10-20 扩面 · 用户(略))
   ④ 测试里**正向断言**退役说法(`"<句>" in …` · `not in` 不算)—— 那是测试在保护残留(10-20 test_dec212 实例)
   ⑤ 🔴 **已退役机制族**(`retired_mechanisms` · DEC-301 A5 / M1 · 2026-10-22):一个**制度**退役(预注册 · 周会裁决 · 先观察 N 天 ·
      Cowork Project)之后,「等它之后再做的另一半」会以承诺句挂在原处、永远没人做 —— 这一族**连代码注释与 docstring 一起扫**
@@ -1169,7 +1169,7 @@ def check_dec_sections(root: Path = ROOT, rules: list[dict[str, Any]] | None = N
         for ln in real:
             if not _OVERRIDE_LINE_RE.match(ln):
                 out.append(
-                    f"{name} · 推翻行须写成「- DEC-XXX 条款(原拍板 日期)→用户(略)」:{ln[:80]}"
+                    f"{name} · 推翻行须写成「- DEC-XXX 条款(原拍板 日期)→ 用户(略)」:{ln[:80]}"
                 )
         sec_text = "\n".join(retired + overrides)
         own = f"DEC-{m.group(1)}"
@@ -2040,7 +2040,7 @@ def _selftest_scan(r: Path, rules: list[dict[str, Any]]) -> tuple[bool, str]:
     # 分节:属冻结的 dossier.md ⇒ 放过;同名目录但没有冻结的主件 ⇒ 红
     _w(co / "000001" / "dossier_sections" / "F.md", "证伪写旧说法甲\n")
     _w(co / "000002" / "dossier_sections" / "F.md", "证伪写旧说法甲\n")
-    _w(co / "000002" / "profile.md", "- 理由:旧说法甲\n")  # 活模板 ⇒ 红
+    _w(co / "XXXXXX" / "profile.md", "- 理由:旧说法甲\n")  # 活模板 ⇒ 红
     # 横幅不在件头(第 9 个非空行)⇒ 不算整份放过 ⇒ 红
     _w(co / "000003" / "profile.md", "# p\n\n\n" + "行\n" * 7 + "> 不是下注口径\n旧说法甲\n")
     _w(kb / "audit-history" / "2026-09.md", "体检记录:旧说法甲\n")  # 审计史 ⇒ 不扫
@@ -2538,7 +2538,7 @@ def _selftest() -> int:
         dd = r / "docs" / "decisions"
         good = (
             f"{DEC_SECTION_HEAD}\n\n**退役说法**:\n- `t.rule`:「旧说法甲」\n\n"
-            "**推翻的已拍板事项**:\n- DEC-100 ③(原拍板 2026-01-01)→用户(略)\n\n## 2 · 后面\n"
+            "**推翻的已拍板事项**:\n- DEC-100 ③(原拍板 2026-01-01)→ 用户(略)\n\n## 2 · 后面\n"
         )
         _w(dd / "DEC-299-old.md", "正文 取代 DEC-1\n")
         _w(dd / "DEC-301-nosec.md", "正文\n")
@@ -2546,7 +2546,7 @@ def _selftest() -> int:
         _w(
             dd / "DEC-303-unlisted.md",
             "> **改动 / 取代**:DEC-200 ② → 撤\n"
-            + good.replace("- DEC-100 ③(原拍板 2026-01-01)→用户(略)", "- 无"),
+            + good.replace("- DEC-100 ③(原拍板 2026-01-01)→ 用户(略)", "- 无"),
         )
         _w(dd / "DEC-304-unreg.md", good.replace("旧说法甲", "没登记的旧句"))
         got = sorted(p.split(" · ")[0] for p in check_dec_sections(r, rules))

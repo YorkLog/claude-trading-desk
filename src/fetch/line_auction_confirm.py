@@ -24,7 +24,7 @@
   只剩技能簇 `shortterm-playbook-comprehensive` 指着 `line_auction_confirm.MIN_LIMIT_UP` 的常量登记看读法依据的样本量 ——
   技能簇那一处订正之后再删(交回主会话)。
 
-⚠️ DEC-331 钦定(2026-11-09 ·用户19:1x(略))· 重大变更需用户当场拍板
+⚠️ DEC-331 钦定(2026-11-09 · 用户 19:1x(略))· 重大变更需用户当场拍板
 """
 
 from __future__ import annotations

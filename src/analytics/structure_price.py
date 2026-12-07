@@ -10,7 +10,7 @@ confirm_fallback` · 甜点 = 现价之下最近一档支撑 · 确认 = 本轮�
 
 - **结构价(甜点 / 确认 / 支撑)**:结构变了价就该变 ⇒ 机器重算,执行官选用
 - **止损锚候选**:每档标「几个 ATR」与是否窄于 A 类下限 `STOP_FLOOR_ATR_K`(只印 · 止损由庭 / 执行官定 · 下限照核)
-- 🔴 **机器首选锚 `stop_anchor_pref`(用户2026-10-30 · 规则 `desk.stop_anchor_strong_cost`)**:按 `STOP_ANCHOR_ORDER` 取现价之下第一档 ——
+- 🔴 **机器首选锚 `stop_anchor_pref`(用户 2026-10-30 · 规则 `desk.stop_anchor_strong_cost`)**:按 `STOP_ANCHOR_ORDER` 取现价之下第一档 ——
   真强手带下沿在就用它;博弈表 `strong_cost_lo` 只来自真强手来源,没有真来源这一档根本不进 `supports`,机器回退 `chip_low` → `ma20` → `prior_low` 并写明回退原因
 - 研究目标(目标 / 离场)不在这里(估值判断归研判场)
 
@@ -36,7 +36,7 @@ def _r2(v: float | None) -> float | None:
     return None if v is None else round(v, 3)
 
 
-#: 止损锚的机器回退序(用户2026-10-30 拍板)· 词与 `battle_plan.ANCHOR_KINDS` 同
+#: 止损锚的机器回退序(用户 2026-10-30 拍板)· 词与 `battle_plan.ANCHOR_KINDS` 同
 STOP_ANCHOR_ORDER: tuple[str, ...] = ("strong_cost", "chip_low", "ma20", "prior_low")
 
 

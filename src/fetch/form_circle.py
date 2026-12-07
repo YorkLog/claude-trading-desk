@@ -10,7 +10,7 @@
 | 来源 | 取法 | 读不到 |
 |---|---|---|
 | 持仓 | `holdings` 还开着的多头 | — |
-| 执行官点名 ·用户提示 | `desk_watch_names` 当天 · `user_hints` 当天(票 ⇒ 并票 · 对象 ⇒ 对象的龙头前排中军)| 那一路空 · 写 notes |
+| 执行官点名 · 用户提示 | `desk_watch_names` 当天 · `user_hints` 当天(票 ⇒ 并票 · 对象 ⇒ 对象的龙头前排中军)| 那一路空 · 写 notes |
 | 两张榜前 K 个对象 | 强度榜 · 容量榜(`line_facts.strength_board / capacity_board`)每张线 / 簇前 `CIRCLE_TOP_K_THEME` · 板块前 `CIRCLE_TOP_K_BOARD`;成员表里落在这些对象上、角色是龙头 / 前排 / 中军的票 · 当天还没有一拍 ⇒ 上一交易日收盘那一拍的两张榜 | 那一路空 |
 | 三本账候选池 | 打法表当前版三本账候选池(`line_pulse.playbook_books`):直接点名的票 · 点名对象的龙头前排中军 | 那一路空 |
 | 逆向候选 | 前一交易日跌幅进全市场后 `CONTRA_DROP_SHARE` ∧ 近 `CONTRA_LOOKBACK_TD` 个交易日在成员表里当过某对象龙头或前排 | 那一路空 |
@@ -198,7 +198,7 @@ def assemble_circle(
 ) -> dict[str, dict[str, Any]]:
     """形态圈的几路来源 ⇒ {码: {reasons: [来源…], objects: [对象键…], role?, contra?}}(纯函数 · 行为表 B-1).
 
-    来源:持仓 · 执行官点名 ·用户提示(票 ⇒ 并票 · 对象 ⇒ 对象的龙头前排中军)· 两张榜前 K 个对象的龙头前排中军 · 打法表三本账
+    来源:持仓 · 执行官点名 · 用户提示(票 ⇒ 并票 · 对象 ⇒ 对象的龙头前排中军)· 两张榜前 K 个对象的龙头前排中军 · 打法表三本账
     候选池(直接点名的票 · 点名对象的龙头前排中军)· 逆向候选。**不按打法表档位取**(顺势账关的那张表照样进圈)。"""
     out: dict[str, dict[str, Any]] = {}
 
@@ -350,7 +350,7 @@ def _member_rows(conn: Any, d: date, t: datetime) -> list[dict[str, Any]]:
 def circle_now(conn: Any, now: datetime) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """此刻的形态圈 ⇒ ({码: {reasons, objects, role?, contra?}}, 摘要 {n, by_reason, boards_basis, boards_tick, member_tick, notes}).
 
-    两张榜 · 对象成员 · 打法表候选池按成员表那一拍换代缓存(同一拍不重算);持仓 · 点名 ·用户提示每拍现读;逆向候选一天一次。
+    两张榜 · 对象成员 · 打法表候选池按成员表那一拍换代缓存(同一拍不重算);持仓 · 点名 · 用户提示每拍现读;逆向候选一天一次。
     任何一路读不到 ⇒ 那一路空并写 notes(不拖垮其余几路)。"""
     from src.fetch.line_pulse import playbook_books
 

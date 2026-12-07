@@ -1,4 +1,4 @@
-"""终稿「首屏」契约(DEC-287 L-5 · 2026-10-13用户拍板)—— 推送器 / 三张新卡读终稿判断句的唯一口.
+"""终稿「首屏」契约(DEC-287 L-5 · 2026-10-13 用户拍板)—— 推送器 / 三张新卡读终稿判断句的唯一口.
 
 🔴 契约(W1-C 三份终稿按这个写 · 字段名原文):
 
@@ -15,7 +15,7 @@
 - 研判场终稿每线最强票一行 `STRONGEST_PICK: <主体> · <6 位码 name> · <一句依据>`(DEC-287 C-4 · 每线 1~2 行)
   ⇒ `parse_strongest_picks` 机器读(W1-E E.6):`record_battle_plan` 收尾核「最强票既不在清单、当晚也无裁决」只提示不拒;
   行里找不到 6 位码的那一行读不出来、跳过(不猜)。
-  🔴 **DEC-330 B1(2026-11-06 ·用户(略))起主体分三类**(`strongest_pick_kind` 认 · 返回体带 `pick_kind` / `cluster_id`):
+  🔴 **DEC-330 B1(2026-11-06 · 用户(略))起主体分三类**(`strongest_pick_kind` 认 · 返回体带 `pick_kind` / `cluster_id`):
   `main:<簇 id>[ <线名>]` = 明日主攻线的最强票 · `line:<簇 id>[ <线名>]` = 线席(市场主线席按线拆)的最强票 ·
   `<direction_key>` = 研究方向席的最强票(照印 · 照结算 · 庭自己挑);旧写法 `market_mainline:<名>` / `mainline_<簇号>_<名>` 认作 `line`。
   庭必答 / 清单默认首位 / 双挂面只认线级两类(`LINE_PICK_KINDS`);同一只票两类都写了 ⇒ `parse_strongest_picks` 留级别高的那一行
@@ -31,12 +31,16 @@
 from __future__ import annotations
 
 import re
+import unicodedata
+from collections.abc import Sequence
 from typing import Any
 
 #: 首屏节头
 HEADLINE_HEADER_RE = re.compile(r"^##\s*首屏(?:\s*[··\-—|].*)?\s*$")
 #: 三槽
-HEADLINE_SLOT_RE = re.compile(r"^\s*(?:[-*]\s*)?\**\s*首屏\s*([①②③])\s*\**\s*[:：]\s*(.+?)\s*$")
+HEADLINE_SLOT_RE = re.compile(
+    r"^\s*(?:[-*]\s*|\d{1,3}[.)、]\s*)?\**\s*首屏\s*([①②③])\s*\**\s*[:：]\s*(.+?)\s*$"
+)
 SLOT_KEYS: tuple[str, str, str] = ("①", "②", "③")
 #: 段 A 账户回撤格
 PORTFOLIO_LINE_RE = re.compile(
@@ -49,7 +53,7 @@ STRONGEST_PICK_RE = re.compile(
 #: 🔴 最强票三类(DEC-330 B1 · 2026-11-06):行首段(主体)认类 —— 研究方向席最强票没有日尺度选股力
 #:   (`research_call_ledger` 10-13 ~ 11-05:对同链同伴 5 日超额 −0.82pp · n 163 · 跑赢 48% · AUDIT-2026-11-06 发现 3;
 #:   线级最强票按判断当晚收盘价算次日超额 +4.29pp,按买得到的次日开盘价买 n 40 次日 −0.10pp、持有窗 −1.07pp ·
-#:   另 13 笔开盘一字买不到 · 现查 @2026-11-12 —— 看对不等于买得到)⇒ 庭必答 / 清单默认首位 / 双挂面只给线级两类
+#:   另 N 笔开盘一字买不到 · 现查 @2026-11-12 —— 看对不等于买得到)⇒ 庭必答 / 清单默认首位 / 双挂面只给线级两类
 PICK_KIND_MAIN = "main"
 PICK_KIND_LINE = "line"
 PICK_KIND_RESEARCH = "research"
@@ -91,22 +95,75 @@ MACHINE_LINE_RE = re.compile(
     r"^\s*(?:<!--|SEG_STATUS\s*:|MR_STATUS\s*:|COURT_STATUS\s*:|[A-Z_]{3,}_STATUS\s*:|# )"
 )
 
+# ── 节头读法(#1472 续 · 2026-12-06)──────────────────────────────────────────
+# 终稿节头常见变体:`## 🔴 结论` · `### 结论` · `## **结论**` · `## ① 要修清单` · `## 一 · 结论` · `## 3.1 记分卡`
+# 原各处只认 `## 名` 一种写法 ⇒ 网页印「本场终稿没有写这一段」、卡退兜底。统一在这里去掉
+# 粗体记号 · 前缀表情 / 符号 · 前缀序号,再按名字比;「一分钟看懂」「三本账」这类名字开头的数字字不当序号吃掉。
+_HEADING_RE = re.compile(r"^(#{1,6})(?:\s+|(?=[^\s#0-9A-Za-z]))(.*?)\s*#*\s*$")
+_ORD_LEAD_RE = re.compile(
+    r"^(?:[一二三四五六七八九十]{1,3}(?:\s*[·、.．:：\-—)）]\s*|\s+)"
+    r"|\d{1,2}\s*[·、.．)）]\s*(?!\d)"
+    r"|\d{1,2}(?:\.\d{1,2})+\s+"
+    r"|[①-⑳]\s*)"
+)
+
+
+def _is_lead_mark(c: str) -> bool:
+    """节头名字前面可以去掉的字符:表情 / 符号(含变体选择符)/ 空白 / 分隔点 —— 引号括号删除线不动."""
+    return unicodedata.category(c) in ("So", "Cf", "Mn", "Zs") or c in " \t·•|-—:："
+
+
+def heading_parts(line: str) -> tuple[int, str] | None:
+    """markdown 节头 ⇒ (级别, 去粗体 / 前缀符号 / 前缀序号后的名字) · 不是节头 ⇒ None."""
+    m = _HEADING_RE.match(str(line or "").strip())
+    if not m:
+        return None
+    t = re.sub(r"\*\*|__", "", m.group(2)).strip()
+    for _ in range(4):
+        k = 0
+        while k < len(t) and _is_lead_mark(t[k]):
+            k += 1
+        t2 = _ORD_LEAD_RE.sub("", t[k:], count=1).lstrip()
+        if t2 == t:
+            break
+        t = t2
+    return len(m.group(1)), t
+
+
+def name_hits(title: str, names: Sequence[str]) -> bool:
+    """节名以 `names` 之一开头(也认 `1 结论` 这种只隔空格的数字序号 —— 只在比名字时去,节名本身不动)."""
+    bare = re.sub(r"^\d{1,2}\s+", "", title)
+    return any(title.startswith(n) or bare.startswith(n) for n in names)
+
+
+def heading_named(line: str, *names: str, max_level: int = 3) -> int | None:
+    """这一行是不是以 `names` 之一开头的节头(级别 ≤ max_level)⇒ 级别 · 否则 None."""
+    hp = heading_parts(line)
+    if hp and hp[0] <= max_level and name_hits(hp[1], names):
+        return hp[0]
+    return None
+
+
+def section_ends(line: str, level: int) -> bool:
+    """节内遇到同级或更高级的节头 ⇒ 这一节结束."""
+    hp = heading_parts(line)
+    return bool(hp and hp[0] <= level)
+
 
 def parse_headline(md: str) -> dict[str, str]:
     """终稿 → `{①: 句, ②: 句, ③: 句}`(只收 `## 首屏` 节内的槽 · 缺槽不补)· 没有该节 ⇒ {}."""
     out: dict[str, str] = {}
-    inside = False
+    level: int | None = None
     for raw in str(md or "").splitlines():
         line = raw.rstrip()
-        if HEADLINE_HEADER_RE.match(line.strip()):
-            inside = True
+        if level is None:
+            level = heading_named(line, "首屏")
             continue
-        if inside and (line.startswith("## ") or line.startswith("# ")):
+        if section_ends(line, level):
             break
-        if inside:
-            m = HEADLINE_SLOT_RE.match(line)
-            if m and m.group(1) not in out:
-                out[m.group(1)] = m.group(2).strip()
+        m = HEADLINE_SLOT_RE.match(line)
+        if m and m.group(1) not in out:
+            out[m.group(1)] = m.group(2).strip()
     return out
 
 
@@ -300,8 +357,16 @@ def is_machine_line(line: str) -> bool:
     return bool(MACHINE_LINE_RE.match(str(line or "")))
 
 
+_CONCLUSION_NAME_RE = re.compile(r"^(?:结论|总结|摘要|TL;DR|Conclusion|Summary)\b", re.IGNORECASE)
+
+
 def is_conclusion_header(line: str) -> bool:
-    return bool(CONCLUSION_HEADER_RE.match(str(line or "").strip()))
+    """`## 结论` 及其变体(序号 · 前缀表情 · 粗体 · `#` / `###` 级 · #1472 续)."""
+    s = str(line or "").strip()
+    if CONCLUSION_HEADER_RE.match(s):
+        return True
+    hp = heading_parts(s)
+    return bool(hp and hp[0] <= 3 and _CONCLUSION_NAME_RE.match(re.sub(r"^\d{1,2}\s+", "", hp[1])))
 
 
 __all__ = [

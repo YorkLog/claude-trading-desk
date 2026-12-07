@@ -556,7 +556,7 @@ def sync_structure_stops_from_scripts(
             ]
             + [
                 f"⚠️ {x['code']} #{x['trigger_id']} · 剧本 {x['plan_date']} 的结构止损 {x['script_px']:g} 低于腿上的 "
-                f"{x['leg_px']:g} ⇒ 腿不放宽(只收紧)· 要放宽走庭 court_dispose /用户坚持"
+                f"{x['leg_px']:g} ⇒ 腿不放宽(只收紧)· 要放宽走庭 court_dispose / 用户坚持"
                 for x in out["refused"]
             ],
             key=f"holding_stops_sync:{service_date.isoformat()}",

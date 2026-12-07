@@ -2,7 +2,7 @@
 """同步交易日历到本地 yaml + PG(A-5 · Round 2 E1)
 
 调度:
--用户每季度手动跑一次 + 年末提前跑下一年(CLAUDE.md 9 条铁律外的运维动作)
+- 用户每季度手动跑一次 + 年末提前跑下一年(CLAUDE.md 9 条铁律外的运维动作)
 - 手动:uv run python scripts/scheduler/sync_trade_calendar.py --year 2026
 - 默认:当前年度 + 下一年度
 

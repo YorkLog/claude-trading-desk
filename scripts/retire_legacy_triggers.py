@@ -76,7 +76,7 @@ def write_dryrun_md(armed: list[dict[str, Any]], fired: list[dict[str, Any]]) ->
     lines = [
         f"# 触发器存量退役 dry-run 清单({today_cn().isoformat()} 产 · 切换日 09:00 执行)",
         "",
-        ">用户过目 10 分钟(design_C 开放问题 4)· 批准后切换日 `--execute`。",
+        "> 用户过目 10 分钟(design_C 开放问题 4)· 批准后切换日 `--execute`。",
         f"> armed 退役 **{len(armed)}** 条(125 存量留 position_guard 3)· fired 债 **{len(fired)}** 条",
         f"> 反事实行:fired 债按 fired_price_slip 口径入 playbook_outcomes(not_executed)· sync_mirror 涉 {len(codes)} codes",
         "> ⚠️ 观察项:持仓 XXXXXX(某股)无 position_guard 止损线(position_guard 现仅覆盖 XXXXXX/XXXXXX/XXXXXX)——切换后由新链 daily_council 段 1 补齐,此处仅备案。",

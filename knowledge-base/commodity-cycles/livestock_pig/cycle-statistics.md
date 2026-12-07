@@ -196,7 +196,7 @@ LLM 分析周期 5(2022-当前)位置时**必须**:
 ## 7 · 核心 LLM 处理流程(任何 LH 周期分析必走)
 
 ```
-LH 周期分析触发(skill-104 / skill-105 /用户主动)
+LH 周期分析触发(skill-104 / skill-105 / 用户主动)
     ↓
 1. MCP 核心拉(get_swine_spot_prices + get_hog_inventory + get_dce_position_rank
               + get_global_futures_spot 玉米/豆粕 + WebSearch 母猪存栏 + 政策)
@@ -250,7 +250,7 @@ LLM 分析时遇 MCP / WebSearch 返空 必走 3 步:
 
 ## 核心版本
 
-- **v1.0**(2026-05-07)· 首版 · DEC-058 钦定 ·用户"按你最优理解执行" 触发 · MCP Phase 2 核心 ship 后立即真校准 · DEC-054 KB 实时验证铁律真应用案例(95.2% → 107% 核心翻转)
+- **v1.0**(2026-05-07)· 首版 · DEC-058 钦定 · 用户 "按你最优理解执行" 触发 · MCP Phase 2 核心 ship 后立即真校准 · DEC-054 KB 实时验证铁律真应用案例(95.2% → 107% 核心翻转)
 
 <!-- MARK:6k-commodity-futures-2026-09-06 -->
 ## 2026-09-06 核(DEC-218 第 6k 批 · 消费方标记 · §4 / §6 / §8 现行数)

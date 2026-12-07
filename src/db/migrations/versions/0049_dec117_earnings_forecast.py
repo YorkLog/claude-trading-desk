@@ -13,7 +13,7 @@ tushare `forecast` = 上市公司业绩预告(预增/扭亏/首亏 + 净利变�
 
 ## 单位(真测确认 · 铁律14)
 
-net_profit_min/max/last_parent = **万元**(真测 688797 net_profit_min=10500万=1.05亿)·
+net_profit_min/max/last_parent = **万元**(真测 XXXXXX net_profit_min=10500万=N亿)·
 p_change_min/max = 净利变动幅度 % · forecast_type = 预增/预减/扭亏/续盈/首亏/略增/略减/续亏/不确定。
 end_date YYYYMMDD · PG date 列接受(psycopg3 cast)。
 

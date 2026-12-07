@@ -121,7 +121,7 @@ DataFreshnessLiteral = Literal[
 DataSourceLiteral = Literal[
     "mcp_real",  # MCP 真实拉取(优先)
     "llm_generated",  # LLM 生成(降级标识)
-    "manual",  #用户手动(对话粘贴)
+    "manual",  # 用户手动(对话粘贴)
 ]
 
 _DATA_SOURCE_VALUES: frozenset[str] = frozenset({"mcp_real", "llm_generated", "manual"})

@@ -95,7 +95,7 @@ SIG_COND_ZH: dict[str, str] = {
     "elg_net_sell_20d": "特大单 20 日净卖",
     "seller_is_strong": "卖方是强手",
     "retail_absorb_high": "散户接盘高",
-    "above_strong_cost_1board": "高于强手成本一板",  # 只认真强手来源(用户2026-10-30 · 没有 ⇒ 这条不可算)
+    "above_strong_cost_1board": "高于强手成本一板",  # 只认真强手来源(用户 2026-10-30 · 没有 ⇒ 这条不可算)
     "survey_up": "调研升温",
     "holders_down": "户数降",
     "buyer_is_inst": "买方是机构",
@@ -123,7 +123,7 @@ def sig_hits(row: dict[str, Any] | None, side: str) -> str:
 
 
 def cost_vs_cell(row: dict[str, Any] | None) -> str:
-    """现价 vs 两条成本带(纯函数 · 🔴用户2026-10-30:强手 = 机构席 / 大宗 / 定增 / 增持 / 回购 · 筹码均价 = 模型估算 · 不混)."""
+    """现价 vs 两条成本带(纯函数 · 🔴 用户 2026-10-30:强手 = 机构席 / 大宗 / 定增 / 增持 / 回购 · 筹码均价 = 模型估算 · 不混)."""
     r = row or {}
     pv = r.get("px_vs_strong_cost_pct")
     strong = f"现价 vs 强手成本 {_num(pv, '+.1f')}%" if pv is not None else "强手成本 —(无真来源)"
@@ -346,7 +346,7 @@ def as_of_lag_note(state: dict[str, Any] | None, key: str) -> str:
 
 
 def inst_inst_note(state: dict[str, Any] | None) -> str:
-    """「其中机↔机 X%」一格(`#924` ③ ·用户2026-10-14 拍(略)· 读 `label_basis.cells` · 缺 ⇒ 空串)."""
+    """「其中机↔机 X%」一格(`#924` ③ · 用户 2026-10-14 拍(略)· 读 `label_basis.cells` · 缺 ⇒ 空串)."""
     lb = (state or {}).get("label_basis")
     if isinstance(lb, str):
         try:

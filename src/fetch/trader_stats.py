@@ -31,7 +31,7 @@ _WINDOW_DAYS = 30
 
 _HM_SEAT_SQL = HM_SEAT_SQL
 # 🔴 2026-11-23(台账 #1250 第三轮 · 主会话定案):派系表**只认人**,金额取龙虎榜明细算数行(`counted_hm_rows`)——
-#    派系表一席一日一行、没有榜别列(000595 @11-16 江苏路派系表 +1,899 万 = 三日累计那份 · 单日榜实为 −4,062 万 ⇒
+#    派系表一席一日一行、没有榜别列(XXXXXX @N 江苏路派系表 +1,N 万 = 三日累计那份 · 单日榜实为 −4,N 万 ⇒
 #    旧画像把一次净卖记成净买、算进 T+1 / T+3 溢价样本)。派系表有、明细没有那一席 ⇒ 不拿派系表金额兜底 · 不进画像 · 计缺位数。
 _HM_SEATS_SQL = f"""
 SELECT DISTINCT ON (code, trade_date, seat) hm_name, code, trade_date, seat

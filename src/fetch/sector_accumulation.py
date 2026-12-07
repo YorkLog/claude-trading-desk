@@ -1,4 +1,4 @@
-"""板块吸筹日表 `sector_accumulation_daily`(DEC-287 §6.1 M-3 · 2026-10-14用户拍板 · W1-F F.3 · 0-LLM · 20:06)
+"""板块吸筹日表 `sector_accumulation_daily`(DEC-287 §6.1 M-3 · 2026-10-14 用户拍板 · W1-F F.3 · 0-LLM · 20:06)
 
 ## 它补的是哪条断腿(ANSWER-2026-10-14 §8「数据在、没人读的」)
 

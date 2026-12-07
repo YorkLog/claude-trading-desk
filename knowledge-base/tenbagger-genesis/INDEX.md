@@ -1,6 +1,6 @@
 # tenbagger-genesis · 60 真十倍股案例索引(LLM 实用 · L2 索引层)
 
-> ⚠️ DEC-046 D8.3 + DEC-054 + 铁律 11 +用户钦定 2026-05-06 KB Wave 1
+> ⚠️ DEC-046 D8.3 + DEC-054 + 铁律 11 + 用户钦定 2026-05-06 KB Wave 1
 > **核心**:本 INDEX 是 LLM(Skill 7/8/9/38/95/100 等)真调用 60 案例的入口 · 必须深度填
 > **关联 Skill**:skill-7(Tenbagger Hidden)/ skill-8(Narrative Radar)/ skill-9(Theme Lifecycle)/ skill-38(Opportunity · 可选 · 研究层类比:立项 / 方向图时对照,不进票级段位与买卖 · DEC-283 K4)/ skill-95(Pattern Similarity)⭐⭐
 > **维护**:每月 review · 实用对照测试反馈后增量修订
@@ -457,7 +457,7 @@ case-054-060
 ## 维护
 
 - ship 日期:2026-05-06(Wave 1 · 60 案例 + 9 维度 + 9 规律)· 2026-05-29 v8 加 Agent F 早期扫描模板(DEC-085)· 2026-06-12 DEC-128 K3/K4(case-013 ST 修正 + 2026 跟踪 3 案例充实)
-- 维护人:用户+ Claude Code(共同作者)
+- 维护人:用户 + Claude Code(共同作者)
 - 核心启示:本 INDEX 是**60 案例生效灵魂** · 缺本 INDEX = 60 案例库是死数据
 - **月度 review 真实状态**:2026-05-06 建库至 2026-06-12 期间未执行过月度 review(诚实记录);自 2026-06 起由月度审计接管(skill-47 已并入 `review-attribution-comprehensive`)(DEC-128 K8:INDEX 计数==实际 / 幽灵引用=0 / 滚动案例当月增量 / verify_kb_references 0 死链)
 - 待办(DEC-128 §8 后置):case-014+ 二审按 case-002 标准补齐(60 案例中大部分 triggers/lifecycle 仍为简版)

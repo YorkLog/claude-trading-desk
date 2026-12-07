@@ -2,7 +2,7 @@
 
 `src/db/sector_taxonomy.run_sector_taxonomy_map`:按成员重叠自动对一版(`source='auto'` 行 upsert · `ruled` 行不覆盖)。
 时刻 17:20 = 板块目录与成分 17:10 `ifind_boards`(`.TI` 板块 · 写完即 `concept_taxonomy`)之后、20:08 证据包之前;
-周一 00:40 的 iFinD 独有概念板块刷新不影响(那些 `001042_*` 无 .TI 码,本表只认 .TI 锚)。
+周一 N:N 的 iFinD 独有概念板块刷新不影响(那些 `XXXXXX_*` 无 .TI 码,本表只认 .TI 锚)。
 表未建(0305 未跑)⇒ 只 warning 返 `table_missing`,不抛。
 """
 

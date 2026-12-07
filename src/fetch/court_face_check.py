@@ -9,7 +9,7 @@
 
 同族 `ISSUE-0823J`:**丢失的席位不产生 verdict** ⇒ 胜率分层 / 执行率 / 漏机会扫描里一行都不会有,
 是唯一在任何表里都不可见的漏机会形态。本模块首跑(2026-09-18 真库只读)就读出一例:
-庭日 2026-09-13(周日)`002265` 的 `fast_track_date=2026-09-14` 命中那一庭的「今日」
+庭日 N-09-13(周日)`XXXXXX` 的 `fast_track_date=N-09-14` 命中那一庭的「今日」
 (09-11 研判场建议进庭 · 09-11 庭三槽未开成),而庭只把它列进点火榜名单 —— 无决策、无落选行。
 
 ## 两问
@@ -193,7 +193,7 @@ _SQL_PRERANK_BOARD_MOVERS = _sql_prerank_marked("board_movers")
 #: 整链 1.2 / 1.4(DEC-331):研判场点名的冒头线龙头 / 前排(许可面 · 标记 = `emergent_candidates.FACE_SOURCE_EMERGENT`)
 _SQL_PRERANK_EMERGENT = _sql_prerank_marked("emergent")
 #: DEC-233:市场主线页成员(候选面第一项)· 🔴 2026-10-16 补:原来九个来源里没有它 ⇒ 庭裁到主线页上 top-N 外、又不在别的来源的
-#:   成员(10-15 夜 002103 / 603237 / 002543 / 603366 / 300633 · 预裁行 `face_sources=["mainline"]` · 名次 99~106)一律判「越出候选面」
+#:   成员(N 夜 XXXXXX / XXXXXX / XXXXXX / XXXXXX / XXXXXX · 预裁行 `face_sources=["mainline"]` · 名次 99~N)一律判「越出候选面」
 #:   假红(10-08 4 只 · 10-09 7 只 · 10-16 6 只)。许可面不进必答面(同点火榜口径 · 必答的那部分已在 top-N 里)。
 _SQL_PRERANK_MAINLINE = _sql_prerank_marked("mainline")
 #: DEC-262 C1:庭日 20:14 证伪预核命中 = 当晚 verdict_falsified 待裁队列(`pending_rulings` 同表同口径 · 庭日即 trade_date)
@@ -250,7 +250,7 @@ def parse_suggest_block(text: str) -> set[str] | None:
     """研判场终稿 →「建议进庭」块里的码 · 无该标题 ⇒ None(读不到,不是 0 只).
 
     每节先认表格数据行的**首列**(码列);该节一行表格码都没有才退回列表项(加粗码 / 行首码)——
-    同一节里的引用块、段落、证伪列里提到的别的票(09-16「链主 603259 距点火 13 td」)一律不算。
+    同一节里的引用块、段落、证伪列里提到的别的票(N「链主 XXXXXX 距点火 13 td」)一律不算。
     """
     secs = heading_sections(text, SUGGEST_HEADING)
     if not secs:
@@ -324,8 +324,8 @@ SNIPPET_WIDTH = 48
 def _snippet_at(line: str, code: str, width: int = SNIPPET_WIDTH) -> str:
     """一行里以 `code` 为中心的节选:码落在行首 width 字内 ⇒ 行首截;否则「行首标签 … 码前后」。
 
-    ⚠️ 2026-10-08 实证:庭终稿一行列 11 只落选码(`- 机械落选(…):603256 / 002080 / …`),
-    旧写法每只都取行首 90 字、卡面再截 40 字 ⇒ 11 只全印成「…:603256」,后 10 只核不了自己那一格。
+    ⚠️ N-10-08 实证:庭终稿一行列 11 只落选码(`- 机械落选(…):XXXXXX / XXXXXX / …`),
+    旧写法每只都取行首 90 字、卡面再截 40 字 ⇒ 11 只全印成「…:XXXXXX」,后 10 只核不了自己那一格。
     """
     pos = line.find(code)
     if pos < 0 or pos + len(code) <= width:
@@ -840,7 +840,7 @@ def postflight_coverage(
     outputs_dir: Path = OUTPUTS_DIR,
     pack_dir: Path = PACK_DIR,
 ) -> dict[str, Any]:
-    """庭收工自检用(用户2026-10-12 拍板 · DEC-285 ⑨):终稿还在草稿时就核(略).
+    """庭收工自检用(用户 2026-10-12 拍板 · DEC-285 ⑨):终稿还在草稿时就核(略).
 
     10-11 夜庭 12 只簇上桌成员无决策无落选行,收工 postflight PASS,08:50 状态卡才报 —— 庭早已收工。
     与全量核同一判据(`_check` · 不抄第二份):正在写的终稿草稿当作终稿读(根目录终稿此刻还不存在)。
@@ -976,7 +976,7 @@ def _check(
         run_date = cutoff.astimezone(_CN).date()
         if now.astimezone(_CN).date() != run_date:
             # 08:50 / 18:20 都在开庭那一天跑 ⇒ 精确;别的日子跑,PG 现值可能已被后来的夜改写
-            # (实测:09-13 庭重建出的 002396 是 09-16 才进 key_stocks 的;002897 的 fast_track 被 09-16 覆盖)
+            # (实测:N 庭重建出的 XXXXXX 是 N 才进 key_stocks 的;XXXXXX 的 fast_track 被 N 覆盖)
             for k in ("suggest_ft", "queue_inherit", "queue_reached"):
                 sources[k].approx = True
             caveats.append(

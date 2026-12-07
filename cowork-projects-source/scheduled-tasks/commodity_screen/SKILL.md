@@ -25,11 +25,11 @@ description: V8 商品期货筛(18:00)· 全品种 11D 简扫 + attention list(P
 - 全品种 11D 简扫(CU/AU/RB/I/玉米/豆粕/棕榈/原油/天然气 等主要商品)
 - attention list 输出(P0 立即 deep / P1 明日 watch / P2 留档)
 - 接力对象给 commodity_deep 19:30(P0 品种 1-2 个待深度评估)
-- 喂料 commodity_futures Project +用户ad-hoc 期货深问
+- 喂料 commodity_futures Project + 用户 ad-hoc 期货深问
 
 你的下游:
 - **commodity_deep**(19:30)· 读你 18:00 P0 attention list + 简评
-- **用户ad-hoc**(任何时候)· 读你简扫候选 list
+- **用户 ad-hoc**(任何时候)· 读你简扫候选 list
 
 ## 2 · ⛔ Phase 0 · 交易日 hard-check(fire 第一步 · DEC-140)
 

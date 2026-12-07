@@ -1,6 +1,6 @@
 """0279 · DEC-259(批 2 · 判据五件 · B1):`constant_registry` 加变更日志三列 · `decision_winrate_strata` 加 `data_era` 维(纯 expand)
 
-## ① `constant_registry` 三列 = 判据五件的第 ⑤ 件「变更日志」(用户2026-10-02 拍板:台账 = 常量注册表加三列,不新建表)
+## ① `constant_registry` 三列 = 判据五件的第 ⑤ 件「变更日志」(用户 2026-10-02 拍板:台账 = 常量注册表加三列,不新建表)
 
 | 列 | 语义 | 谁写 |
 |---|---|---|

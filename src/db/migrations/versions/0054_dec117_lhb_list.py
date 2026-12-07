@@ -4,7 +4,7 @@ Revision ID: 0054
 Revises: 0053
 Create Date: 2026-06-05
 
-✅ DEC-117 钦定 阶段B Tier2 域①(用户§12 全认可 · 实现序 龙虎榜)· 北极星 tushare 数据接通
+✅ DEC-117 钦定 阶段B Tier2 域①(用户 §12 全认可 · 实现序 龙虎榜)· 北极星 tushare 数据接通
 
 ## 为什么新表(§12 域①:raw feed · 与策展 actions 干净分离)
 
@@ -15,7 +15,7 @@ tushare 5000 积分档**首解锁** top_list(历史沿革:此前 120 积分免�
 
 ## 单位(真测确认 · 零号铁律)
 
-amount/l_sell/l_buy/l_amount/net_amount/float_values = **元**(真测 000725 amount=19950265964
+amount/l_sell/l_buy/l_amount/net_amount/float_values = **元**(真测 XXXXXX amount=19950265964
 == daily_quotes.amount 精确 · net_amount=l_buy-l_sell 守恒)· 对齐 actions em 元 → **无 unit_conversions**。
 
 ## PK 设计

@@ -3,7 +3,7 @@
 模块定位:
 - seed_stocks_basic.py 主入口(全 A 股 ~5500 行 · ak.stock_zh_a_spot_em)
 - seed_actions_lhb_90d.py 调 ensure_exists(code, name)前置 · 防 actions FK 失败
-- seed_user_real.py 录用户10 股元数据
+- seed_user_real.py 录用户 10 股元数据
 - src/db/actions.py / decisions.py 的 LEFT JOIN stocks 数据源
 - 跟 src/db/holdings.py / candidate_pool.py / traders.py 范式一致
 

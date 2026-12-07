@@ -10,7 +10,7 @@
   ∪ 4 旗舰 ETF(510300/510050/510500/159919)。
 - **取数**:iFinD 实时行情批量(复用 `market_fuse._fetch_quote_rows` · DEC-230 · 原腾讯 GBK 报文)· 09:26 时点
   现价 = 竞价撮合价(09:25 集合竞价已定 · 连续竞价 09:30 才开始):
-  price = 竞价撮合价 · last_close = 昨收 · volume_hand = 成交量(手 → ×N 股)· amount_wan = 成交额(万 → ×1e4 元)。
+  price = 竞价撮合价 · last_close = 昨收 · volume_hand = 成交量(手 → ×N 股)· amount_wan = 成交额(万 → ×1eN 元)。
 - **派生**:gap_pct = (auction_price/prev_close − 1)×100;
   amt_ratio = 竞价成交额 ÷ daily_quotes 昨日全天成交额(冷启动量比口径 · 码缺昨日行 → NULL)。
 - **落库**:auction_snapshot_daily ON CONFLICT (trade_date, code) 幂等刷新 · source='ifind_realtime'

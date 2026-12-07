@@ -4,7 +4,7 @@ Revision ID: 0085
 Revises: 0084
 Create Date: 2026-06-17
 
-⚠️ 全系统审计 H 组钦定(2026-06-17 ·用户拍板"理顺半残接力链:归档")· 重大变更需用户当场拍板
+⚠️ 全系统审计 H 组钦定(2026-06-17 · 用户拍板"理顺半残接力链:归档")· 重大变更需用户当场拍板
 详见 docs/FULL_SYSTEM_AUDIT_2026-06-17_REPORT.md 附录 + docs/proposals/AUDIT_FIX_EXECUTION_PLAN_2026-06-17.md H 组
    + .claude/rules/development.md 铁律 33(view)/ 铁律 35(expand/contract)
 
@@ -30,7 +30,7 @@ DROP 前坐实"已无运行中代码写/读 seat_relay_chains":
 seat_relay_chains:**0 view 依赖 · 0 inbound FK**(2026-06-17 真库 pg_depend probe 实证)·
 无 view 需 refresh · drop 无级联破坏。⚠️ **traders/seats 保留不动**(54/142 行营业部数据 ·
 有 china_market_traders MCP + lhb_writer live readers + actions 外键 · 审计"0行空壳"经实库
-证伪 ·用户拍板保留)。
+证伪 · 用户拍板保留)。
 
 ## 0 MCP reader → 无需 Cowork app 重启(仅 scheduler 重启)
 

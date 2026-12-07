@@ -6,7 +6,7 @@
 - 跟 src/db/benchmark_quotes.py(结构)+ src/db/reflections.py(校验 + JSONB)范式一致
 
 设计取舍(防"凭感觉" · 防"提前抽象"):
-- 独立表 regime_context(不混入 daily_regime 污染 breadth 单源语义 ·用户2026-05-30 拍板)· 红线 2
+- 独立表 regime_context(不混入 daily_regime 污染 breadth 单源语义 · 用户 2026-05-30 拍板)· 红线 2
 - Python 层 fail-fast 校验枚举(镜像 migration 0033 DB CHECK · 早抛清晰 ValueError 不等 PG 报)
 - 两融本期不接 · margin_signal 恒 None · source_presence 标缺位(红线 9 不静默 + D8.5)
 

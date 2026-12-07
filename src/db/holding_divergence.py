@@ -1,8 +1,8 @@
-"""人机分歧态(DEC-236 · 2026-09-24用户拍板 A)· 论点共享记忆 + 分歧终态 · 0 LLM
+"""人机分歧态(DEC-236 · 2026-09-24 用户拍板 A)· 论点共享记忆 + 分歧终态 · 0 LLM
 
 ## 治的病(回执 `RECEIPT-2026-09-24-cowork-week-report-audit.md` §2.4 / §7 ③)
 
-XXXXXX:庭裁减到 5% 已 22 天,卖腿 `#2314` 响 14 次零成交;用户09-22 / 09-23 两笔加仓,作战台把他的理由
+XXXXXX:庭裁减到 5% 已 22 天,卖腿 `#2314` 响 14 次零成交;用户 N / N 两笔加仓,作战台把他的理由
 记进了 `decisions` 成交行,而庭、哨兵、两槽、周会读的共享记忆是 `holding_thesis` ⇒「作战台记得,别的任务看不到」;
 09-24 庭看到两笔加仓只写「持仓事实不是新证据 · 建议侧不打折」,没回应论点。系统把 DEC-171「决议必达终态」
 执行成每晚重挂同一条卖腿,人把 Authority Level B 执行成「不执行也不撤销」—— 双方都合规,合起来没有终态。
@@ -11,7 +11,7 @@ XXXXXX:庭裁减到 5% 已 22 天,卖腿 `#2314` 响 14 次零成交;用户09-22
 ## 三件(单一真相在这里)
 
 1. **论点进共享记忆**:`record_decision` 凡 `source ∈ HUMAN_SOURCES` ∧ stocks ∧ 该票有 active 论点 ⇒
-   `append_user_note` 把 reasons / thesis 追加成 `thesis_text` 末尾的「🧑用户论点(日期 · id8 · action)」段
+   `append_user_note` 把 reasons / thesis 追加成 `thesis_text` 末尾的「🧑 用户论点(日期 · id8 · action)」段
    (滚动保留最近 `MAX_NOTES` 条 · 每条 ≤ `NOTE_MAX_CHARS` 字 · 同 decision 幂等)。不改 kill 条款。
 2. **分歧态**:庭段 A「人机分歧」必答格三选一之「不接受」⇒ `open_divergence`(`holding_thesis.divergence.state='open'`);
    open 时 `record_trade_plan` 对本仓卖出侧(`origin='position_court'`)**拒收**,`divergence_release ∈ {kill_hit, user_agreed}`
@@ -35,7 +35,7 @@ from src.core.time_utils import now_cn
 
 logger = get_logger("db")
 
-NOTE_HEADER = "🧑用户论点"
+NOTE_HEADER = "🧑 用户论点"
 #: 滚动保留的论点段数(再多就是把 thesis_text 变成聊天记录)
 MAX_NOTES = 3
 #: 单段上限(reasons 拼接后截断 · 全文在 decisions 行,这里是共享记忆的摘录)
@@ -43,7 +43,7 @@ NOTE_MAX_CHARS = 400
 #: 分歧态放行的两个合法理由(写口只认这两个字面)
 DIVERGENCE_RELEASES: tuple[str, ...] = ("kill_hit", "user_agreed")
 
-_NOTE_RE = re.compile(r"\n\n🧑用户论点\((?P<meta>[^)]*)\):[^\n]*")
+_NOTE_RE = re.compile(r"\n\n🧑 用户论点\((?P<meta>[^)]*)\):[^\n]*")
 
 
 def format_user_note(
@@ -169,7 +169,7 @@ def open_divergence(
     user_decision_id: str | None = None,
     court_decision_id: str | None = None,
 ) -> dict[str, Any]:
-    """开分歧态(庭段 A「不接受」终态 /用户显式不认同)· 需 active 论点 · 已 open 幂等(不覆盖 opened_at)."""
+    """开分歧态(庭段 A「不接受」终态 / 用户显式不认同)· 需 active 论点 · 已 open 幂等(不覆盖 opened_at)."""
     text = (reason or "").strip()
     if len(text) < 10:
         raise ValueError("分歧态 reason ≥10 字(要说得出用户论点是什么、庭为什么不接受)")
@@ -207,7 +207,7 @@ def open_divergence(
 def close_divergence(
     conn: Any, *, code: str, account_id: str, release: str, reason: str, closed_by: str
 ) -> dict[str, Any]:
-    """关分歧态 · `release` 只认 `DIVERGENCE_RELEASES`(kill 实锤 /用户认同)· 未开 ⇒ noop."""
+    """关分歧态 · `release` 只认 `DIVERGENCE_RELEASES`(kill 实锤 / 用户认同)· 未开 ⇒ noop."""
     if release not in DIVERGENCE_RELEASES:
         raise ValueError(f"divergence_release 必须 ∈ {DIVERGENCE_RELEASES} · 收到 {release!r}")
     cur_div = read_divergence(conn, code, account_id)

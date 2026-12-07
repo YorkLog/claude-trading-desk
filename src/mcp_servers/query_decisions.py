@@ -228,7 +228,7 @@ class QueryInput(BaseModel):
         le=200,
         description="返回条数 · 默认 20 · 最大 200(防 token 爆炸)",
     )
-    # DEC-154 NEW(2026-06-25 ·用户拍板)· 有界扫描精瘦投影开关
+    # DEC-154 NEW(2026-06-25 · 用户拍板)· 有界扫描精瘦投影开关
     include_full_reasoning: bool = Field(
         False,
         description=(
@@ -390,7 +390,7 @@ class UnreflectedFailuresInput(BaseModel):
             "True → 按**(票 × 自然周)簇**聚合并按簇内 alpha 损失降序返回"
             "(每簇含 n_decisions/loss_sum/avg_alpha/worst_decision_id)。"
             "⭐ 消化积压请用这个:2026-08-09 真核 717 条未反思失败去重后只有 **215 个簇**,"
-            "逐笔写 = 同票同周 32 笔写出 32 条几乎一样的教训;而**前 20% 簇(43 个)"
+            "逐笔写 = 同票同周 N 笔写出 32 条几乎一样的教训;而**前 20% 簇(43 个)"
             "承担 58% 的损失** —— 按簇降序吃头部是个做得完的项目,逐条清空不是。"
         ),
     )
@@ -470,10 +470,10 @@ class WinrateStrataInput(BaseModel):
         ),
     )
     score_date: str | None = Field(None, description="ISO YYYY-MM-DD · None=最新一批快照")
-    # 🔴 人群面(0229 · `pending_work #369` ·用户2026-09-08 拍板 A+B)· 镜像
+    # 🔴 人群面(0229 · `pending_work #369` · 用户 2026-09-08 拍板 A+B)· 镜像
     #    `src.db.decision_winrate_strata.POPULATIONS`(守卫见 test_strata_population.py)。
     #    默认 'all' = **向后兼容**(加维前表里只有这一个人群),**不是「默认就对」** ——
-    #    读追高 / 突破 / 点火资格的校准(周会)必须显式传 'buy_side'(它们的立闸依据是 97 笔系统买入,
+    #    读追高 / 突破 / 点火资格的校准(周会)必须显式传 'buy_side'(它们的立闸依据是 N 笔系统买入,
     #    而 'all' 面把 hold / sell 等其他**有方向**动作也算进去(observe 等无方向行两面都不入 · `#836`)⇒ 2026-09-08 实测两面结论相反)。
     population: Literal["all", "buy_side", "mechanical_prerank"] = Field(
         "all",
@@ -618,7 +618,7 @@ def query_decisions_pg(input_data: QueryInput, *, unlimited: bool = False) -> li
         params["decision_class"] = input_data.decision_class
     else:
         # 🔴 猜测行(forecast)不是裁决:不传类时默认**排除**,免得它混进胜率 / 回测 / 周会按段读数;
-        #    要读它必须显式传 decision_class='forecast'(2026-09-07用户拍板 ⑤ 的边界)
+        #    要读它必须显式传 decision_class='forecast'(2026-09-07 用户拍板 ⑤ 的边界)
         where_clauses.append("COALESCE(decision_class, '') <> 'forecast'")
 
     # 批0 0.1(2026-08-09)· 主体 filter · 评估系统表现时传 actor='system' 一次性排干净人工侧
@@ -686,7 +686,7 @@ def query_decisions_pg(input_data: QueryInput, *, unlimited: bool = False) -> li
         # pending_work #432(周会 2026-09-06):D0 的 cycle_phase 与兑现两问 / 类在读口层取不到 ⇒ 按段记分卡与闸门 20 核不了
         "decision_class, cycle_phase, realize_window_td, realize_basis, "
         # `#677`(2026-09-17):到期日只认机器算的这一列(DEC-203「`1` = 次日」· `trading_days.realize_deadline`)
-        #   —— 读口此前不返它,哨兵 spec 只好让 LLM 自己数,数成含买入日 ⇒ 601208 印 09-23(真 09-24)
+        #   —— 读口此前不返它,哨兵 spec 只好让 LLM 自己数,数成含买入日 ⇒ XXXXXX 印 N(真 N)
         "realize_deadline, "
         # DEC-173 批3 A1(ISSUE-23)· target_position_pct 必随 position_before 一起出:
         # 二者合起来才判得出「这条 hold 其实是被 T+1 推迟的减仓」(backtest_aggregator 胜负方向必读)
@@ -820,7 +820,7 @@ def get_decision_pg(decision_id: str) -> dict[str, Any] | None:
         # pending_work #432(周会 2026-09-06):D0 的 cycle_phase 与兑现两问 / 类在读口层取不到 ⇒ 按段记分卡与闸门 20 核不了
         "decision_class, cycle_phase, realize_window_td, realize_basis, "
         # `#677`(2026-09-17):到期日只认机器算的这一列(DEC-203「`1` = 次日」· `trading_days.realize_deadline`)
-        #   —— 读口此前不返它,哨兵 spec 只好让 LLM 自己数,数成含买入日 ⇒ 601208 印 09-23(真 09-24)
+        #   —— 读口此前不返它,哨兵 spec 只好让 LLM 自己数,数成含买入日 ⇒ XXXXXX 印 N(真 N)
         "realize_deadline, "
         # DEC-173 批3 A1(ISSUE-23)· target_position_pct 必随 position_before 一起出:
         # 二者合起来才判得出「这条 hold 其实是被 T+1 推迟的减仓」(backtest_aggregator 胜负方向必读)
@@ -1364,7 +1364,7 @@ def _unreflected_clusters(
 
 
 _T1_BASIS_KEYS: dict[str, str] = {
-    # 🔴 `#1075` ②(2026-11-02):失败队列取的是 COALESCE(开盘入场尺 _x, 旧尺) —— 原句只写了旧尺,600178 −1.72 vs 旧尺 −7.81
+    # 🔴 `#1075` ②(N-11-02):失败队列取的是 COALESCE(开盘入场尺 _x, 旧尺) —— 原句只写了旧尺,XXXXXX N vs 旧尺 N
     "t1_alpha_basis": (
         "decisions:先取开盘入场尺 t1_alpha_x(入场日开盘→入场日收盘 − 市值匹配基准);"
         "没有才退旧尺 t1_alpha(决策日收盘→T+1收盘 − 沪深300)"
@@ -1385,7 +1385,7 @@ def query_unreflected_failures_pg(input_data: UnreflectedFailuresInput) -> list[
     NULL 未熟诚实跳过 · 排除已反思 · 按方向折算最差优先。
 
     ⚠️ DEC-213 §1.4(2026-09-03 · W4-B)· **卖出臂第二判据 = 回吐**:
-    DEC-123 的卖侧 win 只判方向 ⇒ 「到过 135 卖在 110」在账上是 win(某股 XXXXXX ·
+    DEC-123 的卖侧 win 只判方向 ⇒ 「到过 N 卖在 N」在账上是 win(某股 XXXXXX ·
     峰→卖回吐 18pp · L7 F-01),旧卖出臂(卖飞)结构上永远捞不到它。现加:同周期
     `exit_quality_daily.giveback_pct >= reflections.GIVEBACK_FAILURE_PCT`(= 基线均值 12.7)
     也算失败并入队,排序键与簇 loss_sum 同批也看回吐(否则它进得来却永远排队尾)。
@@ -1496,7 +1496,7 @@ def query_unreflected_failures_pg(input_data: UnreflectedFailuresInput) -> list[
                         f"【队列诊断 · 非决策行】窗内未反思失败共 **{total}** 条,本次只返 {len(out)} 条"
                         f"(limit={input_data.limit})。排序 = 方向折算后 t5/t20 **取更差的那个**"
                         "(DEC-173 批4:旧排序只看 t5,「当时看着对、后来死掉」那类会被系统性排到队尾 ——"
-                        "600877 电科芯片 t5 +8.07 / t20 −23.64 曾排 701/717)。"
+                        "600877 电科芯片 t5 +N / t20 −N 曾排 701/717)。"
                     ),
                 }
             )
@@ -1705,13 +1705,13 @@ def _compute_cross_day_flips(rows: list[dict[str, Any]]) -> list[dict[str, Any]]
     return out
 
 
-_STOP_EROSION_PCT = 0.10  # 拍板⑤(2026-07-23)· 同码连续下注单 stop 自峰值单向下移 ≥10% = 隐性翻转
+_STOP_EROSION_PCT = N  # 拍板⑤(2026-07-23)· 同码连续下注单 stop 自峰值单向下移 ≥10% = 隐性翻转
 
 
 def _compute_stop_erosion(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """拍板⑤(2026-07-23 FIX-22 · A22-P2-4)· 同码连续下注单止损单向下移计分(纯函数可单测).
 
-    背景:600183 三张连续下注单 stop 143.9→132.29→117(累计 −18.69%)· 方向标签「稳定」
+    背景:XXXXXX 三张连续下注单 stop N→N→N(累计 N)· 方向标签「稳定」
     假象下认输线连续下挪不受任何闸约束(Agent E 已抓「未计分隐性翻转」)。
     判据:同 code 的 buy/conditional_buy 行按日排序 · stop 相对**窗内运行峰值**回落 ≥10%
     (累计口径 · 抓慢性阴跌型下修;单步 ≥10% 天然被累计覆盖)→ 记隐性翻转一次。
@@ -2302,7 +2302,7 @@ def register_query_decisions_tools(server: FastMCP) -> None:
             " desk = 作战台两场(endgame_plan_am / endgame_plan)· night = 其余定时任务场次 · other = 人工 / 机械 / 其它来源;"
             "每格 `{action_distribution[{action_type, count, avg_confidence}], total}`。要比执行官与夜庭,用这一段,别拿混合的 action_distribution 当一个分母。"
             " 上面带 t5 的读数格(unknown_kinds)同属系统历史胜率面。"
-            " 🔴 **判断任务不引用**(用户2026-10-07 · DEC-272):裁决庭 daily_council / 研判场 mainline_review / "
+            " 🔴 **判断任务不引用**(用户 2026-10-07 · DEC-272):裁决庭 daily_council / 研判场 mainline_review / "
             "作战台两场(执行官 endgame_plan_am / endgame_plan)/ 哨兵 overnight_sentinel / 投研对话 **不得**把本工具返回的系统自身历史胜率 / 实现赔率 / "
             "先验当论据 —— 样本横跨策略变更与缺陷期;它们给周会评估系统用。"
         ),
@@ -2340,7 +2340,7 @@ def register_query_decisions_tools(server: FastMCP) -> None:
             "样本不足(数据成熟前)winrate_prior 多为 None · devil-bias-comprehensive 端 fallback confidence/10。"
             f" 门槛按 **t20 已成熟**行数判(默认 = 小样本线 {SMALL_SAMPLE_N_EFF} · `src/core/sample_size.SMALL_SAMPLE_N_EFF`);"
             "聚合分母 = 窗内**全部**合格行(DEC-272 · 此前只聚合最近 200 行)。"
-            " 🔴 **判断任务不引用**(用户2026-10-07 · DEC-272):裁决庭 daily_council / 研判场 mainline_review / "
+            " 🔴 **判断任务不引用**(用户 2026-10-07 · DEC-272):裁决庭 daily_council / 研判场 mainline_review / "
             "作战台两场(执行官 endgame_plan_am / endgame_plan)/ 哨兵 overnight_sentinel / 投研对话 **不得**把本工具返回的系统自身历史胜率 / 实现赔率 / "
             "先验当论据 —— 样本横跨策略变更与缺陷期;它们给周会评估系统用。"
         ),
@@ -2440,7 +2440,7 @@ def register_query_decisions_tools(server: FastMCP) -> None:
             " exit_quality_daily.giveback_pct >= 12.7(基线均值)也入队,排序同批看回吐。"
             " 🔴 2026-11-11(台账 #1136 ②):**未平仓周期里的减仓**另按批次出场尺算这一笔自己的回吐(开仓日 → 卖出日前复权收盘峰"
             " vs 卖价 · 与 `query_exit_quality` 的 sell_batches 同一把尺)· 两把取大 —— 原先只认已平仓周期,XXXXXX 11-04 减仓(回吐 N)进不来;"
-            " 🔴 决策时**没有在场持仓**的候选侧 `hold`(观察 /用户(略)· 300776 10-27)不是多头仓位,整行不进(台账 #1136 ①)。"
+            " 🔴 决策时**没有在场持仓**的候选侧 `hold`(观察 / 用户(略)· 300776 10-27)不是多头仓位,整行不进(台账 #1136 ①)。"
             " 🔴 2026-11-16(台账 #1240 · 口径变更):**窗口 alpha 那两臂接周期终态**——① 买入 / 持有臂:**按这张单自己判** —— 这张单自己有成交"
             "(已归档持仓周期 `holding_cycles` 的周期条目里带它的 decision_id 的买入条目 · 成交价取这些条目的加权均价)∧ 同周期里这笔成交之后各笔卖出的加权均价 ≥ 它的成交价"
             " ⇒ 不按 t5 / t20 判败(XXXXXX 某股 458f25e4 买 N · 次日卖 N · 清仓之后的回落不是这张买单的账);**从没成交的单**(条件单没触发)· **自己亏的加仓单**"
@@ -2508,7 +2508,7 @@ def register_query_decisions_tools(server: FastMCP) -> None:
             " **pre5_bucket / pre20_bucket / dist_ignition_bucket**(DEC-212 §1.4 追高闸与点火资格的常驻量尺 ·"
             " 周会念追高 / 点火资格的校准读数就读这三维(「买入 alpha 按 pre5 桶」· 只报趋势与 n · DEC-226 起不再有到期复核)· 🔴 2026-09-23 起桶名是"
             "**结构分位位置**(`>p90` / `p75~p90` / `p10~p75` / `<p10` · pre20 下两桶为 `-p75~p75` / `<-p75`),边界按该票板幅查"
-            " `ignition.BOARD_STRUCTURE`(主板 −9/+6/+13 · 20 板 −9/+10/+19 · 30 板 −8/+13/+25 ·用户拍板 A 各板幅自己算分位);"
+            " `ignition.BOARD_STRUCTURE`(主板 −9/+6/+13 · 20 板 −9/+10/+19 · 30 板 −8/+13/+25 · 用户拍板 A 各板幅自己算分位);"
             " 09-23 之前 score_date 行是旧字面桶名(`>+15%` 等),跨日比较先对齐)/"
             " **ignition_source / ignition_kind**(2026-09-23 周会 §5.6 ② · F0 来源串切词与 t1 点火 kind;"
             " ignition_source 一票多源各计一次 ⇒ 桶间不独立、读时并排不相加)。每行随行返回 **n_eff**(有效独立样本 ·"
@@ -2516,12 +2516,12 @@ def register_query_decisions_tools(server: FastMCP) -> None:
             " tn_field ∈ {t1/t5/t20/promise} 默认 t1(t20 数据成熟前多 insufficient);"
             "**`promise` 不是固定窗** —— 它问「自报兑现窗口内价格到没到目标」,窗长逐笔不同。"
             " score_date ISO · None=最新快照。"
-            " 🔴 **`population` 人群面(0229 · `pending_work #369` ·用户2026-09-08 拍板)**:"
+            " 🔴 **`population` 人群面(0229 · `pending_work #369` · 用户 2026-09-08 拍板)**:"
             "`'all'`(默认 · 全部**有方向**的决策类型 buy / hold / sell / reduce 等 · **加维前的历史语义**;⚠️ `observe` / `phantom_purge` 等无方向动作**不入任何分层**(win 无定义 · DEC-123 · `winrate_strata.py` 行级方向判不出即丢)⇒ 读信心分布时这个总体**不含观察行** · 2026-10-07 `#836` 订正)/ "
             "`'buy_side'`(`action_type ∈ buy, conditional_buy, add`)。"
             "⚠️ **默认 `'all'` 是向后兼容,不是「默认就对」** —— 读之前先答「我这次问的是哪一批决策」。"
             "**读追高 / 突破 / 点火资格的校准必须显式传 `'buy_side'`**:它们的立闸依据是"
-            "**97 笔系统买入**(pre5>+15 桶 t20 跑输 26.6pp),而 `'all'` 面把别的动作也算进去。"
+            "**N 笔系统买入**(pre5>+15 桶 t20 跑输 26.6pp),而 `'all'` 面把别的动作也算进去。"
             "2026-09-08 同日同批实测**两面结论相反**:`all` 的 pre5 >+15% vs <−5% 差 **1.87pp**"
             "(会把闸读成没用);`buy_side` 差 **23.62pp**"
             "(win 14.29% / alpha −13.08 vs win 75% / alpha +10.54)。"
@@ -2549,7 +2549,7 @@ def register_query_decisions_tools(server: FastMCP) -> None:
             "`'post_0917'` = 庭日 ≥ 2026-09-17(iFinD 单一主源 · DEC-230 · **记分默认读这段**)/ `'pre_0917'` = 缺陷期(单独看)/"
             " `'all'` = 全部(老序列 · 加维前语义)。三段不相加;每行随行返回 `data_era`,周会读方表按它标注纪元。"
             " 09-30 及之前 score_date 的快照只有 `all` 段(0279 之前写的)—— 传 post_0917 读老快照会得到空表,这是口径起点不是丢数。"
-            " 🔴 **判断任务不引用**(用户2026-10-07 · DEC-272):裁决庭 daily_council / 研判场 mainline_review / "
+            " 🔴 **判断任务不引用**(用户 2026-10-07 · DEC-272):裁决庭 daily_council / 研判场 mainline_review / "
             "作战台两场(执行官 endgame_plan_am / endgame_plan)/ 哨兵 overnight_sentinel / 投研对话 **不得**把本工具返回的系统自身历史胜率 / 实现赔率 / "
             "先验当论据 —— 样本横跨策略变更与缺陷期;它们给周会评估系统用。"
         ),

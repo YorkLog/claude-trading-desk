@@ -3,10 +3,10 @@
 ## 它治的病(2026-09-15 哨兵卡一实证)
 
 财联社快讯 2963523《森合高科:公司产品已进入中国黄金、招金集团、紫金矿业、山东黄金等国内龙头矿企供应链》
-的 `matched_codes = [920038, 601899, 600547]` —— 抽码本身是对的(`extract_codes_by_name`
+的 `matched_codes = [XXXXXX, XXXXXX, XXXXXX]` —— 抽码本身是对的(`extract_codes_by_name`
 按首次出现位置排序,标题股在前)。错在**渲染**:夜链增量包 / 隔夜扫描 / 哨兵预核只印命中「观察集」
-的码(`[600547]`),不印那只票自己的名字、不分它是这条快讯的**主体**还是**被提及的客户** ⇒
-哨兵据此写成「600547 森合高科 · 产品已进入…供应链(armed 腿 #1641)」—— 600547 是山东黄金,
+的码(`[XXXXXX]`),不印那只票自己的名字、不分它是这条快讯的**主体**还是**被提及的客户** ⇒
+哨兵据此写成「XXXXXX 森合高科 · 产品已进入…供应链(armed 腿 #1641)」—— XXXXXX 是山东黄金,
 那条腿也是山东黄金的。任何快讯只要把观察集里的公司当客户 / 同行 / 对手提一句,就会以那家公司的码
 配上快讯主体的名字进卡。
 
@@ -19,7 +19,7 @@
   (`news_entities.foreign_title_codes` · 标题里英文名点到的票);此时主体 = 其中的码,
   **不做「退回第一个码」的兜底** —— 外媒正文常以「according to Caitong Securities」引用券商,
   兜底会把被引用方当成报道主体。
-- 渲染 `600547 山东黄金(提及 · 主体 920038 森合高科)` / `920038 森合高科(主体)`;
+- 渲染 `XXXXXX 山东黄金(提及 · 主体 XXXXXX 森合高科)` / `XXXXXX 森合高科(主体)`;
   名字取不到时印码不印名(**不猜名** · 闸门 12 对偶)。
 
 ⚠️ 它只判「这条快讯说的是不是这只票」,不判利好利空(那是 `news_attribution` 与关键词面的事)。
@@ -98,7 +98,7 @@ def role_suffix(
     names: dict[str, str],
     en_title_codes: Collection[str] | None = None,
 ) -> str:
-    """给「某码 + 这条快讯」出括号后缀:`(主体)` / `(提及 · 主体 920038 森合高科)`.
+    """给「某码 + 这条快讯」出括号后缀:`(主体)` / `(提及 · 主体 XXXXXX 森合高科)`.
 
     码不在 `matched_codes` 里(调用方过滤错了)⇒ 返空串,不硬凑。外媒行正文里没有主体 ⇒ `(提及)`。
     """
@@ -122,7 +122,7 @@ def render_code_tag(
     names: dict[str, str],
     en_title_codes: Collection[str] | None = None,
 ) -> str:
-    """`600547 山东黄金(提及 · 主体 920038 森合高科)` —— 码 + 真名 + 角色后缀,一处渲染."""
+    """`XXXXXX 山东黄金(提及 · 主体 XXXXXX 森合高科)` —— 码 + 真名 + 角色后缀,一处渲染."""
     return _name_of(str(code), names) + role_suffix(
         str(code), matched_codes, title=title, names=names, en_title_codes=en_title_codes
     )

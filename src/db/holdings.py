@@ -112,7 +112,7 @@ def is_opening_entry(entry: Mapping[str, Any]) -> bool:
     ⚠️ **禁止改回逐个列举买入 action** —— 白名单每加一个新买入词就静默漏一批,
     **而漏掉的表现看起来像好消息**(成交变少 / 分歧变少 / 锁定股数变少)。同型警告原文见
     `human_machine_divergence.py:73`;这一条已经真发生过两次:
-    `exit_quality._BUY_ACTIONS` 漏 `conditional_buy` 让 6 笔真实买入不进 `entry_vwap`;
+    `exit_quality._BUY_ACTIONS` 漏 `conditional_buy` 让 N 笔真实买入不进 `entry_vwap`;
     `holdings._BUY_HISTORY_ACTIONS` 漏同一个词,让 `locked_shares_today` **把今日买入当昨仓**
     (T+1 fail-open · DEC-074 钦定的那道闸)、`recompute_shares_after_purge` 把它**当减仓减掉**。
     清单是**卖出侧**的,补集方向因此安全:新的**买入**词永远不会被漏;而新的**卖出**词只要
@@ -125,7 +125,7 @@ def is_opening_entry(entry: Mapping[str, Any]) -> bool:
     则最坏只是把一条畸形买入记成卖出(股数偏小 = fail-safe 方向)。
 
     ⚠️ 已知与 0216 视图的**一处差异**:视图用纯符号(`qty_pct IS NULL OR qty_pct > 0`),
-    对「卖出 action + 正 `qty_pct`」这种畸形行会判成建仓侧。生产零此类行(4 笔 trim 全负号),
+    对「卖出 action + 正 `qty_pct`」这种畸形行会判成建仓侧。生产零此类行(N 笔 trim 全负号),
     两边在真实数据上逐字段相等(守卫见 `test_dec215_origin_readers.py`)。**已交总控**:
     视图那一侧要不要同款加固,归它的迁移。
     """
@@ -469,7 +469,7 @@ def _row_to_holding(row: dict) -> dict[str, Any]:
 
     DEC-047 Tier 3 第 2 批扩展(2026-04-27 · alembic 0003 · 2026-05-09 master_plan_v2 Step 7 Hook 全砍 · UTC+8 工具沿用 src/core/time_utils.py):
     - margin_balance / margin_ratio / liquidation_price · NULL 默认(用户不融资 = 全 NULL)
-    - 数据 0 时 helper 优雅返回 [] · 不写时段判断 ·用户真融资后录入自动激活
+    - 数据 0 时 helper 优雅返回 [] · 不写时段判断 · 用户真融资后录入自动激活
 
     DEC-078 NEW(2026-05-23 · alembic 0023):
     - direction · 'long' / 'short' · 默认 'long'(旧持仓回填 + 新行 server_default)
@@ -612,7 +612,7 @@ def _archive_cycle_raw(
     """清仓时把整个持仓周期**归档**进 holding_cycles(ISSUE-G 治本:归档而非擦写).
 
     ⚠️ 病灶原文:`holdings` 行 closed_at 后重开时 `cost_basis_history` 被重置,而
-    `first_added_at` 保留旧值 —— XXXXXX first_added 06-22 但账本只剩 07-28 一行,
+    `first_added_at` 保留旧值 —— XXXXXX first_added N 但账本只剩 N 一行,
     中间 36 天(6 次减仓 + 07-09 @545 清仓)整段蒸发,「这只票我到底赚了还是亏了」答不出来。
     归档后:当前周期看 holdings,历史周期看 holding_cycles,`lifetime_realized_pnl` = 两者之和。
 
@@ -912,7 +912,7 @@ def _upsert_raw(
     DEC-072 加(2026-05-18)· 供 record_decision MCP 内部 dispatch 调用时共享同一 conn 实现真原子事务
     旧 public 函数 `upsert`(下面)保留为 thin wrapper · 旧调用方(funnel_jobs / feishu/sync)0 改动
 
-    DEC-132 Phase 2 C2c NEW(2026-06-15 ·用户Q2 拍板):
+    DEC-132 Phase 2 C2c NEW(2026-06-15 · 用户 Q2 拍板):
     - quantity_shares 参数(真实持股数 · 调用方提供时写 · None=不写不回算不编造)· INSERT 写 · 加仓累加
     - **WAC by shares**:加仓两侧都有真股数 → cost_price 按 quantity_shares 加权 + 累加股数;
       任一无真股数 → 维持 WAC by position_size(legacy)· quantity_shares 置 NULL(总股数不可加=诚实未知 · 待对账 SET 真值)
@@ -1212,7 +1212,7 @@ def upsert(
     """新增 / 更新一条持仓 · 加仓走 cost_basis_history append + WAC 聚合 cost_price + 累加 position_size
 
     加仓示例:
-        upsert(code="600519", cost_price=N, position_size=N,
+        upsert(code="XXXXXX", cost_price=N, position_size=N,
                name="某股",
                history_event={"date":"2026-04-26","action":"buy","qty":100,"price":1700.5})
 
@@ -1253,7 +1253,7 @@ def record_high_for_code(
     若 code 不在 holdings 表(已清仓或从未持有)· UPDATE 0 行 · 不抛
 
     `day_high`(2026-10-11 补):盘中每 15 分钟只采一次现价 ⇒ 两次采样之间冲出的盘中高点漏掉
-    (10-09 实证:XXXXXX 记 N / 真 N · XXXXXX 记 N / 真 N)。传了就并进峰值 ——
+    (N 实证:XXXXXX 记 N / 真 N · XXXXXX 记 N / 真 N)。传了就并进峰值 ——
     **但只在持仓周期开始日早于今天时**:入场当天的日内高点可能在成交之前,不属于本周期浮盈峰值
     (与 R1 `profit_guard`「入场日只认成交后」同口径);那天只认采样现价。
     """
@@ -1362,7 +1362,7 @@ def _reduce_raw(
     - cost_price 不变 · WAC 真核:减仓不动 cost(剩下仓位 cost basis 不变)
     - DEC-132 C2c · quantity_shares 同步按 (1-pct) 缩(真股数减仓 · NULL 自动保持 NULL)
     - ⚠️ cost_basis_history append reduce 事件 · **qty_pct 单位统一钦定(2026-07-05
-      统一修改批 ·用户授权)= 负的权益绝对占比**(-(OLD.position_size × reduce_pct) ·
+      统一修改批 · 用户授权)= 负的权益绝对占比**(-(OLD.position_size × reduce_pct) ·
       SQL 内用 OLD 行值现场覆写调用方传值 · 单点治三套约定混存[buy=权益占比 /
       旧 dispatch=持仓相对 / E3③=绝对]→ sum(qty_pct) 数学成立 · purge/void 重算不再错平)
     - last_updated_at 刷 · last_buy_date 不动(reduce 不算 buy)
@@ -1438,11 +1438,11 @@ def _reduce_by_shares_raw(
     account_id: str = "main",
     intent_frac: float | None = None,
 ) -> dict[str, Any]:
-    """按**真实卖出股数**部分减仓(2026-09-16 · XXXXXX 卖出登记事故治本 · 股数为主、比例派生).
+    """按**真实卖出股数**部分减仓(N-09-16 · XXXXXX 卖出登记事故治本 · 股数为主、比例派生).
 
     为什么要有这一条:此前减仓只收 `reduce_pct`,而这个比例的口径按 action 变(买入 = 权益占比 /
     减仓 = 占持仓比例)、按年代变(台账三代约定),每一次「股数 → 比例」都由 LLM 在调用现场换算。
-    XXXXXX 2026-09-16 卖 N 股被按「权重差 N」传参,工具按「占持仓 N」结算成 N 股。
+    XXXXXX N-09-16 卖 N 股被按「权重差 N」传参,工具按「占持仓 N」结算成 N 股。
     券商成交单上的**股数**才是事实,比例是派生量 —— 本函数把这个方向钉死。
 
     钦定:
@@ -1530,9 +1530,9 @@ def _unreduce_raw(
     """撤销一笔**减仓**成交(`void_execution` 减仓分支 · 2026-09-16 治本)· **精确逆运算,不是重算**.
 
     病史:减仓冲正此前复用买入用的 `_phantom_purge_raw`,它把被删 entry 的 `quantity_shares`
-    **减**掉 —— 而减仓 entry 的股数是「卖出 423 股」,删掉它应当**加回** 423;同一内核还按
+    **减**掉 —— 而减仓 entry 的股数是「卖出 N 股」,删掉它应当**加回** 423;同一内核还按
     buy-only 口径覆写 cost_price(235.96 → 264.08)并把 realized / total_recovered 标成缺口。
-    XXXXXX 2026-09-16:5081 − 423 = 4658,库里既不是成交前也不是成交后。
+    XXXXXX N-09-16:5081 − N = N,库里既不是成交前也不是成交后。
 
     减仓的逆运算就在被删的那条 entry 里:
     - `quantity_shares` += entry.quantity_shares(卖出股数)
@@ -1672,7 +1672,7 @@ def _unclose_raw(
 ) -> dict[str, Any]:
     """撤销一笔**清仓**成交(`void_execution` 卖出分支 · 台账 #1133 / #1126 · 2026-11-11)· 精确逆运算.
 
-    病史(XXXXXX · 11-06):卖出冲正原先只把 `closed_at` 置回 NULL —— **那笔清仓的 history 条目留在原地**,
+    病史(XXXXXX · N):卖出冲正原先只把 `closed_at` 置回 NULL —— **那笔清仓的 history 条目留在原地**,
     `total_recovered` / `realized_pnl` 也没退。随后按 N 股重报 ⇒ `_close_raw` 再追加一条同款条目、再加一次回笼与
     已实现 ⇒ 同一笔清仓在账上**两次**:NAV 起点账本(`load_day_book`)按两笔卖出倒推起点持股 N 股 ⇒ 11-06 日收益
     −8.75%(权益曲线 −5.46%);出场质量按批次尺两行;影子做T 执行差两行;归档周期 realized −157.7 万(真值 −100.7 万)。
@@ -1818,7 +1818,7 @@ def wac_after_purge(
 ) -> tuple[float | None, str]:
     """purge 掉 `history[phantom_index]` 这条**建仓** entry 之后的 WAC(纯函数)· 返 `(cost, mode)`.
 
-    🔴 2026-09-16(XXXXXX 冲正把成本 N 覆写成 N 的治本):加权平均成本**与买卖顺序有关**
+    🔴 N-09-16(XXXXXX 冲正把成本 N 覆写成 N 的治本):加权平均成本**与买卖顺序有关**
     —— 卖出不改 WAC,但改了下一次买入时的权重(剩余股数)。「只算买入」的重算只在
     **两次建仓之间没有卖出**时才成立;对「买-卖-买」序列它一定是错的。四档,只取能精确的:
 
@@ -2007,7 +2007,7 @@ def shares_after_purge(
     🔴 PLAN 1.15(DEC-210)· 为什么是增量不是重算:
     `holdings.quantity_shares` 的**现值就是当下真相**(每笔成交都在维护它)。
     purge 要做的只是「把这一条 phantom 买入从账上拿掉」⇒ 新值 = 现值 − 该 entry 的股数。
-    全史重算(Σbuy − Σreduce)在**任何一笔缺股数**时都算不出来,而 XXXXXX 恰好有 4 笔
+    全史重算(Σbuy − Σreduce)在**任何一笔缺股数**时都算不出来,而 XXXXXX 恰好有 N 笔
     DEC-173 之前的 trim 没有股数 ⇒ 拿重算当主路径会把一个**已知的** 5,504 抹成 NULL。
     比原来的 23,084 好,但**把知道的数抹成不知道,同样是新错**。
 
@@ -2051,12 +2051,12 @@ def recompute_shares_after_purge(entries: list[dict[str, Any]]) -> float | None:
     `remaining_buy` 只含买入类 entry,而减仓 entry 的 `quantity_shares`
     (`_reduce_raw` 写的是**正数**卖出股数)从不参与。
     对任何做过部分减仓的持仓调用一次 `phantom_purge`,股数就会跳到「从没卖过」的水平。
-    实测 XXXXXX(2026-09-02 现查):7 条 buy 股数合计 **N**,而真实持仓 **N**
+    实测 XXXXXX(N-09-02 现查):7 条 buy 股数合计 **N**,而真实持仓 **N**
     ⇒ 一次 purge 会把它改成 4.2 倍,派生占比瞬间 ≈62%,集中度 kill / 信封 / guard 全部误响,
     而 cash 一分不动 —— **没有任何东西会报错**。这是本工单里最贵的一条潜伏缺陷。
 
     ⚠️ **任一 entry 缺股数 ⇒ 返 None**(诚实未知,沿 DEC-132 C2c 既有语义):
-    XXXXXX 的 4 笔 trim 是 DEC-173(08-08)之前的行,`quantity_shares` 为 NULL ⇒
+    XXXXXX 的 N 笔 trim 是 DEC-173(N)之前的行,`quantity_shares` 为 NULL ⇒
     它的股数**本来就重建不出来**,返 None 正是如实说「算不出」,而不是给一个 4 倍的数。
     """
     total = 0.0
@@ -2145,7 +2145,7 @@ def _phantom_purge_raw(
             f"防 LLM 误传 · 请先 list_active_holdings 看 cost_basis_history verify ID"
         )
 
-    # ⚠️ qty_pct 单位已统一(2026-07-05 统一修改批 ·用户拍板):全部减仓 entry =
+    # ⚠️ qty_pct 单位已统一(2026-07-05 统一修改批 · 用户拍板):全部减仓 entry =
     # 负的权益绝对占比(_reduce_raw SQL 单点覆写 + 生产存量已回填换算)→ sum(qty_pct)
     # 数学成立 · 原「混合约定诚实拒绝」安全闸随统一撤除(2026-07-05 上午加 · 同日治本)。
 

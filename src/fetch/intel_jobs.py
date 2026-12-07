@@ -76,7 +76,7 @@ def _quiet_stderr() -> Any:
 # _safe_akshare_call · 单源 akshare 调用 + 同 task retry + 连败告警(DEC-068 起 · DEC-230 改单源)
 # ============================================================
 #
-# 真因(用户2026-05-16 challenge):akshare 取数失败此前只 logger.error,用户完全不知
+# 真因(用户 2026-05-16 challenge):akshare 取数失败此前只 logger.error,用户完全不知
 # ⇒ 包一层:同 task 内 retry(东财反爬窗口典型 5-10 min)+ 进程内连败计数 + 达阈值推飞书。
 #
 # 🔴 DEC-230(2026-09-17)改单源 —— 下面四样**同批删除**,删时已没有一处调用传 `fallbacks`:
@@ -92,11 +92,11 @@ def _quiet_stderr() -> Any:
 #          ② 本函数进程内连败计数恰达 `silent_threshold` ⇒ `alert_data_source_all_failed`(兜底 · 进程重启清零)。
 
 _AKSHARE_FAILURE_COUNT: dict[str, int] = {}
-#: 连败 N 次推第 ② 道告警(2026-05-18用户钦定 3 → 6 · 当时为 30 分钟周期 task 设;
+#: 连败 N 次推第 ② 道告警(2026-05-18 用户钦定 3 → 6 · 当时为 30 分钟周期 task 设;
 #: 现存日 / 周频调用方的当次告警走 ①,本线兜的是「调用方没把 err 填进 error 键」那一种)
 _AKSHARE_ALERT_THRESHOLD = 6
 
-#: same-task retry(2026-05-18用户钦定)· 共 1+5=6 次尝试、间隔 120s(东财反爬窗口典型 5-10 min)
+#: same-task retry(2026-05-18 用户钦定)· 共 1+5=6 次尝试、间隔 120s(东财反爬窗口典型 5-10 min)
 _AKSHARE_RETRY_COUNT = 5
 _AKSHARE_RETRY_DELAY_SEC = 120.0
 
@@ -560,8 +560,8 @@ def _safe_int_or_none(v: Any) -> int | None:
 def _normalize_ashare_code(raw_code: str) -> str:
     """A 股 code 标准化 · strip sh/sz/bj 前缀 · 走 6 位纯数字
 
-    sina backend → 'sh688981' / 'sz000988' / 'bj430047' → '688981' / '000988' / '430047'
-    em backend → '688981' (no-op)
+    sina backend → 'sh688981' / 'sz000988' / 'bj430047' → 'XXXXXX' / 'XXXXXX' / 'XXXXXX'
+    em backend → 'XXXXXX' (no-op)
     其他格式 → 原样返回(`_is_a_share_code` 后续真核 reject)
     """
     if not raw_code:
@@ -867,7 +867,7 @@ def run_fetch_anomaly_5min(now: Any | None = None, *, push: bool = True) -> dict
                 "thresholds": {
                     "strong_pct": ANOMALY_STRONG_PCT_THRESHOLD,
                     "mild_pct": ANOMALY_MILD_PCT_THRESHOLD,
-                    "mode": "hard_coded",  # 5/16+ adaptive 切换后真核改 "adaptive_p95"
+                    "mode": "hard_coded",  # N+ adaptive 切换后真核改 "adaptive_p95"
                 },
             },
             meta_layer=_build_meta_layer(
@@ -1098,7 +1098,7 @@ def _compute_regime(up_count: int, down_count: int, flat_count: int) -> dict[str
     - 'bear':up_pct < 0.45
     - 'sideways':其他
 
-    confidence(1-10):abs(up_pct - 0.5) * 20 真核 capped(0.5 → 0 · 1.0 → 10)
+    confidence(1-10):abs(up_pct - N) * 20 真核 capped(N → 0 · N → 10)
     """
     total = up_count + down_count + flat_count
     if total == 0:
@@ -1129,7 +1129,7 @@ def _compute_regime(up_count: int, down_count: int, flat_count: int) -> dict[str
 
 
 # ============================================================
-# daily_regime v2 · 5 维度升级 + cosine 历史相似 top3(2026-05-18 治本 ·用户钦定)
+# daily_regime v2 · 5 维度升级 + cosine 历史相似 top3(2026-05-18 治本 · 用户钦定)
 # ============================================================
 
 
@@ -1143,7 +1143,7 @@ def theme_concentration(flows: list[float]) -> float | None:
 
 
 def _compute_5dim_regime_features(review_date: date_type) -> dict[str, float | None]:
-    """算 review_date 当日 5 维度 regime 特征向量(2026-05-18 治本 ·用户钦定 v2)
+    """算 review_date 当日 5 维度 regime 特征向量(2026-05-18 治本 · 用户钦定 v2)
 
     5 维度选择(基于现有 PG 数据 · 不引入新依赖):
     1. up_pct · 全 A 涨股比例(0-1)· v1 已算 · 这里返 None 由 caller 填入
@@ -1575,7 +1575,7 @@ def job_regime_check() -> dict[str, object]:
 
     ⚠️ 2026-05-18 治本(用户钦定)· review_date = _find_latest_trade_date(today)
     防 v1 凭"日历 t-1"算导致周一算周日 / 节假日无数据 → 永远 skip bug
-    详见 docs/decisions/DEC-068-cowork-tasks-v4-redesign +用户session 2026-05-18
+    详见 docs/decisions/DEC-068-cowork-tasks-v4-redesign + 用户 session 2026-05-18
 
     ⚠️ DEC-105(2026-06-01)· compute+store 核心抽到 _compute_and_store_daily_regime(date 参 ·
     backfill 脚本共用)· 本函数 = cron 外层(最近交易日 resolve + DEC-079 missing 扫描+告警)。
@@ -1596,14 +1596,14 @@ def job_regime_check() -> dict[str, object]:
         return result
 
     # DEC-079 P1-2 治本(2026-05-23 marathon Phase C1)· missing date scan + alert(cron 专属)
-    # A4 audit 真因:5/20 + 5/22 daily_regime 真核空 · 5/21 / 5/23 cron fire 时 daily_quotes 真核未入库
+    # A4 audit 真因:N + N daily_regime 真核空 · N / N cron fire 时 daily_quotes 真核未入库
     # 治本:扫 last 7 trading days · missing 真核飞书 alert(用户手工 backfill)
-    # 不自动 backfill(防 daily_quotes 真核缺时 infinite retry ·用户真核知 missing → 手工 fix 根因)
+    # 不自动 backfill(防 daily_quotes 真核缺时 infinite retry · 用户真核知 missing → 手工 fix 根因)
     missing_dates = _check_recent_regime_missing(today, lookback_days=7)
     if missing_dates:
         logger.warning(
             f"regime_check · missing_dates={missing_dates} · DEC-079 P1-2 治本 · "
-            f"飞书 alert用户真核手工 backfill(回填上游 daily_quotes)"
+            f"飞书 alert 用户真核手工 backfill(回填上游 daily_quotes)"
         )
         # ⚠️ 2026-06-01 治本(P1 误导红卡 · 数据源全挂措辞)· 原调 alert_data_source_all_failed
         # 真因:该函数发 URGENT 红卡"数据源全挂 · Round 1 A1 触发 · 降级监控持仓 · 不接受新决策" —
@@ -1636,7 +1636,7 @@ def _check_recent_regime_missing(today: date_type, lookback_days: int = 7) -> li
 
     用途:
     - regime_check job 真核每日 6:00 fire 真核 INSERT review_date(D-1)后扫描
-    - 飞书 alert用户真核手工 backfill 或 fix 根因(daily_quotes EOD 时序)
+    - 飞书 alert 用户真核手工 backfill 或 fix 根因(daily_quotes EOD 时序)
     """
     sql = """
         SELECT DISTINCT trade_date
@@ -1947,7 +1947,7 @@ def job_refresh_stock_names_preopen() -> dict[str, object]:
 
     收盘后 17:30 那拍(`job_refresh_stock_names`)刷到的是当天的名;第二天复牌改名的票,到开盘时库里还是旧名 ⇒
     红旗退市 / ST 那一面(`redflag_gate` 按当前简称现判)、涨跌幅档(主板 ST 5%)、闸门 12 的名字核对当天上午都按旧状态判:
-    摘帽当天照拦(三天真数据重放第 5 条 · 002872 11-24 撤销其他风险警示复牌 · 09:30 封板)· **戴帽当天不拦**。
+    摘帽当天照拦(三天真数据重放第 5 条 · XXXXXX N 撤销其他风险警示复牌 · N:N 封板)· **戴帽当天不拦**。
     只调专题报表取简称(`IfindAdapter.fetch_stock_names`),不取上市 / 退市日 —— 那两列 17:30 那拍照旧。
     基础池周配额烧穿 ⇒ 合法 skip(与 17:30 那拍同一口径);返空 ⇒ 报错(全市场 ~5,560 只 · 空只可能是故障)。
     分不开的:数据商 09:05 还没换成新简称 ⇒ 这一拍 `name_changed=0`,当天上午照旧名判,17:30 那拍之后才对。
@@ -2309,7 +2309,7 @@ def _build_freshness_specs() -> list[dict[str, Any]]:
                 "sparse": False,
                 "note": "两融逐只 · iFinD 问财 T+1 · 09:20 / 19:40 补缺(DEC-230 D7)",
             },
-            # 🔴 2026-11-06 筹码换源(用户11-06 拍板):iFinD 问财 `chip_distribution_daily` 18:40 / 21:40 两班停用,
+            # 🔴 2026-11-06 筹码换源(用户 11-06 拍板):iFinD 问财 `chip_distribution_daily` 18:40 / 21:40 两班停用,
             #    筹码表 = tushare `chip_cost_tushare_daily`(yaml evening 槽 · 上方 A 段由 yaml 自动派生「晚间批 19:40 · 允许滞后 1」)
             {
                 "table": "margin_summary_daily",
@@ -2444,7 +2444,7 @@ CRITICAL_COLUMN_MIN_FILL = 0.9
 #  它没返回过 ⇒ registry 的软失败检测只看返回值,结构上看不见它)。
 # 后果不是「少一列」:视图 `daily_quotes_qfq` 的 `qfq_ratio` 随之 NULL ⇒ **复权四列整列变 NULL**
 # ⇒ `breakout_quality` 判不出资格返 `unknown`,而 `unknown` **不触发降级**
-# ⇒ 09-09 一条 **executable / 12% 仓位**的买腿(600150 #1947)带着未核资格进执行窗。
+# ⇒ N 一条 **executable / 12% 仓位**的买腿(XXXXXX #1947)带着未核资格进执行窗。
 #
 # 🔴 **这一条早就有判据,而判据本身是坏的** —— `SYSTEM_SELF_CHECKS` 里「复权覆盖率」写的是
 #    `NULL 占比 / 365 天窗 < 1%`。现查:整日 5,552 行全缺时它算出 **0.419% ⇒ 仍然全绿**。
@@ -2693,7 +2693,7 @@ def _read_actions_prev_trading_day(today: date_type) -> tuple[str, int] | None:
 def job_daily_fetch_health_report() -> dict[str, object]:
     """每日 18:30 · 扫今日 fetch task PG 入库 vs 期望 · 飞书 daily summary
 
-   用户不可能盯 log · 真核 18:30 一眼看全貌:
+    用户不可能盯 log · 真核 18:30 一眼看全貌:
     - 14 task expected · M task ok · K task fail / partial
     - 任何 silent fail 真核都会暴露在 daily summary 中
 
@@ -2835,7 +2835,7 @@ def job_daily_fetch_health_report() -> dict[str, object]:
 # auto_backfill · DEC-068 L2 + L3 治本 · 2026-05-16 ship
 # ============================================================
 #
-#用户2026-05-16 钦定:silent fail 真核需自动恢复 ·用户不需手动 backfill
+# 用户 2026-05-16 钦定:silent fail 真核需自动恢复 · 用户不需手动 backfill
 #
 # L2 · 当晚 18:45 兜底:
 # - daily_fetch_health_report 18:30 完后 · 自动 invoke fail / partial task 真核重新跑一遍
@@ -2894,7 +2894,7 @@ def _get_retry_callable(task_id: str) -> Any | None:
 def job_auto_backfill_eod() -> dict[str, object]:
     """每日 18:45 · 读 health report fail task · 自动重跑(同一 iFinD 写方再取一次 · DEC-230 无备用源 · 原「走 fallback chain」已过期)
 
-   用户不需手动 backfill · 系统自己解决:
+    用户不需手动 backfill · 系统自己解决:
     - 18:30 daily_fetch_health_report 列出今日 fail / partial task
     - 18:45 本 task fire · 自动重跑 fail task(同一个 iFinD 写方再取一次 · DEC-230 无备用源)
     - 真生效情况:盘中 / 收盘时点 iFinD 抖动的那一轮补回;iFinD 该类整段断流时重跑同样失败,如实留在报表里
@@ -3067,7 +3067,7 @@ def job_fetch_hot_money_ifind() -> dict[str, object]:
 # morning_backfill stale table config(2026-05-19 治本扩范围 · DEC-070 P0+Phase1+P1-P4)
 # ============================================================
 #
-# 真因(用户2026-05-19 challenge):
+# 真因(用户 2026-05-19 challenge):
 # - 老 morning_backfill 只补 daily_quotes + actions 2 表
 # - scheduler 5-07 ~ 5-18 死透 11 天后 · 5/18 EOD/盘中 cron 全 missed
 # - 5/18 block_trade / individual_capital_flow / industry_index / futures_basis 等数据缺
@@ -3190,7 +3190,7 @@ _BACKFILL_TABLES: list[dict[str, Any]] = [
         "evening_op": "fetch_ifind_ah_premium",
         "hk_connect": True,  # 港股休市日写方不写(拼价)⇒ 判过期也按两地都开市的那一天
     },
-    # 🔴 2026-11-06 筹码换源(用户11-06 拍板):原 `chip_distribution_daily`(iFinD 问财 `ifind_chips --pending`)一条撤 ——
+    # 🔴 2026-11-06 筹码换源(用户 11-06 拍板):原 `chip_distribution_daily`(iFinD 问财 `ifind_chips --pending`)一条撤 ——
     #    写方停用;筹码表 = tushare `chip_cost_tushare_daily`(19:40 晚间槽),当晚缺 / 不齐由 21:30 `tushare_supplement_late_retry`
     #    (过期)与 21:40 `tushare_supplement_completeness_retry`(未齐 · < 0.97 × 日线)两班补,23:35 研判场前重建读到补齐后的。
     {
@@ -3776,7 +3776,7 @@ def job_morning_backfill() -> dict[str, object]:
     trigger="cron",
     operation="evening_backfill",
     trading_day_only=True,
-    # 2026-10-16用户点出 06:30 晨班是 akshare 时代的时点:这些表的主读者是夜链(20:08 证据包 → 研判场 →
+    # 2026-10-16 用户点出 06:30 晨班是 akshare 时代的时点:这些表的主读者是夜链(20:08 证据包 → 研判场 →
     # 研判场完成后重建 → 庭),晨班补上时夜链已拿缺数据跑完。
     # 🔴 19:47(同日 19:55 → 19:47 · 同分钟依赖全表扫描抓到):本班 12 张表的写方最晚是 19:45 涨停池兜底;而 19:56 起
     #    下游就开跑(大盘环境重建 19:56 · 个股博弈 19:57 · …… · 主驱动 / 一致看多 / 环节谱 20:05 · 证据包 20:08)——
@@ -3904,7 +3904,7 @@ def job_fetch_southbound_flow_eod() -> dict[str, object]:
     21:35 那班(2026-10-26 夜补):16:35 时两个源都还没有当日行(10-20 ~ 10-23 的当日行全是次晨 06:30
     `morning_backfill` 写的 · 10-26 21:0x 现查东财已有)⇒ 00:01 夜链现查南向读到的是上一交易日。幂等 upsert,重跑无副作用。
 
-    🪦 DEC-339(2026-11-23 ·用户(略)):akshare 这一次调用**留着**,只为净额 / 累计两列的备源 ——
+    🪦 DEC-339(2026-11-23 · 用户(略)):akshare 这一次调用**留着**,只为净额 / 累计两列的备源 ——
     tushare 失败或缺当日行时由它补空格(冲突时 COALESCE 让位 tushare);原先它另补的买入 / 卖出成交额(无读方)
     与恒指两列(近 60 日只 14.3% 有值 · 恒指另有 `benchmark_quotes` 的 HSI 全量)停写,列与历史值不动。
     """
@@ -4255,7 +4255,7 @@ def job_fetch_insider_trades_eod() -> dict[str, object]:
 
 
 # ============================================================
-# fetch_research_reports_eod · DEC-070 P0.7 + DEC-056 治本(2026-05-18用户钦定)
+# fetch_research_reports_eod · DEC-070 P0.7 + DEC-056 治本(2026-05-18 用户钦定)
 # ============================================================
 # 真因:research_reports schema 0008 真核 真核 ship · 但 fetch task 真核 真核 真核 一直未 ship
 # 治本:每日 22:00 拉全市场近 2 天东财研报 → INSERT ON CONFLICT (info_code) DO UPDATE
@@ -4362,7 +4362,7 @@ def _fetch_research_reports_market_wide(lookback_days: int = 2) -> list[dict[str
 def job_fetch_research_reports_eod() -> dict[str, object]:
     """每日 21:30 · 拉全市场近 2 天东财研报 → research_reports 表
 
-    ⚠️ 2026-05-18 治本(用户钦定 · DEC-070 P0.7 schema 真核 ship 起 0 行)
+    ⚠️ 2026-05-18 治本(用户钦定 · DEC-070 PN schema 真核 ship 起 0 行)
     数据源:reportapi.eastmoney.com(MCP get_research_reports 真核 真核 真核 单股 · 这里 code='*' 拉全市场)
     cron 22:00 真因:研报真核 20:00-23:00 真发布 · 22:00 真核 大部分入库
     PK info_code · ON CONFLICT DO UPDATE(rating / EPS predict 真核 真核 可能跨日修订)
@@ -4503,7 +4503,7 @@ def upsert_research_report_records(records: list[dict[str, Any]]) -> dict[str, A
 
 
 # ============================================================
-# fetch_cls_telegraph_5min · DEC-056 治本(2026-05-18用户钦定)
+# fetch_cls_telegraph_5min · DEC-056 治本(2026-05-18 用户钦定)
 # ============================================================
 # 真因:cls_telegraph schema 0008 ship · MCP get_cls_telegraph 真核 真核 真核 真核 真核 LLM 可调 · 但 fetch cron 真核 真核 真核 一直未 ship
 # 治本:5 min interval 拉 ak.stock_info_global_cls 全部 → INSERT ON CONFLICT (title_hash, publish_ts) DO NOTHING
@@ -4619,11 +4619,11 @@ def _extract_stock_codes_from_text(text: str) -> list[str]:
 
 
 # ============================================================
-# DEC-161 D3 · 简称→代码 抽码断层修复(2026-07-11 ·用户拍板)
+# DEC-161 D3 · 简称→代码 抽码断层修复(2026-07-11 · 用户拍板)
 # ============================================================
 # 真因(§1.4 取证):财联社快讯用简称不写显式数字代码 · _extract_stock_codes_from_text 正则
-#   只抓 6 位数字 → 近 14 天盘中快讯 matched_codes 填充率仅 0.54%(42/6513 真核 · 2026-07-11)。
-# 治本:用 PG stocks.name(A 股简称 = 官方短名)精确子串匹配补抽 · 填充率 0.64%→33%(真核)。
+#   只抓 6 位数字 → 近 14 天盘中快讯 matched_codes 填充率仅 N(N 真核 · 2026-07-11)。
+# 治本:用 PG stocks.name(A 股简称 = 官方短名)精确子串匹配补抽 · 填充率 N→33%(真核)。
 # 精度守卫(闸门12 精神「不猜」· 真核 2×20 抽样零错码):
 #   ① 同名多码 / 名长 <3 → 歧义跳过(min_name_len=3 治通名短词误报)
 #   ② 短名(≤3 字)是另一股票简称真子串 → 歧义跳过(如 简称互为前缀)
@@ -4637,16 +4637,16 @@ def _extract_stock_codes_from_text(text: str) -> list[str]:
 # 绿层可扩(改后 scheduler 重启生效)· 只收"名字本身即常用词/平台署名"的少数股票。
 _A_SHARE_NAME_BLOCKLIST: frozenset[str] = frozenset(
     {
-        "机器人",  # 300024 · "人形机器人/机器人"充斥机器人题材新闻
-        "太阳能",  # 000591 · "太阳能"能源新闻通名
-        "线上线下",  # 300959 · "线上线下"常用短语
-        "新里程",  # 002219 · "新里程碑"短语
-        "农产品",  # 000061 · "农产品"通名
-        "同花顺",  # 300033 · 数据平台署名("同花顺数据显示")
-        "东方财富",  # 300059 · 数据平台署名("东方财富Choice")
-        "大智慧",  # 601519 · 数据平台署名 + 通名
-        "人民网",  # 603000 · 新闻源署名("据人民网")
-        "新华网",  # 603888 · 新闻源署名
+        "机器人",  # XXXXXX · "人形机器人/机器人"充斥机器人题材新闻
+        "太阳能",  # XXXXXX · "太阳能"能源新闻通名
+        "线上线下",  # XXXXXX · "线上线下"常用短语
+        "新里程",  # XXXXXX · "新里程碑"短语
+        "农产品",  # XXXXXX · "农产品"通名
+        "同花顺",  # XXXXXX · 数据平台署名("同花顺数据显示")
+        "东方财富",  # XXXXXX · 数据平台署名("东方财富Choice")
+        "大智慧",  # XXXXXX · 数据平台署名 + 通名
+        "人民网",  # XXXXXX · 新闻源署名("据人民网")
+        "新华网",  # XXXXXX · 新闻源署名
     }
 )
 
@@ -4728,8 +4728,8 @@ def _right_boundary_ok(text: str, end: int) -> bool:
 # 「简称在文本里出现 ⇒ 命中」分不清**主语**和**消息来源**,而「XX证券研报称……」这个句式
 # 天然把券商名放进每一条它发的研报里。
 # 全局占比看着不痛(30/13,114 = 0.23%),**但那是错的分母** —— 按票看才是真伤害:
-#   601995 中金公司 15/33 = **45.5%** · 601696 中银证券 1/2 = 50% · 601881 中国银河 3/11 = 27.3%
-#   · 601878 浙商证券 25% · 601108 财通证券 14.3%(近 30 天真核 · 2026-08-17)
+#   XXXXXX 中金公司 15/33 = **N** · XXXXXX 中银证券 1/2 = 50% · XXXXXX 中国银河 3/11 = N
+#   · XXXXXX 浙商证券 25% · XXXXXX 财通证券 N(近 30 天真核 · N-08-17)
 # ⇒ 持有或研究任何券商股时,它证据包里近一半「关于它的新闻」其实是**它发的研报**。
 #
 # 判据取「**全部出现位置都是研报署名**」而不是「任一位置」:同一条快讯里券商既发研报又被点评时
@@ -5019,7 +5019,7 @@ def em_fast_news_since(since: datetime, *, max_pages: int = NEWS_GAP_MAX_PAGES) 
 @scheduled_job(
     trigger="interval",
     operation="fetch_cls_telegraph_5min",
-    trading_day_only=False,  # 24/7 · 夜间重磅电报真核 也要抓
+    trading_day_only=False,  # N · 夜间重磅电报真核 也要抓
     minutes=5,
 )
 def job_fetch_cls_telegraph_5min() -> dict[str, object]:
@@ -5316,7 +5316,7 @@ def _cls_dead_daily_check(now_dt: datetime) -> dict[str, Any] | None:
     minutes=60,
 )
 def job_fetch_foreign_news_hourly() -> dict[str, object]:
-    """每 60 min · 彭博 RSS + 路透 news-sitemap → cls_telegraph(DEC-173 批4 ·用户拍板每小时)
+    """每 60 min · 彭博 RSS + 路透 news-sitemap → cls_telegraph(DEC-173 批4 · 用户拍板每小时)
 
     ⚠️ **为什么这个 job 存在**:2026-08-04 路透 18:11 独家(美拟禁进口中国光模块 · 点名第一大仓
     赛道)—— 六个关键词在中文聚合源查 36 小时返 **0 条**,而那个 0 被读成了「事件不存在」,
@@ -5488,7 +5488,7 @@ def job_fetch_foreign_news_hourly() -> dict[str, object]:
 
 
 # ============================================================
-# compute_seat_relay_chains_eod · 已归档退役(审计 H 组 · 2026-06-17 ·用户拍板)
+# compute_seat_relay_chains_eod · 已归档退役(审计 H 组 · 2026-06-17 · 用户拍板)
 # ============================================================
 # seat_relay_chains 517 行全 chain_depth=1(单跳半残)· 建在营业部级 actions.seat_id(非游资名)·
 # 0 live reader / 0 FK / 0 view · 游资接力判读改靠 hot_money_detail 每日 hm_name 序列
@@ -5505,7 +5505,7 @@ def job_fetch_foreign_news_hourly() -> dict[str, object]:
 
 
 # v8 钦定 missed_opportunity threshold(2026-05-28 · Step 11)
-# ⚠️ 2026-08-10用户当场拍板 50.0 → 35.0 · 重大变更需当场拍板 · 不允许凭感觉改回
+# ⚠️ 2026-08-10 用户当场拍板 50.0 → 35.0 · 重大变更需当场拍板 · 不允许凭感觉改回
 # 真因不是口径错(口径复核过是**真 7 日区间**:110 只 day_gap 全部 =7 天,顶部 47.31%
 # —— 单日涨 47% 在 A 股物理上不可能,2026-08-09 周复盘报的「口径是单日涨幅」是**误报**),
 # 而是**阈值定在了分布上尾之外**:真分布 @2026-08-09 max=47.31 / p99=46.35 / p95=32.07,
@@ -5559,7 +5559,7 @@ def _detect_missed_opportunity(
         old_quote AS (
             -- 🔴 ISSUE-0823R(2026-08-28 修):起点必须取 `max(入池日, 回看窗起点)`。
             --    原来只按回看窗取 ⇒ **入池不满 N 天的标会把入池前的涨幅算进去**,
-            --    制造**假阳性漏机会**。实证:002192 融捷股份 08-18 18:30 入池、08-21 被判
+            --    制造**假阳性漏机会**。实证:XXXXXX 融捷股份 N N:N 入池、N 被判
             --    LOW,而从入池日收盘 70.62 到 08-21 收盘 72.51 **只有 +2.68%%** ——
             --    那条 LOW 是窗口错配,不是真漏。
             --    ⚠️ 为什么非修不可:漏机会读数是**喂回 calibration 的输入**,
@@ -5772,13 +5772,13 @@ _AUTO_REFLECT_SQL = f"""
     WHERE d.domain = 'stocks'
       AND d.voided_at IS NULL
       -- 🔴 2026-09-28 · 只认候选侧:踏空 = 「看了没买、其后跑赢」;持仓 hold 是拿着的票涨了,不是踏空。
-      -- 实证:08-08 起 33 条自动反思里 32 条是 portfolio_action 的持仓 hold(例 XXXXXX 反思 b2420eab),候选侧只 1 条
+      -- 实证:N 起 33 条自动反思里 32 条是 portfolio_action 的持仓 hold(例 XXXXXX 反思 b2420eab),候选侧只 1 条
       AND d.decision_class = 'candidate_verdict'
       -- 2026-09-28 · 候选侧的落库形态 = observe(0101 起)∪ hold(0101 前 observe / watch_add 折叠成 hold 的旧行);
       -- 原写法只认 hold ⇒ 0101 之后的候选 observe 一条都进不来,这是 32/33 全是持仓行的另一半原因
       AND d.action_type IN ('observe', 'hold')
       -- 2026-09-28 · 双保险:决策时已持有该票(position_before 大于 0)⇒ 不是踏空,不论 decision_class 怎么标
-      -- (LLM 可显式传 decision_class · 实证 XXXXXX 决策 d446f02d 08-05 持仓 hold 被标成 candidate_verdict)
+      -- (LLM 可显式传 decision_class · 实证 XXXXXX 决策 d446f02d N 持仓 hold 被标成 candidate_verdict)
       AND COALESCE(d.position_before, 0) <= 0
       -- ⚠️ DEC-173 批3 A1 反向面(ISSUE-23 · 2026-08-08)· **T+1 降级减仓排除在「踏空」之外**:
       -- 那类行的 action 也是 'hold',但它判的是**减仓**;涨了叫「卖飞」不叫「踏空」,

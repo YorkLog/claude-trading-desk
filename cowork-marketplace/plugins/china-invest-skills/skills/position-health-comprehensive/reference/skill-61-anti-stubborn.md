@@ -97,7 +97,7 @@ mcp__china-invest-query-intraday__query_financial_statements("<CODE>", n_quarter
 ```
 
 **真核操作通用**:
-- 5 反方证据 + 5 偏见识别 →用户必须明确答"为什么还不砍"
+- 5 反方证据 + 5 偏见识别 → 用户必须明确答"为什么还不砍"
 - 偏见识别完成 → **强制做一次 kill 核对**(对照 holding_thesis kill 条件逐条核):**命中** → 出减仓议案,必带 evidence_tag(结构破坏 / 逻辑证伪 / 估值过热 之一 + 数据 · 目标权重由 daily_council 持仓法庭载明);**零命中** → **明确写出维持理由**(引用逐条核对结果 · 无信号=维持 · DEC-163)
 - 不允许的是"**不核对**、凭感觉扛":维持必须凭 kill 零命中证据落盘,减仓议案必须凭 evidence_tag("浮亏 X%"本身永不是卖出理由 · 反怯懦③/闸门 14;偏见识别只说明"为何拖着不面对",不是卖出理由)
 
@@ -117,7 +117,7 @@ mcp__china-invest-query-intraday__query_financial_statements("<CODE>", n_quarter
        ↓
 真核识别:
 - "等回 X 元成本再卖" / "等跌回 Y 元再加" / "X 元是真合理价"
--用户提到具体历史价格 / 成本 = 锚定信号
+- 用户提到具体历史价格 / 成本 = 锚定信号
        ↓
 反方挑战:
 - "X 元是基本面真核 · 还是你的成本 / 历史 high?"

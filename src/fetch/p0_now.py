@@ -119,9 +119,9 @@ def judge_floor(
 ) -> P0 | None:
     """停手线 P0(纯函数)· `pending` = 触发时还在途的买入指令 [{code, name, shares, price, at, rotation}].
 
-    10-26 实证:10:27 当日 N 触发,10:05 发的 688836 梯队买入卡(非换仓)仍在途、卡上没提它 ⇒ 你照卡下单
+    N 实证:10:27 当日 N 触发,N:N 发的 XXXXXX 梯队买入卡(非换仓)仍在途、卡上没提它 ⇒ 你照卡下单
     就是停手线之后开新仓(快核只拦执行官新发的指令,拦不住已经在你手机上的卡);同时卡写「停新开仓」,
-    而卖庭判要减的仓、钱换这只的换仓腿按 DEC-303 M1 不受停手线限制(同日 10:29 688506 换仓腿快核放行)。
+    而卖庭判要减的仓、钱换这只的换仓腿按 DEC-303 M1 不受停手线限制(同日 N:N XXXXXX 换仓腿快核放行)。
     """
     hit_day = day_pnl is not None and day_pnl <= day_stop
     if not hit_day and not week_stop:

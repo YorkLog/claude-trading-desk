@@ -1,4 +1,4 @@
-"""历史回算:`stock_game_state_daily` 强手成本带 ‖ 筹码均价带拆开(用户2026-10-30 拍板 · 数据彻查 C1 · 迁移 0322 之后跑)
+"""历史回算:`stock_game_state_daily` 强手成本带 ‖ 筹码均价带拆开(用户 2026-10-30 拍板 · 数据彻查 C1 · 迁移 0322 之后跑)
 
     uv run python scripts/backfill_strong_cost_split.py --start 2026-09-29 --end 2026-10-30 --dry-run
     uv run python scripts/backfill_strong_cost_split.py --start 2026-09-29 --end 2026-10-30

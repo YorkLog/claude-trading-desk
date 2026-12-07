@@ -74,7 +74,7 @@ _SLOT_TOKENS: tuple[str, ...] = ("am", "pm")
 def collect_segment_files(md_path: Path, *, work_dir: Path) -> list[Path]:
     """终稿对应的分段落盘文件:`_work/<task>-<ymd>-*.md`(排除一行退 / 草稿)· 按 mtime 升序 = 落盘顺序.
 
-   用户2026-09-07:「飞书推送的 HTML 是完整的报告,中间的分段落盘的过程结论按合理顺序一起放进去,
+    用户 2026-09-07:「飞书推送的 HTML 是完整的报告,中间的分段落盘的过程结论按合理顺序一起放进去,
     我好知道结果是怎么来的」—— 六节终稿之后按落盘顺序附每份分段文件原文(ckpt 排最后 = 进度账)。
     """
     parsed = parse_output_filename(md_path.name)
@@ -211,7 +211,7 @@ def write_final_page(
 ) -> tuple[Path, dict[str, Any]]:
     """渲染并落盘 `<out_dir>/<stem>.html`(同名覆盖 · 幂等)⇒ (路径, 摘要).
 
-    `work_dir` 给了就把 `_work/<task>-<ymd>-*.md` 分段落盘按序附在终稿之后(用户2026-09-07);
+    `work_dir` 给了就把 `_work/<task>-<ymd>-*.md` 分段落盘按序附在终稿之后(用户 2026-09-07);
     `with_dashboard`:为 True 且没给 `data` ⇒ 按任务读库(`final_pages_data.gather` · 只读 · 读挂只少那一段)。
     """
     out_dir.mkdir(parents=True, exist_ok=True)

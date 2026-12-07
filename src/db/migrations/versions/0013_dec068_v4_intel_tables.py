@@ -22,7 +22,7 @@ Create Date: 2026-05-15
 
 ### 1 · intraday_analysis · freshness enum 4 档 → 9 档(方案 A 完全替换)
 
-用户2026-05-15 当场拍板方案 A · 73 行历史数据迁移映射:
+用户 2026-05-15 当场拍板方案 A · 73 行历史数据迁移映射:
 - L1_realtime (63 行) → L1
 - L2_recent (9 行)   → L2_recent(不变)
 - L3_rolling (0 行)  → 无数据

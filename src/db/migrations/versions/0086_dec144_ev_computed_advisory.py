@@ -4,7 +4,7 @@ Revision ID: 0086
 Revises: 0085
 Create Date: 2026-06-20
 
-⚠️ DEC-144 钦定(2026-06-20 ·用户拍板批3 现在开工)· 重大变更需用户当场拍板 · 不允许凭感觉删除
+⚠️ DEC-144 钦定(2026-06-20 · 用户拍板批3 现在开工)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-144-funnel-skill-eps-upgrade-2026-06-20.md + 施工单 §3.2/§9C/§9D
 
 ## 为什么加 ev_computed(D1/1c · EV 闸 codify 为可对账 artifact)
@@ -31,7 +31,7 @@ record_decision 14 道闸门**无一**读它做拦截 · **升 gate 须另走 DE
 decisions 3 view(view_stocks/futures/lh_decisions = SELECT * 展开存储)· ADD COLUMN 不传播
 → 必须**同 migration DROP+CREATE 3 view**(照抄 0081 模板 · CI test_decisions_view_table_parity 守护)。
 **expand-only**(纯加列无 drop · 老代码不写该列只留 NULL · 不重演 0078 事故A 的 schema-leads-code 断裂)·
-铁律35 三步原子部署:migration → 重启 scheduler →用户重启 Cowork app(check_schema_code_parity 全绿)。
+铁律35 三步原子部署:migration → 重启 scheduler → 用户重启 Cowork app(check_schema_code_parity 全绿)。
 
 ## 真核现状(2026-06-20 动手前)
 

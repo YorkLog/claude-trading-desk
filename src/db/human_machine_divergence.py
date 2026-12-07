@@ -1,19 +1,19 @@
 """人机分歧登记 + 事后归因(批2 C-4 · 2026-08-09)· 纯 SQL 判据 · 0 LLM
 
-⚠️ 批2 钦定(2026-08-09 ·用户拍板(略))· 重大变更需当场拍板
+⚠️ 批2 钦定(2026-08-09 · 用户拍板(略))· 重大变更需当场拍板
    施工单 = docs/BATCH2-2026-08-09.md C-4 · 上游 = HANDOFF §18.3 T-1'
 
 ## 治的病:系统建议 A、人做了 −A,而系统既不记录也不度量最后谁对
 
 生产真核 @2026-08-09 17:28(`decisions` 表 · 近 90 天):
 
-    XXXXXX  07-07  系统 reduce_30  ← 用户buy
-    XXXXXX  07-09  系统 reduce_30  ← 用户buy
-    XXXXXX  07-10  系统 reduce_30  ← 用户buy ×2
-    XXXXXX  07-17  系统 reduce_30  ← 用户buy
-    XXXXXX  07-17  系统 reduce_50  ← 用户buy
-    XXXXXX  05-25  系统 reduce_30 / reduce_50  ← 用户buy
-    XXXXXX  05-25  系统 sell        ← 用户buy
+    XXXXXX  N  系统 reduce_30  ←  用户 buy
+    XXXXXX  N  系统 reduce_30  ←  用户 buy
+    XXXXXX  N  系统 reduce_30  ←  用户 buy ×2
+    XXXXXX  N  系统 reduce_30  ←  用户 buy
+    XXXXXX  N  系统 reduce_50  ←  用户 buy
+    XXXXXX  N  系统 reduce_30 / reduce_50  ←  用户 buy
+    XXXXXX  N  系统 sell        ←  用户 buy
     ⇒ 两档结论相反,故**不合并成一个数**(±3 日窗天然一对多、且把非对应的操作也配上了)
 
 🔴 **上面那几个数是 2026-08-09 的快照,别再抄进任何地方**(铁律 40.3 #1)。

@@ -42,7 +42,7 @@ DROP VIEW + DROP COLUMN —— **会丢掉已回填的 adj_factor**(回填全表
 
 施工序列:PLAN-2026-09-02 3.2(总控 expand · W2-C 代码与回填 · 3.3 七处读方)· 设计 DEC-212 §1.6 · 拍板 DEC-210 E-4 前提。
 关账判据(DEC-212 §5):研究面 9 个除权日在 `dividend_events` 9/9;修正版 ISSUE-0831D(qfq)= 0;
-XXXXXX 型除权后 ATR20 不再 N~N×;回填后近 250 日 `adj_factor IS NULL` 占比 <1%。
+XXXXXX 型除权后 ATR20 不再 N~N×;回填后近 N 日 `adj_factor IS NULL` 占比 <1%。
 """
 
 from __future__ import annotations

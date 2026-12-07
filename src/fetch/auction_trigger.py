@@ -5,7 +5,7 @@
 
 时序:09:25:00 撮合完成 → 09:26:00 本 job 启动 → Phase 1 存档(auction_snapshot_daily)
 → Phase 2 预案核对(trade_plans 竞价腿 + trigger_ledger t+1_auction 腿)→ stale 票
-09:26:40 单批重拉终判(R1 P1-7)→ 卡二 09:27 前送达 →用户09:27-09:30 挂单。
+09:26:40 单批重拉终判(R1 P1-7)→ 卡二 09:27 前送达 → 用户 09:27-09:30 挂单。
 
 降级总原则(design_C §2.3):扳机只有三种输出——激活/放弃(机读原因码)/数据缺失
 (保持 armed);任何异常不得把 armed 腿转终态。零激活也发卡(红线 9 非静默)。
@@ -224,7 +224,7 @@ def _holding_codes() -> set[str]:
 
 
 def stock_names(codes: list[str]) -> dict[str, str]:
-    """卡渲染 name 真核:stocks 表批量取(preflight §4.6:禁从 LLM 产物文本抄名)"""
+    """卡渲染 name 真核:stocks 表批量取(preflight §N:禁从 LLM 产物文本抄名)"""
     if not codes:
         return {}
     with (
@@ -265,7 +265,7 @@ def _eval_one_plan_leg(
     # 🔴 2026-09-02 · PLAN 1.16 / DEC-210(L1 F-04)· 读侧兜底:腿顶层的 `price_band` 也认。
     #   写入侧(`trade_plan_tools._normalize_auction_leg`)已把它复制进 mechanical_checks,
     #   但那只对**新落的单**生效 —— 现查(09-02)库里还有 1 条 born/armed 腿是旧形态
-    #   (000807 `80ac44e0` legs[0]:price_band [26.6, 27.19] 而 mechanical_checks 是 {}),
+    #   (XXXXXX `80ac44e0` legs[0]:price_band [N, N] 而 mechanical_checks 是 {}),
     #   只改写入侧的话,它今天照样以「零判据」求值。两处同改 = 存量与增量都被守住。
     if "price_band" not in checks and leg.get("price_band") is not None:
         checks["price_band"] = leg["price_band"]
@@ -720,7 +720,7 @@ def _exec_params_line(plan: dict[str, Any], leg: dict[str, Any]) -> str:
     ⚠️ DEC-173 收尾批(2026-08-08 存量真核)· **卖出侧不能拿 target × split**:
     `target_position_pct` 是 DEC-163 目标权重制下的**终点权重**,不是「这次卖多少」。
     买入侧乘 split 有意义(竞价腿建 40% 目标仓 → 1.2%);卖出侧乘 split 是**没有语义的乘法**,
-    而且真出过事:XXXXXX 那张 08-10 竞价减仓单 `tp=N · split=1` → 卡面渲染成
+    而且真出过事:XXXXXX 那张 N 竞价减仓单 `tp=N · split=1` → 卡面渲染成
     **「仓位 0.0%」**(该显示「减到 3%」)· 存量里同款 5 处,3 处显示 0.0%。
     卖出侧改为直报终点权重(0 = 清仓),分仓单独一格显示,两个数字各说各的事。
     """
@@ -745,7 +745,7 @@ def _exec_params_line(plan: dict[str, Any], leg: dict[str, Any]) -> str:
             parts.append(f"仓位 {format_position_pct(pct)}")
     # ⚠️ 批2 A-1(2026-08-09)· 补限价与有效期(design_C §2.4 规则② 四要素 · §6 卡一样板
     #   明写「限价≤21.35」)。限价由**计划价 + 已有滑点常量**推导,不要求写入侧多写字段 ——
-    #   生产真核 @2026-08-09:23 条 executable 腿 limit_price 字段 0/23,靠写入侧补等于存量全废。
+    #   生产真核 @2026-08-09:23 条 executable 腿 limit_price 字段 N,靠写入侧补等于存量全废。
     #   竞价腿走模板占板比、没有单一计划价 ⇒ 推不出就不印(不臆造)。
     ref_px = leg.get("trigger_price") if leg.get("trigger_price") is not None else leg.get("value")
     if (
@@ -811,7 +811,7 @@ def _push_card2(
             ],
             project_action_block=(
                 "⚡ 有疑问进 Claude Code「盘中作战台」(Code 标签页新会话说「开作战台」) · 输入「竞价扳机结果核对:"
-                "对激活/放弃行给出预案 decision_id 级追溯与执行官裁定复核」(用户在作战台提意见:执行官先自己判断 · 一致即执行 · 分歧先说建议 ·用户坚持即照办)"
+                "对激活/放弃行给出预案 decision_id 级追溯与执行官裁定复核」(用户在作战台提意见:执行官先自己判断 · 一致即执行 · 分歧先说建议 · 用户坚持即照办)"
             ),
             priority="urgent" if n_act else "normal",
         )

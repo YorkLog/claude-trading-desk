@@ -11,7 +11,7 @@ Create Date: 2026-06-05
 tushare share_float = 限售股解禁明细(解禁日 + 解禁股数 + 占总股本比 + 解禁股东 + 类型)·
 **大解禁(float_ratio 高)+ 近期 float_date = 抛压暗雷**· 喂暗雷防御 / 持仓体检 / 卖出时机。
 
-## 单位(真测确认)· float_share = 股(688570 解禁 2.448亿股)· float_ratio = 占总股本 %(56.54)→ 无换算
+## 单位(真测确认)· float_share = 股(XXXXXX 解禁 N亿股)· float_ratio = 占总股本 %(N)→ 无换算
 
 ## 拉法 · ann_date 日增量(新解禁公告 · 含未来 float_date · allow_empty 非公告日 0 行)
 

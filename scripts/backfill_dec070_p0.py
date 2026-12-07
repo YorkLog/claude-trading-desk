@@ -77,7 +77,7 @@ def backfill_southbound_flow() -> int:
     """ak.stock_hsgt_hist_em(symbol='南向资金') · 只写净额 / 累计两列.
 
     🪦 买入 / 卖出成交额与恒指两列(`buy_amount_yi` / `sell_amount_yi` / `hsi_close` / `hsi_change_pct`)
-    2026-11-23 起停写(DEC-339 ·用户(略)):前两列没有读方,恒指另有 `benchmark_quotes` 的 HSI 全量序列;
+    2026-11-23 起停写(DEC-339 · 用户(略)):前两列没有读方,恒指另有 `benchmark_quotes` 的 HSI 全量序列;
     列留在表里、历史值不动。
     """
     logger.info("backfill_southbound_flow start")
@@ -198,7 +198,7 @@ def upsert_insider_trades_df(df: Any) -> int:
     「源真挂 ⇒ 返 `error` 键触发 C7 软失败告警」与「源可达但空 ⇒ `status='empty'` 不误报」,
     而本脚本(CLI 用)对两者都返 0。⇒ **取数留在各自那侧,映射只此一份。**
 
-    🪦 **这一路只补行,不碰 职务 / 变动金额 / 成交均价 三列(DEC-339 · 2026-11-23用户(略))**:
+    🪦 **这一路只补行,不碰 职务 / 变动金额 / 成交均价 三列(DEC-339 · 2026-11-23 用户(略))**:
     东财 `stock_ggcg_em` 的真实 16 列里本来就没有这三个字段(2026-09-08 真调),它写的行三列恒空;
     三列只由 tushare 头源 `intel_jobs._insider_from_tushare` 写。⇒ 新插的行这三列留 NULL,冲突时不改它们。
     """

@@ -1,4 +1,4 @@
-"""0254 · expand:表 `market_mainline_daily` —— 由资金定义的「今天钱在哪」(DEC-233 · 2026-09-19用户拍板)
+"""0254 · expand:表 `market_mainline_daily` —— 由资金定义的「今天钱在哪」(DEC-233 · 2026-09-19 用户拍板)
 
 ## 为什么
 

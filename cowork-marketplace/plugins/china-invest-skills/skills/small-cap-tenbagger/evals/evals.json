@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "帮我在 50-200 亿市值的 A 股里挖 5 只还在潜伏期的小盘成长股,要过财务硬阈值,给出每只的潜伏期评分和处在主力周期哪一段。",
-      "expected_output": "先按 skill-6 做物理筛(市值 50-200 亿 · 5 项财务硬阈值 · 行业排除),再按 skill-7 给每只 4 维评分与 cycle_phase(accumulate / early_markup / distribute / unknown)+ ≥2 条读数依据;每只名字 MCP 真核;对照 3 个 case-XXX;给出去向(≥8 推深研 · 6-7.9 入池挂观察腿 · <6 不入池);不给仓位、不给 buy。",
+      "expected_output": "先按 skill-6 做物理筛(市值 50-200 亿 · 5 项财务硬阈值 · 行业排除),再按 skill-7 给每只 4 维评分与 cycle_phase(accumulate / early_markup / distribute / unknown)+ ≥2 条读数依据;每只名字 MCP 真核;对照 3 个 case-XXX;给出去向(≥8 推深研 · 6N 入池挂观察腿 · <6 不入池);不给仓位、不给 buy。",
       "files": [],
       "assertions": [
         "输出里每只票带 cycle_phase 且附至少 2 条读数依据",

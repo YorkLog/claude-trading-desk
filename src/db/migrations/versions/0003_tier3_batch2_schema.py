@@ -15,7 +15,7 @@ Create Date: 2026-04-27
   · 不创单独 holdings_margin 子表(红线 2 不抽象)· 跟 cost_price/current_price 同级
 - candidate_pool 加 last_catalyst_at TIMESTAMP NULL
   · NULL = 从未有催化 · helper 用 COALESCE(last_catalyst_at, added_at) 兜底
-  ·用户通过飞书表格(B-3 第 4 批 sync.py)或 Streamlit 手动 reset
+  · 用户通过飞书表格(B-3 第 4 批 sync.py)或 Streamlit 手动 reset
 - stocks_themes 表(code, theme, weight)复合主键
   · 多对多关系(一只股可属多个主题 · 加权分配)
   · weight NUMERIC(5,4) 0-1.0 · 默认 1.0 单主题独占
@@ -45,7 +45,7 @@ depends_on = None
 
 def upgrade() -> None:
     # === holdings · 加融资 3 字段(Hook_56/57/58 · 主方案 line 1067-1069)===
-    # margin_balance: 该股融资余额(元 ·用户个人仓位 · 非市场总量)
+    # margin_balance: 该股融资余额(元 · 用户个人仓位 · 非市场总量)
     # margin_ratio:   融资比例 0-1.0(margin_balance / total_position_value · helper 算)
     # liquidation_price: 强平价(元 · 券商规则:券商保证金 130% / 融资买入价)
     op.add_column(

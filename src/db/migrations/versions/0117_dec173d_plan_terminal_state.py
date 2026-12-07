@@ -15,10 +15,10 @@ Create Date: 2026-08-08
 ## 真核到的硬事实(2026-08-08 · 生产库逐行数,不是估)
 
 1. `trade_plans` 近 30 天 26 张 · **2 张卡在 `triggered`**:
-   `0a18fe28` XXXXXX reduce(08-05 起)· `640b4a7a` XXXXXX reduce(08-07 起)· 悬空率 N
+   `0a18fe28` XXXXXX reduce(N 起)· `640b4a7a` XXXXXX reduce(N 起)· 悬空率 N
 2. **卡住的真原因不是没人办,是没有任何工具能给它终态**:
    `_TRANSITIONS` 里 `triggered` 的出口只有 `executed`(actor=record_execution/eod_sweep)
-   与 `expired`(actor=eod_sweep,且**要等 expiry 到期**——XXXXXX 那张要等到 08-11)。
+   与 `expired`(actor=eod_sweep,且**要等 expiry 到期**——XXXXXX 那张要等到 N)。
    `review_trade_plan` 的 veto 只收 provisional/born/armed。**裁决庭手上没有笔。**
 3. 由此派生 ISS-A(哨兵盯已清仓票)——⚠️ **台账归因不成立**:
    哨兵白名单不是存下来的名单,是每轮实时查

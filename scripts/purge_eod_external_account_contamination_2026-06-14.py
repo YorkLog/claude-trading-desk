@@ -35,7 +35,7 @@ if hasattr(sys.stdout, "reconfigure"):
 TARGET_CODES = ["300467", "300776", "301308"]
 TARGET_DECISIONS = [
     "8f90a20d-bbd7-49bd-81d4-c6df83f733a9",
-    "240df99e-3a8e-41b2-bd84-fc22867fb2ce",  # 300776 帝尔激光 buy 0.269
+    "240df99e-3a8e-41b2-bd84-fc22867fb2ce",  # XXXXXX 帝尔激光 buy N
     "c82ab017-df82-4817-9f8a-8088403e6b37",
 ]
 ARCHIVE_PATH = r"C:\trading-desk\logs\cowork_eod_external_account_purge_2026-06-14.json"
@@ -73,7 +73,7 @@ def main() -> None:
         # ---------- 2. 存档(审计留痕)----------
         archive = {
             "purpose": "2026-06-14 eod_log 另一账户持仓误录入污染止血",
-            "authorized_by": "用户(AskUserQuestion 2026-06-14)",
+            "authorized_by": "用户 (AskUserQuestion 2026-06-14)",
             "target_codes": TARGET_CODES,
             "target_decision_ids": TARGET_DECISIONS,
             "holdings_rows": all_holdings,

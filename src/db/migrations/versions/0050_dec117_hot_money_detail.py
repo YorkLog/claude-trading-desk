@@ -20,7 +20,7 @@ hm_name→traders 名映射留作后续可选层(coding-style YAGNI 不强配错
 
 ## 单位(真测确认 · 零号铁律三次为什么 · 不假设)
 
-buy_amount/sell_amount/net_amount = **元**(真测 002251 net=buy-sell 守恒 · 6003万量级 ·
+buy_amount/sell_amount/net_amount = **元**(真测 XXXXXX net=buy-sell 守恒 · 6003万量级 ·
 万元则单股 6003亿荒谬排除)· **对齐现有 LHB actions(akshare em 原生元)→ 无换算**。
 
 ## 限频(真测纠偏)

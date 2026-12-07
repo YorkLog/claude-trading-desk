@@ -4,7 +4,7 @@ Revision ID: 0062
 Revises: 0061
 Create Date: 2026-06-06
 
-✅ DEC-117 钦定(2026-06-05 ·用户拍板 Tier1+2+3 全做)· 北极星 tushare 数据接通 · §21
+✅ DEC-117 钦定(2026-06-05 · 用户拍板 Tier1+2+3 全做)· 北极星 tushare 数据接通 · §21
 
 ## 为什么(股东增减持 = 早期信号 · 比 get_insider_trades 高管级更广)
 

@@ -1,4 +1,4 @@
-"""飞书附件发送 —— 把报告原文件(.md/.html)跟在卡片后面一起发(2026-08-28 ·用户提出)
+"""飞书附件发送 —— 把报告原文件(.md/.html)跟在卡片后面一起发(2026-08-28 · 用户提出)
 
 ## 它解决什么
 
@@ -131,7 +131,7 @@ def send_file_key(file_key: str, *, idempotency_uuid: str, config: Any | None = 
     ⚠️ 全程 best-effort:任何异常只 warning,**绝不抛给调用方**(与 `send_source_file` 同款)。
     """
     # 🔴 跨项目恒定铁律 · pytest 双保险防真发飞书 —— **与 `client.push_card` 逐字同款**
-    #    (2026-05-06用户钦定 · Memory `feedback_pytest_never_real_feishu`)。
+    #    (2026-05-06 用户钦定 · Memory `feedback_pytest_never_real_feishu`)。
     #    本函数是本模块的第二个外发入口,守卫必须与 `send_source_file` 各写一份:
     #    覆盖面由 `tests/unit/test_feishu_pytest_guard_coverage.py` 钉住。
     import os
@@ -178,7 +178,7 @@ def send_source_file(path: Path, *, idempotency_uuid: str, config: Any | None = 
     上传 + 发送两步分别住 `upload_file` / `send_file_key`;本函数只是把两步串起来。
     """
     # 🔴 跨项目恒定铁律 · pytest 双保险防真发飞书 —— **与 `client.push_card` 逐字同款**
-    #    (2026-05-06用户钦定 · Memory `feedback_pytest_never_real_feishu`)。
+    #    (2026-05-06 用户钦定 · Memory `feedback_pytest_never_real_feishu`)。
     #
     #    ⚠️ **本模块 2026-08-28 建成时漏了这一条,2026-08-29 当场咬人**:
     #    `tests/unit/test_cowork_outputs_pusher_v8.py` 的夹具

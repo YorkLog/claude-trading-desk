@@ -21,13 +21,13 @@
 
 - **主线表的行 = 题材**(DEC-307 · `_theme_rows` · 下面「一票一源」节末):一行 = 一个题材当天的样子,家数 / 板位 / 龙头 /
   主线第几天 / 昨停溢价 / `phase_reading` / 簇档案按归属这个题材的票算;**派发判据(DEC-312 · 线状态四类:高度 / 广度 / 亏钱效应 / 昨停溢价 ·
-  ≥2 类 = 线待分流 · 次日仍成立 = 派发确认 · 龙头断板只是高度里的一个事实)、降腿守卫与候选面第一项读它**(DEC-307 H ·用户2026-10-26 当场
+  ≥2 类 = 线待分流 · 次日仍成立 = 派发确认 · 龙头断板只是高度里的一个事实)、降腿守卫与候选面第一项读它**(DEC-307 H · 用户 2026-10-26 当场
   看了回测后选「按题材行判」:同一把尺龙头断板 t5 命中 − 无信号 概念切簇 −2.87% / −2.62% 分得开、题材页 −0.46% / −0.81%
   CI 跨 0 · `docs/audits/evidence/2026-10-26-theme-line/returns_eval_theme*.md`)。概念切簇路径(`CLUSTER_MODE = "concept"`:
   概念成员簇 + 涨停原因词簇 + 60% 重叠去重 + 簇真名规则)仍是题材候选的来源与题材页失败时的退回页(那时与改动前逐字段一致的
   对拍 `docs/audits/evidence/2026-09-29-mainline-cluster-rework/concept_equivalence.py` 只对退回页成立)。
   唯一改了的是**涨停原因词簇**(`reason:<词>`):成员 / 主线天数 / 昨停溢价 / 簇档案改按「当天为这个词涨停」逐日取票
-  (`theme_history`)—— 旧口径成员只有今日涨停 ∪ 炸板,昨停溢价恒 ≈ +10%、龙头断板永远判不出(2026-09-29用户拍板(略))。
+  (`theme_history`)—— 旧口径成员只有今日涨停 ∪ 炸板,昨停溢价恒 ≈ +10%、龙头断板永远判不出(2026-09-29 用户拍板(略))。
 - **龙头另由同波切簇认**(`wave_leaders_of`):同一份涨停池再按 `build_clusters(mode="wave")` 切一遍 —— 两只当日涨停票
   连边 ⟺ 共享 ≥1 个题材词(`theme_keys`)∧ 首封相差 ≤ `WAVE_MINUTES` 交易分钟,连通分量成簇 —— top-`TOP_N` 同波簇的
   龙头(`leader_of` 同一把尺)= **同波龙头**。只持久化龙头,不加表不加列:
@@ -40,9 +40,9 @@
   −2.54% · [−4.08%, −0.95%];同波簇上 +0.04%)。同波切法的来历:09-24「海峡两岸」11 家(9 家 14:23~14:50 同波首封)
   被概念切法切进 4 个簇,真实最大的一簇没被认出来。
 
-## 一票一源(🔴 DEC-306 · 2026-10-26用户拍板(略)· 取代 DEC-287 §6.1 M-1 的龙头去重)
+## 一票一源(🔴 DEC-306 · 2026-10-26 用户拍板(略)· 取代 DEC-287 §6.1 M-1 的龙头去重)
 
-- 病:一只票挂在十几个概念上,`leader_of` 逐簇在**全部挂名成员**里选龙头 ⇒ 600178(原因「飞行汽车」)当了人形机器人簇的龙头,
+- 病:一只票挂在十几个概念上,`leader_of` 逐簇在**全部挂名成员**里选龙头 ⇒ XXXXXX(原因「飞行汽车」)当了人形机器人簇的龙头,
   一断板连坐 58 只;M-1 只解决「同一只票被几簇同时选成龙头」,解决不了「龙头根本不是这条线的票」。
 - 治法 = `apply_home_leaders`(切簇与簇内读数算完之后的最后一步 · 不加表不加列):每只票按 `home_line.home_of` 归**一条**线
   (涨停原因逐词 → 词族 / 簇名 / 别名 / 线的原因词表 / 并入名 → 主驱动 → 无线 · 认法全文在 `src/fetch/home_line.py` 模块头),
@@ -100,7 +100,7 @@ TASK_ID = "market_mainline_daily"
 TOP_N = 12
 #: 簇内当日真涨停 ≥ 这个数才叫「这个题材在点」(与 `ignition_cluster_leads._MIN_IGNITED` 同值)
 MIN_CLUSTER_UP = 2
-#: 🔴 DEC-257(2026-09-29用户拍板 · `#777`):**同波窗口**(交易分钟 · 午休 11:30~13:00 不计 · 09:30 前的竞价封板记 0)。
+#: 🔴 DEC-257(2026-09-29 用户拍板 · `#777`):**同波窗口**(交易分钟 · 午休 11:30~13:00 不计 · 09:30 前的竞价封板记 0)。
 #:    两只票首封相差 ≤ 此值且共享题材词 ⇒ 连边。30 的依据(2026-04-07 ~ 09-28 · 120 个交易日 · 全市场 U 票对 ·
 #:    题材词 = `theme_keys`):「共享题材词的票对」vs「无共享词的票对」首封间隔 CDF 之差 15 分 +0.044 → 30 分 +0.064
 #:    → 35 分 +0.064 → 45 分 +0.059(30~35 是平台顶);逐段似然比 30~35 分 1.01、35~40 分 0.89 —— 再往外,同题材
@@ -301,7 +301,7 @@ SURGE_READINGS_MAX = 6  # `#725` · 簇内未涨停强候选另占的备料席(�
 SURGE_MIN_PCT = 5.0  # 簇内未涨停强候选:当日涨幅下限(A3)
 SURGE_CLOSE_POS_MIN = 0.5  # 收在当日振幅的上半(0 = 最低 · 1 = 最高)
 SURGE_MAX_PER_CLUSTER = 12
-#: 激活判据 = DEC-233 Q2 两条 + DEC-234 B4 day-1 一条(2026-09-19用户拍板 ≥5 家:近 58 日全市场复算
+#: 激活判据 = DEC-233 Q2 两条 + DEC-234 B4 day-1 一条(2026-09-19 用户拍板 ≥5 家:近 58 日全市场复算
 #:    day-1 ≥5 家 ∧ 龙头首封 <10:00 ∧ 昨停溢价 ≥0 的簇次日仍在 43%,高于现行「连续 ≥2 天」门槛的 39%;≥4 家只 37%)
 ACT_STREAK_MIN = 2
 ACT_N_UP_STRONG = 8
@@ -627,7 +627,7 @@ SELECT code, close, high, low, ma20, nbar, (close / prev_close - 1.0) * 100.0 AS
 _SQL_NAMES = "SELECT code, name FROM stocks WHERE code = ANY(%(codes)s)"
 
 #: 成员读数(DEC-234 A2)· 全部按 ≤ d 的最近一日取 · 任一条读失败只缺那一格
-#: 筹码 2026-11-06 换源(用户11-06 拍板):tushare `chip_cost_tushare_daily`(19:40 晚间槽)⇒ 16:20 首班读到的是 T−1
+#: 筹码 2026-11-06 换源(用户 11-06 拍板):tushare `chip_cost_tushare_daily`(19:40 晚间槽)⇒ 16:20 首班读到的是 T−1
 #:   (iFinD 时代 18:40 之前也是 T−1 · 不变),20:02 终版读当日;当日源端未发全时那一日只有部分票有行(缺的印 —)
 _SQL_CHIPS = f"""
 SELECT code, winner_rate, weight_avg, {CHIP_RANGE_PCT_SQL} AS chip_range_pct
@@ -779,7 +779,7 @@ def reason_tokens(reason: Any) -> list[str]:
 def reason_family(token: Any) -> str | None:
     """原因词 → 所属词族名(`REASON_TOKEN_FAMILIES` · 子串匹配 · 排除优先)· 不属任何族 ⇒ None(纯函数).
 
-    🔴 2026-10-28(43 族同批 ·用户拍板):一个原词命中几族时按**最靠右**的触发词归 —— 中文复合词的中心词在后
+    🔴 2026-10-28(43 族同批 · 用户拍板):一个原词命中几族时按**最靠右**的触发词归 —— 中文复合词的中心词在后
     (「AI算力PCB」⇒ PCB · 「液冷储能」⇒ 储能 · 「黄金零售」⇒ 零售 · 「数据中心液冷」⇒ 液冷);同一结尾位置取更长的触发词,
     再同取表序在前的族。"""
     t = str(token or "").strip()
@@ -935,7 +935,7 @@ def alias_key(key: Any) -> str:
 
 
 def normalize_reason_token(token: Any) -> str:
-    """词簇键用的词(纯函数 · 2026-10-04用户拍板 · 修复项 13):属某词族 ⇒ 族名;否则原词(strip 后)不变 ·
+    """词簇键用的词(纯函数 · 2026-10-04 用户拍板 · 修复项 13):属某词族 ⇒ 族名;否则原词(strip 后)不变 ·
     🔴 全盘复盘 12-03 · B6 / M001:「某字辈」各写法 ⇒「炒字概念(某)」."""
     t = str(token or "").strip()
     return zibei_family(t) or reason_family(t) or t
@@ -951,7 +951,7 @@ def _anchor_in(anchor: str, raw: list[str]) -> bool:
 def family_cluster_name(
     fam: str, words: dict[str, set[str]], hit: list[str]
 ) -> tuple[str, list[str]]:
-    """词族簇(`reason:<族名>`)的名字与标签(纯函数 · 2026-10-04用户拍板 · 修复项 13).
+    """词族簇(`reason:<族名>`)的名字与标签(纯函数 · 2026-10-04 用户拍板 · 修复项 13).
 
     `words` = 族内原词 → 当天写这个词的票;`hit` = 簇内涨停票(强度序)。
     - 簇名 = 族内**多数**涨停成员共享的原词(≥ `REASON_NAME_MIN_VOTES` 票 ∧ ≥ 1/2 · 与 `apply_true_name` 同一把尺 ·
@@ -1234,7 +1234,7 @@ class Cluster:
 def reason_agreement(cl: Cluster, by_code: dict[str, dict[str, Any]]) -> tuple[int, int]:
     """簇内涨停成员里,`limit_list_daily.reason`(市场自己给的涨停理由)含簇名 / 标签任一词的家数(纯函数)· 返 (一致, 总).
 
-    `#724`(2026-09-20 市场主线席逐条核):12 簇里 7 簇的概念标签与市场给的涨停理由对不上(002298 挂网安 / 智交 /
+    `#724`(N-09-20 市场主线席逐条核):12 簇里 7 簇的概念标签与市场给的涨停理由对不上(XXXXXX 挂网安 / 智交 /
     新型城镇化三簇而 reason=算力基础设施)。DEC-234 B4 激活判据只读板面,不读这一格 —— **本函数只产读数印在页上**
     (证据摆全 · DEC-227),不改激活闸(改闸是用户拍板的事,提案见 2026-09-23 交接件)。
     词簇(`reason:<词>`)数「原因串含簇名词」的家数 —— 旧词簇按定义 100%,DEC-257 同波簇是连通分量
@@ -1657,7 +1657,7 @@ def token_clusters_of(
         return sorted(codes, key=lambda c: strength_key(by_code[c]))
 
     # 词簇
-    # ⚠️ 2026-10-04用户拍板 · 全链演练修复项 13 第一档:原因词先按词族归一(`REASON_TOKEN_FAMILIES` · 族内词 ⇒
+    # ⚠️ 2026-10-04 用户拍板 · 全链演练修复项 13 第一档:原因词先按词族归一(`REASON_TOKEN_FAMILIES` · 族内词 ⇒
     #    同一个键 `reason:<族名>`;非族词原样)再数票 —— 门槛 min_token / 并入 overlap 不变;族簇的名字按族内多数成员
     #    原词起(`family_cluster_name`)。重大变更需用户当场拍板。
     tok_codes: dict[str, set[str]] = defaultdict(set)
@@ -1672,7 +1672,7 @@ def token_clusters_of(
             tok_codes[fam or t].add(code)
             if fam:
                 fam_words[fam][t].add(code)
-    # 🔴 2026-10-19用户拍板(`pending_work #975` ①):首因不是族词 ∧ 首因当天自己成了词簇(U ≥ min_token)⇒ 这只票的主线
+    # 🔴 2026-10-19 用户拍板(`pending_work #975` ①):首因不是族词 ∧ 首因当天自己成了词簇(U ≥ min_token)⇒ 这只票的主线
     #    是首因那条,不再被次要的族词拉进族簇(多归属照旧只在概念簇层面发生)。10-16 #492「机器人」16 家里 6 家首因是
     #    飞行汽车 / 低空 / 汽零且各自成簇 ⇒ 机器人簇名与家数被别的线撑起来;近 30 日回放 族内涨停 168 → 149 家次、成簇
     #    24 → 22 天(消失的两天首因为机器人的只有 2 家)· 首因不成簇的部件名(丝杠 / 轴承 / 热管理)照旧进族。
@@ -1828,12 +1828,12 @@ def _name_in_reason(name: str, reason: Any) -> bool:
 
 
 #: DEC-264 G1(2026-10-03)· 簇按原因词起真名的最低票数:只有 1 个成员有原因时「多数」= 1 票 ⇒ 簇名 = 它的原因
-#: (09-29 万科A 被 601811 的「拟收购民族出版社」命名);≥2 票才算簇的共识词,否则按概念名 + 「成员原因各异」
+#: (N 万科A 被 XXXXXX 的「拟收购民族出版社」命名);≥2 票才算簇的共识词,否则按概念名 + 「成员原因各异」
 REASON_NAME_MIN_VOTES = 2
 
 
 def apply_true_name(k: Cluster, cnt: Counter[str], by_code: dict[str, dict[str, Any]]) -> None:
-    """簇真名规则(纯函数 · 就地改 Cluster · 2026-09-23用户拍板).
+    """簇真名规则(纯函数 · 就地改 Cluster · 2026-09-23 用户拍板).
 
     第三种做法 —— 不拦、也不留给人半夜判:
     - 概念名本身就是多数成员的涨停原因 ⇒ 名字不动;
@@ -1841,7 +1841,7 @@ def apply_true_name(k: Cluster, cnt: Counter[str], by_code: dict[str, dict[str, 
     - 凑不出多数词 ⇒ `heterogeneous=True` + label「成员原因各异」:这个概念只是把各涨各的票包在一起,
       不是今天的钱在追的东西,机器不自动激活(`activation_cell`),仍整簇印在页上。
     词簇(`reason:<词>`)按定义一致率 100%,不动。09-20 实证:12 簇里 7 簇标签与市场理由对不上
-    (002298 挂网安簇 · reason=算力基础设施)—— 自动激活拿概念名建方向 = 方向图进一条名不副实的论点。
+    (XXXXXX 挂网安簇 · reason=算力基础设施)—— 自动激活拿概念名建方向 = 方向图进一条名不副实的论点。
     """
     if k.key.startswith("reason:") or not k.hit:
         return
@@ -1879,8 +1879,8 @@ def streak_and_peak(
     """(连续第几天, 窗内有效天数, 峰值家数)· history = {日: 当日 U 码集}(含 as_of)· 纯函数.
 
     `peak_in_streak=False`:峰值 = 窗内全部日子的最大家数(旧口径 · 研究脚本沿用);
-    `peak_in_streak=True`:峰值只取本波连续在点的那几天(2026-10-07用户拍板 · 检查优化官 F1)——
-    实证 000011 深物业A 09-28 首板:「新型城镇化」窗内峰值 7 家来自 09-16 / 09-21 别的波(照明 / 存储 / 北斗…),
+    `peak_in_streak=True`:峰值只取本波连续在点的那几天(2026-10-07 用户拍板 · 检查优化官 F1)——
+    实证 XXXXXX 深物业A N 首板:「新型城镇化」窗内峰值 7 家来自 N / N 别的波(照明 / 存储 / 北斗…),
     而本波 09-23 起最多 3 家 ⇒ 旧口径判「家数腰斩」成立 ⇒ 首板日 `ebb` ⇒ 机械段 distribute。
     """
     days = sorted(history)
@@ -1916,7 +1916,7 @@ def prior_wave_days(
 
     🔴 2026-10-14 监控会话:簇编号重开时机器照印「launch · 第 1 天」(`streak` 只数连续天),
     而同一批成员 15 日窗内早已点过一波 —— 10-13 染料 #398 印「启动 · 第1天」,同因涨停 09-28 2 / 09-29 3 /
-    09-30 2 家、价格龙头 301190 已 +133%;「第几天(窗/峰)」列印的 `1(4/5)` 挤在括号里,研判场照「第 1 天」
+    N 2 家、价格龙头 XXXXXX 已 N;「第几天(窗/峰)」列印的 `1(4/5)` 挤在括号里,研判场照「第 1 天」
     写成主攻 launch,庭靠压测才翻过来。相位判据不动(那是拍板),只把(略)这件事直白印进依据句。
     """
     days = sorted(d for d in history if d <= as_of)
@@ -2051,7 +2051,7 @@ def activation_eligible(
     🔴 DEC-239 D3(2026-09-25 · DEC-242):✓ **只是读数**,簇**不再立成 active_direction**(簇只住主线表;
     市场主线席据 ✓ 排先手位 / 建议进庭;现存簇方向已 parked 可回滚)。判据本身(DEC-233 Q2 两条 + DEC-234 B4)不变。
 
-    三条「或」(DEC-233 Q2 两条 + DEC-234 B4 day-1 一条 · 2026-09-19用户拍板):
+    三条「或」(DEC-233 Q2 两条 + DEC-234 B4 day-1 一条 · 2026-09-19 用户拍板):
     ① 连续 ≥ ACT_STREAK_MIN 天;② 单日 ≥ ACT_N_UP_STRONG 家 ∧ 龙头 ≥ ACT_LEADER_BOARDS_MIN 板;
     ③ day-1:单日 ≥ ACT_DAY1_N_UP 家 ∧ 龙头首封 < 10:00 ∧ 昨停溢价 ≥ 0(或无昨停可比)。
     ✓ ≠ 下注:候选面第一项直接读主线页(不经方向图),下注仍走庭三道闸。
@@ -2167,7 +2167,7 @@ def stitch_score(r: dict[str, Any], p: dict[str, Any]) -> tuple[int, float] | No
         bool(str(r.get("cluster_name") or "").strip())
         and str(r.get("cluster_name") or "").strip() == str(p.get("cluster_name") or "").strip()
     )
-    # 换龙接棒:今日龙头是昨日成员(10-09 固态电池:002866 断板 · 002733 接棒 · 昨日在簇)
+    # 换龙接棒:今日龙头是昨日成员(N 固态电池:XXXXXX 断板 · XXXXXX 接棒 · 昨日在簇)
     if lead and lead in theirs and (same_name or inter >= STITCH_MIN_SHARED):
         return (2, ratio)
     if small and ratio >= RENAME_INHERIT_MIN_OVERLAP and inter >= RENAME_SMALL_MIN_SHARED:
@@ -2202,7 +2202,7 @@ def assign_cluster_ids(
     """簇 id 分配(纯函数 · DEC-239 D3 选 A · 2026-09-25):同日已有 id → 前一数据日同 key 的 id → 换码续接 → `new_id()` 新值.
 
     同 `cluster_key` 继承优先,**不做键集 fallback**(第 2 批段一验证:键集继承真持续簇召回 96% 但 21~26% 新簇误继承;
-   用户选 A 零误链)。🔴 `#874`(2026-10-11)起有**换码续接**;🔴 DEC-289 P2(2026-10-16)去掉「同名」前提 =
+    用户选 A 零误链)。🔴 `#874`(2026-10-11)起有**换码续接**;🔴 DEC-289 P2(2026-10-16)去掉「同名」前提 =
     跨日缝合(`stitch_score` · 同龙头 > 接棒 > 过半重叠且共享 ≥2 · 两簇抢同一 id 全局按分高者得)· `prev_rows` 不传 ⇒ 不做 · 旧行为。
     键集 fallback 仍不做(那是「任一成员重叠」的宽继承,21~26% 误继承)。就地写 `r["cluster_id"]`,返 {kept, inherited, renamed, new} 计数。
     """
@@ -2238,8 +2238,8 @@ def assign_cluster_ids(
             taken.add(int(cid))
         else:
             pending.append(r)
-    # 🔴 #980 ③(2026-10-20用户拍板):昨日簇的龙头今天在**另一个**簇当龙头 ⇒ 那条线的延续已经找到(它自己的 id 由同 key 或
-    #   同龙头带着),昨日这个 id 作废、不借给别的簇(10-16 低空 #493 龙头 603197 → 10-19 领飞行汽车 #502 · #493 被北汽新能源 2 家借走)
+    # 🔴 #980 ③(2026-10-20 用户拍板):昨日簇的龙头今天在**另一个**簇当龙头 ⇒ 那条线的延续已经找到(它自己的 id 由同 key 或
+    #   同龙头带着),昨日这个 id 作废、不借给别的簇(N 低空 #493 龙头 XXXXXX → N 领飞行汽车 #502 · #493 被北汽新能源 2 家借走)
     leader_of: dict[str, int] = {}
     for idx, r in enumerate(rows):
         lc = str(r.get("leader_code") or "")
@@ -2537,7 +2537,7 @@ LEADER_DEDUPE_LABEL = "龙头按归属"
 #: 同波簇(`wave[]` 项)上的归属读数(`repoint_wave_to_home` 写 · 归属算不出时缺键):成员归属线分布 [[线名, 家数] …](多→少)
 #: 与印出来的名字(成员过半归同一条线 ⇒ 那条线;没有过半 ⇒ `WAVE_MIXED_NAME`;过半的是「无线」⇒ None,退回原因高频词)。
 #: 🔴 2026-10-28 #1021 ③:同波簇原本只按「成员原因里出现最多的词」起名,一个挂在多只不同题材票原因末尾的标签词(10-27「“羊”字辈」
-#:    5/8 · 归属 机器人 4 / 汽车零部件 2 / 休闲食品 1 / “羊”字辈 1)就成了簇名 ⇒ 摘要印成「“羊”字辈 波 → 000678」,研判场归属席当夜手工拆。
+#:    5/8 · 归属 机器人 4 / 汽车零部件 2 / 休闲食品 1 / “羊”字辈 1)就成了簇名 ⇒ 摘要印成「“羊”字辈 波 → XXXXXX」,研判场归属席当夜手工拆。
 #:    簇的连法与 key(`reason:<词>`)不动 —— 改的是给人读的名字:跟一票一源(DEC-306)同一份归属。
 WAVE_HOME_MIX_KEY = "home_mix"
 WAVE_HOME_NAME_KEY = "home_name"
@@ -2557,7 +2557,7 @@ def wave_leader_pool(cluster_key: str, rows: list[dict[str, Any]]) -> list[dict[
     """同波龙头的候选池(纯函数 · 2026-11-12):词簇只在**涨停原因含这个簇锚词**(`anchor_hit` · 与连边同一口径)的成员里选;
     锚词成员里没有真涨停(U)或这是概念兜底簇(没有锚词)⇒ 退回全簇.
 
-    病(研判场 11-08 夜首见 · 11-06 数据日):「“东方”」波 6 只里 603381 永臻(原因「光伏+电池铝箔+…」· 4 板)经共享词「光伏」
+    病(研判场 N 夜首见 · N 数据日):「“东方”」波 6 只里 XXXXXX 永臻(原因「光伏+电池铝箔+…」· 4 板)经共享词「光伏」
     桥接进簇,`leader_of` 按连板选中它 ⇒ 同波龙头 = 一只原因里根本没有「“东方”」的光伏票;`court_prerank` 的「龙头」档读这个值。
     """
     a = anchor_of(cluster_key)
@@ -2711,7 +2711,7 @@ def attach_home_members(
 ) -> int:
     """归属线的成员名单补上**按原因归来**的票(就地改 `rows` · 纯函数 · DEC-306 · 台账 #1014)· 返补进的只次.
 
-    病(#1014 · 10-23):词簇并进概念行时只加标签不加成员 ⇒ 603278(六连板 · 原因「人形机器人」· 不在机器人概念成员表)
+    病(#1014 · N):词簇并进概念行时只加标签不加成员 ⇒ XXXXXX(六连板 · 原因「人形机器人」· 不在机器人概念成员表)
     不在任何一行的 `hit_codes` / `high_boards` 里 ⇒ 主线页高标、预裁挂线、同花顺「主线龙头」板块全漏它。
     归这条线的当日涨停(U)补进 `hit_codes`(带 `by_reason`)与 首板 / 二板 / 高位板 名单;炸板(Z)补进 `blowup_codes`。
     🔴 DEC-307 起生产页是题材行(行本身就按归属算 · 本函数只在题材页失败退回概念切簇页时跑);退回页上的概念热度读数不重算。
@@ -2946,8 +2946,8 @@ def load_wave_leaders(conn: Any, d: date) -> list[dict[str, Any]] | None:
 def outside_concept_wave_leaders(wave: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
     """不在主线页任何一行的同波龙头(纯函数)· `annotate_wave_leaders` 回填的 `concept_rank` 为 None 的那些.
 
-    🔴 2026-09-29用户拍板(略):它们照样作为「市场主线龙头(同波)」进候选面第一项 —— 回测里
-    「同波龙头 t1 比概念龙头 +0.60%」那群票本来就含它们(30 日 143 只次里 17 只次 · 09-24 海峡两岸龙头 600802 即此),
+    🔴 2026-09-29 用户拍板(略):它们照样作为「市场主线龙头(同波)」进候选面第一项 —— 回测里
+    「同波龙头 t1 比概念龙头 N」那群票本来就含它们(30 日 N 只次里 17 只次 · N 海峡两岸龙头 XXXXXX 即此),
     不放上去,实际上桌的人群就和回测的人群对不上。它们没有簇读数(段位 / 派发 / 高潮通道都不适用)。
     """
     return [w for w in wave or () if w.get("leader_code") and w.get("concept_rank") is None]
@@ -3681,7 +3681,7 @@ def wave_leader_cell(r: dict[str, Any], computed: bool | None = None) -> str:
 
 def wave_leaders_line(wave: list[dict[str, Any]]) -> str:
     """同波 top 簇龙头一行(页 / 摘要共用 · 含不在主线页任何一行的 —— 它们照样作为「市场主线龙头(同波)」上候选面第一项,
-    只是没有簇读数 · 2026-09-29用户拍板(略))."""
+    只是没有簇读数 · 2026-09-29 用户拍板(略))."""
     cells = []
     for w in wave:
         where = (
@@ -3718,7 +3718,7 @@ def activation_cell(r: dict[str, Any]) -> str:
         "成员原因各异" in str(x) for x in (r.get("labels") or [])
     )
     if _het:
-        # 2026-09-23用户拍板:成员涨停原因各异的概念簇不算达标(它仍在页上);DEC-239 D3 起簇一律不立方向
+        # 2026-09-23 用户拍板:成员涨停原因各异的概念簇不算达标(它仍在页上);DEC-239 D3 起簇一律不立方向
         return "— 成员原因各异"
     ld = r.get("leader") or {}
     ok, why = activation_eligible(

@@ -205,7 +205,7 @@ LPS_RVOL_MAX = 0.6
 SPRING_FIRST_YIN_UP_DAYS = 2
 #: ③ 连涨段累计涨幅 ≥ 本值(%,主板值 · **按板幅折算** = 一个板幅)—— 只认「强势票的第一根阴线」。
 #: 初值来源:全市场主板日线 2024-03~2026-10 n=1,988,437 票日:只要「连涨 2 日后收阴收跌」占 10.0%(太常见 · 不是事件),
-#: 加「连涨段累计 ≥ 10%」后占 1.06%(n=21,159)。修正触发:周会念 ③ 事件数,某周清单 ∪ 持仓里 first_yin 对象占比 > 30% ⇒ 复审。
+#: 加「连涨段累计 ≥ 10%」后占 1.06%(n=N,159)。修正触发:周会念 ③ 事件数,某周清单 ∪ 持仓里 first_yin 对象占比 > 30% ⇒ 复审。
 SPRING_FIRST_YIN_RUN_PCT = 10.0
 #: ③ 低点后 N 分钟内收回(蓝图原文)
 SPRING_RECLAIM_MAX_MIN = 30
@@ -1524,7 +1524,7 @@ def judge_auction(
     ap = _f(auc.get("auction_pct"))
     ruler, pctl = blast_ruler(auc)
     thr, blast_clause = parse_miss_tier(tiers.get("miss"))
-    # 剧本可选数值字段 `miss_below_pct`(2026-10-12用户拍板)优先于从文字档里解析出的数
+    # 剧本可选数值字段 `miss_below_pct`(2026-10-12 用户拍板)优先于从文字档里解析出的数
     num = tiers.get("miss_below_pct")
     if isinstance(num, (int, float)) and not isinstance(num, bool):
         thr = float(num)

@@ -16,7 +16,7 @@
 
 ⚠️ 2026-05-07 双因子防伪升级(用户钦定 · 真生产 P0 修复):
 - 真根因:LLM 在 Cowork 写 decision-archive 报告时 · 自作主张在文件首行写伪 PUSHED_MARKER
-  (把模板钦定时间 21:30 复制进文件首行) · 让 pusher 误判已推 ·用户没收到飞书
+  (把模板钦定时间 21:30 复制进文件首行) · 让 pusher 误判已推 · 用户没收到飞书
 - 真治本:marker 检测改双因子(原单因子 = 字符串匹配 · 易被 LLM 伪造):
   ① marker 时间不能在 datetime.now()+60s 之外(未来时间 100% LLM 假写)
   ② archived/<YYYY-MM>/<filename> 副本必须真存在(真 pusher 推完一定有副本)
@@ -87,8 +87,8 @@ _BANNED_TITLE_PATTERNS = re.compile(
     r"(致\s*用户|致\s*[Bb]uffett|[Bb]uffett\s*致|[Bb]uffett\s*私信|"
     r"私信|的信|致.*?的信|凌晨.*?写给|写给\s*用户)"
 )
-# 匹配 "用户,/用户:/用户·/用户· 我..." 散文私信开头
-# 但不误伤 "用户**当日推荐**" / "用户持仓 X" 等结构化开头
+# 匹配 "用户,/用户 :/用户 ·/用户 · 我..." 散文私信开头
+# 但不误伤 "用户 **当日推荐**" / "用户持仓 X" 等结构化开头
 _EPISTOLARY_OPENING_PATTERNS = re.compile(r"^>?\s*用户\s*([,，:：]|·\s*[我你])")
 
 # 让脚本独立可跑 · 不依赖 PYTHONPATH
@@ -205,7 +205,7 @@ _TASK_PRIORITY_V3_ARCHIVED: dict[str, str] = {
 }
 
 # 4 档 priority → CardTemplate / urgency / emoji
-# 🔴 template 字母按 cards.py 钦定语义对齐(2026-08-21 · DEC-200 §5.6 ·用户截图指认):
+# 🔴 template 字母按 cards.py 钦定语义对齐(2026-08-21 · DEC-200 §5.6 · 用户截图指认):
 #   此前 decision→D[情绪/Hook]、tenbagger→A[异动]、risk→C[机会]、data→E[定时] ——
 #   四档标签**全部语义错位**(08-18 EX-2 重建只对齐了 urgency,template 抄旧款没对齐;
 #   卡一因此戴了三个月「[机会]」帽子)。正名后:裁决/预案/深研=机会 C · 哨兵核对=
@@ -293,7 +293,7 @@ def _extract_title(content: str, task_id: str, suffix: str) -> str:
 
 
 def _zh_title(title: str, task_id: str) -> str:
-    """2026-11-01用户:卡标题说中文 · H1 写了英文任务名时换成中文名 · 查不到照旧(纯函数)."""
+    """2026-11-01 用户:卡标题说中文 · H1 写了英文任务名时换成中文名 · 查不到照旧(纯函数)."""
     from src.feishu.final_render import TASK_ZH
 
     return title.replace(task_id, TASK_ZH[task_id], 1) if task_id in TASK_ZH else title
@@ -355,8 +355,8 @@ def _check_format_compliance(content: str) -> tuple[bool, str]:
     返:(is_compliant, reject_reason)
 
     Reject 两类 LLM 散文/书信体漂移(SKILL.md 0.4 节软约束失效 · 走代码层):
-    1. 标题(# 行)含 "致用户/ Buffett 致 / 私信 / 的信" 等书信体词
-    2. 首句正文以 "用户," / "用户:" / "用户," 开头(私信感)
+    1. 标题(# 行)含 "致用户 / Buffett 致 / 私信 / 的信" 等书信体词
+    2. 首句正文以 "用户," / "用户:" / "用户 ," 开头(私信感)
 
     全 task 适用 · LLM 同 SKILL.md 不同 round 输出风格剧烈不同(如 5/25 R4 round_1~4 散文 / round_5 结构化)
     强证明 SKILL.md 软约束失效 · 代码层 hard reject 是真治本。
@@ -395,7 +395,7 @@ def _check_format_compliance(content: str) -> tuple[bool, str]:
 
 
 # ⚠️ DEC-082 G1 钦定(2026-05-25)· 飞书只推结论 · 完整报告用户回 Cowork session 看
-# 触发:5/25 19:22 task_lhb_decode 飞书推 7+ 页报告 ·用户反馈"飞书只发结论 完整报告我回 cowork 看"
+# 触发:5/25 19:22 task_lhb_decode 飞书推 7+ 页报告 · 用户反馈"飞书只发结论 完整报告我回 cowork 看"
 # 真因:原 _push_one_file 直接 content_lines[:50] 推完整 md 前 50 行 · 没提取"结论"段
 # 治本:优先提取 "## 结论" / 【结论】 等 tag · 否则 fallback 前 12 行 · cap 12 行(原 50)
 # 详见 docs/decisions/DEC-082-stop-patch-mode-and-code-enforce-sink-2026-05-25.md G1
@@ -558,7 +558,7 @@ def _reject_or_wait(file_path: Path, content: str, task_id: str, reason: str) ->
 # ⚠️ B2 治本(DEC-142 · 2026-06-20)· host 侧 postflight 确定性遥测(读权威 NTFS · 非阻断)
 # 根因:postflight_check.py 原由 LLM 在沙箱 bash 跑 · 大中文报告挂载视图 stale/mid-char 截断 →
 # 那次确定性校验等于没跑(退回 LLM 自检 · 即 postflight 当初要解决的"末尾自律不可靠")。
-# 治本(DEC-141 §17.6 删层 ·用户拍板 host 非阻断遥测):pusher(host 原生 python · 读权威 NTFS ·
+# 治本(DEC-141 §17.6 删层 · 用户拍板 host 非阻断遥测):pusher(host 原生 python · 读权威 NTFS ·
 # 永不 stale)推送前把同一套确定性检查在权威内容上可靠跑一遍 · 结果记 telemetry log ·
 # 🔴 绝不 reject(红线9 · 漏机会 > 骚扰 · 确定性降级为诚实遥测供用户/Claude 复盘)。
 # 重大变更需用户当场拍板(铁律 11)· 详 docs/decisions/DEC-142-*.md §3 B2
@@ -671,7 +671,7 @@ def run_host_postflight_telemetry(file_path: Path, content: str, task_id: str) -
     return verdict
 
 
-# ⚠️ P2-2 终评(2026-07-19 · verify_v4 P2-2 revision a-d 设计 ·用户拍板):
+# ⚠️ P2-2 终评(2026-07-19 · verify_v4 P2-2 revision a-d 设计 · 用户拍板):
 # 竞态铁证(07-17):lhb 推卡 21:25:25 后根文件 21:28:58 再改(+9.9KB · archived=推送版 57456B vs
 # 终版 67370B);r4_consensus calls json 晚遥测 7min → 初评 FAIL[required_calls] 多为假 FAIL。
 # 设计:a) 推卡时序完全不变(红线9 · 08:00 线零风险);b) 初评 FAIL 且 calls json 尚不存在 →
@@ -826,7 +826,7 @@ def _maybe_final_postflight(file_path: Path) -> str | None:
     return verdict
 
 
-# ⚠️ P2-3②(2026-07-19 · verify_v4 P2-3 revision ·用户拍板)· FINAL 行连续 FAIL 升级:
+# ⚠️ P2-3②(2026-07-19 · verify_v4 P2-3 revision · 用户拍板)· FINAL 行连续 FAIL 升级:
 # endgame 07-13/14/16/17 四天全 FAIL[required_calls] 无任何升级/接管机制(遥测行只 append 无消费方)。
 # 治本:终评后读 telemetry log 同 task FINAL 行 · 连续 ≥3 个【交易日】FAIL → 独立标题告警卡
 # 「⚙️ postflight 连续 FAIL · <task>」(每日≤1 张 · 复用 DEC-160 节流范式 · 与「⛔ 环断」卡区分)。
@@ -986,7 +986,7 @@ def _push_one_file(file_path: Path) -> str:
     is_final = _is_final_output(file_path.name)
     slot = _final_slot_label(suffix) if is_final else ""
     if is_final and task_id == "endgame_plan":
-        # 两场作战台终稿各一张摘要卡进手机(用户12-04 00:47)⇒ 标题分得出上午场 / 下午场(终稿 H1 已写就不重复)
+        # 两场作战台终稿各一张摘要卡进手机(用户 12-04 00:47)⇒ 标题分得出上午场 / 下午场(终稿 H1 已写就不重复)
         from src.feishu.final_pages import slot_zh
 
         sz = slot_zh(task_id, slot)
@@ -1032,7 +1032,7 @@ def _push_one_file(file_path: Path) -> str:
     action_block = f"**任务来源**:`{task_id}`(Claude Code 定时任务)"
 
     # ⚠️ DEC-157(2026-07-01 · P1-4)· postflight 前移到发卡前 · FAIL 时卡内醒目标注(此前仅落 telemetry
-    # 非阻断 →用户收到劣质卡毫不知情 · 反偷懒五件套形同虚设)。仍非阻断:FAIL 也照推(漏机会>骚扰)·
+    # 非阻断 → 用户收到劣质卡毫不知情 · 反偷懒五件套形同虚设)。仍非阻断:FAIL 也照推(漏机会>骚扰)·
     # 只加一行可见告警让用户知情。异常已吞(遥测绝不影响推送)。
     # ⚠️ P2-2 b)(2026-07-19 · DEC-157 注入条件收紧):初评 FAIL 且 calls json 尚不存在 →
     # 大概率=收尾未完的假 FAIL(本周 race-FAIL 主型即 FAIL[required_calls] · lhb/r4_consensus 铁证)·
@@ -1188,7 +1188,7 @@ def _persist_reject(file_path: Path, content: str, reason: str) -> None:
     ① 写 REJECTED_MARKER 到根文件首行(LF · 防 CRLF)· 下次扫描见 marker → already_rejected 跳过
        (不再每 60s 重扫 re-reject log 刷屏 · 也不重复 copy)
     ② copy2 到 failed/ 留失败档(供事后排查)· 根文件保留 → preview 永远可点
-    marker 同时把 reject 原因写进报告首行 ·用户一眼知道为何没推飞书。
+    marker 同时把 reject 原因写进报告首行 · 用户一眼知道为何没推飞书。
     重大变更需用户当场拍板(铁律 11)· 见本轮审计(B)。
     """
     # ① 写 reject marker 到根首行(根保留 · LF 防 CRLF 破坏 Cowork 解析)
@@ -1218,7 +1218,7 @@ def _persist_reject(file_path: Path, content: str, reason: str) -> None:
 def _alert_failed_push(file_path: Path, task_id: str) -> None:
     """DEC-157(2026-07-01 · P1-5)· 卡投递永久失败(move failed/)时推一张告警卡 · 治静默丢卡.
 
-    此前:send_card 永久错(卡>30KB / 凭据失效 / 230xxx)→ 移 failed/ 仅 log ·用户毫不知情永久丢卡
+    此前:send_card 永久错(卡>30KB / 凭据失效 / 230xxx)→ 移 failed/ 仅 log · 用户毫不知情永久丢卡
     (failed/ 里 evening 5/29·6/1·6/22·6/24 多份历史实证)。治本:推一张最小告警卡(单次尝试 · 失败仅 log
     不递归 · 防飞书全挂刷屏)· 告警卡体小 · 原卡因过大/内容永久错时告警仍大概率送达。
     """
@@ -1411,7 +1411,7 @@ def _publish_final_html(file_path: Path, task_id: str, suffix: str, title: str) 
             court_day=day,
             generated_at=_now_bj(),
             slot=slot,
-            work_dir=_WORK_DIR,  # 分段落盘按序附在终稿之后(用户2026-09-07 · 全文可达)
+            work_dir=_WORK_DIR,  # 分段落盘按序附在终稿之后(用户 2026-09-07 · 全文可达)
             # 读库出数只给已评审上线的任务(名单单一真相 = `final_render.DASHBOARD_LIVE`)
             with_dashboard=task_id in DASHBOARD_LIVE,
         )
@@ -1524,7 +1524,7 @@ def _alert_drive_fail(file_path: Path, task_id: str, suffix: str, pub: _FinalPub
                     *([pub.drive_note] if pub.drive_note else []),
                 ],
                 guidance=[
-                    "权限读回不对 ⇒ 刚传的那份已当场删掉(见上面那行);查它所在文件夹的协作者 —— 文件会继承文件夹的协作者(根文件夹与子文件夹应只挂用户与应用自己 · 群只挂在每份文件上;文件读回应为:链接关闭 · 不对外 · 只可管理者分享 ·用户可管理 + 推卡群只读 + 应用自己两条 · 多一个都不行)",
+                    "权限读回不对 ⇒ 刚传的那份已当场删掉(见上面那行);查它所在文件夹的协作者 —— 文件会继承文件夹的协作者(根文件夹与子文件夹应只挂用户与应用自己 · 群只挂在每份文件上;文件读回应为:链接关闭 · 不对外 · 只可管理者分享 · 用户可管理 + 推卡群只读 + 应用自己两条 · 多一个都不行)",
                     "根文件夹没配 ⇒ config/feishu.yaml 填 folder_token(系统专用文件夹)",
                     "文件删失败 ⇒ 到上面写的云盘文件夹里手动删掉那一份(权限没核对的文件不留)",
                 ],

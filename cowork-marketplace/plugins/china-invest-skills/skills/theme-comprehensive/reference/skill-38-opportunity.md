@@ -321,7 +321,7 @@ margin_of_safety_pct = (IV - current_price) / IV
 - D1+D6+D11+D13 全 10 = 真核绝对龙头特征
 - D7+D14 估值偏贵 = 决策类强制降一档
 
-**真案例引用**:具体 600519 茅台 14 维度 D1-D14 真案例完整数据(综合 9.0/10 + 各维度真分值)详见 KB `knowledge-base/user_personal_decisions/600519_maotai/2026_05_09_skill_58_dispatch_test.md`
+**真案例引用**:具体 600519 茅台 14 维度 D1-D14 真案例完整数据(综合 9.0/10 + 各维度真分值)详见 KB `knowledge-base/user_personal_decisions/<code>_<name>/2026_05_09_skill_58_dispatch_test.md`
 
 ### 中国 A 股特色加权 4 大维度(D1-D14 之外)
 
@@ -523,7 +523,7 @@ decision:
     - {case_id: "case-YYY-...", similarity_count: 3, historical_multiplier: "X.Yx", key_lesson: "..."}
     - {case_id: "case-ZZZ-...", similarity_count: 3, historical_multiplier: "X.Yx", key_lesson: "..."}
   real_vs_zoo_judgment:
-    business_real_pct: 80            # 0-100% 业务真核度
+    business_real_pct: 80            # 0N 业务真核度
     earnings_realized_pct: 60        # 0-100% 业绩兑现率
     institution_led_at_start: true   # 启动期机构主导
     insider_no_sell: true            # 启动前 90 天无减持

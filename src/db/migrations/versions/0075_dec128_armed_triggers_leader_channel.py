@@ -4,7 +4,7 @@ Revision ID: 0075
 Revises: 0074
 Create Date: 2026-06-12
 
-⚠️ DEC-128 三轨期望值机器钦定(2026-06-12 ·用户拍板施工单 §9)
+⚠️ DEC-128 三轨期望值机器钦定(2026-06-12 · 用户拍板施工单 §9)
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-128-three-track-ev-machine-2026-06-12.md(A3 r1_leader / A4 observe 强制武装)
 

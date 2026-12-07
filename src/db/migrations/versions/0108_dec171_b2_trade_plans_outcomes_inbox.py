@@ -14,7 +14,7 @@ Create Date: 2026-08-02
   trigger_scan)参数直接住 legs。同一参数禁止双写(P0-1 原则)。
 - status 枚举增补两值(相对 design_B §6 原稿):
   * 'provisional' —— R1 §5 矛盾 #7 裁定(PROPOSAL §4.1 全盘采纳)+ 决议 5:轻量
-    档案 provisional 小仓 ≤3%;22:20 加急批(2026-08-02用户拍板加)产档后
+    档案 provisional 小仓 ≤3%;22:20 加急批(2026-08-02 用户拍板加)产档后
     次晨哨兵机械核 dossier done + bet_eligible → armed。
   * 'unchecked' —— R1 §1.5:扳机根本没跑(故障日)的腿区别于 expired(条件未满
     足),否则反事实把系统故障算成条件不成立,污染调参数据。批2 清单 ③ 钦定。

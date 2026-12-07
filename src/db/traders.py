@@ -19,7 +19,7 @@
 
 设计取舍(防"凭感觉" · 防"提前抽象"):
 - 12 维 schema hardcode TRADER_PROFILE_SCHEMA_V1 · helper 校验
-- profile JSONB 整体 upsert · 不做字段级 PATCH(seed 一次性 +用户实盘后整体改)
+- profile JSONB 整体 upsert · 不做字段级 PATCH(seed 一次性 + 用户实盘后整体改)
 - seat_code = "auto_" + sha1(seat_name)[:12](0001 seats.seat_code 已 UNIQUE · 幂等)
 - 红线 2 不抽象基类 · 直接复用 holdings.py / candidate_pool.py 范式
 
@@ -70,7 +70,7 @@ TRADER_PROFILE_META_KEYS_V1: tuple[str, ...] = (
     "data_quality_tag",  # L1-auto / L2-websearch / L3-pending-owner-realtime
     "schema_version",  # 当前 v1
     "last_websearch_at",  # ISO 8601 · WebSearch 调研时间
-    "last_user_review_at",  # ISO 8601 ·用户二审时间
+    "last_user_review_at",  # ISO 8601 · 用户二审时间
     "naming_note",  # 主方案附录 G 名字差异 / 量化小哥等身份不明 · 才填
 )
 
@@ -91,8 +91,8 @@ VALID_STATUSES_V1: tuple[str, ...] = ("active", "observe", "archive")
 # data_quality_tag 3 档
 VALID_DATA_QUALITY_TAGS_V1: tuple[str, ...] = (
     "L1-auto",  # Action 表自动算(本批不用 · sub-batch 3 后)
-    "L2-websearch",  # WebSearch 自取 ·用户二审
-    "L3-pending-owner-realtime",  # 待用户实盘后填(维度 11/12)
+    "L2-websearch",  # WebSearch 自取 · 用户二审
+    "L3-pending-owner-realtime",  # 待用户实盘后填(维度 N)
 )
 
 
@@ -434,7 +434,7 @@ def make_empty_profile_v1(
 ) -> dict[str, Any]:
     """生成 v1 schema 空 profile(seed 脚本起点)
 
-    维度 11/12(behavior_pattern / risk_warning)默认空 list · L3 待用户实盘后填
+    维度 N(behavior_pattern / risk_warning)默认空 list · L3 待用户实盘后填
     维度 1-10 默认空 dict / list · seed 脚本部分填(WebSearch 2025-2026 实证)
     """
     iso_now = last_websearch_at or _dt.datetime.now(_dt.UTC).isoformat()

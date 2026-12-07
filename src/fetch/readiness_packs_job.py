@@ -124,8 +124,8 @@ def _holdings_with_guard(conn: psycopg.Connection[Any]) -> list[dict[str, Any]]:
 def _downside_guards(guards: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """卖出侧活腿里的**向下**保护腿(`trigger_type='below'`)· 纯函数.
 
-    🔴 2026-10-09(检查优化官 · pm 就绪包实证):原「保护位」取全部卖出侧活腿的最小值 ⇒ XXXXXX 只有一条上方 N 的
-    纪律位观察腿,被印成「保护位 17.7 · 距保护位 −48%」,而它其实**没有任何向下保护腿**(两槽 LLM 读这一行)。
+    🔴 N-10-09(检查优化官 · pm 就绪包实证):原「保护位」取全部卖出侧活腿的最小值 ⇒ XXXXXX 只有一条上方 N 的
+    纪律位观察腿,被印成「保护位 N · 距保护位 −48%」,而它其实**没有任何向下保护腿**(两槽 LLM 读这一行)。
     上方腿(兑现 / 中继 / 纪律位)照常列出,但不冒充保护位;旧行缺 `trigger_type` 键 ⇒ 按向下处理(不漏报保护)。
     """
     return [g for g in guards if str(g.get("trigger_type") or "below") == "below"]
@@ -385,7 +385,7 @@ def money_t1_cell(margin: list[dict[str, Any]], active: dict[str, Any] | None) -
     """「融资余额 161.3 亿(Δ1d −3.2 亿 @10-19)· 昨主动买卖差(内外盘 @10-19)全天 +1.69 亿〔tushare 内外盘〕· 尾盘 30 分 −0.20 亿〔iFinD 3 秒档〕」(纯函数 · #983 ⑥ / §2-④).
 
     `margin` = 两融明细最近几日(新 → 旧 · 早上 09:15 已有 T-1 · 比博弈表融资列新一天);
-    `active` = `large_order_flow.t1_active_diff` 的两半(2026-11-06 换源 ·用户(略)「就这样」):
+    `active` = `large_order_flow.t1_active_diff` 的两半(2026-11-06 换源 · 用户(略)「就这样」):
     **全天** ← tushare 内外盘 `tdx_stock_daily`(外盘 − 内盘 × 100 × 均价 · 19:40 全市场);
     **尾盘 30 分** ← `large_order_flow_5m` 14:30 起的槽(就绪包要印的票 · iFinD 3 秒快照 · 断时腾讯兜底)。
     两半各写来源;某一半缺 ⇒ 写「缺 · 原因」不静默、不拿更早的一天顶;`active` 为 None(读口没跑)⇒ 整半句不印。
@@ -1272,10 +1272,10 @@ def run_intraday_readiness(conn: psycopg.Connection[Any]) -> dict[str, Any]:
         n_detail = len(pool)
         # 🔴 2026-10-08 · ⑤ 并进 ⑦ 同一快照的**全量封板**(`intraday_limit_watch` 最新槽 st=U):
         #    上面那份池只有 ladder_2plus ∪ leaders_top10(约 14 只 · 首板几乎全漏)⇒ 研究面首板进不来,
-        #    末尾还印「方向内无当日封板」—— 10-08 09:55 包:601208 东材科技(ai_compute_chain 研究面)09:30:57
+        #    末尾还印「方向内无当日封板」—— N N:N 包:XXXXXX 东材科技(ai_compute_chain 研究面)09:30:57
         #    首封,⑤ 漏列且断言方向内 0,am 槽自己现查才补上。快照池 09:52 = 46 只封板。
         #    首封时刻 / 封单比只有细节池有,快照补进来的码这两格印「?」(不编)。
-        #    炸板(st=Z)也并进来并标「已炸」:盘中封过板就是当日点火(601208 10:17 开板 · 13:55 pm 包不该再漏它)。
+        #    炸板(st=Z)也并进来并标「已炸」:盘中封过板就是当日点火(XXXXXX N:N 开板 · N:N pm 包不该再漏它)。
         for _c, (_b, _st) in _limit_watch_up_codes(conn, d).items():
             pool.setdefault(
                 _c,
@@ -1283,7 +1283,7 @@ def run_intraday_readiness(conn: psycopg.Connection[Any]) -> dict[str, Any]:
             )
         # 🔴 `#636`(2026-09-17)· 「方向内」只有一个口径 = **研究面 key_stocks ∪ 链图**(D6 单一真相 ·
         #    与 `redflag_daily.direction_context.in_direction` / pm §4 方向闸同一判据)。概念映射命中
-        #    是**方向外**,只作反向验证 —— 09-15 am 把 603186(仅概念映射)印进「方向内今日点火」,
+        #    是**方向外**,只作反向验证 —— N am 把 XXXXXX(仅概念映射)印进「方向内今日点火」,
         #    pm §4 按 key_stocks 判它方向外 ⇒ am 整节做出的候选面从一开始就产不出单。
         lines.append(
             f"\n## ⑤ 当日点火票 · 方向内(研究面 key_stocks ∪ 链图)/ 概念映射(方向外 · 只作反向验证)"

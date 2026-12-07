@@ -179,7 +179,7 @@ def last_court_since(before: _dt.datetime) -> _dt.datetime:
 
     🔴 2026-09-28 首个交易日核对:原先固定 `now() - interval '4 days'` ⇒ 中秋 + 周末隔了 4 天 4 小时,
     09-28 06:56 本庭读不到 09-24 02:45 的上一庭行 ⇒ 三仓 `dec244_unchanged` 全落 `no_prev_court_row`,
-    XXXXXX 连 2 庭命中被当成首夜放过闸门 22;10-07 夜(隔 8 天)必再犯。
+    XXXXXX 连 2 庭命中被当成首夜放过闸门 22;N 夜(隔 8 天)必再犯。
     """
     from src.core.time_utils import court_day, prev_council_night
 

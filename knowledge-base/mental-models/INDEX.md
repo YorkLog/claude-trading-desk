@@ -231,7 +231,7 @@
 
 **投资应用**:
 - 单股上限(数字见 `SYSTEM_NOW` §2 · 凯利链已随 DEC-198 退役,仓位 = 风险预算 ÷ 止损宽度;「持仓上限」整条已删 DEC-206)· 允许集中(不阻断)
-- 跟现代组合理论(MPT)分散投资矛盾 ·用户选 Munger 派
+- 跟现代组合理论(MPT)分散投资矛盾 · 用户选 Munger 派
 
 ---
 
@@ -549,11 +549,11 @@
   - moat.md
   - inversion.md
   - second_order_thinking.md
-- 其他 40+:Skill 47 月度审计用户"想看 X model 详细" 反馈频次 >3 次 / 月 → 触发 RFC ship 详细 md
+- 其他 40+:Skill 47 月度审计用户 "想看 X model 详细" 反馈频次 >3 次 / 月 → 触发 RFC ship 详细 md
 
 **月度审计 Skill 47 跟踪**:
 - mental model 引用频次(哪些 model 实用)
--用户反馈"想看详细" 频次
+- 用户反馈"想看详细" 频次
 - 详细 ship 优先级排序
 
 ---
@@ -562,7 +562,7 @@
 
 **永久不收**:
 - ❌ EMBA 课件(SWOT / 五力 / 4P / 麦肯锡 7S 等通用商业框架)
-- ❌用户个人投资沉淀("your-philosophy/")
+- ❌ 用户个人投资沉淀("your-philosophy/")
 - ❌ MBA 决策框架(BCG 矩阵 / Ansoff Matrix)
 
 **只收**:
@@ -592,7 +592,7 @@
 ---
 
 **INDEX 实装版本**:v1.0(Phase B 第 2 批 B2-11 ship · 2026-04-29 · R29 v7.1)
-**修订需 RFC + 24h +用户第三方独立审查**(包含 50+ models 增删 + 详细 md ship 优先级 等)
+**修订需 RFC + 24h + 用户第三方独立审查**(包含 50+ models 增删 + 详细 md ship 优先级 等)
 
 ---
 

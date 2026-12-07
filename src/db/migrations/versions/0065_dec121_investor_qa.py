@@ -17,10 +17,10 @@ alt-data 6 tool 全是情绪/资金/舆论面(同花顺人气/雪球/央视/ETF/
 
 ## 数据源(真测 2026-06-07 · 零号铁律不凭印象)
 
-- **深市**(000/002/300/301)· ak.stock_irm_cninfo · 真测 5/5 股全通(002594=302行/107答 ·
-  300750=85/56 · 002475=106/80 · 000001=26/23 · <1.5s · 回答内联 35-88% 已答)· JSON robust
+- **深市**(N/002/300/301)· ak.stock_irm_cninfo · 真测 5/5 股全通(XXXXXX=302行/107答 ·
+  XXXXXX=85/56 · XXXXXX=N/80 · N=26/23 · <Ns · 回答内联 35N 已答)· JSON robust
 - **沪市**(600/601/603/605/688)· 自建 sns.sseinfo type=11 爬虫(akshare wrapper 真测 4/4 空
-  =`len<300 break` bug · 底层源对活跃股可取:601127=193KB/603259=40KB 真测)· HTML robust 自建
+  =`len<N break` bug · 底层源对活跃股可取:XXXXXX=193KB/XXXXXX=40KB 真测)· HTML robust 自建
 
 ## PK 设计(深沪统一 · 偏序 do_update)
 

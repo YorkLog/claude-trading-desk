@@ -2,7 +2,7 @@
 
 🪦 2026-11-16:作业 `fetch_option_chain_daily`(每交易日 19:40 · 零读方 · 2026-10-14 停用满回滚期)与回补脚本
 `scripts/backfill_option_chain_daily.py` 已删(台账 #1210);尾巴 `build_option_rows` / `upsert_option_rows`(连同只给它们用的
-`_d` / `_underlying_from_opt_code` / `EXCHANGES` / `_PG_COLS`)用户2026-11-16 确认后也删了。本文件只留**取数 helper**:
+`_d` / `_underlying_from_opt_code` / `EXCHANGES` / `_PG_COLS`)用户 2026-11-16 确认后也删了。本文件只留**取数 helper**:
 `fetch_sse_option_risk`(退役期权 MCP `_retired/options_market.py` 与单测还在用)· `_sse_greeks`(现无生产调用方 · 单测钉着)·
 表 `option_contract_daily` 与历史行留着。
 

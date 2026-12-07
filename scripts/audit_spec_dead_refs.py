@@ -334,7 +334,7 @@ def retired_tasks() -> set[str]:
     ⇒ `r4_final` / `r4_consensus` / `evening_recommendation` / `narrative_radar` 这些已删任务,
     在 spec 里出现多少次,本脚本**一次都不会报**。
 
-    这就是用户2026-08-31 那句(略)的机器面根因:
+    这就是用户 2026-08-31 那句(略)的机器面根因:
     唯一能自动抓这类残留的东西对它**结构上免疫**,于是每次只能靠人 grep ——
     而人 grep 必漏,尤其漏那种「看起来已经改过」的行(实证:2026-08-18 那轮把
     `HARD_RULES` 两处引用方都改对了,唯独漏了**被引用的权威源** `EPS_DUAL_COLUMN_SPEC.md`

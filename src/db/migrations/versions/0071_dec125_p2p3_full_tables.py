@@ -4,7 +4,7 @@ Revision ID: 0071
 Revises: 0070
 Create Date: 2026-06-10
 
-⚠️ DEC-125 钦定(2026-06-10 ·用户:"现在全部接通并且让 skill 能够正常消费 · 不要推后")
+⚠️ DEC-125 钦定(2026-06-10 · 用户:"现在全部接通并且让 skill 能够正常消费 · 不要推后")
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-125-*.md + docs/proposals/TUSHARE-CATALOG-AUDIT-2026-06-10.md
 

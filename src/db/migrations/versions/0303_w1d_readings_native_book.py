@@ -1,7 +1,7 @@
 """0303 · `intraday_readings_5min` 加三列:原生委比 + 全量委买 / 委卖(DEC-287 F-2 V1 · 纯 expand · 铁律 35)
 
 同一次十档调用(`ifind_adapter.fetch_order_book` · `ths_rq`)多带 `totalBuyVolume` / `totalSellVolume`,零新调用。
-2026-10-14 真调:XXXXXX totalBuy N / totalSell N ⇒ (B−S)/(B+S) = N ≈ iFinD `committee`(差 0.0004 个百分点)
+N-10-14 真调:XXXXXX totalBuy N / totalSell N ⇒ (B−S)/(B+S) = N ≈ iFinD `committee`(差 N 个百分点)
 ⇒ iFinD 委比的分母是**全量委托**,不是十档(`#900`「委比与十档量合计矛盾」的真因 = 两个口径,不是反号)。
 
 部署顺序无硬依赖:代码先上而本迁移未跑 ⇒ `intraday_readings.upsert_rows` 查 information_schema 不见三列就不写它们(主列照写);

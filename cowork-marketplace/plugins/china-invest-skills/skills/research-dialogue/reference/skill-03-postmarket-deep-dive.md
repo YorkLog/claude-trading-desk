@@ -25,7 +25,7 @@
 
 ## 盘后问题 → 已在哪(方法论 · 指路表)
 
-|用户会问 | 已在哪 | 读口 | 本文写什么 |
+| 用户会问 | 已在哪 | 读口 | 本文写什么 |
 |---|---|---|---|
 | 今天大盘 / 板块怎么样 | 证据包「市场与方向」段 · `sector_state_job` 雷达四态 · `regime_context` | `query_regime_context` · `query_industry_flow(days_back=1)` · `query_concept_flow` · `query_limit_daily`(涨停 / 炸板家数) | 收盘事实一句(指数 · 涨停 / 炸板 · 雷达翻转) |
 | 主线 / 题材是确认还是退潮 | 研判场终稿 `mainline_review-<庭日>-final.md`(每链主导环节 · 生命周期 · 与市场线的关系〔带日期〕· 主攻 ≤3 条缝合主线 · DEC-289 P1 / P2 · DEC-313)· 线状态 = 主线页「机器判线状态」· 方向页方向级读数 | `query_active_directions(summary=true)` · 终稿 | 指路;题材生命周期与切换速度归 theme |

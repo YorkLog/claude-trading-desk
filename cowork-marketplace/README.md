@@ -21,7 +21,7 @@
 
 - 安装落盘:`~/.claude/plugins/cache/china-invest-local/<plugin>/<version>/`,注册 `~/.claude/plugins/installed_plugins.json`(user scope · 记录 gitCommitSha)
 - 市场声明:`~/.claude/settings.json` → `extraKnownMarketplaces`
-- ✅ 死缓存已清理:`~/.claude/plugins/cache/local-desktop-app-uploads/`(2026-05-10 上传遗留 106 旧技能 · 零注册零引用核实后删除 ·用户2026-07-25 拍板)
+- ✅ 死缓存已清理:`~/.claude/plugins/cache/local-desktop-app-uploads/`(2026-05-10 上传遗留 106 旧技能 · 零注册零引用核实后删除 · 用户 2026-07-25 拍板)
 - ⚠️ `~/.claude/skills/` 有 `_DEPRECATED_china-invest-skills_DO-NOT-EDIT.md` 标记 · 权威源永远是 `backups/skills_global`(P1)
 
 ## 待办
@@ -29,4 +29,4 @@
 - [x] 会话层 resolution 落锤 ✅ 2026-07-25(用户新对话亲验:探针可见+口令返回 → **Step 2 完整通过**)
 - [x] 正式技能迁移 ✅ 2026-07-25 Step 5b(`china-invest-skills` v2026.725.1834 · 29 skills 130 files 装成 user scope · 抽 3[skill-58/limit-move/skill-82] 与权威源逐字一致 + 全量 diff 130 文件一致)
 - [x] 探针插件移除 ✅ 2026-07-25(uninstall + 市场条目删 + 目录删)
-- [ ] 29 zip 通道删除(✅用户拍板 2026-07-25:**下周生产真用一周后删** · ⏰ 2026-07-31 周五复核市场通道被 scheduled task 真用无异常 → 执行 invoke 前缀切换批 `anthropic-skills:` → `china-invest-skills:` 43 文件 48 处 + spec/skill 内引用重验 + 删 29 zip)
+- [ ] 29 zip 通道删除(✅ 用户拍板 2026-07-25:**下周生产真用一周后删** · ⏰ 2026-07-31 周五复核市场通道被 scheduled task 真用无异常 → 执行 invoke 前缀切换批 `anthropic-skills:` → `china-invest-skills:` 43 文件 48 处 + spec/skill 内引用重验 + 删 29 zip)

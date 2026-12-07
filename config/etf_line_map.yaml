@@ -1,7 +1,7 @@
 # 行业 ETF 映射表(整链 1.12 · DEC-331 · 2026-11-09 · 初版 · DEC-341 起行业 ETF 作载体)
 #
 # 用途:执行官盘中买映射到某条线 / 某个板块的行业 ETF(入场类别 `line_basket_etf` · 三本账都可用 · 五行照写 · 规则 `etf.wide_line_leg`)。
-#       写口 = 白天 `src/db/desk_act.py::etf_wide_line_checks`,凡 ETF 买入(三只恐慌宽基除外 · 五行 /用户坚持 / 已持加仓 / 换仓买腿同门)
+#       写口 = 白天 `src/db/desk_act.py::etf_wide_line_checks`,凡 ETF 买入(三只恐慌宽基除外 · 五行 / 用户坚持 / 已持加仓 / 换仓买腿同门)
 #       机器只核三样:① 在本映射表里 → ② 第 ① 行认的对象是它映射的那个(`lines` 的原因词线 / `ths_boards` 的板块 `board:<板块名>`)→
 #       ③ 对象读数那一拍新鲜(线 = 线表 `line_tick_5min` 最新一拍 · 板块 = S0 板块强度榜最近一拍 · 与快核判本线线状态同一把尺
 #       `desk_floors._tick_stale` · 超龄 = 读不到数 ⇒ 拒并印那一拍的时刻与龄);五行另须引 ETF 自己的两条读数之一

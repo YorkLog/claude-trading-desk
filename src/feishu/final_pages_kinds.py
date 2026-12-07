@@ -982,11 +982,14 @@ def page_weekly(inp: PageInput, b: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _sub_section(text: str, name: str) -> str:
-    """节内 `### 名` 那一小节原文."""
+    """节内 `### 名` 那一小节原文(`###` / `####` 级 · 名字在去掉前缀符号与序号后的节头里 · #1472 续)."""
+    from src.feishu.headline import heading_parts
+
     out, on = [], False
     for ln in str(text or "").splitlines():
-        if ln.startswith("### "):
-            on = name in ln
+        hp = heading_parts(ln)
+        if hp and hp[0] >= 3:
+            on = name in hp[1]
             continue
         if on:
             out.append(ln)

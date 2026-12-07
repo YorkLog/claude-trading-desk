@@ -26,7 +26,7 @@
 | `actual_date` | **实际**披露日 · 为空 = 还没披露 |
 | `ann_date` | 预约公告日 |
 
-⚠️ tushare `ts_code` 带后缀(`002998.SZ`),本表 `code` 存**6 位裸码**,
+⚠️ tushare `ts_code` 带后缀(`XXXXXX`),本表 `code` 存**6 位裸码**,
 与证据包 / `daily_quotes` 同构(同 `consensus_report_rc` 的处理)。
 
 ## 谁写 / 谁读 / 怎么用

@@ -1,4 +1,4 @@
-"""历史重建:用 `lhb_inst`(逐席位已核对全对)重建 `actions` 的席位归属(用户2026-10-30 拍板 · 数据彻查 C3)
+"""历史重建:用 `lhb_inst`(逐席位已核对全对)重建 `actions` 的席位归属(用户 2026-10-30 拍板 · 数据彻查 C3)
 
     uv run python scripts/rebuild_actions_from_lhb_inst.py --start 2026-06-05 --end 2026-10-30 --dry-run
     uv run python scripts/rebuild_actions_from_lhb_inst.py --start 2026-06-05 --end 2026-10-30

@@ -2,7 +2,7 @@
 
 ## 病
 
-2026-09-11 研判场写「上游颗粒 A 股零上市载体(长鑫 / 长江均未上市)」,而某股 XXXXXX
+N-09-11 研判场写「上游颗粒 A 股零上市载体(长鑫 / 长江均未上市)」,而某股 XXXXXX
 2026-07-27 已上市(PG `stocks` / `company_profile` 都有行)。六层归因的根因一句话:
 **现有读口全是 code → name**(`get_realtime_quote_extended(codes)` / `query_company_profile(stock_code)`),
 没有 name → code ⇒ agent 要验证「XX 上没上市」手里没有低摩擦工具,规则(AGENT_IDENTITY §4「否定存在句

@@ -1,10 +1,10 @@
-"""0337 · expand:`financial_statements` 加资本开支列 `capex`(台账 #1127 ·用户2026-11-08 系统维护会拍板(略))
+"""0337 · expand:`financial_statements` 加资本开支列 `capex`(台账 #1127 · 用户 2026-11-08 系统维护会拍板(略))
 
 ## 为什么
 
 FCF 直接法 = 经营现金流 − 资本开支。`ocf` 自 DEC-117 §20 起由 tushare `cashflow_vip.n_cashflow_act` 灌库,
 而资本开支一直没有列 ⇒ 估值技能簇 FCF 深度节只能去 `get_financial_statement(cashflow)` 现抓细项再手算
-(MAP-DATA「员工人数 / capex」行 · 2026-10-30 / 11-01 现查:tushare `cashflow` XXXXXX 2026-06-30
+(MAP-DATA「员工人数 / capex」行 · N-10-30 / N 现查:tushare `cashflow` XXXXXX N-06-30
 `c_pay_acq_const_fiolta` = N 元;`free_cashflow` 为 nan ⇒ 必须 ocf − capex 自算)。
 
 ## 口径(写死在列注释 · 与 `ocf` 同表同行同口径)

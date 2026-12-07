@@ -7,7 +7,7 @@
 - 数据日 = ≤ 今天最近一个有日线的交易日;宇宙 = 证据包宇宙(`chip_persona.select_persona_universe` · 持仓 ∪ armed 腿 ∪ 方向图 key_stocks ∪
   市场主线成员 ∪ 候选池)∪ 当日涨停池 —— **新主线的票夜里也有价**(`research_layer_fill` 只算 key_stocks)。
   🪦 W5j(2026-11-23 · 重大修复「夜里不再出买单」):「最新作战计划清单 / 梯队」那一路摘掉(清单与梯队不再是夜里的买单面)。
-- 输入与 `research_layer_fill` 同源同口径(`_SQL_PX` 日线 · `_SQL_CHIP` 筹码 70% / 90% 下沿 · `load_entry_contexts` 点火 · 博弈行真强手成本下沿〔筹码模型不算 ·用户2026-10-30〕·
+- 输入与 `research_layer_fill` 同源同口径(`_SQL_PX` 日线 · `_SQL_CHIP` 筹码 70% / 90% 下沿 · `load_entry_contexts` 点火 · 博弈行真强手成本下沿〔筹码模型不算 · 用户 2026-10-30〕·
   `volatility.atr_pct`);公式在 `analytics.structure_price.night_structure`。
 - 幂等:同数据日同票先删夜价行再写(保存点 · 一只坏不毁整批)。
 
@@ -80,7 +80,7 @@ def _row_params(d: date, code: str, asof: datetime, kind: str, s: dict[str, Any]
                 **(s.get("inputs_presence") or {}),
                 "round_high": s.get("round_high"),
                 "prior_high": s.get("prior_high"),
-                #用户2026-10-30 · 机器首选止损锚与回退原因(留痕 · 写口拒 strong_cost 时照它指路)
+                # 用户 2026-10-30 · 机器首选止损锚与回退原因(留痕 · 写口拒 strong_cost 时照它指路)
                 "stop_anchor_pref": s.get("stop_anchor_pref"),
             }
         ),

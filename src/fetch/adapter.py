@@ -89,14 +89,14 @@ class CapitalFlowRow(TypedDict):
     ## 口径(2026-09-08 真调对账 · 三个恒等式)
 
     - `main_net` = 问财 `dde大单净额` = **特大单 + 大单**
-      ⇒ 与 `p02026.f007`(日频底座)**逐位一致**(09-05 XXXXXX:N 万),
+      ⇒ 与 `p02026.f007`(日频底座)**逐位一致**(N XXXXXX:N 万),
         也与 PG `ifind_individual_capital_flow_daily.main_net_inflow` 同口径。
     - `super_large_net` = 问财 `特大单净额` = `p02026.f013` **逐位一致**
     - 恒等式:`main_net + medium_net + small_net = 0`(三票实测误差 ≤0.005 亿)
       —— 三档是**按金额分档**且互斥,`main_net` 已含 `super_large_net`。
     - ⚠️ `main_buy` / `main_sell` 属**另一套口径**(同花顺 DDE 主力):
       实测 `main_buy − main_sell ≈ 问财「主力资金流向」`,而那个数与 `main_net`
-      **符号可以相反**(XXXXXX 09-08 收:主力 N 亿 vs dde大单 N 亿)。
+      **符号可以相反**(XXXXXX N 收:主力 N 亿 vs dde大单 N 亿)。
       ⇒ 两者不许相加、不许互相校验;谁用哪个必须写清楚。
 
     ⚠️ **问法陷阱**:带「排名」的问法**只返单侧**(净流入为正的 2,808 只)—— 净流出的票会静默取不到,

@@ -22,7 +22,7 @@
 - is_trading_day(d: date) -> bool
 - next_trading_day(d: date) -> date            跨年自动往下找最多 30 天
 - get_trade_dates(year: int) -> list[date]     拿某年交易日清单(从内存)
-- sync_calendar(year: int)                     重建某年 yaml + PG ·用户手跑
+- sync_calendar(year: int)                     重建某年 yaml + PG · 用户手跑
 """
 
 from __future__ import annotations

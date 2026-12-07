@@ -1,9 +1,9 @@
-"""腾讯 3 秒成交窗 —— iFinD 行情池烧穿(-4302)时主动大单 / 大单档的应急源(2026-10-15 夜 ·用户(略))
+"""腾讯 3 秒成交窗 —— iFinD 行情池烧穿(-4302)时主动大单 / 大单档的应急源(2026-10-15 夜 · 用户(略))
 
 ## 它是什么(10-15 夜真调 · 不是照搬文档)
 
 tushare 爬虫口 `realtime_tick(src='tx')` 背后是腾讯 `stock.gtimg.cn/data/index.php?appn=detail` ——
-**每行 = 交易所 Level-1 一次 3 秒快照之间的成交**(`XXXXXX` 10-15:`09:30:00 / 09:30:03 / 09:30:06 …`),
+**每行 = 交易所 Level-1 一次 3 秒快照之间的成交**(`XXXXXX` N:`09:30:00 / 09:30:03 / 09:30:06 …`),
 字段 `序号 / 时刻 / 价 / 价变 / 量(手)/ 额(元)/ 性质 B 买盘 · S 卖盘 · M 中性`。
 ⇒ 与系统大单口径(`IfindAdapter.fetch_large_orders` = iFinD `snap_shot` 3 秒档差分 · DEC-026 50 万 / N 股)
 **同一个颗粒度**,差别只在主动方向:
@@ -30,7 +30,7 @@ tushare 爬虫口 `realtime_tick(src='tx')` 背后是腾讯 `stock.gtimg.cn/data
 默认请求日 = 今天;2026-11-06 起盘后「主动买卖差」尾盘那一半的**开盘前补跑**(`large_orders_job.job_large_orders_tail_preopen`)
 传 `day=上一交易日` —— 下一交易日开盘前腾讯的「最近一个交易日」仍是它;开盘后就换成新的一天,请求日对不上照抛错(过了就补不回)。
 🔴 2026-11-09(台账 #1148):开盘前补跑对 iFinD「有成交而 buyVolume / sellVolume 全空」「返 0 行」的非北交所票**直接退腾讯**
-(不等烧穿 · 11-09 08:30 深市 10 只全败 · 08:33 实测 `windows('002436', day=11-06)` 给 4,741 窗带方向)· 行标 `SOURCE_TX_PREOPEN`。
+(不等烧穿 · N N:N 深市 10 只全败 · N:N 实测 `windows('XXXXXX', day=N)` 给 4,N 窗带方向)· 行标 `SOURCE_TX_PREOPEN`。
 🔴 **不覆盖北交所**(920 / 8xx / 4xx · 腾讯分笔不给 · 10-16 / 10-23 / 10-29 / 10-30 / 11-06 五个烧穿日北交所全 0 只)⇒
 调用方要先把北交所分出去如实写「缺 · 腾讯不覆盖」(`is_bj` · `ifind_adapter` 两条应急路),不要等它报「最近交易日 空」。
 """
@@ -287,7 +287,7 @@ def large_orders(
 def _label(t: str) -> str | None:
     """3 秒窗时刻 → iFinD 1 分钟 bar 标签 `HH:MM`(纯函数 · 标签 = 分钟末).
 
-    10-15 对 PG `intraday_bars_daily`(iFinD 写)XXXXXX 逐根核出的规则:09:25 撮合 ⇒ 09:30 那根;
+    N 对 PG `intraday_bars_daily`(iFinD 写)XXXXXX 逐根核出的规则:09:25 撮合 ⇒ N:N 那根;
     `HH:MM:ss` ⇒ 下一分钟(09:30:00 的窗进 09:31);11:30 / 15:00 收口(收盘集合竞价 15:00:00 ⇒ 15:00)。
     """
     try:
@@ -320,7 +320,7 @@ SESSION_LABELS = _session_labels()
 def minute_rows(ws: list[Window], day_iso: str) -> list[dict[str, Any]]:
     """3 秒窗 → 1 分钟 bar(`ths_ds` 行形状 · `time` = `YYYY-MM-DD HH:MM` · 量股 · 额元)(纯函数).
 
-    没有成交的分钟出平价零量 bar(= iFinD 口径 · 10-15 XXXXXX 14:58 / 14:59 收盘竞价前两根量 0)·
+    没有成交的分钟出平价零量 bar(= iFinD 口径 · N XXXXXX N:N / N:N 收盘竞价前两根量 0)·
     只补到最后一个有窗的分钟为止(不往未来补)。高低价取窗末价 ⇒ 窗内一闪而过的极值看不到(如实:与 iFinD 可差一两个价位)。
     """
     buckets: dict[str, list[Window]] = {}

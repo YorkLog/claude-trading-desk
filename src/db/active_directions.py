@@ -18,7 +18,7 @@
 ⚠️ DEC-109 Phase 1b 钦定(2026-06-02)· 重大变更需用户当场拍板
 详见 docs/decisions/DEC-109-v9-comprehensive-upgrade-blueprint-2026-06-02.md
 
-DEC-109 Phase 1d 增量(2026-06-02 ·用户拍板):
+DEC-109 Phase 1d 增量(2026-06-02 · 用户拍板):
 - key_stocks 链上映射 link_role 受控词表(LINK_ROLE_VALUES)+ upsert 宽松校验
   (0035 列注释"完整链图留 1d"的落地)· 产业链图谱地基 · 不建新表/新 MCP
 - 链图定性研究在 KB(knowledge-base/industry-supply-chain/ · LLM Read · Cowork digestion)
@@ -79,7 +79,7 @@ TIER_VALUES: tuple[str, ...] = ("main", "watch")
 # ── 枚举(镜像 migration 0035 + 0227 CHECK · 防漂移由 test 守护)──
 #: `active` 在册 · `parked` **这周排不进前 10**(#424 排序截断 · 论点没死)· `retired` **论点死了**
 #:
-#: 🔴 **`parked` 与 `retired` 必须分开**(0227 ·用户2026-09-08 拍板):
+#: 🔴 **`parked` 与 `retired` 必须分开**(0227 · 用户 2026-09-08 拍板):
 #: `retired` = 硬判据判死(逻辑证伪 / `time_stop_date` 到期 / `ebb_tail` 连续 10 个交易日)⇒ 要复活须重新立论;
 #: `parked` = 周日正研按「这条方向现在能供出的最强票有多强」排序后落到第 11 名往后 ⇒
 #: **thesis / 链图 / 四价全保留,下周排得回来直接改回 `active`**。
@@ -93,7 +93,7 @@ STATUS_VALUES: tuple[str, ...] = ("active", "parked", "retired")
 # ── link_role 受控词表(DEC-109 Phase 1d · key_stocks 链上映射 · 漏斗2 方向→个股按链位置选)──
 # 5 值粗粒度(红线 2 避提前细抽象 · 够漏斗 2"链位置 + 早中段优先"用)· 防漂移由 test 守护(对 README 词表表 + chain.md 模板)
 # leader=链主/盈利确认策源 · upstream/midstream/downstream=上中下游 · cross_link=跨多环节同时受益
-# ⚠️ DEC-109 Phase 1d 钦定(2026-06-02 ·用户拍板 5 值粗粒度 + 宽松校验)· 改动需用户当场拍板
+# ⚠️ DEC-109 Phase 1d 钦定(2026-06-02 · 用户拍板 5 值粗粒度 + 宽松校验)· 改动需用户当场拍板
 LINK_ROLE_VALUES: tuple[str, ...] = (
     "leader",
     "upstream",
@@ -333,8 +333,8 @@ def _verify_below_price_claim(
     """🔴 2026-10-07 检查优化官 G1(用户拍板)· `below_price=True` 是读数,不是序关闸的放行开关 —— 写口按最新收盘核一次.
 
     DEC-263 E1 让「目标低于现价(已透支)」照写并对「确认 < 目标」放行;但写口此前只核它是不是 bool ⇒ LLM 自传 true
-    就能把任何目标 < 确认的组合写进来(10-07 现查 18 只目标 ≤ 确认全是 true,其中 11 只目标 < 甜点,如 688028
-    甜点 114.95 / 目标 51.98)。核法:最新收盘(≤ 今日)≤ 目标 ⇒ 目标并不低于现价 ⇒ 拒收(去掉 below_price 或改目标);
+    就能把任何目标 < 确认的组合写进来(N 现查 18 只目标 ≤ 确认全是 true,其中 11 只目标 < 甜点,如 XXXXXX
+    甜点 114.95 / 目标 N)。核法:最新收盘(≤ 今日)≤ 目标 ⇒ 目标并不低于现价 ⇒ 拒收(去掉 below_price 或改目标);
     收盘读不到 ⇒ 不猜,放行(20:03 `research_layer_fill` 每晚按收盘重标)。
     """
     if item.get("below_price") is not True:
@@ -378,7 +378,7 @@ def _assert_price_ordering(item: dict[str, Any], *, code: str, direction_key: st
     / `trigger_ledger` below 卖腿 / `position_guard` 动态保护位),不与本字段混用。
 
     ⚠️ 打击面实测(存量 39 只 key_stock · 交付前必做的那一步):新增两条
-    (确认 ≥ 离场 / 目标 > 离场)的**增量拦截 = 0** —— 触发它们的 3 只(XXXXXX/300054/XXXXXX)
+    (确认 ≥ 离场 / 目标 > 离场)的**增量拦截 = 0** —— 触发它们的 3 只(XXXXXX/XXXXXX/XXXXXX)
     早已被既有的「确认 ≥ 目标」拦下。即本次补齐是**面向未来的护栏**,不是批量拒收器。
     (对比 §3.5 首版教训:按 spec 那一半证据写的判据会拦掉 35/39 = anchor 日更整批写不进去。)
 
@@ -424,7 +424,7 @@ def _num_or_none(v: Any) -> float | None:
 
 # ══ `#575`(2026-09-17)· key_stocks 四价的**除权折算**(纯函数 · 0-LLM)══════════════════════
 #
-# 病:603456 09-11 除息,`ignition_watch_materialize` 仍按研判场 09-05 定的 `above 16.60` 挂腿,
+# 病:XXXXXX N 除息,`ignition_watch_materialize` 仍按研判场 N 定的 `above N` 挂腿,
 #   而现价已在新坐标系 14.51 —— 预案腿有偏离防呆(`plan_triggers` 防呆 #5 `exright_suspect`),
 #   观察腿没有 ⇒ 除权日观察腿要么误响(送转)、要么永不响(除息)。
 # 根因:四价是 LLM 在 `anchor_as_of` 那天的**不复权坐标**里写的;除权后价格坐标整体平移,
@@ -487,7 +487,7 @@ def exright_rescale_key_stock(
 # 🔴 5.10 · 四价**完整性**(ISSUE-0831F · DEC-214 §1.6)—— 序关之外的另一半
 # ══════════════════════════════════════════════════════════════════════════
 #
-# 病(002049 紫光国微 2026-08-31 实测):甜点 61.50 < 确认 66.50 < 目标 115.26 < **null**。
+# 病(XXXXXX 紫光国微 N-08-31 实测):甜点 N < 确认 N < 目标 N < **null**。
 # 序关守卫**全绿**(没有倒挂),而 `exit_price` 是 null ⇒ 这笔一旦买入,
 # **上方没有任何复核线**,退出纪律只剩一条 −8.4% 止损。
 # 🔑 「没有倒挂」与「四个价都在」是两件事,而此前只有前者有守卫。
@@ -1057,13 +1057,13 @@ def _validate_key_stock_sector_ref(
 ) -> None:
     """🔴 `key_stocks[].sector` 必须指向本方向 `parallel_sectors[].sector`(引用完整性 · #117).
 
-    ## 这个字段治的是什么(2026-08-18 ·用户(略))
+    ## 这个字段治的是什么(2026-08-18 · 用户(略))
 
-    实测:`ai_compute_chain` 里光模块(300308/XXXXXX)与组内其余的残差相关中位仅 **N/N**,
+    实测:`ai_compute_chain` 里光模块(XXXXXX/XXXXXX)与组内其余的残差相关中位仅 **N/N**,
     而 PCB-CCL 七只之间是 **0.40~0.51**(差 2-3 倍),**最不相关的三对全部跨簇**;
     `defense_military_chain` 六只中位残差相关 **0.014**,中瓷电子↔中航沈飞 **−0.415 反向**。
 
-    🔑 **但这不是「叙事归类错了」** —— `direction_key` 按**叙事**做机会发现是用户2026-08-16
+    🔑 **但这不是「叙事归类错了」** —— `direction_key` 按**叙事**做机会发现是用户 2026-08-16
     定死的,「AI算力产业链」确实是一个故事。真正的缺陷在**另一处**:
     方向**已经知道自己的环节结构**(`parallel_sectors`:光模块CPO / 存储芯片 / 先进封装 …),
     也知道自己的票(`key_stocks`),**但两者之间没有边** ——
@@ -1177,7 +1177,7 @@ def _validate_key_stocks_link_roles(key_stocks: list[Any] | None) -> None:
             _validate_anchor_stamps(item)
 
 
-# ── 四价时效戳(批3 B3-4 · 2026-08-09 ·用户拍板)──────────────────────────
+# ── 四价时效戳(批3 B3-4 · 2026-08-09 · 用户拍板)──────────────────────────
 # 四价(forward_sweet/breakout_confirm/target/exit_price)本来就是 per-stock typed 且在产
 # (@2026-08-09 真数:45 条 key_stocks / 四价齐 33 / 缺 12)。**欠的不是结构,是时效**——
 # 「四价沿用 2026-08-05 满血深研 · 未重定」这句只写在方向级 basis 的**中文自由文本**里,
@@ -1313,7 +1313,7 @@ def _validate_valuation_anchor(valuation_anchor: dict[str, Any] | None) -> None:
 
 
 def _validate_key_stocks_system_eps(key_stocks: list[Any] | None) -> None:
-    """DEC-144 DRIFT-01 **票级**(2026-09-18用户拍板(略)).
+    """DEC-144 DRIFT-01 **票级**(2026-09-18 用户拍板(略)).
 
     `key_stocks[].system_eps_forward` 与方向级 `valuation_anchor.system_eps_forward` **同一套 typed 子 schema**
     (`fy` / `as_of` 必填 · `eps:{bear,base,bull}` 嵌套 · `method` ∈ dcf/earnings/chain 可省),校验函数复用
@@ -2224,7 +2224,7 @@ def update_key_stock_prices(
     - reason:变价理由(必填 · ≥ _REPRICE_REASON_MIN_LEN 字 · 反偷懒轻量闸 · 不落库 · 仅返回给卡/日志)。
     - 四价(forward_sweet/breakout_confirm/target/exit):**None = 保持原值不动**(不是清空)·
       提供非 None 才逐字段合并写入(只重估 · 缺价不派生)。至少提供一价(全 None → ValueError)。
-    - clear_prices(**DEC-173 新增** ·用户2026-08-06 拍板升(略)):要**置空**的价名列表。
+    - clear_prices(**DEC-173 新增** · 用户 2026-08-06 拍板升(略)):要**置空**的价名列表。
       原设计里 None 的语义被「保持原值」占满,于是**没有任何入参能把一个已失效的价清掉** ——
       日更员面对「估值锚已被股价涨穿、确认价失去意义」时只剩两条路:硬凑一个数(违 DEC-133)
       或原样留着带病锚价。诚实标注「当前体系下无法定价」这条正解在 DB 层做不出来。
@@ -2238,11 +2238,11 @@ def update_key_stock_prices(
       时点戳仍是上一轮日期,龄一过 `ANCHOR_STALE_DAYS` 就**永久 stale**;
       而读方(证据包段2 `anchor_state()`)会给它打 🕗,同页还写着
       「**带 🕗 的票不得单以「已越 target」判 observe**」⇒ **假 stale 会堵掉一条合法的判读路径**。
-      实证:研判场 2026-09-07 终稿 §N 点名 `000725` 是假 stale。
+      实证:研判场 N-09-07 终稿 §N 点名 `XXXXXX` 是假 stale。
       ⚠️ **只传 `clear_prices` 不刷时点** —— 清掉一个定不出的价不等于重估(那时四价本就不齐,
       `anchor_state` 会按 `has_four=False` 判,时点戳不参与)。
       ⚠️ 传了 `anchor_as_of` 而一个价都没给 ⇒ **忽略并在回执 `ignored` 里说明**(2026-09-13 起;
-      此前 ValueError —— ICR 09-13 清 301526 目标价时按轻核「四价继承走戳」的习惯带了戳,被拒一次。
+      此前 ValueError —— ICR N 清 XXXXXX 目标价时按轻核「四价继承走戳」的习惯带了戳,被拒一次。
       意图无歧义、多余入参无害,拒收只换来一次整包重试;时点戳仍不动,语义未变)。
     - change_alert_pct:单价改幅告警阈值(默认 15%)· 超阈的价进 large_change_prices(供执行卡标注)。
 
@@ -2406,7 +2406,7 @@ def update_key_stock_prices(
         "WHERE direction_key = %(k)s",
         {"ks": Jsonb(new_key_stocks), "k": direction_key},
     )
-    # `#734`(2026-09-22 · 600640 国脉文化同挂 ip_economy_anime_goods / metaverse_concept_cluster):同一只票在
+    # `#734`(N-09-22 · XXXXXX 国脉文化同挂 ip_economy_anime_goods / metaverse_concept_cluster):同一只票在
     #   多条方向各存一份四价、互不同步 ⇒ 只改一份,另一份的旧确认价次日 06:30 会被 0-LLM 物化成「一挂即触发」的观察腿。
     #   写口不替人决定另一份该不该改(两条方向的论点可以不同),但**必须让改的人看见**它们此刻不一致。
     same_code_elsewhere = same_code_price_diffs(conn, direction_key, code, new_item)
@@ -2707,7 +2707,7 @@ def _compact_direction_row(row: dict[str, Any]) -> dict[str, Any]:
     # 最大单笔上下文贡献」。本批把 `capital_evidence`(jsonb 自由结构)与
     # `kill_conditions`(list)接进 `_SELECT_COLS` ⇒ **两个新的无界字段**。
     # 只接读口不接截断链,等于「接线做对了,但把上下文预算又打爆了」——
-    # **代码对 ≠ 逻辑对**(2026-08-30用户立为审计纪律)。
+    # **代码对 ≠ 逻辑对**(2026-08-30 用户立为审计纪律)。
     # 口径与 reasons 一致:**条数截、结构全保**;要全文走 `get_active_direction`。
     kills = out.get("kill_conditions")
     if isinstance(kills, list) and len(kills) > _KILL_COMPACT_N:
@@ -2818,7 +2818,7 @@ def query_active_directions(
 
     include_retired=True 时返全部(active + retired)· 给复盘/退役审计用。
 
-    ⚠️ DEC-154 钦定(2026-06-25 ·用户拍板 · 风险最低项)· **默认决策语义不变**:
+    ⚠️ DEC-154 钦定(2026-06-25 · 用户拍板 · 风险最低项)· **默认决策语义不变**:
     - limit → 默认 None(不限 · 业务量天然小 2-3 行)· 仅作逃生上限(clamp [1,100])
     - compact → False(默认全列原样 · key_stocks/valuation_anchor/parallel_sectors 决策必读全保)·
       True 压缩四处长文本(DEC-172 补齐 consensus_gap/reasons/anchor.basis · 原只截 thesis)·

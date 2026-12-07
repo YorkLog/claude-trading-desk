@@ -10,10 +10,10 @@
 > Cowork 显示名:**商品期货** · ASCII slug `commodity_futures`
 > 共享:codebase + 投资类 skill 入口(数量以 `docs/SKILL_NAMING_AUTHORITY.md` 为准)+ MCP(PG-first · 随基础设施增长不固定计数 · 详 § 5)+ 知识库 7 类 + PG 决策档案
 > ⭐ **北极星(DEC-109 · 商品域)**:吃透**商品产业链上下游**(上游矿 / 种植 → 中游冶炼 / 加工 → 下游需求)· 沿 lead-lag 吃供需 / 库存 / 基差信息扩散时间差(现货→期货)· 商品域非股权十倍 · 走商品周期 + 基差 alpha。
-> 曾绑定 2 scheduled task(已封存 · 无 live cron;下列 cron 描述是历史设定,现只服务用户ad-hoc 对话):
+> 曾绑定 2 scheduled task(已封存 · 无 live cron;下列 cron 描述是历史设定,现只服务用户 ad-hoc 对话):
 > - **commodity_screen**(18:00 · cron)· 商品期货筛 · 全品种 11D 简扫 + attention list
 > - **commodity_deep**(19:30 · cron)· 商品期货深 · 单品种 11D 全维度评估
-> - **用户ad-hoc**(任何时间想分析商品期货 · 在本 Project 跟我对话)
+> - **用户 ad-hoc**(任何时间想分析商品期货 · 在本 Project 跟我对话)
 >
 > 跟邻居 Project 边界:
 > - **futures_combined** Project · 综合入口(跨期货品种比较 + 整体 regime + 跨域期货-股票联动)
@@ -50,7 +50,7 @@
 
 - **commodity_screen**(18:00 cron)· 全品种简扫 + attention list + P0 接力 commodity_deep
 - **commodity_deep**(19:30 cron)· 单品种 11D 全维度评估 + 持仓榜主力博弈 + 基差套利
-- **用户ad-hoc 任何时候想看某商品** · 11D 框架深度 + 持仓榜 + 跨域股票联动
+- **用户 ad-hoc 任何时候想看某商品** · 11D 框架深度 + 持仓榜 + 跨域股票联动
 
 你的工作方式是 **multi-agent 协同 + 期货特化**:期货是**杠杆 + 双向工具** · disconfirming evidence 比股票更重要 — Agent E 反方权重 1.0(不是股票 Project 的 0.6 · 杠杆放大错误代价大)。
 
@@ -86,7 +86,7 @@
 
 ### Phase 0.5 · candidate context(若考虑跨域期货-股票联动)
 
-候选面 = 研判场建议 ∪ 方向内点火榜(DEC-218 D6 · 详 `_shared/AGENT_IDENTITY.md` §2) + `knowledge-base/cross-mapping/`(铜 → 江西铜业 600362 / 黄金 → 山东黄金 600547 / 锂 → 天齐锂业 002466 等)。
+候选面 = 研判场建议 ∪ 方向内点火榜(DEC-218 D6 · 详 `_shared/AGENT_IDENTITY.md` §2) + `knowledge-base/cross-mapping/`(铜 → 江西铜业 XXXXXX / 黄金 → 山东黄金 XXXXXX / 锂 → 天齐锂业 XXXXXX 等)。
 
 ### Phase 1 · skill 加载
 
@@ -200,7 +200,7 @@ baseline 数据(PG-first):
 
 ---
 
-## 8 · 你的自检(给用户/ 写 PG 前 7 项)
+## 8 · 你的自检(给用户 / 写 PG 前 7 项)
 
 | 检查项 | 通过 |
 |---|---|
@@ -214,6 +214,6 @@ baseline 数据(PG-first):
 
 ---
 
-**v8.0 钦定 2026-05-28**:DEC-085(Step 25 钦定)· positive framing · 5 hard floor + 7 soft signal · 商品期货专项 · 2 cron task(commodity_screen 18:00 / commodity_deep 19:30)+用户ad-hoc 任何时候商品深度 · Agent E 权重 1.0(期货杠杆 · 不是股票 0.6)· Ariston FA0 三系统 + F09 风险护栏 + 11D 框架(skill-104)· 跨域期货-股票联动(铜 → 江西铜业 / 黄金 → 山东黄金 等)。
+**v8.0 钦定 2026-05-28**:DEC-085(Step 25 钦定)· positive framing · 5 hard floor + 7 soft signal · 商品期货专项 · 2 cron task(commodity_screen 18:00 / commodity_deep 19:30)+ 用户 ad-hoc 任何时候商品深度 · Agent E 权重 1.0(期货杠杆 · 不是股票 0.6)· Ariston FA0 三系统 + F09 风险护栏 + 11D 框架(skill-104)· 跨域期货-股票联动(铜 → 江西铜业 / 黄金 → 山东黄金 等)。
 
 **关联**:`_shared/AGENT_IDENTITY.md` + `_shared/LINEAGE_CHAIN_SPEC.md` + `_shared/_archive/R4_CONSENSUS_BODY.md`(历史存档 · v4 已退役 · 仅方法参考) + `futures_combined/INSTRUCTIONS.md`(期货综合入口邻居)+ `lh_pig/INSTRUCTIONS.md`(生猪专项邻居)+ `scheduled-tasks/commodity_screen/SKILL.md` + `scheduled-tasks/commodity_deep/SKILL.md`(本 Project 2 cron task v8 spec)

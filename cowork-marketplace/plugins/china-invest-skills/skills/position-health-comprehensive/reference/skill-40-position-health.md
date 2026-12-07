@@ -19,7 +19,7 @@
 > 1. **kill 条件核对器**:每只持仓的论点(thesis 一句话 + kill 条件清单 `[{condition, metric, threshold, note}]`)在成交那一刻由机器从执行官的买入五行种下(DEC-338)、持仓法庭每晚重判 · 落 PG `holding_thesis`(读 `list_holding_theses` / 写 `upsert_holding_thesis`)。本 skill 的核对 = 用可核数据逐条对照 kill 条件命中与否,**不重新判断"thesis 还成立吗"**(kill 没命中 = thesis 成立)。
 > 2. **6 维降级为 kill 信号源**:每维检查产出的是「该维证据是否触发 holding_thesis 某条 kill 条件」的映射证据,不是独立的卖出评分。health_score 保留为**信号强度参考聚合**,**不再是裁决阈值**——已删「health_score < X 触发卖出」类阈值裁决。
 > 3. **卖出议案权 = 持仓法庭(daily_council)**(scheduled 链):kill 命中 → 段 A 出议案(带 `evidence_tag` 五选一 [structure_break / thesis_falsified / valuation_excess / target_reached / distribution] + 数据 · 闸门 14;`target_reached` 不施反证与资金腿,`distribution` 不施资金腿)+ `upsert_holding_thesis(status='killed')`;**无信号 = 维持**(默认输出 · 不是省略)。对话场景本 skill 输出 kill 证据包供用户拍板(Authority Level B),议案质量可联动 sell-strategy cluster。
-> 4. **不做每日例行重评**:每日例行持仓核对由 持仓法庭(daily_council)承载(它不加载本 skill 跑 6 维重评);本 skill 6 维全跑的场景 = 事件触发(突发公告/大跌/异动)/ 周会检视(`weekly_review`)/用户主动问。每仓另答 `cycle_phase`(DEC-218 D0:持仓法庭每仓必答 · 派发段必出终态)。
+> 4. **不做每日例行重评**:每日例行持仓核对由 持仓法庭(daily_council)承载(它不加载本 skill 跑 6 维重评);本 skill 6 维全跑的场景 = 事件触发(突发公告/大跌/异动)/ 周会检视(`weekly_review`)/ 用户主动问。每仓另答 `cycle_phase`(DEC-218 D0:持仓法庭每仓必答 · 派发段必出终态)。
 > 5. **论点修订不现场改**:核对中发现 kill 条件本身过时/缺失 → 输出**修订建议**(经用户拍板走 `upsert_holding_thesis` 登记 + 当晚 daily_council 重新裁定),不现场改写论点。
 
 ## 输入契约
@@ -43,7 +43,7 @@
 - `falsification`:证伪一句机器可判(写明什么读数到什么数就推翻)
 - `citations`:4 类标签清单
 - `training_data_pct`:可选 · 数据类陈述中无来源引用的占比(小数 · 推理句不计 · 目标 0 · DEC-219)
-- **不出 action**(kill 证据包供 持仓法庭(daily_council)议案 +用户拍板)
+- **不出 action**(kill 证据包供 持仓法庭(daily_council)议案 + 用户拍板)
 
 ## 前 5 维健康度锚点(第 6 维治理黑天鹅见下 · ⭐ DEC-163:kill 信号源 · 每维产出映射到 kill 条件的证据)
 
@@ -61,7 +61,7 @@
 - health < 5 → 🔴 强 kill 证据包(通常伴随 ≥1 条 kill 条件命中/临近)· 供 持仓法庭(daily_council)出议案(evidence_tag);对话场景联动 sell-strategy-comprehensive 出议案质量参考
 - health 5-7 → 🟡 中等证据 · 持续监控(kill 未命中 = 维持)
 - health ≥ 7 → 🟢 健康(kill 0 命中 → 维持是正确输出)
-- ⚠️ **无论 health 几分,卖出议案必须引用命中的 kill 条件或 evidence_tag 五选一 + 数据**;「health 分数低」本身不是卖出理由(裁决权在 daily_council(买入=机会法庭/卖出=持仓法庭) · 哲学1用户拍板)
+- ⚠️ **无论 health 几分,卖出议案必须引用命中的 kill 条件或 evidence_tag 五选一 + 数据**;「health 分数低」本身不是卖出理由(裁决权在 daily_council(买入=机会法庭/卖出=持仓法庭) · 哲学1 用户拍板)
 
 ## D8.2 · MCP 必查
 
@@ -146,7 +146,7 @@ health_score = 0.20 × thesis + 0.18 × 估值 + 0.18 × 板块 + 0.18 × 催化
 
 持仓股治理黑天鹅 4 类 · 任 1 类命中 = 持仓必反方挑战:
 
-> **总注**:下 4 表「操作」列 = **证据强度**(治理 RED 最强离场证据 · 强 kill · kill · 观察 —— AGENT_IDENTITY §5「红旗与治理」:治理 RED 是最强离场证据并标 reason,普通瑕疵 YELLOW = 警示 + 严格止损 · 不冷却)· 目标权重与终态由持仓法庭段 A 出 / 紧急场景走盘中作战台执行官(持仓剧本卖出条款 · DEC-283)或对话议案 ·用户拍板 · 本 skill 不直接触发卖出、不出减仓比例。治理黑天鹅命中 = 典型 kill 条件命中(买入决策 / 论点行的 risks 数组通常已含对应条目 · 无对应条目时同步输出 kill 条件修订建议)。
+> **总注**:下 4 表「操作」列 = **证据强度**(治理 RED 最强离场证据 · 强 kill · kill · 观察 —— AGENT_IDENTITY §5「红旗与治理」:治理 RED 是最强离场证据并标 reason,普通瑕疵 YELLOW = 警示 + 严格止损 · 不冷却)· 目标权重与终态由持仓法庭段 A 出 / 紧急场景走盘中作战台执行官(持仓剧本卖出条款 · DEC-283)或对话议案 · 用户拍板 · 本 skill 不直接触发卖出、不出减仓比例。治理黑天鹅命中 = 典型 kill 条件命中(买入决策 / 论点行的 risks 数组通常已含对应条目 · 无对应条目时同步输出 kill 条件修订建议)。
 
 ### 类 1 · 实控人涉案 / 留置 / 失联
 
@@ -203,7 +203,7 @@ health_score = 0.20 × thesis + 0.18 × 估值 + 0.18 × 板块 + 0.18 × 催化
 
 每周检视(周末 / 周一盘前):
 - 周会检视(`weekly_review` · 论点是否仍成立 + kill 条件修订建议)
-- 6 维全跑合法场景:事件触发 / 周度检视 /用户主动问
+- 6 维全跑合法场景:事件触发 / 周度检视 / 用户主动问
 ```
 
 ## 跟本 cluster 与其他 cluster 联动
@@ -274,6 +274,6 @@ position_health:
 - **kill 核对先于一切**(⭐ DEC-163):先对照 holding_thesis kill 条件逐条核对 · 不允许只看价格涨跌就下结论
 - **6 维全跑(事件/周度场景)**:不允许只看价格涨跌就给 health_score;health_score = 参考聚合非裁决阈值
 - **thesis-tracker 一致性**:核心维度 · 不允许漏;kill 没命中 = thesis 成立(不重新判断"还成立吗")
-- **不替决策**:挑战类输出 kill 证据包 · 议案权在 持仓法庭(daily_council)(evidence_tag)/ 裁决权在 daily_council ·用户拍板
+- **不替决策**:挑战类输出 kill 证据包 · 议案权在 持仓法庭(daily_council)(evidence_tag)/ 裁决权在 daily_council · 用户拍板
 - **流动性是关键**:跑路成本真核 · 不允许凭训练数据编
 

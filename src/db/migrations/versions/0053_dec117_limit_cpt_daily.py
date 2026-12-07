@@ -4,7 +4,7 @@ Revision ID: 0053
 Revises: 0052
 Create Date: 2026-06-05
 
-✅ DEC-117 钦定 阶段B Tier2 域④(用户§12 全认可)· 北极星 tushare 数据接通
+✅ DEC-117 钦定 阶段B Tier2 域④(用户 §12 全认可)· 北极星 tushare 数据接通
 
 ## 为什么(§12 域④:系统从未有的能力 · 最强板块连板天梯)
 

@@ -40,7 +40,7 @@
 上一页日研判场写的线判断(`line_leader_ruling.line_view` + `line_view_falsifier`)按今天主线页**字面**求值 → `line_view_settle`;
 上一页日的冒头候选按今天名次 → `emergent_candidates_daily.settle`(进前三 = 查准)。只记读数,不改任何阈值(DEC-226)。
 
-⚠️ DEC-331 钦定(2026-11-09 ·用户19:1x 确认 v2(略))· 重大变更需用户当场拍板
+⚠️ DEC-331 钦定(2026-11-09 · 用户 19:1x 确认 v2(略))· 重大变更需用户当场拍板
 """
 
 from __future__ import annotations

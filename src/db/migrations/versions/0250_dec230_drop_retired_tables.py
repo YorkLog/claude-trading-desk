@@ -1,10 +1,10 @@
-"""0250 · DEC-230 §8.2 `#685` 删 16 张无写方无读方的表(2026-09-17用户拍板(略))· **contract**
+"""0250 · DEC-230 §8.2 `#685` 删 16 张无写方无读方的表(2026-09-17 用户拍板(略))· **contract**
 
 ## 删什么(逐张现查 2026-09-17 · 写方与读方全零 · 剩下的表名提及只在注释与测试的反向断言里)
 
 | 表 | 行 | 最新 | 为什么没人要 |
 |---|---:|---|---|
-| `chip_distribution_detail` | N | 09-16 | tushare `cyq_chips` 每价位明细 · 与 iFinD 筹码汇总是两套模型(XXXXXX @09-16 获利盘 N vs N)· §N `#683` 停采 |
+| `chip_distribution_detail` | N | N | tushare `cyq_chips` 每价位明细 · 与 iFinD 筹码汇总是两套模型(XXXXXX @N 获利盘 N vs N)· §N `#683` 停采 |
 | `small_cap_ranking_daily` | 243,506 | 09-17 | 新浪写方随 DEC-230 删 · 小盘榜工具读 `ifind_small_cap_ranking_daily` |
 | `stock_daily_extras` | 232,383 | 08-07 | DEC-173 批4 停取(近 30 天 91% 三列全零)· 同字段 `daily_basic_daily` 有真值 |
 | `kpl_concept_cons_daily` | 76,695 | 09-16 | 开盘啦停采(DEC-230 D4)· 题材改同花顺概念 |
@@ -22,7 +22,7 @@
 
 ## 🔴 顺序(铁律 35 contract · 铁律 46.2 删前导出)
 
-1.用户先 `alembic upgrade 0249`(0246 ~ 0249 都是 expand · 0249 = 簇线索成员两列,A4 `#566`)→ 重启 scheduler 与 Cowork app(旧代码还在写 / 读其中几张)
+1. 用户先 `alembic upgrade 0249`(0246 ~ 0249 都是 expand · 0249 = 簇线索成员两列,A4 `#566`)→ 重启 scheduler 与 Cowork app(旧代码还在写 / 读其中几张)
 2. `uv run python scripts/one_time/2026_09_17_dec230_cutover.py export-dropped-tables --apply`
    (scheduler 闸 · 逐表导出 CSV · 导出前 / CSV / 导出后三数对账 → 写清单)
 3. 再 `alembic upgrade head`(本迁移)

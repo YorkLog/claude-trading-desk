@@ -2,7 +2,7 @@
 """一次性重设 PG postgres 密码 + 同步 keyring pg_password(A-3 交接工具)
 
 场景:
--用户在 PG installer 里输入的密码与 A-2 keyring 的 pg_password 不一致
+- 用户在 PG installer 里输入的密码与 A-2 keyring 的 pg_password 不一致
 - 大小写、打字差异等,单纯对齐 keyring 易出错
 - 本脚本一次重设两边:用旧密码连 PG → ALTER USER 改新密码 → 写 keyring
 

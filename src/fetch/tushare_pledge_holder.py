@@ -3,7 +3,7 @@
 ## 为什么要有这张表(两个量不可混)
 
 - `pledge_stat_weekly.pledge_ratio` = **总股本口径**(全公司质押股数 ÷ 总股本)—— 机械红旗 `_flag_pledge` 第一腿读它,
-  603636 南威软件 22.11% 低于 advisory 30% 线 ⇒ pass。
+  XXXXXX 南威软件 N 低于 advisory 30% 线 ⇒ pass。
 - 平仓风险看的是**持股口径**(某股东质押股数 ÷ 该股东持股数):同一只票实控人吴志雄 2026-08-18 公告
   质押 12,831 万股 / 持股 19,362 万股 = **66.27%**。挑战 agent 09-22 引的「控股股东质押 79.50%」就是这个口径的旧值。
   此前系统里**没有任何一处**算这个数(股东 MCP `controller_pledge_pct` 恒 None · 红旗结构上看不见)。
@@ -12,13 +12,13 @@
 
 tushare `pledge_detail(ts_code)` 是**逐笔公告流**(每笔质押 / 解押一行),每行带公告时点的 `holding_amount`(持股总数 · 万股)
 与 `pledged_amount`(**累计**质押总数 · 万股)。⇒ 每票每位股东取 **`ann_date` 最新一行**,`pledge_pct_of_holder = pledged_amount ÷ holding_amount × 100`。
-`is_release` 不参与(解押公告行的 `pledged_amount` 已是解押后的累计值 · 09-23 实证 603636 08-18 两行 is_release=1 · N)。
+`is_release` 不参与(解押公告行的 `pledged_amount` 已是解押后的累计值 · N 实证 XXXXXX N 两行 is_release=1 · N)。
 同日多行取 `pledged_amount` 最小者(同日先质押后解押的最终态 · 实测同日多行值相同)。
 
 ## 宇宙与时刻
 
 研究面 = 持仓 ∪ 候选池 ∪ 活方向 `key_stocks` ∪ 最近一日 F0(`shortlist_daily`);每交易日 17:35(两融 / 期权之前 · 红旗 20:05 之前)。
-用户2026-09-23 拍板(略)(DEC-230 §9 补记);不为它花 iFinD 基础池。
+用户 2026-09-23 拍板(略)(DEC-230 §9 补记);不为它花 iFinD 基础池。
 读方:`redflag_daily._flag_pledge` 第二腿(实控人整词命中 ∧ ≥ `REDFLAG_PLEDGE_CTRL_ADV_PCT` ⇒ advisory)· 股东 MCP
 `get_share_pledge_status.controller_pledge_pct`(最大持股方 · 实时直调不读表)。
 """

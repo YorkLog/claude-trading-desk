@@ -78,7 +78,7 @@ __all__ = [
     "pre_return_pct",
 ]
 
-# ── 判据常量(**改任何一个都是改判据** · 走 DEC +用户拍板)──────────────
+# ── 判据常量(**改任何一个都是改判据** · 走 DEC + 用户拍板)──────────────
 
 CHASE_PRE5_HOT = 13.0
 #: 🔴 追高:买前 20 日涨幅 > 此 = 全市场首板 pre20 p90
@@ -166,7 +166,7 @@ def board_limit_pct_from_code(
 
     🔴 2026-10-12 起**委托 `src/core/board_rules.limit_pct`**(全系统板幅单一真相 · 按生效日期判 ST):原实现
     「简称含 ST 一律 5%」不分板块不分日期 —— 创业板 / 科创板 ST 本是 ±20%、主板 ST 自 2026-07-06 起 ±10%
-    (沪深北新版交易规则 ·用户2026-10-12 拍板按生效日期分段),旧口径会让 R3 断板判定 / 预裁 D2 / 入场评分错档。
+    (沪深北新版交易规则 · 用户 2026-10-12 拍板按生效日期分段),旧口径会让 R3 断板判定 / 预裁 D2 / 入场评分错档。
     `evidence_pack_render.board_limit_pct` 仍委托本函数(那边返百分数)。新股窗口(NO_LIMIT)本函数不管(无上市日)。
     """
     from src.core.board_rules import NO_LIMIT
@@ -189,9 +189,9 @@ IGNITION_SOURCES: tuple[str, ...] = (
     "first_board",  # 首板日(前一日不是板的那一根)
     "volume_breakout",  # 放量突破日(现行定义 = 量比)
     "catalyst_landed",  # 催化落地日(candidate_pool.last_catalyst_at)
-    # 🔴 DEC-229 ②(2026-09-16用户拍板):**研究锚位到价日** —— 方向图 `breakout_confirm_price`
+    # 🔴 DEC-229 ②(2026-09-16 用户拍板):**研究锚位到价日** —— 方向图 `breakout_confirm_price`
     #    被穿越、`ignition_watch_materialize` 的 advisory 观察腿 fired 的那一天。
-    #    治的病:600176 中国巨石(1,900 亿)8 个交易日 +18% 日均 +2%,永远触不到首板 / 放量突破
+    #    治的病:XXXXXX 中国巨石(1,N 亿)8 个交易日 N 日均 N,永远触不到首板 / 放量突破
     #    (≥2× 20 日均量 ∧ ≥5%)/ 催化三种定义 ⇒ 「距点火 36td 出窗」,再强也只能是研究层资产;
     #    而它自己的研究锚位 46 被穿越那天(09-15)没算点火。只对方向图确认价这一格生效,
     #    锚位由研究席定,不由机器发明(DEC-133)。再次上穿 = 新事件(取最近一次)。
@@ -258,7 +258,7 @@ def scaled_pct(main_board_value: float, limit_pct: float | None) -> float:
     """把「主板 10% 板」标定的百分比阈值按板幅等比折算 · 认不出板 / 新股无限制 / 非正 ⇒ 原值.
 
     2026-09-23 起**只剩 `theme_ignition` 腿的 2.5 板上限**在用它(板数逻辑 · 等比是对的);D2 / 追高 / 已涨线改查
-    `BOARD_STRUCTURE`(各板幅自己的分位 ·用户拍板 A),不再经本函数。
+    `BOARD_STRUCTURE`(各板幅自己的分位 · 用户拍板 A),不再经本函数。
     """
     if limit_pct is None or limit_pct == float("inf") or limit_pct <= 0:
         return main_board_value
@@ -603,7 +603,7 @@ def detect_ignition(
             #    首板(再封板)或放量突破 —— 原写法只在「非命中日」判中继,那种日子落进首板 / 放量,
             #    选锚又按首板优先取本轮最早首板 ⇒ 钟恰在最典型的中继形态上不重置,`IGNITION_DRIVING_SOURCES`
             #    「relay 首位 = 同日多源时标签取它」成了死句。回放 09-30(08-20 起有过涨停的 1,017 只):
-            #    原写法判出 relay 29 只,命中日也判再多 9 只(其中 600237 T12 → T5 由出窗变入窗)。
+            #    原写法判出 relay 29 只,命中日也判再多 9 只(其中 XXXXXX T12 → T5 由出窗变入窗)。
             in_run = (
                 cur_anchor is not None
                 and last_hit is not None
@@ -682,7 +682,7 @@ def chase_level(
       🟡已涨 = `pre5 ∈ (+6, +13]` ∨ `pre20 ∈ (+16, +32]`
       (2026-09-23 起 = 全市场首板结构 p90 / p75 · 常量注释有分布全表;数字随季度重跑走,判据形状不变)
       (以上为**主板 10% 板**的值;20% / 30% 板各用自己首板样本的分位 `BOARD_STRUCTURE`(20 板 +19 / +42 · 30 板 +25 / +45)
-       —— 2026-09-23用户拍板 A 取代 DEC-234 C1 等比折算)
+       —— 2026-09-23 用户拍板 A 取代 DEC-234 C1 等比折算)
 
     🔴 **只印不落选**(DEC-210 E-4 原话)· 本函数只产标签与理由,**不产任何否决**;
     调用方把它当过滤器用 = 违拍板(追高 = 必答读数 · 腿型跟一致看多形态 · DEC-298 / DEC-300 B-1,不是从名单里删掉)。
@@ -740,12 +740,12 @@ def breakout_qualification(
     🔴 DEC-272 ⑨(2026-10-07):DEC-262 C5 ① 的两条日尺度读数(上方 +5% 内筹码 · 有效换手 60 日分位)**只印不否决**
     (越线进原因列 ℹ️,不改 verdict · 全市场回测分不开好坏);缺位不印。
 
-    判据(PREREG-D2 §0 · 区间两端闭 · **阈值按板幅分组查表** `BOARD_STRUCTURE` · 2026-09-23用户拍板 A 取代 DEC-234 C1 等比折算):
+    判据(PREREG-D2 §0 · 区间两端闭 · **阈值按板幅分组查表** `BOARD_STRUCTURE` · 2026-09-23 用户拍板 A 取代 DEC-234 C1 等比折算):
       `价 > MA20` ∧ `pre5 ≥ p10`(该板幅首板样本的分位 · 主板 −9 · 20% 板 −9 · 30% 板 −8)两条满足才合格。
-    🔴 **DEC-298(2026-10-19用户拍板(略))**:`pre5 > p90`(已离开点火位)与 `距 ignition_date > 10` **不再判不合格**,
+    🔴 **DEC-298(2026-10-19 用户拍板(略))**:`pre5 > p90`(已离开点火位)与 `距 ignition_date > 10` **不再判不合格**,
       只进原因列 ℹ️(读数照印、买不买由庭答 · 写口追高门要求买入类写一句为什么仍下)—— 候选面三周同晚配对,两组拦下的都不比放行的差
       (`docs/audits/RESULT-2026-10-19-b-class-priors-block-vs-pass.md`)。上下限分开:跌势里的假突破(`pre5 < p10`)照旧降。
-    `realize_basis == 'theme_ignition'`(题材点火兑现 · 2026-09-19用户拍板):上限放到 **2.5 板**(二板龙头合法 ·
+    `realize_basis == 'theme_ignition'`(题材点火兑现 · 2026-09-19 用户拍板):上限放到 **2.5 板**(二板龙头合法 ·
     越线同样只印 ℹ️ · DEC-298),`价 > MA20` **只印不降**(进原因列但不改 verdict);下限照降。其他 basis 两条降腿照旧。
 
     三态的取向(**这是一次刻意的判断,不是省事**):
@@ -1067,7 +1067,7 @@ def _build_context(
         anchor_reached=anchor_reached,
         mainline_surge=mainline_surge,
         accel=accel,  # DEC-289 P5
-        limit_pct=lim,  # DEC-262 C4 · 中继判定要板幅(未收破点火位 × (1 − 0.5 板幅))
+        limit_pct=lim,  # DEC-262 C4 · 中继判定要板幅(未收破点火位 × (1 − N 板幅))
     )
     close_raw = _f(bars[0].get("close_raw")) if bars else None
     close_qfq = _f(bars[0].get("close")) if bars else None

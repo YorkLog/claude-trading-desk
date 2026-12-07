@@ -10,7 +10,7 @@ DEC-113 批6 U2.1 删 get_north_bound_flow 北向死 · 2026-09-10 `#528` 加 ge
 |     | get_board_trade | iFinD 问财涨停 / 跌停 / 曾涨停三池(与 16:05 `limit_list_daily` 写方同问法同解析)|
 | 资金面 | get_lhb_detail | PG `lhb_list`(2026-11-06 起读库 · 写方 tushare `top_list` 19:00 / 21:05 · 不再现场问财)|
 |        | get_main_capital_flow | PG `ifind_individual_capital_flow_daily`(iFinD p02026 · 19:30)|
-| 基本面 | get_financial_statement | 新浪财报单票直查(事实类不换源 · DEC-230 §9 补记 ·用户2026-09-23 拍板;PG `financial_statements*` 由 tushare 期度分页灌)|
+| 基本面 | get_financial_statement | 新浪财报单票直查(事实类不换源 · DEC-230 §9 补记 · 用户 2026-09-23 拍板;PG `financial_statements*` 由 tushare 期度分页灌)|
 |        | get_company_profile | PG(`stocks` / 申万 / `daily_basic_daily` / `main_business_segment`)|
 |        | search_announcement | iFinD `report_query` 单票直查 + PG `company_announcement` |
 |        | get_announcement_body | iFinD `report_query` pdfURL · pypdf 抽文本 |
@@ -362,7 +362,7 @@ def _build_capital_tools(server: FastMCP) -> None:
 
     # ⚠️ DEC-113 批6 U2.1(2026-06-04)· get_north_bound_flow 已彻底删除(非标记 · 铁律18 不打补丁)
     # 北向个股 daily 2024-08-19 监管政策永久中断 · 死透(几乎全 null)· Python 层 0 调用。
-    #用户钦定北向全删干净(干扰判断)· 不留壳子标记 · 改用 get_southbound_flow(南向 daily 活)。
+    # 用户钦定北向全删干净(干扰判断)· 不留壳子标记 · 改用 get_southbound_flow(南向 daily 活)。
     # northbound_flow_history 表 DEC-110 C1(0040)已 drop · 详见 DEC-113 §U2.1
     @server.tool(
         name="get_main_capital_flow",
@@ -407,7 +407,7 @@ def _announcement_pg_coverage(raw_code: str, window_start: date) -> Any:
 def _announcement_window_end(today: date) -> tuple[date, str | None]:
     """窗口上界 = 严格晚于 today 的下一交易日(`#869`)· 返回 `(上界, 缺口原因 | None)`.
 
-    盘后 / 周末 / 节前发布的公告,公告日记在下一交易日(002733 10-11 周日 15:31 发布 · reportDate 10-12)
+    盘后 / 周末 / 节前发布的公告,公告日记在下一交易日(XXXXXX N 周日 N:N 发布 · reportDate N)
     ⇒ 上界只到 today 会把它们挡在窗外而回执照样 clean。日历:yaml 内存日历(主路径)→ PG `trade_calendar`;
     都读不到 ⇒ 周历近似 + 缺口原因(回执不许判 clean)。
     """
@@ -748,7 +748,7 @@ def board_heat_rows(
     """板块目录 + 板块实时 + 成分 + 成分实时 → 热度行(纯函数)· 领涨股 = 成分里涨幅最大的一只.
 
     🔴 `pending_work #921`(2026-10-14):涨幅**超过本板板幅**的成分(上市前 5 日无涨跌幅限制的新股 · 复牌 · 10-13 粤芯半导体
-    301660 +256.87% 把 CPO 的领涨顶掉)不当领涨 —— 另列 `leader_unlimited`「名称(代码) +x%」给读方自己看;认不出板的不排。
+    XXXXXX N 把 CPO 的领涨顶掉)不当领涨 —— 另列 `leader_unlimited`「名称(代码) +x%」给读方自己看;认不出板的不排。
     """
     leaders: dict[str, tuple[float, str, str]] = {}
     unlimited: dict[str, list[str]] = {}
@@ -864,7 +864,7 @@ _AUCTION_FIELDS = "latest,volume,amount,bid1,ask1,bidSize1,askSize1,totalBuyVolu
 
 
 def _build_screening_tools(server: FastMCP) -> None:
-    # ⚠️ 2026-05-04用户真测:大 list 撑爆 LLM Read 25k token ⇒ top_n + sort_by(默认 top 30 按涨幅)
+    # ⚠️ 2026-05-04 用户真测:大 list 撑爆 LLM Read 25k token ⇒ top_n + sort_by(默认 top 30 按涨幅)
     @server.tool(
         name="get_theme_sentiment",
         description=(
@@ -913,7 +913,7 @@ def _build_screening_tools(server: FastMCP) -> None:
         name="get_small_cap_ranking",
         description=(
             "小盘股筛选(iFinD `ths_rq` 全 A 实时 · DEC-230)· 口径与技能 small-cap-tenbagger 同一个:"
-            "**总市值 50 ~ 200 亿(两端含)· 总市值升序**(`src/core/small_cap.py` · 与 query-intraday.query_small_cap_ranking 同一个函数 · 台账 M075)。"
+            "**总市值 50 ~ N 亿(两端含)· 总市值升序**(`src/core/small_cap.py` · 与 query-intraday.query_small_cap_ranking 同一个函数 · 台账 M075)。"
             " min_mcap_bn / max_mcap_bn 区间亿元(默认 50 / 200 · 放宽收窄照传)· min_daily_amount 当日成交额下限 元(默认 0 不过滤)·"
             " top_n 默认 50(全量传 999)。"
             " 返回 list[dict] · 字段 code / name / close / pct_change(%)/ market_cap(总市值 · 元)/ amount(元)/ turnover(%)/ quote_time。"
@@ -1065,7 +1065,7 @@ def build_china_market_server(*, register_traders: bool = True) -> FastMCP:
         instructions=(
             "A 股主力数据接口 · 行情 / 资金 / 基本面 / 板块 / 主题 / 小盘股 / 竞价 / 大单 / 游资库 / 一致预期 / 研报 / 财联社快讯。"
             " 数据口径以 iFinD 为准(DEC-230 · 实时 / 日 K / 分钟 / 快照 / 问财)+ PG(iFinD 写方落库)+ PG 游资库;"
-            " 财联社等快讯为新闻类唯一源;研报列表 / 原件与财报三表为东财 / 新浪(事实类不换源 · DEC-230 §9 补记 ·用户2026-09-23 拍板)。"
+            " 财联社等快讯为新闻类唯一源;研报列表 / 原件与财报三表为东财 / 新浪(事实类不换源 · DEC-230 §9 补记 · 用户 2026-09-23 拍板)。"
             " DEC-265(2026-10-03)起并入 L2 十档 / 撤单率 / 大单流(原 level2-book)· 实控人 / 股东转让 / 增减持 / 质押 现抓(原 shareholder · PG 落库读口在 query-intraday)· 大宗当日与回溯(原 block-trade)。"
             " 错误返回 ToolError 含三字段 [component] operation → root_cause(DEC-008)。"
         ),

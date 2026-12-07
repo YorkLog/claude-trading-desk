@@ -1,7 +1,7 @@
 # MCP 工具 × 读写的表(共 220 工具 / 5 本仓 server)
 
 > 🤖 **机器生成 · 请勿手改** —— 改了下次跑就没了。
-> 生成命令 `uv run python scripts/gen_system_map.py` · 生成时刻 2026-12-04 18:05
+> 生成命令 `uv run python scripts/gen_system_map.py` · 生成时刻 2026-12-06 18:05
 > 判断性内容(为什么这么设计 / 边界在哪)写在 `docs/MAP-*.md`,不写这里。
 
 
@@ -99,7 +99,7 @@
 | `list_holding_theses` | `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `daily_quotes`, `decisions`, `exit_quality_daily`, `holding_cycles`, `holding_thesis`, `holdings`, `playbook_outcomes`, `stocks`, `volume_surge_daily` | — | `a312b64a`·2669 |
 | `list_trade_plans` | `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `daily_quotes`, `decisions`, `exit_quality_daily`, `holding_cycles`, `holdings`, `playbook_outcomes`, `stocks`, `trade_plans`, `volume_surge_daily` | — | `feaba4dc`·1576 |
 | `list_trigger_ledger` | `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `daily_quotes`, `decisions`, `exit_quality_daily`, `holding_cycles`, `holdings`, `playbook_outcomes`, `stocks`, `trigger_ledger`, `volume_surge_daily` | — | `5e267c9e`·2666 |
-| `query_battle_plan` | `account_equity_daily`, `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `capital_flows`, `daily_quotes`, `decisions`, `desk_arrival_pending`, `desk_directives`, `desk_gate_rejections`, `desk_quick_check_rejections`, `env_gear_daily`, `env_intraday_state`, `etf_daily_quotes`, `exit_quality_daily`, `holding_cycles`, `holdings`, `intraday_analysis`, `line_tick_5min`, `market_state_daily`, `playbook_outcomes`, `stocks`, `ths_concept_member`, `trade_calendar`, `trigger_ledger`, `volume_surge_daily` | `env_gear_daily` | `c43dd5f4`·2594 |
+| `query_battle_plan` | `account_equity_daily`, `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `capital_flows`, `daily_quotes`, `decisions`, `desk_arrival_pending`, `desk_directives`, `desk_gate_rejections`, `desk_quick_check_rejections`, `env_gear_daily`, `env_intraday_state`, `etf_daily_quotes`, `exit_quality_daily`, `holding_cycles`, `holdings`, `intraday_analysis`, `line_tick_5min`, `market_state_daily`, `playbook_outcomes`, `stocks`, `ths_concept_member`, `trade_calendar`, `trigger_ledger`, `volume_surge_daily` | `env_gear_daily` | `0aae49df`·2581 |
 | `query_cash_ledger` | `cash_ledger`, `holdings` | — | `51f5236e`·351 |
 | `query_decision_aggregates` | `decisions` | — | `b59a38d6`·1826 |
 | `query_decision_prior` | —(外部 API) | — | `3ff2a31a`·1131 |
@@ -115,7 +115,7 @@
 | `query_frozen_baseline` | `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `daily_quotes`, `decisions`, `exit_quality_daily`, `holding_cycles`, `holdings`, `playbook_outcomes`, `stocks`, `trade_calendar`, `volume_surge_daily` | — | `4879bb5e`·950 |
 | `query_market_dims` | `decisions`, `market_dims_daily`, `trade_calendar` | `market_dims_daily` | `199cffa3`·711 |
 | `query_member_ledger` | `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `daily_quotes`, `decisions`, `exit_quality_daily`, `holding_cycles`, `holdings`, `mainline_member_ledger`, `playbook_outcomes`, `stocks`, `trade_calendar`, `volume_surge_daily` | — | `f5ea5f82`·1022 |
-| `query_object_card` | `card_judgement`, `decisions`, `line_member_tick`, `object_card_night`, `stocks`, `trade_calendar` | `object_card_night` | `1e9ebd9b`·2786 |
+| `query_object_card` | `card_judgement`, `decisions`, `line_member_tick`, `object_card_night`, `stocks`, `trade_calendar` | `object_card_night` | `df1e5960`·3665 |
 | `query_path_base_rate` | `decisions`, `path_base_rate_daily`, `trade_calendar` | `path_base_rate_daily` | `0ecc1637`·622 |
 | `query_pending_rulings` | `accounts`, `baseline_picks_daily`, `battle_plan_daily`, `daily_quotes`, `decisions`, `desk_arrival_pending`, `desk_directives`, `event_inbox`, `exit_quality_daily`, `holding_cycles`, `holding_thesis`, `holdings`, `mechanical_precheck_daily`, `playbook_outcomes`, `redflag_daily`, `stocks`, `trade_plans`, `trigger_ledger`, `volume_surge_daily` | — | `90f684b2`·3789 |
 | `query_pending_work` | `pending_work` | `pending_work` | `dfbd8366`·1525 |
@@ -165,7 +165,7 @@
 | `query_etf_fund_daily` | `decisions`, `etf_fund_daily`, `trade_calendar` | — | `4e02918d`·620 |
 | `query_exposure_series` | `holdings_eod_snapshot`, `nav_eod_snapshot` | — | `9e2d3768`·749 |
 | `query_financial_statements` | `financial_statements` | — | `488794d2`·1376 |
-| `query_form_base_rate` | `daily_quotes`, `financial_statements` | — | `343b6bd9`·1436 |
+| `query_form_base_rate` | `daily_quotes`, `financial_statements` | — | `a1dd0ac6`·1466 |
 | `query_fund_crowding` | `daily_quotes`, `fund_portfolio_quarterly`, `fund_sector_allocation_quarterly`, `stocks`, `sw_industry_member` | `fund_sector_allocation_quarterly` | `4d050bf9`·1537 |
 | `query_futures_basis` | `decisions`, `futures_basis_daily`, `trade_calendar` | — | `03022d53`·345 |
 | `query_futures_daily` | `futures_daily_archive` | — | `42ac75c8`·675 |
@@ -232,7 +232,7 @@
 | `manage_trigger` | `decisions`, `desk_arrival_pending`, `desk_directives`, `etf_daily_quotes`, `holdings`, `intraday_analysis`, `line_tick_5min`, `trade_calendar`, `trade_plans`, `trigger_ledger` | `candidate_pool`, `trade_plans`, `trigger_ledger` | `3ff93fbc`·2146 |
 | `mark_fast_track` | —(外部 API) | — | `0f5cdc48`·507 |
 | `record_active_direction` | `active_directions`, `coverage_universe`, `daily_quotes`, `decisions`, `market_mainline_daily`, `stocks`, `trade_calendar` | `active_directions`, `coverage_universe`, `direction_stage_daily` | `2437037e`·8867 |
-| `record_battle_plan` | `battle_plan_daily`, `daily_quotes`, `decisions`, `desk_directives`, `env_gear_daily`, `holdings`, `line_member_tick`, `line_tick_5min`, `market_snapshot_5min`, `stock_consensus_daily`, `trade_calendar` | `env_gear_daily` | `8d16a5db`·2538 |
+| `record_battle_plan` | `battle_plan_daily`, `daily_quotes`, `decisions`, `desk_directives`, `env_gear_daily`, `holdings`, `line_member_tick`, `line_tick_5min`, `market_snapshot_5min`, `stock_consensus_daily`, `trade_calendar` | `env_gear_daily` | `5434b450`·2457 |
 | `record_capital_flow` | `accounts`, `capital_flows`, `decisions`, `holdings`, `trade_calendar` | `accounts`, `capital_flows` | `ae4899cf`·575 |
 | `record_card_judgement` | `card_judgement`, `decisions`, `object_card_night`, `trade_calendar` | `card_judgement`, `desk_watch_names` | `ff642d8d`·1505 |
 | `record_cluster_phase_override` | —(外部 API) | — | `30cc4038`·849 |

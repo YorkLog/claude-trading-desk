@@ -33,7 +33,7 @@
 - 主力净额走 `ifind_individual_capital_flow_daily` 的 iFinD 行(DEC-230 D2 起单一来源)
   + iFinD 断供日的东财补位行(DEC-254 · 窗口里有就印「含东财替代N日」),
   5 行内 `超大+大`(`capital_flow.MAIN_NET_INFLOW_SQL`)求和 + 负值天数,印 `主力5d`
-  —— 原标签「超大单5d」装的就是这个和,真超大单差 12 倍(`#610` / `#632` 300659)。
+  —— 原标签「超大单5d」装的就是这个和,真超大单差 12 倍(`#610` / `#632` XXXXXX)。
 - 股东户数:`reading_calibers.holders_trend_sql`(基档 = 间隔 ≥30 天里离 60 天最近的一档),
   印 `户数+11.2%(06-30→08-26·57d)`;户均持股用**同一个基档**。🔴 不用相邻两档单步差(`#585`)。
 - 箱体:近 20 日箱宽 ÷ 均价 + `20d额比`(近 20 日日均成交额 ÷ 前 20 日)—— 不是交易所「量比」(`#618`)。
@@ -169,7 +169,7 @@ FROM agg a LEFT JOIN lastu u ON u.code = a.code
 #    再按 (票, 日, 派系) 合成一个事件。名单 / 归一式单一出处 = `lhb_pg`。
 # 🔴 2026-11-23(台账 #1250 第三轮 · 主会话定案):派系表**只用来认人**,金额一律取龙虎榜明细里按单一判法算数的那些行
 #    (`lhb_pg.counted_lhb_rows` · `_fold_hm_exit`)—— 派系表一席一日一行、没有榜别列,两榜同在的日子它的净额可能是三日累计那一份
-#    (000595 @11-16 国泰海通上海江苏路「章盟主」派系表 +1,899 万 · 单日榜实为 −4,062 万 · 方向相反 ⇒ 旧式漏判游资出口)。
+#    (XXXXXX @N 国泰海通上海江苏路「章盟主」派系表 +1,N 万 · 单日榜实为 −4,N 万 · 方向相反 ⇒ 旧式漏判游资出口)。
 #    本 SQL 只返派系表认出的席位行(+ 画像样本数);派系表有、明细没有那一席 ⇒ 不拿派系表金额兜底 · 记缺位印在读数里。
 _SQL_HM_EXIT = f"""
 WITH h AS (
@@ -318,7 +318,7 @@ WHERE code = ANY(%(codes)s) AND trade_date <= %(d)s
   AND trade_date >= %(lo14)s
 """
 
-#: 筹码(2026-11-06 换源 ·用户11-06 拍板):tushare `chip_cost_tushare_daily` 单写 · 宽 = (95−5)÷50 分位 ·
+#: 筹码(2026-11-06 换源 · 用户 11-06 拍板):tushare `chip_cost_tushare_daily` 单写 · 宽 = (95−5)÷50 分位 ·
 #:   窗口收在 as_of 前 `CHIP_READ_LOOKBACK_DAYS` 个自然日(那张表 2019 起 900 万行;超窗 ⇒ 该票无筹码读数,如实缺)
 _SQL_CHIP = f"""
 SELECT DISTINCT ON (code) code, trade_date AS chip_date, winner_rate,

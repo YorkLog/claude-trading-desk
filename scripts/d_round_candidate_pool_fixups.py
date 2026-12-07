@@ -1,14 +1,14 @@
 """D 轮 9.10 / `pending_work#341` · 候选池两件生产写(幂等 · 只碰点名的行)
 
-## ① 清掉 3 行已退役来源 `intraday_catalyst`(用户2026-09-03 拍板)
+## ① 清掉 3 行已退役来源 `intraday_catalyst`(用户 2026-09-03 拍板)
 
 用户原话:(略)。
-症状:那个 sleeve 账户已随 `DEC-183` 退役,而候选池里还有 3 行(002212 / 605179 / 002580)
+症状:那个 sleeve 账户已随 `DEC-183` 退役,而候选池里还有 3 行(XXXXXX / XXXXXX / XXXXXX)
 ⇒ **闸门 16 会拒掉一笔合法买入**。
 
 🔴 **「清腿」现查后确认基本不用做,而且原来的说法是错的**(交接件 §6 已点名要核准这一点):
 `trigger_ledger` 里这三只共 13 条腿,**status 全是 `disarmed` / `fired`,零条 armed**。
-会话一报的「605179/002580 各挂一条**活的** advisory 腿」是**看错了地方** ——
+会话一报的「XXXXXX/XXXXXX 各挂一条**活的** advisory 腿」是**看错了地方** ——
 那个 `"status":"armed"` 来自 `candidate_pool.armed_triggers` 这个 **JSONB 快照**,
 它和 `trigger_ledger` 已经漂开了。⇒ 真正要清的是**那个快照**,而删掉整行就一并带走了。
 

@@ -4,7 +4,7 @@ Revision ID: 0079
 Revises: 0078
 Create Date: 2026-06-15
 
-⚠️ DEC-132 钦定(2026-06-15 ·用户拍板 9 决策 · D1/D5)· 重大变更需用户当场拍板 · 不允许凭感觉删除
+⚠️ DEC-132 钦定(2026-06-15 · 用户拍板 9 决策 · D1/D5)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-132-capital-aware-multi-account-ledger-2026-06-15.md §4.1/§4.2/§6
 
 ## 为什么(capital-aware 本金账本 · D1+D5)
@@ -23,7 +23,7 @@ Phase 1 只引入 account 维度;Phase 2 让系统**如实记录本金/股数**:
 ## 不在本 migration(留 C2 · 因耦合代码)
 
 - nav_eod_snapshot / holdings_eod_snapshot 复合主键 (account_id, snapshot_date):
-  其 writer 用 `ON CONFLICT (snapshot_date)`,PK 改造必须与 NAV 代码改写同批(0080 + holdings_snapshot.py),
+  其 writer 用 `ON CONFLICT (snapshot_date)`,PK 改造必须与 NAV 代码改写同批(N + holdings_snapshot.py),
   否则运行中 writer 报错。本批保持纯 additive 安全。
 
 ## 铁律33

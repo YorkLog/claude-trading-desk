@@ -8,7 +8,7 @@
 数据源:
 - FRED · St. Louis Fed · 免费 API · 需注册 key(setup_secrets.py --key fred_api_key)
 - 中国宏观 = PG(iFinD EDB 写方 18:05 · DEC-230)· akshare 宏观接口已下线
-- 经济日历 `get_global_events`(tushare eco_cal)已下线:DEC-230 §8.2 · 2026-09-17用户拍板 · 45 天 0 次调用 · 日程联网查官方页
+- 经济日历 `get_global_events`(tushare eco_cal)已下线:DEC-230 §8.2 · 2026-09-17 用户拍板 · 45 天 0 次调用 · 日程联网查官方页
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def register_macro_tools(server: FastMCP) -> None:
     )
     @wrap_data_source_error(component="mcp/macro", operation="get_fred_series")
     def get_fred_series(series_id: str, start: str = "", end: str = "") -> list[dict[str, Any]]:
-        # ⚠️ BUG 11(2026-05-03用户Cowork 真测触发)· 防全量历史撑爆 LLM
+        # ⚠️ BUG 11(2026-05-03 用户 Cowork 真测触发)· 防全量历史撑爆 LLM
         # DFF(联邦基金利率)1954+ 26000 行 / CPIAUCSL 1947+ 950 行 等高频序列
         # 默认拉最近 1 年 · 显式传 start='1900-01-01' 才拉全量
         if not start:

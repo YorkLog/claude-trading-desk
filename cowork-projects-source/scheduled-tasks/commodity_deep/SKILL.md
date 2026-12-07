@@ -27,10 +27,10 @@ description: V8 商品期货深度(19:30)· 单品种 11D 全维度评估 + 5 su
 - 5 sub-agent fan-out(A 基本面+供需 / B 持仓榜+主力 / C 宏观+跨市场 / D 量化 regime / E 反方权重 1.0 期货杠杆)
 - 综合输出 action_type + 具体净敞口 + 操作时点 + 建仓价 + 止损 + 加减仓阈值(具体数字)
 - 跨域期货-股票联动(若有 catalyst)
-- 喂料 commodity_futures Project +用户ad-hoc 期货深问
+- 喂料 commodity_futures Project + 用户 ad-hoc 期货深问
 
 你的上游:**commodity_screen**(18:00 · 90min 前)· 读 P0 attention list + 简评 + 优先级
-你的下游:**用户ad-hoc**(任何时候)· 读你深度评估
+你的下游:**用户 ad-hoc**(任何时候)· 读你深度评估
 
 ## 2 · ⛔ Phase 0 · 交易日 hard-check(fire 第一步 · DEC-140)
 

@@ -16,7 +16,7 @@ Create Date: 2026-04-27
 
 ⚠️ 决策 9 钦定(2026-04-27)· 主方案附录 G 名字括注疑误 5 处 + 2 网络昵称身份不明
 重大变更需用户当场拍板 · 不允许凭感觉删除 name UNIQUE
-历史背景:Phase A.1 WebSearch 实证发现差异 ·用户拍板"主方案字面 + WebSearch 实证 + 诚实标 + status='observe'"
+历史背景:Phase A.1 WebSearch 实证发现差异 · 用户拍板"主方案字面 + WebSearch 实证 + 诚实标 + status='observe'"
 处理方式:
   - traders.name = 主方案附录 G 字面(显式 display_name 兜底)
   - profile.real_name = WebSearch 实证真名

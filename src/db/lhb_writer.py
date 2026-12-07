@@ -6,8 +6,8 @@
 行为:
 - 输入已按票聚好的单日榜席位 `{code: [{seat_name, buy, sell}]}`(同席位买卖两个前 5 去重已在上游做)
 - 三层 seat 匹配(原名 → 别名 → 归一名严格相等)→ 找不到新建 `lhb_auto_{sha1}` → trader_id 反推 → 归因 → `actions.upsert`
-  🔴用户2026-10-30 拍板去掉原第 3 层(略):现查 10-26~30 共 755 个营业部名 95.5% 落到「同券商那一个」
-  (10-29 000530 国新北京分公司 → 国新乌鲁木齐人民路)· 决策 4 原文不再适用;**不许换一种模糊匹配回来**,认不出就新建。
+  🔴 用户 2026-10-30 拍板去掉原第 3 层(略):现查 10-26~30 共 755 个营业部名 95.5% 落到「同券商那一个」
+  (N XXXXXX 国新北京分公司 → 国新乌鲁木齐人民路)· 决策 4 原文不再适用;**不许换一种模糊匹配回来**,认不出就新建。
 
 读方(2026-10-30 逐个核过):`intel_jobs._read_today_lhb_actions`(稀释度 · 按席位金额算,机构分行后 top1 占比才对)· `intel_jobs` 当日净额特征 · `china_market_traders`(游资档案)·
 `actions.*` 聚合 · 均不按席位名认「机构专用」⇒ 编号不影响它们;主线游资读数走 `lhb_inst` / `hot_money_detail_ts`,不读本表。
@@ -84,7 +84,7 @@ def seats_from_inst_rows(rows: list[dict[str, Any]]) -> dict[str, list[dict[str,
 
     写入(`tushare_lhb.commit_day`)与历史重建(`scripts/rebuild_actions_from_lhb_inst.py`)同一份:
     窗口累计榜(`is_three_day_reason`)不进「席位 × 日」净额(三天累计额混进来就是重复计);
-    同席位买卖两榜去重不相加、「机构专用」多家按金额编号(`merge_seat_amounts` ·用户2026-10-30)。
+    同席位买卖两榜去重不相加、「机构专用」多家按金额编号(`merge_seat_amounts` · 用户 2026-10-30)。
     """
     from collections import defaultdict
 
@@ -151,7 +151,7 @@ def match_seat_to_seat_id(
     层 3:`lhb_pg.seat_key` 归一后严格相等(`key_index` · 全称「中信证券股份有限公司上海溧阳路证券营业部」= 花名册「中信证券上海溧阳路营业部」·
          不传索引就没有这一层)—— 现查 @2026-10-30:近 30 日 1,687 个席位名原名命中只 45 个,花名册带 trader 的短名全靠这一层才认得出
 
-    🔴用户2026-10-30 拍板去掉前 8 字 ILIKE + LIMIT 1(95.5% 错配)· 返回 (seat_id, is_gathering_place) · 找不到返 (None, False)
+    🔴 用户 2026-10-30 拍板去掉前 8 字 ILIKE + LIMIT 1(95.5% 错配)· 返回 (seat_id, is_gathering_place) · 找不到返 (None, False)
     """
     if not seat_name:
         return (None, False)

@@ -4,7 +4,7 @@ Revision ID: 0055
 Revises: 0054
 Create Date: 2026-06-05
 
-✅ DEC-117 钦定 阶段B Tier2 域①(用户§12 全认可)· 北极星 tushare 数据接通
+✅ DEC-117 钦定 阶段B Tier2 域①(用户 §12 全认可)· 北极星 tushare 数据接通
 
 ## 为什么新表(§12 域①:营业部席位 raw · 910 行/call vs actions 逐股迭代)
 
@@ -14,7 +14,7 @@ tushare top_inst = 龙虎榜机构/营业部成交明细(席位级买/卖/净买
 ## side 真测(零号铁律 · 决定 PK)
 
 side = **TEXT "0"(买方席位 top5 买)/"1"(卖方席位 top5 卖)**· ⚠️ **同营业部同股可同时在 0/1 两侧**
-(真测 000056 山东...营业部 side=0 与 side=1 两行)→ **PK 必含 side**(否则覆盖丢半边)。
+(真测 XXXXXX 山东...营业部 side=0 与 side=1 两行)→ **PK 必含 side**(否则覆盖丢半边)。
 
 ## 单位(真测确认)
 

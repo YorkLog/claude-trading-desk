@@ -57,7 +57,7 @@ Skill 39 (Devil Advocate) 实用本案例:
 ```
 
 ## 防回归
-grep `DEC-046` `case-005` · 凭感觉删 =用户打回
+grep `DEC-046` `case-005` · 凭感觉删 = 用户打回
 
 ## 元数据
 - ship:2026-05-06 · 警示性案例

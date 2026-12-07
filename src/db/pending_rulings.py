@@ -16,7 +16,7 @@
    (段0/段1/段4),载体只挂在其中一行上 —— 按 decision_id 严格匹配会把兄弟行全报成悬空。
 2. **T+1 降级面**:A 股当日买入禁卖(闸门7)时,当晚裁出的减仓只能记成 `action='hold'`
    + `target_position_pct`(闸门14 又不许 hold 带 evidence_tag)—— 两道闸门交集处的语义黑洞。
-   08-06 某股那笔正是这样落的库。**只按 action 扫会整类漏掉。**
+   N 某股那笔正是这样落的库。**只按 action 扫会整类漏掉。**
    实质性门槛(相对降幅 ≥10% 且绝对 ≥0.5pp)区分「真减仓裁决」与「维持现权重、目标数因
    价格漂移比当前略低」—— 无门槛会把每晚的 hold 全捞进来,噪声淹没真件。
 """
@@ -104,7 +104,7 @@ _SELL_ACTIONS_SQL_IN: str = ", ".join(f"'{a}'" for a in SELL_SIDE_ACTIONS)
 #   也要被 winrate_strata/校准/影子仓认成「卖侧」。两处若各写一份门槛 = 同一概念两处定义
 #   = DEC-173 全批要治的病。故门槛只此一份,SQL 走 t1_deferred_reduce_sql()、
 #   Python 走 is_t1_deferred_reduce(),两者由 tests/unit/test_dec173_t1_deferred_reduce.py 对拍。
-# 门槛口径:position_before / target_position_pct 均为 **0-1 分数**(0.0549 = 5.49% · 2026-08-08 真核值域)。
+# 门槛口径:position_before / target_position_pct 均为 **0-1 分数**(N = N · 2026-08-08 真核值域)。
 T1_DEFERRED_REDUCE_REL_MAX = 0.90  # 相对降幅 ≥10%(target ≤ before × 0.90)
 T1_DEFERRED_REDUCE_ABS_MIN = 0.005  # 绝对降幅 ≥0.5pp(before − target ≥ 0.005)
 
@@ -165,7 +165,7 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
        -- 并清 `triggered_at` —— 口径变了,但「当晚它已不在 triggered 上」这一点没变),
        -- 于是**一张当天正常触发、正常推卡的预案,当晚就被本判据读成「从来没有载体」**。
        --
-       -- 实证(2026-08-31 真核):XXXXXX decision `446ca1cf` 目标权重 5pct → plan `ea185dcb`,
+       -- 实证(N-08-31 真核):XXXXXX decision `446ca1cf` 目标权重 5pct → plan `ea185dcb`,
        -- 两条腿当天 09:26 / 14:48 **全部 pass 且全部推卡**(飞书 alert 1558/1600 卖出激活),
        -- 15:25 转 expired,15:41 eod_log 调本工具 ⇒ 报 missing_carrier「无任何载体承接」。
        -- 二阶后果更贵:裁决庭见 missing_carrier 就补载体 ⇒ **XXXXXX 八月建了 9 张减仓单
@@ -196,10 +196,10 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
        -- ⇒ 两个子查询双双为 0 ⇒ **每晚多一条假阳性,而仓位其实全程被一张活单罩着**。
        --
        -- 实证(2026-09-08 18:15 真跑本 SQL · 4 条 pending **全部**是这一型,真缺口 0 条):
-       --   `1e47aaff` 09-08 XXXXXX 目标 8.0pct  ← 活载体 `ad6599c5` armed 09-03 到期 09-30 目标 8.0pct
-       --   `af998615` 09-08 XXXXXX 目标 9.5pct  ← 活载体 `e1461786` armed 09-01 到期 09-30 目标 9.5pct
-       --   `c1c7b2bc` 09-08 XXXXXX 目标 5.0pct  ← 活载体 `cff2a76d` armed 09-03 到期 09-30 目标 5.0pct
-       --   `ce6950d9` 09-07 XXXXXX 目标 5.0pct  ← 同上一张
+       --   `1e47aaff` N XXXXXX 目标 Npct  ← 活载体 `ad6599c5` armed N 到期 N 目标 Npct
+       --   `af998615` N XXXXXX 目标 Npct  ← 活载体 `e1461786` armed N 到期 N 目标 Npct
+       --   `c1c7b2bc` N XXXXXX 目标 Npct  ← 活载体 `cff2a76d` armed N 到期 N 目标 Npct
+       --   `ce6950d9` N XXXXXX 目标 Npct  ← 同上一张
        -- ⚠️ **两条台账的机理陈述都要订正**:`#475` 写「判据按 decision_id 找载体」——
        --   本文件抬头第 1 点早就写死了「按同票同向而非同 decision_id」,SQL 也确实
        --   `tp.code = d.stock_code`。真根因是**时间锚**,不是匹配键。
@@ -207,10 +207,10 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
        --   就是 armed 的;那一晚**没有**真缺口,4 条全是噪声。
        --
        -- 判据 = 系统**已有**的「一个预案」身份定义,不另造第二套(`trade_plans.py` :50
-       --用户2026-09-07 拍板:(略)):
+       -- 用户 2026-09-07 拍板:(略)):
        --   同 code ∧ 卖出侧 ∧ **此刻仍活着**(非终态 ∧ 未过期)∧ 目标权重不比本裁决浅。
        -- ⚠️ 为什么是「不比裁决浅」而不是「相等」:庭复述时目标数会随价格微漂
-       --   (真核 300502 连三夜 0.143693 / 0.140304 / 0.141390)。严格相等 ⇒ 漂一点点就
+       --   (真核 XXXXXX 连三夜 N / N / N)。严格相等 ⇒ 漂一点点就
        --   重新报假阳性 ⇒ 庭见「无载体」再建一张 = **XXXXXX 八月 9 张减仓单**那个自我维持
        --   循环换个形态复发。容差直接复用本模块**已有**的实质性门槛
        --   `T1_DEFERRED_REDUCE_ABS_MIN`(0.5pp)—— 它的定义原文就是「区分真减仓裁决与
@@ -256,7 +256,7 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
        -- 预案**整单拒收**(divergence_release 只收 kill_hit / user_agreed)⇒ 庭的减仓裁决**没有
        -- 任何预案能落**;DEC-283 起它唯一的合法载体是作战计划 `holdings_scripts[].sell_plan`
        -- (DEC-285 ② 必填 · 白天执行官按条下指令)。前四面都不认这个载体 ⇒ 每夜一条庭无法
-       -- 处置的必办行(实证 10-12 夜庭 XXXXXX reduce_30 → 16pct `db1517ec` · 分歧 open)。
+       -- 处置的必办行(实证 N 夜庭 XXXXXX reduce_30 → 16pct `db1517ec` · 分歧 open)。
        --
        -- 判据(庭登记时的建议原样 · 刻意收窄):分歧 open ∧ 裁决之后(含当夜)有作战计划给本仓
        -- 写了非空 sell_plan。⚠️ **不放宽到「有 sell_plan 就算」**:无分歧时庭照常能建预案,
@@ -275,7 +275,7 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
        -- 🔴 2026-08-30 治本 · 「已被成交了结」也是一种终态,而且是最强的那种。
        --
        -- 病:本面此前只问「有没有**载体**」,不问「这条裁决**是不是已经被执行掉了**」。
-       -- 实证 XXXXXX 某股:08-03/04/05 三条 reduce_50 全无载体 ⇒ 三条都进队;
+       -- 实证 XXXXXX 某股:N/04/05 三条 reduce_50 全无载体 ⇒ 三条都进队;
        -- 而 08-06 15:48 该仓**整仓清掉**(decision 6c9f264d · decision_class='execution' ·
        -- user_dialogue),减半的目标被**超额完成**。三条裁决自那一刻起客观已了结,
        -- 队列却照报 —— 只是靠 days_back 默认 3 天把它们熬出窗口,不是靠销账。
@@ -310,7 +310,7 @@ LEFT JOIN holdings h ON h.code = d.stock_code AND h.closed_at IS NULL
 WHERE d.created_at >= now() - make_interval(days => %(days)s)
   AND d.decision_class <> 'execution'
   -- 🔴 2026-10-14 · 盘中执行官指令不是裁决(DEC-283 D7 · 指令本体 = decisions 行 + 指令账 `desk_directives`)。
-  --    病:10-14 上午场卖 XXXXXX 指令 `70e731ab` 被本面报成 missing_carrier,而该仓的庭裁决载体
+  --    病:N 上午场卖 XXXXXX 指令 `70e731ab` 被本面报成 missing_carrier,而该仓的庭裁决载体
   --    (position_court 预案 138b2ea0 · close 腿 + 条件腿)全在位 —— 指令是**执行那条裁决的动作**,
   --    它的终态住指令账(`user_response` followed / vetoed / no_reply · 段 C 打分),不住预案台账。
   --    不排除 ⇒ 庭每晚见「无载体」就再补一张减仓单 = XXXXXX 八月 9 张减仓单那个自我维持循环换个入口复发。
@@ -346,7 +346,7 @@ def is_ruling_discharged(row: Mapping[str, Any]) -> bool:
       或该仓被 closed。人直接在券商端卖掉 = 没有载体但有终态,**这条路径完全合法**
       (DEC-332 起机器按执行官指令记成交 · 系统不下真实委托)。
 
-    ⚠️ **刻意不比数量/目标权重**(用户2026-08-31 拍板维持):逐笔配平是另一条线的活。
+    ⚠️ **刻意不比数量/目标权重**(用户 2026-08-31 拍板维持):逐笔配平是另一条线的活。
     代价是「一笔小额卖出销掉一条 reduce_50」在本面无痕 ⇒ 已由
     `LEDGER_CHECKS['ruling_settled_shortfall']`(`queue=False` · 只进周会存量档)接住。
     """
@@ -449,12 +449,12 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
            AND tp.side IN ('buy', 'add')
            AND tp.trade_date >= d.created_at::date) AS plan_n,
        -- 载体② 买侧腿(**含 advisory 观察腿** · 见上方注释)
-       -- 🔴 **但排除 `ignition_watch_materialize`**(2026-09-08 ·用户追问(略)时抓到):
+       -- 🔴 **但排除 `ignition_watch_materialize`**(2026-09-08 · 用户追问(略)时抓到):
        --    本函数问的是「**有没有人接这条裁决**」,而那个 0-LLM 班是给方向图**全部** key_stock
        --    无差别挂研究层观察腿的(DEC-214 §1.5 要求 · 当日从 6 条补到 52 条),
        --    **跟这条裁决存不存在毫无关系**。不排除的话:任何一条落在方向 key_stock 上的
        --    `conditional_buy`,哪怕庭一条载体都没建,也会凭空显得「有人接了」⇒ 本探针静默。
-       --    实证(2026-09-08 现查):XXXXXX 那条 `conditional_buy` 的 trigger_n=4,**其中 2 条是它挂的**
+       --    实证(N-09-08 现查):XXXXXX 那条 `conditional_buy` 的 trigger_n=4,**其中 2 条是它挂的**
        --    (那一条另有 2 条真载体所以结论没变 —— 但下一条零载体的裁决就会被它盖住)。
        --    ⚠️ 这是**假阴性**:探针绿着而裁决无人承接 —— 比假阳性贵得多(它不吵,所以没人会去看)。
        (SELECT count(*) FROM trigger_ledger tl
@@ -462,10 +462,10 @@ SELECT d.decision_id, d.created_at, d.stock_code AS code, s.name, d.action_type,
            AND tl.armed_by IS DISTINCT FROM 'ignition_watch_materialize'
            AND tl.armed_at >= d.created_at - interval '6 hours') AS trigger_n,
        -- 载体③ **滚存复述**(与卖出侧那面逐条同源 · 只换方向 · 2026-09-08)。
-       -- 病因、实证与容差理由**全文在卖出侧那一段**,这里不复制(复制必漂 · 铁律 40.3 #1):
+       -- 病因、实证与容差理由**全文在卖出侧那一段**,这里不复制(复制必漂 · 铁律 N #1):
        -- 两个时间锚都钉在本裁决的诞生时刻 ⇒ 庭跨夜复述同一个 `conditional_buy` 目标权重时,
        -- 首夜建的那张活单看不见 ⇒ 假阳性。买入侧此刻队列虽只 1 条且已 discharged
-       -- (`23e8ea3d` 09-08 XXXXXX 有当日新建的 `0d2eda6c`),但**机理与卖出侧一字不差**,
+       -- (`23e8ea3d` N XXXXXX 有当日新建的 `0d2eda6c`),但**机理与卖出侧一字不差**,
        -- 只是 `conditional_buy` 目前没有跨夜复述的样本 —— 等出现再修 = 又一次「症状驱动」。
        -- 方向反过来:买入侧「不比裁决浅」= 载体目标**不低于**裁决目标(建得不比要求少)。
        (SELECT count(*) FROM trade_plans tp
@@ -843,7 +843,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
     #   `dead_leg_live_plan`  plan 活着而它的腿**全部**死了
     #   `court_rearm_unfilled` 庭裁了「重挂」而**新腿从没出现** ← 本项
     #
-    #   为什么前两项都盖不住它:601899 plan `918654a2` 有两条腿 ——
+    #   为什么前两项都盖不住它:XXXXXX plan `918654a2` 有两条腿 ——
     #   `#1585`(above 突破腿 · armed)与 `#1586`(below 甜点腿 · fired/disposed)。
     #   plan 不是「腿全死了」(还有 #1585 活着)⇒ `dead_leg_live_plan` 结构上不响;
     #   `#1586` 也没被 plan 遗弃(legs 里还指着它)⇒ `orphan_leg` 也不响。
@@ -904,7 +904,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
         "desc": (
             "已到达 · 等庭:方向图 key_stock 的触发价(`breakout_confirm_price`)≤ 昨收,"
             "而近 5 个交易日没有该 code 的 `candidate_verdict`、今日也无 fast_track ——"
-            "观察腿**不重挂、不抬价**(DEC-228 ② · 2026-09-11用户拍板),庭必答 —— 写这只票的票卡判断栏,"
+            "观察腿**不重挂、不抬价**(DEC-228 ② · 2026-09-11 用户拍板),庭必答 —— 写这只票的票卡判断栏,"
             "或给观察 / 否(夜里不再出买入裁决 · DEC-338;腿当天开火时另有 `research_ignition` 叫醒执行官)"
         ),
         "queue": True,
@@ -1117,7 +1117,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
           -- 本腿自己已终态(还活着就谈不上「要重挂」)
           AND g.status NOT IN ('armed', 'pending_arm')
           -- 🔴 2026-10-11 全量复审(⑬ 清仓收口的兄弟面):卖侧腿的「重挂」只对还有持仓的票有意义 ——
-          --    XXXXXX 10-09 已清仓,09-17 庭裁重挂的止损腿 #1623 仍被端进庭必办
+          --    XXXXXX N 已清仓,N 庭裁重挂的止损腿 #1623 仍被端进庭必办
           AND NOT (
                 COALESCE(g.arm_side, '') = 'sell'
                 AND NOT EXISTS (
@@ -1274,7 +1274,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
             -- `realize_target`(卖出目标价)比价 —— 两个数**本来就该不一样**,于是恒假红。
             -- 实证 2026-09-09 现查:55 条 armed above 腿里 **53 条是 buy**
             -- (`ignition_watch_materialize` 43 + `research_court` 10),真兑现腿只有 2 条;
-            -- 当日 3 行命中里 2 行是买腿(600150 #1947 `breakout_entry` 39.70 ·
+            -- 当日 3 行命中里 2 行是买腿(XXXXXX #1947 `breakout_entry` N ·
             -- XXXXXX #1746 点火位观察腿 N)。
             -- 🔑 判据用**结构**(`arm_side`)不用 armer 白名单:白名单会烂 ——
             -- 换一个武装方(如 position_court)产的真兑现腿就会被静默漏掉,
@@ -1282,7 +1282,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
             -- `arm_side='sell' ∧ trigger_type='above'` **就是**兑现腿的定义
             -- (价格涨过 realize_target 卖 50% · DEC-213 §1.2),不需要第二个条件。
             -- 🔴 唯一的结构例外 = `leg='relay_exit'`(中继兑现腿 · DEC-255 P2 后半 · 0285 · `#784` 2026-10-03):
-            --   它的价位**定义上**就在 (最新收盘, 单键) 之间,拿它比单键恒假红(09-28 XXXXXX 中继 225 vs 单键 257
+            --   它的价位**定义上**就在 (最新收盘, 单键) 之间,拿它比单键恒假红(N XXXXXX 中继 N vs 单键 N
             --   每晚复现)。这仍是结构判据(腿名闭集),不是 armer 白名单。
             -- 🔴 2026-10-08:成交钩子建的兑现腿 = 单键 ×(1−ε)(DEC-213 §1.1 限价回让 · ε 落在腿自己的
             --   `mechanical_checks.exit_structure.epsilon`)⇒ 期望值按腿上的 ε 折算,不复制常量(XXXXXX #2776
@@ -1293,13 +1293,13 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
             WHERE t.trigger_type = 'above' AND t.arm_side = 'sell'
               AND COALESCE(t.leg, '') <> 'relay_exit'
               AND t.status IN ('armed', 'pending_arm')
-              -- 🔴 2026-10-14 `pending_work #928`(同 `#441` 先例):庭 /用户对这条腿裁过 `hold_as_is`
-              --    = 人裁「按原腿语义维持」⇒ 不再拿它比单键。实证 XXXXXX #2890 12.00 =用户10-11 自定
+              -- 🔴 2026-10-14 `pending_work #928`(同 `#441` 先例):庭 / 用户对这条腿裁过 `hold_as_is`
+              --    = 人裁「按原腿语义维持」⇒ 不再拿它比单键。实证 XXXXXX #2890 N = 用户 N 自定
               --    「冲高 ≥12.00 减至 25%」的减仓腿(已盖 hold_as_is),单键 17.70 是买入锁定兑现价,
               --    两个数本来就不该相等 ⇒ 每夜进庭必办却清不掉。
               AND COALESCE(t.court_ruling_kind, '') <> 'hold_as_is'
               -- 🔴 2026-10-23 `pending_work #995`:兑现 = 成本之上卖出。价位低于持仓成本的卖出上穿腿是
-              --    止损后的反抽清仓(10-22 夜 XXXXXX #3572 271.84 vs 成本 391.41 · 硬止损 284.69 已破),
+              --    止损后的反抽清仓(N 夜 XXXXXX #3572 N vs 成本 N · 硬止损 N 已破),
               --    拿它比单键 525 恒假红、清仓前每晚重报 ⇒ 不进本核(结构判据 · 与 relay_exit 同类)。
               --    无持仓(只有活预案)的票没有成本可比 ⇒ 照旧核。
               AND NOT EXISTS (
@@ -1394,7 +1394,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
           LEFT JOIN eq ON eq.code = h.code
          WHERE h.closed_at IS NULL AND COALESCE(h.quantity_shares, 0) > 0
            AND k.locked_at >= COALESCE(h.cycle_opened_at, h.first_added_at, '-infinity'::timestamptz)
-           -- 「到过」只认锁价之后:exit_quality 按整个持仓周期记首触(XXXXXX 首触 06-30,单键 09-03 才锁 257)
+           -- 「到过」只认锁价之后:exit_quality 按整个持仓周期记首触(XXXXXX 首触 N,单键 N 才锁 N)
            AND NOT (COALESCE(eq.target_touched, FALSE)
                     AND eq.target_touched_on >= (k.locked_at AT TIME ZONE 'Asia/Shanghai')::date)
            AND (h.realize_deadline IS NULL
@@ -1501,7 +1501,7 @@ LEDGER_CHECKS: dict[str, dict[str, Any]] = {
         ),
         "queue": True,
         "why": (
-            "🔴 动态量之后漂了阈值不跟 —— 300395「跌破 cost_50pct 88.80」三天后两种读法结论相反;"
+            "🔴 动态量之后漂了阈值不跟 —— 300395「跌破 cost_50pct N」三天后两种读法结论相反;"
             "机械照旧拿收盘价比那个静态价,该条会**静默失效**。"
             "处置:改写成比值条款 —— `upsert_holding_thesis` 该条带 `metric_ref`(如 `close/weight_avg`;"
             "`close/cost_50pct` 中位成本也可 · 2026-11-06 筹码换 tushare 后有值)+ `direction` + 比值 `threshold`"

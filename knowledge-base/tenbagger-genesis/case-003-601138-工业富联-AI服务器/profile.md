@@ -98,7 +98,7 @@
 - `industry-supply-chain/ai-server/`
 
 ## 防回归
-grep `DEC-046` `case-003` · 凭感觉删 =用户直接打回
+grep `DEC-046` `case-003` · 凭感觉删 = 用户直接打回
 
 ## 元数据
 - ship 日期:2026-05-06

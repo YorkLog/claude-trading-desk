@@ -28,7 +28,7 @@
 - 列:+15 分钟(分钟线)· 当日收盘 · 次日收盘 · 第 5 个交易日收盘 —— 后三列只经前向收益助手(`fill_facts.after_returns` · 复权比值 ·
   「第 N 日」按交易日历数 · 停牌那一格空不顺延 · W8 第 3 组换尺;原为未复权收盘、这只票自己的行序)。
 - 卖出 / 减仓指令:之后**涨** = 卖早了(反向);卖出腿到价没裁之后跌 = 止损没走。读数不是闸,机器不改阈值;均值与中位并排。
-- DEC-332 ⑤:直接成交期指令分 成交 / 未成交(原因)/用户坚持;自评窗不跨纪元(`era_floor`)。
+- DEC-332 ⑤:直接成交期指令分 成交 / 未成交(原因)/ 用户坚持;自评窗不跨纪元(`era_floor`)。
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ WITH days AS (
    WHERE trade_date <= %(t)s AND trade_date >= %(t)s::date - 30 AND trade_date >= %(era)s
    ORDER BY 1 DESC LIMIT %(n)s
 ), ev AS (
-  -- DEC-332 ⑤:指令行带「成交状态 | 依据类 | 未成交原因」(直接成交期分 成交 / 未成交(原因)/用户坚持 · 之前的行三格全空 ⇒ 旧分组)
+  -- DEC-332 ⑤:指令行带「成交状态 | 依据类 | 未成交原因」(直接成交期分 成交 / 未成交(原因)/ 用户坚持 · 之前的行三格全空 ⇒ 旧分组)
   SELECT dd.trade_date AS d, dd.code, dd.action AS act, 'directive' AS src,
          NULLIF(concat_ws('|', COALESCE(dd.fill_status, ''), COALESCE(dd.basis_kind, ''),
                           COALESCE(dd.fill_detail ->> 'reason_cn', '')), '||') AS why,
@@ -193,7 +193,7 @@ def _group(src: str | None, act: str | None, why: str | None = None) -> str:
         if act in _BUY_ACTIONS
         else ("卖出 / 减仓指令" if act in _SELL_ACTIONS else "其它指令")
     )
-    # rule:score.data_era · rule:desk.user_insist(DEC-332 ⑤:直接成交期分 成交 / 未成交(原因)/用户坚持 · 旧行 why 空 ⇒ 旧分组)
+    # rule:score.data_era · rule:desk.user_insist(DEC-332 ⑤:直接成交期分 成交 / 未成交(原因)/ 用户坚持 · 旧行 why 空 ⇒ 旧分组)
     if src == "directive" and why:
         fs, bk, rc = (str(why).split("|") + ["", "", ""])[:3]
         if bk == "user_insist":
@@ -280,7 +280,7 @@ def summarize(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
 
 
 def reversal_lines(summary: Mapping[str, Any]) -> list[str]:
-    """纯函数:反向提示(读数 · 不是闸)—— 卖出腿到价没裁之后跌 · 卖出之后平均上涨 · 买入 0 笔.
+    """纯函数:反向提示(读数 · 不是闸)—— 卖出腿到价没裁之后跌 · 卖出之后平均上涨 · 买入 N 笔.
 
     🔴 W8 换尺:买入侧「放过 / 放弃 / 到价超时之后涨了 ⇒ 标红」整段删 —— 「漏」只看第一屏机会账四格(没有按规则算的红标阈值)。
     卖出侧两句一字没动(`tests/**/test_w8_keep_half_pins*.py`)。
@@ -302,7 +302,7 @@ def reversal_lines(summary: Mapping[str, Any]) -> list[str]:
         (g.get("买入指令") or {}).get("n") or (g.get("买入指令 · 成交") or {}).get("n")
     ) and summary.get("days"):
         out.append(
-            "⚠️ 窗内**买入指令 0 笔** —— 对着第一屏机会账四格看:是判断不买(放过 · 带读数)、底线拦,还是没看见?开场写一句"
+            "⚠️ 窗内**买入指令 N 笔** —— 对着第一屏机会账四格看:是判断不买(放过 · 带读数)、底线拦,还是没看见?开场写一句"
         )
     return out
 
@@ -484,10 +484,10 @@ def render_desk_selfcheck(conn: Any, t: date) -> list[str]:
 # ══ 第一屏 · 第一把尺(全盘复盘 12-03 C-4 · 设计稿第 6 层「作战台怎么用」)══════════════════════════════
 
 RULER_HEAD = (
-    "## 🪞 第一把尺 · 最近 10 笔已了结的(每笔按实际成交价 · 未扣费 · 并排它的篮子与中证1000 · 按买入那一刻的主线度档小计 ·"
+    "## 🪞 第一把尺 · 最近 N 笔已了结的(每笔按实际成交价 · 未扣费 · 并排它的篮子与中证1000 · 按买入那一刻的主线度档小计 ·"
     " 读完答一句「哪一类在反向、今天怎么调」)"
 )
-#: 第一屏列几笔(设计稿第 6 层:最近 10 笔已了结的)
+#: 第一屏列几笔(设计稿第 6 层:最近 N 笔已了结的)
 RULER_RECENT_N = 10
 #: 被放过的主线龙头与前排之后 5 日:列最近几条
 FWD5_RECENT_N = 8
@@ -503,7 +503,7 @@ def _names(conn: Any, codes: list[str]) -> dict[str, str]:
 
 # rule:score.four_scorecards
 def _ruler_first_screen(conn: Any, t: date) -> list[str]:
-    """第一屏:最近 10 笔已了结的(赚了多少 · 篮子同期 · 中证1000)· 按主线度档一行一个小计 · 在持的另列 ·
+    """第一屏:最近 N 笔已了结的(赚了多少 · 篮子同期 · 中证1000)· 按主线度档一行一个小计 · 在持的另列 ·
     最近被放过的主线龙头前排之后 5 日怎样(读 `trade_ruler_daily` · `opportunity_ledger_daily.fwd5_*`)."""
     from src.fetch import trade_ruler as tr
 
@@ -551,7 +551,7 @@ def _ruler_first_screen(conn: Any, t: date) -> list[str]:
             "- 最近被放过的主线龙头 / 前排之后 5 日:还没有到期的(放过后第 5 个交易日 20:40 补)"
         )
     out += [
-        "- 读法:只念读数、不出「该不该」;样本 < 5 笔的小计不下结论;🔴 不再拿「当天封没封」评自己今天买得对不对(那一格降为读数)。",
+        "- 读法:只念读数、不出「该不该」;样本 < N 笔的小计不下结论;🔴 不再拿「当天封没封」评自己今天买得对不对(那一格降为读数)。",
         "",
     ]
     return out
@@ -881,7 +881,7 @@ def _follow_section(conn: Any, t: date) -> list[str]:
 
 # ══ 按入场类别分开记分(W8 第 4 组 · 指令账 `price_trace.entry_class` · 十五类 + 三种入口)══════════════════════════
 
-#: 没带入场类别的买入成交归哪组(加仓 / 换仓买腿 / 恐慌腿 /用户坚持 · 它们不走五行)
+#: 没带入场类别的买入成交归哪组(加仓 / 换仓买腿 / 恐慌腿 / 用户坚持 · 它们不走五行)
 NO_CLASS = "(没带入场类别)"
 USER = "用户坚持"
 
@@ -990,7 +990,7 @@ def _entry_class_section(conn: Any, t: date) -> list[str]:
             f"| {k} · {s_.get('door')} | {s_['n']} | {_fmt(s_.get('rc'))} | {_fmt(s_.get('t1'))} | {_fmt(s_.get('t5'))} |"
         )
     lines.append(
-        f"- 没带入场类别(加仓 / 换仓买腿 / 恐慌腿 · 它们不走五行):{st['no_class_n']} 笔 ·用户坚持单列"
+        f"- 没带入场类别(加仓 / 换仓买腿 / 恐慌腿 · 它们不走五行):{st['no_class_n']} 笔 · 用户坚持单列"
     )
     lines.append("")
     return lines

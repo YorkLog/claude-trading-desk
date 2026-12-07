@@ -1,10 +1,10 @@
-"""DEC-074 · holdings 表加 last_buy_date(2026-05-20 ship ·用户钦定 · T+1 enforce)
+"""DEC-074 · holdings 表加 last_buy_date(2026-05-20 ship · 用户钦定 · T+1 enforce)
 
 Revision ID: 0019
 Revises: 0018
 Create Date: 2026-05-20
 
-✅ DEC-074 钦定(2026-05-20 ·用户拍板 · cron timing rebalance + T+1 enforce)
+✅ DEC-074 钦定(2026-05-20 · 用户拍板 · cron timing rebalance + T+1 enforce)
    ⚠️ holdings 表加 last_buy_date DATE NULL 列 · 每次 buy/add upsert 时填 today_cn()
    ⚠️ record_decision sell action 加 T+1 check · 当日买入禁卖
 

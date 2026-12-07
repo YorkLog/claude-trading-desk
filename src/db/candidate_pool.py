@@ -10,7 +10,7 @@
 - 单表 candidate_pool · 飞书 ↔ PG 双向同步留 B-3 第 4 批(决策 2a · 路线图)
 - 软删除 removed_at IS NULL = in pool(list_today / list_prior_n_days 走 IS NULL 过滤)
 - source 字段对齐 Hook_38 docstring(user_self / user_friend / system / weekly_screen)
-  · b3-batch3 加 'user_self'(决策 12 钦定 · 2026-04-27)·用户自选股(同花顺自选股录入)
+  · b3-batch3 加 'user_self'(决策 12 钦定 · 2026-04-27)· 用户自选股(同花顺自选股录入)
 - 跟 src/db/holdings.py 范式一致(_to_X / db_session / @transactional)
 - DEC-047 D-5:_today_local() 用 UTC+8 · 修 L-B2-27 timezone bug · 已迁出到 src/core/time_utils.py:today_cn()(2026-05-09 master_plan_v2 Step 7 物理删 throttle.py)
 
@@ -146,7 +146,7 @@ def list_in_pool() -> list[dict[str, Any]]:
         return []
 
 
-# ⚠️ DEC-158 C2/C3 钦定(2026-07-04 ·用户拍板 §2-8 dormant 分层替代硬清退)
+# ⚠️ DEC-158 C2/C3 钦定(2026-07-04 · 用户拍板 §2-8 dormant 分层替代硬清退)
 # 前身 list_expired_candidates(Hook_44 · 主方案 line 1045 · 30 天硬清退)· Hook 已 DEC-065 砍 ·
 # 死函数改造为 dormant 降档查询底座(C3)。30 天阈值语义保留 · 「清退」升级为「降 dormant 不删除」。
 # 降档三条件(缺一不降):
@@ -293,9 +293,9 @@ def promote_dormant_on_activity(
 
 
 # ⚠️ 决策 12 钦定(2026-04-27 b3-batch3)· 加 'user_self' 类别
-#用户自选股(同花顺自选股 / 自维护清单)语义 ≠ user_friend / system / weekly_screen
+# 用户自选股(同花顺自选股 / 自维护清单)语义 ≠ user_friend / system / weekly_screen
 # 不允许凭感觉移除 'user_self' · 重大变更需用户当场拍板
-# 历史背景:用户2026-04-27 给截图录入 6 持仓 + 4 自选 · 4 自选 source='user_self'
+# 历史背景:用户 2026-04-27 给截图录入 6 持仓 + 4 自选 · 4 自选 source='user_self'
 #
 # DEC-085 v8 钦定(2026-05-28 · Step 9)· 加 4 v8 早期发现 source
 # 重大变更需用户当场拍板 · 不允许凭感觉移除
@@ -600,8 +600,8 @@ def mark_fast_track(
                 ELSE candidate_pool.added_at
             END,
             -- 🔴 2026-10-18(周会 #966):软删行被快速通道复活 = 这一次是 system 发现的 ⇒ 来源改记 system
-            --    (原样保留旧来源 ⇒ 002134 / 603906 以「r1_early · 10-16 / 10-09 入池」出现,而 r1_early 写方早已停)·
-            --   用户手工来源照旧保护;在池行不动来源
+            --    (原样保留旧来源 ⇒ XXXXXX / XXXXXX 以「r1_early · N / N 入池」出现,而 r1_early 写方早已停)·
+            --    用户手工来源照旧保护;在池行不动来源
             source = CASE
                 WHEN candidate_pool.source IN ('user_self', 'user_friend') THEN candidate_pool.source
                 WHEN candidate_pool.removed_at IS NOT NULL THEN 'system'

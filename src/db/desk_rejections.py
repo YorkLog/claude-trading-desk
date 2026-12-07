@@ -129,7 +129,7 @@ def gate_key_of(text: str, operation: str | None = None) -> str:
 
 
 def args_digest(args: dict[str, Any]) -> dict[str, Any]:
-    """入参摘要(纯函数):顶层几键 + 五行的对象键 / 入场类别 / 哪本账 ·用户坚持的原话前 40 字."""
+    """入参摘要(纯函数):顶层几键 + 五行的对象键 / 入场类别 / 哪本账 · 用户坚持的原话前 40 字."""
     out: dict[str, Any] = {k: args.get(k) for k in _DIGEST_KEYS if args.get(k) is not None}
     br = args.get("basis_readings")
     if isinstance(br, dict):

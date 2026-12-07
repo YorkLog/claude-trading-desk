@@ -4,7 +4,7 @@ Revision ID: 0091
 Revises: 0090
 Create Date: 2026-07-04
 
-⚠️ DEC-158 钦定(2026-07-04 ·用户拍板 §2-8 dormant 分层替代硬清退)· 重大变更需用户当场拍板
+⚠️ DEC-158 钦定(2026-07-04 · 用户拍板 §2-8 dormant 分层替代硬清退)· 重大变更需用户当场拍板
 详见 docs/proposals/DEC-158-PLAN-execution-chain-overhaul-2026-07-04.md §4 Batch C(C2/C4)+ §5
 
 ## 为什么(根因 · 审计 §1)

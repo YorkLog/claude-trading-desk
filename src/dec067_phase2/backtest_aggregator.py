@@ -14,7 +14,7 @@ LLM 真核**新决策前** · prepare 同类决策真核 history → bash invoke
 真核 grouping 维度(枚举 · 真核 SQL GROUP BY):
 - action_type 真核 buy/sell/reduce_30/reduce_50/clear/hold/switch
 - domain 真核 stocks / commodity_futures / lh_pig
-- confidence_bucket 真核 [1-3 / 4-6 / 7-8 / 9-10]
+- confidence_bucket 真核 [1-N-N-N-10]
 - source 真核 project_dialogue / scheduled_task / artifact_recorder / user_dialogue / live_trading
 
 真核输出 schema(BacktestAggregateResult):
@@ -102,7 +102,7 @@ class AggregateInput(BaseModel):
     # 治的病:本聚合器是 `query_decision_prior` 的唯一数据源,而 `query_decision_prior` 又是
     # skill-81(贝叶斯决策更新)取**历史基率先验**的地方。此前它无 source 过滤 ⇒
     # **用户本人的操作被当成系统决策算进系统的先验**。
-    # 真核 2026-08-09(domain=stocks / 180 天 / limit 200):200 行里 **15 行(7.5%)是人工侧**。
+    # 真核 2026-08-09(domain=stocks / 180 天 / limit 200):200 行里 **15 行(N)是人工侧**。
     #
     # ⚠️ **这条订正了 2026-08-09 审计的一个结论**:当时查了 `fetch/winrate_strata.py:145` 有
     # 硬过滤,就下了「胜率/校准/EV 闸未被污染」的结论 —— 那个结论**只对 EV 闸那条路成立**。

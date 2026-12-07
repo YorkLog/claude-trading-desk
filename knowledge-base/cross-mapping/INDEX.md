@@ -198,7 +198,7 @@ peer_industry_template: "liquor"  # 链接到 cross-mapping/liquor/template.md(P
 
 **INDEX 实装版本**:v1.0(Phase B 第 2 批 B2-15 ship · 2026-04-29 · R32 v7.1)
 **详细 9 大行业 template.md**:Phase D 知识库填充批
-**修订需 RFC + 24h +用户第三方审查**
+**修订需 RFC + 24h + 用户第三方审查**
 
 ## 2026-09-05 核(DEC-218 第 6g 批 · valuation-comprehensive 消费件核补)
 
@@ -226,7 +226,7 @@ peer_industry_template: "liquor"  # 链接到 cross-mapping/liquor/template.md(P
   - A 股名按现名:韦尔股份 → 豪威集团(2025 更名)· 华夏幸福 → *ST华幸 · 洋河 → 洋河股份 · 万科 → 万科A。
   - 「同上」占位改显式 ticker —— 旧文 `search_us_peers('000858')` 会把字符串「同上」当同业返回;ICON → ICLR(ICON plc 真 ticker)· 6758.JP → 6758.T(yfinance 后缀 · `get_us_stock_daily` 口径);双林股份是汽车制造业(PG `stocks` 行业),从消费电子表删;万科 vs SPG 标弱可比。
   - 改后 `_load_cross_mapping` 实跑:mapping 行数与行业数见回执 `docs/audits/receipts/KB-audit-close-2026-09-06.md` §2。
-- **✅ 已补(2026-09-08 · `pending_work #420` ·用户拍板(略))**:七只逐只**联网真核 H 代码**后加行 ——
+- **✅ 已补(2026-09-08 · `pending_work #420` · 用户拍板(略))**:七只逐只**联网真核 H 代码**后加行 ——
   澜起 688008→**06809.HK**(2026-02-09)· 兆易 603986→**03986.HK**(2026-01-13)· 先导 300450→**00470.HK**(2026-02-11)·
   胜宏 300476→**02476.HK**(2026-04-21)· 华勤 603296→**03296.HK**(2026-04-23)· 三环 300408→**06951.HK**(2026-07-09)·
   中际旭创 300308→**03308.HK**(2026-07-30)。**七只全部 5 位格式,来源为交易所挂牌公告 / 主流财经媒体,逐只单独核过,无一只靠推测**。

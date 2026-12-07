@@ -2,7 +2,7 @@
 --
 -- 前置:
 --   01_init_cluster.sql 已跑 · shared_preload_libraries = 'pg_stat_statements' 已写入 postgresql.auto.conf
---  用户在管理员 PowerShell 跑:Restart-Service postgresql-x64-16
+--   用户在管理员 PowerShell 跑:Restart-Service postgresql-x64-16
 --
 -- 用法:
 --   export PGPASSWORD=$(uv run python -c "from src.core.secrets import get_secret; print(get_secret('pg_password'))")
@@ -20,7 +20,7 @@
 \echo '=== Verify shared_preload_libraries is loaded ==='
 SELECT name, setting FROM pg_settings WHERE name = 'shared_preload_libraries';
 -- Expect: setting = 'pg_stat_statements'
--- If empty,用户has not restarted PG yet
+-- If empty, 用户 has not restarted PG yet
 
 \echo ''
 \echo '=== [1/3] Set pg_stat_statements.track = top ==='

@@ -1,4 +1,4 @@
-"""传送带接线 · `dossier_queue.reason` 白名单加 `pool_entry`(2026-08-16 ·用户拍板)
+"""传送带接线 · `dossier_queue.reason` 白名单加 `pool_entry`(2026-08-16 · 用户拍板)
 
 ## 真病:月度基线的供单方名单在冷启动那天被冻住了
 

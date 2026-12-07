@@ -3,7 +3,7 @@
 ## 它治什么
 
 庭对候选票写 observe / reject 时,此前只有散文 `falsification`;没有任何 0-LLM 能判「它错了没」,于是
-「观察」永远不被证伪(P0-a:002487 09-28「若 09-30 放量越 45 则属错失」—— 10-01 +7.8% 越线,次夜零字)。
+「观察」永远不被证伪(P0-a:XXXXXX N「若 N 放量越 45 则属错失」—— N N 越线,次夜零字)。
 DEC-262 C1 把证伪写成结构(`decisions.verdict_falsifier` · 与 `trade_plans.falsifier` 同形),本模块每晚用
 **同一个求值器** `plan_falsifier.judge_falsifier` 判近 N 日的 observe / reject,结果落
 `mechanical_precheck_daily(scope='verdict_falsifier')`,命中行由 `pending_rulings.LEDGER_CHECKS['verdict_falsified']`
@@ -16,12 +16,12 @@ DEC-262 C1 把证伪写成结构(`decisions.verdict_falsifier` · 与 `trade_pla
 - 求值窗 = **庭日 +1 天**起到今天(庭日 = `court_day(decision_date)` · 庭看的是庭日那天的数据,那天的收盘不算)。
   🔴 2026-10-03 升级质量复核:此前把 `decision_date`(timestamptz · 庭 01:30 落库)原样当执行日传给
   `load_falsifier_facts` ⇒ price 型 `trade_date BETWEEN '10-08 01:30+08' AND …` 把裁决后**第一个交易日**排除
-  (正是 C1 立项原型 002487「10-01 +7.8% 越线」那一天);leader_break / cluster_count 型在 Python 里
+  (正是 C1 立项原型 XXXXXX「N N 越线」那一天);leader_break / cluster_count 型在 Python 里
   `date < datetime` 直接 TypeError ⇒ 被吞成 `no_data`,三种证伪两种永远判不出。
 - 只判**每只票最新**那条庭裁:同码之后若有新的票级裁决(庭 / 两槽 · 不含机械预裁行),旧行退出求值 ——
   否则价线一直停在线上,同一条已被改判 / 维持并换线的旧裁决会每晚重进必办队列。
 
-## 🔴 价格型按扣大盘的超额判(DEC-330 A8 · 2026-11-06用户(略))
+## 🔴 价格型按扣大盘的超额判(DEC-330 A8 · 2026-11-06 用户(略))
 
 观察 / 否的 `price` 型证伪(`close_above` / `close_below`)不再拿原始收盘比价线:庭写的价线先换成**相对庭日收盘的幅度**
 (线 ÷ 庭日收盘 − 1),再与「本票自庭日收盘的涨幅 − 基准同期涨幅」比 —— 普涨日整片票一起越线,说的是大盘,不是庭等的事来了。

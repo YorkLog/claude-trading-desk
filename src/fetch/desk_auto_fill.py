@@ -1,10 +1,10 @@
-"""`desk_auto_fill` · 执行官指令挂单扫(DEC-332 §5.1 · 2026-11-11用户拍板 · 0-LLM · 交易日 09:25 ~ 15:01 每分钟一拍).
+"""`desk_auto_fill` · 执行官指令挂单扫(DEC-332 §5.1 · 2026-11-11 用户拍板 · 0-LLM · 交易日 09:25 ~ 15:01 每分钟一拍).
 
 扫当日在途指令(未作废 · 未撤回 · 未成交)⇒ 按实时行情核可成交(`src/db/desk_fill.judge_fill`)⇒ 能成交就走唯一一条
 记账路径(`src/db/execution_book.book_execution` · `fill_source='auto'`)记成交;不能成交的挂着并写明原因;
 15:01 那一拍按收盘集合竞价结果核一次,余下标 `expired_unfilled`(指令当日有效)。时段表见 `desk_fill` 模块头。
 
-🔴 红线 8:纯规则 —— 只按执行官**已发出**的指令核行情与记账,不产生任何新判断;它记的是同一本系统账(现在是记账期 · 真实下单在用户· `era.bookkeeping_stage`)。
+🔴 红线 8:纯规则 —— 只按执行官**已发出**的指令核行情与记账,不产生任何新判断;它记的是同一本系统账(现在是记账期 · 真实下单在用户 · `era.bookkeeping_stage`)。
 成交 / 挂单状态变化进作战台事件流(`DIRECTIVE_FILLED` / `DIRECTIVE_RESTING` · `scripts/desk/desk_events.py`)唤醒执行官。
 """
 

@@ -18,7 +18,7 @@
 - iFinD「日内快照」按时间窗查 ~3 秒级序列 · 覆盖 09:15-09:25 集合竞价窗口
 - 撤单率 = 从竞价快照十档委托量序列 delta【近似】· 诚实标"非交易所逐笔撤单原始流"
 - 逐笔委托/撤单原始流 iFinD HTTP 无(策略不需要 · 不硬造)→ get_large_order_tick 重定义为
-  "大单资金流方向"(主买/主卖总额 · real_time_quotation ·用户2026-06-02 拍板)· 非逐笔成交流
+  "大单资金流方向"(主买/主卖总额 · real_time_quotation · 用户 2026-06-02 拍板)· 非逐笔成交流
 
 降级契约(L6 黄金范式 query_intraday · DEC-109):
 - 真数据 OR 真 ToolError · iFinD 报错/空窗口/停牌 → 抛 DataSourceError(wrap 转 ToolError)
@@ -101,7 +101,7 @@ def large_order_tick_emergency(code: str, thscode: str, threshold_amount: float)
 
     - `direction` / 主动买卖额 = 腾讯 3 秒成交窗全档主动(`tx_tick` · 与 iFinD `activebuy_amt − activesell_amt` 同义:外盘 − 内盘)
     - `direction_main` / `main_net_two_tier` = 读数表 `big_net_day`(问财 dde大单净额 = 特大 + 大 · 系统主力口径 · ≤5 分钟旧)
-    - `fine_grained` 全空:🔴 3 秒窗**分不出委托档** —— 10-15 实测 XXXXXX N 窗里 N 窗 ≥N 万,
+    - `fine_grained` 全空:🔴 3 秒窗**分不出委托档** —— N 实测 XXXXXX N 窗里 N 窗 ≥N 万,
       按窗额分档 = 全档本身(+11.3 亿),而委托分档的主力是 −19.3 亿(tushare moneyflow),方向相反 ⇒ 不出
     """
     from src.fetch import tx_tick
@@ -254,9 +254,9 @@ def _committee_from_levels(row: dict[str, Any], depth: int = COMMITTEE_DEPTH) ->
     """委比 = (买 depth 档量 − 卖 depth 档量) ÷ (两者之和) × 100 · 两侧全空 ⇒ None.
 
     🔴 #900(2026-10-13 · 下午场执行官登记 · ③ 场监控现场验算):iFinD `committee` 与同一返回体的档量对不上 ——
-    13:19 同一行:002441 `commission_diff` +1701 恰 = 五档买量 − 五档卖量,五档委比 +66.7、十档 +42.8,
+    N:N 同一行:XXXXXX `commission_diff` +N 恰 = 五档买量 − 五档卖量,五档委比 N、十档 N,
     而 `committee` 给 N(**符号相反**);XXXXXX 五档买卖相等(委差 0)而 `committee` N;
-    XXXXXX / 601811 两者接近。⇒ `committee` 不是近端盘口的委比(疑为全簿总委买 / 总委卖 · 未核实),
+    XXXXXX / XXXXXX 两者接近。⇒ `committee` 不是近端盘口的委比(疑为全簿总委买 / 总委卖 · 未核实),
     拿它生成「强势卖盘」解读会把买盘厚读成卖压(执行官 13:13 现场读到)。改为按同一返回体自算五档委比。
     """
     b = _sum_levels(row, "bidSize", depth)

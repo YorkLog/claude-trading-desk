@@ -4,7 +4,7 @@ Revision ID: 0052
 Revises: 0051
 Create Date: 2026-06-05
 
-✅ DEC-117 钦定 阶段B Tier2 域④(用户§12 全认可 · 实现序 涨停首位)· 北极星 tushare 数据接通
+✅ DEC-117 钦定 阶段B Tier2 域④(用户 §12 全认可 · 实现序 涨停首位)· 北极星 tushare 数据接通
 
 ## 为什么(§12 域④:升级 classify_stage 给真封单/真炸板/真连板数)
 
@@ -15,16 +15,16 @@ classify_stage **保留作盘中 fallback**(铁律 11 不删 · tushare EOD 17:0
 
 ## 单位(真测确认 · 零号铁律三次为什么 · 逐接口不假设)
 
-amount/limit_amount/float_mv/total_mv/fd_amount = **元**(真测 2026-06-05 000031:
+amount/limit_amount/float_mv/total_mv/fd_amount = **元**(真测 N-06-05 XXXXXX:
 total_mv=11358730361.6 ÷ daily_basic_daily.total_mv_yi=113.5873亿 = 1.0000e8 → 元 ·
 ≠ daily_basic 的万元 · ≠ 个股 moneyflow_dc 的万元)· **无 unit_conversions**(防误加暗坑)。
-float_mv=流通市值 / total_mv=总市值(真测 000539:float_mv 210.8亿=dq.mcap_yi · total_mv 433亿=dbb.total_mv_yi)。
+float_mv=流通市值 / total_mv=总市值(真测 XXXXXX:float_mv N亿=dq.mcap_yi · total_mv 433亿=dbb.total_mv_yi)。
 
 ## 取值(真测枚举)
 
 - limit_status(tushare `limit`)= U(涨停)/D(跌停)/Z(炸板)· ⚠️ 列名避 SQL 保留字 limit
 - limit_times = 连板数(float·炸板 NaN→NULL · U 真连板 1/2/3...)
-- open_times = 当日封板打开次数(int · 000608=13 炸 13 次终封)
+- open_times = 当日封板打开次数(int · XXXXXX=13 炸 13 次终封)
 - up_stat = 涨停统计串("1/1""2/3")· first_time/last_time = HHMMSS 封板时间
 
 ## PK 设计

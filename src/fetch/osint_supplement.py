@@ -1,4 +1,4 @@
-"""DEC-121 · 工业级 OSINT 产业验证数据层 supplement(2026-06-07 ship ·用户钦定四 Tier)
+"""DEC-121 · 工业级 OSINT 产业验证数据层 supplement(2026-06-07 ship · 用户钦定四 Tier)
 
 接北极星「吃透产业链 · 发现早期机会」+ DEC-116 卡点透镜一手验证面(起因:用户自评
 DEC-116「我们只从机构研报和数据角度出发」= 缺一手 OSINT 产业 scuttlebutt)。
@@ -8,7 +8,7 @@ DEC-116「我们只从机构研报和数据角度出发」= 缺一手 OSINT 产�
 - **Tier1 投资者互动问答 investor_qa**(per-symbol over universe · candidate_pool ∪ holdings)
   - 深市(000/001/002/003/300/301)· ak.stock_irm_cninfo · 真测 5/5 通 · JSON robust · 回答内联
   - 沪市(600/601/603/605/688/689)· 自建 sns.sseinfo type=11 爬虫(akshare wrapper 真测 4/4 空
-    =`len<300 break` bug · 底层源对活跃股可取:601127=193KB 真测)· HTML robust 自建
+    =`len<N break` bug · 底层源对活跃股可取:XXXXXX=193KB 真测)· HTML robust 自建
 - **Tier3 机构调研 institution_survey**(full-market-by-date · ak.stock_jgdy_detail_em)
   · 真测 267 行/日 · 替 DEC-117 真测坏掉的 tushare stk_surv
 
@@ -181,7 +181,7 @@ def fetch_szse_irm(code: str) -> list[dict[str, Any]]:
     try:
         df = _with_conn_retry(lambda: ak.stock_irm_cninfo(symbol=code), f"szse_irm {code}")
     except KeyError as e:
-        # 该票互动易零条问答 ⇒ akshare 拿空表按中文列名取列抛 KeyError(11-05 真调:301632 / 003008
+        # 该票互动易零条问答 ⇒ akshare 拿空表按中文列名取列抛 KeyError(N 真调:XXXXXX / XXXXXX
         # 抛、000001 正常 15 行)· 是「没有记录」不是取数失败 —— 此前每晚记 5~7 条 fail(10-28 起)
         if "None of [Index" in str(e):
             return []
@@ -215,7 +215,7 @@ def fetch_szse_irm(code: str) -> list[dict[str, Any]]:
 # ────────────────────────────────────────────────────────────
 # Tier1-B · 沪市上证e互动(自建 sns.sseinfo type=11 爬虫 · akshare wrapper len<300 bug 治本)
 # ⚠️ DEC-121 真测(2026-06-07)· akshare stock_sns_sseinfo 4/4 股返空(首页短 break)· 底层源
-#    对活跃股可取(601127 type=11=193KB)· 自建 robust 爬虫:修 break 逻辑 + 限页 + 防御解析。
+#    对活跃股可取(XXXXXX type=11=193KB)· 自建 robust 爬虫:修 break 逻辑 + 限页 + 防御解析。
 # ────────────────────────────────────────────────────────────
 
 _SSE_FEED_URL = "https://sns.sseinfo.com/ajax/userfeeds.do"
@@ -325,7 +325,7 @@ def fetch_sse_einteraction(code: str, max_pages: int = _SSE_MAX_PAGES) -> list[d
         for i in range(n_pairs):
             q_raw = txt[2 * i]
             a_raw = txt[2 * i + 1] if (2 * i + 1) < len(txt) else None
-            # 问文格式 ':赛力斯(601127)请问...' → 去 'name(code)' 前缀(取 ')' 后)
+            # 问文格式 ':赛力斯(XXXXXX)请问...' → 去 'name(code)' 前缀(取 ')' 后)
             question = q_raw.split(")", 1)[1].strip() if ")" in q_raw else q_raw.strip(": ")
             stock_name = q_raw.split("(", 1)[0].strip(": ") if "(" in q_raw else None
             # 时间:feed_from 偶问奇答 · 首行=日期(其余行=来源)
@@ -510,7 +510,7 @@ def fetch_institution_survey_by_notice(
     """公告日期 ∈ [start, end] 的全市场机构调研 → institution_survey 行(与 `fetch_institution_survey` 同 10 列映射).
 
     为什么按**公告日期**(2026-10-08 · `#842`):akshare 接口按**调研日期** > date 过滤,而投资者关系记录常在调研后
-    5~11 天才披露(688028:9/7~11 的调研 9/18 披露、9/22~23 的 9/28 披露)⇒ 「T-1..T-4 按调研日期」的窗口
+    5~11 天才披露(XXXXXX:9/7~11 的调研 9/18 披露、9/22~23 的 9/28 披露)⇒ 「T-1..T-4 按调研日期」的窗口
     结构上抓不到晚披露;10-08 实测公告日 ≥09-25 源有 2,583 行而库里同窗约 350 行。
     逐页取 · 某页无结果(9701)退避重试;重试用尽抛 RuntimeError。
     ⚠️ **深翻页上限**(2026-10-08 实测两次):约第 52 页(≈2,550 行)起一律回 9701 —— 不是偶发限频,是接口上限
@@ -611,10 +611,10 @@ def fetch_institution_survey_day(
     为什么(10-29 实测):三季报披露高峰一天 5,495 行 = 110 页,原「单日一次翻完」越过 ≈52 页上限 ⇒ 整天 RuntimeError、
     一行不入(期望集合 08:50 报「institution_survey 行类归零」)。先整天取;首页总页数 > `JGDY_MAX_PAGES` ⇒ 按
     `JGDY_CODE_BUCKETS` 四段取,哪段仍超就对半切(深度 ≤ max_depth)。缺口 = 没取到的段 + 原因(空列表 = 全取到)。
-    🔴 深度 14 不是 6(独立评审 2026-10-30):代码是扎堆分布的 —— 创业板只在 300001~301999,对半切 6 层后叶子仍有
+    🔴 深度 14 不是 6(独立评审 N-10-30):代码是扎堆分布的 —— 创业板只在 XXXXXX~XXXXXX,对半切 6 层后叶子仍有
     约 4,700 宽、照样包住整个创业板 ⇒ 创业板一段越线就整段丢(模拟 2,600 行丢 2,600)。多切的每一层只多一次
     首页请求(超限即停 · 空段立返)。首轮四段 `empty_ok` 按交易日(交易日的假 9201 照旧重试后报缺口),
-    对半切出来的子段才允许真空(302000~600000 这类本来就没有票的段)。
+    对半切出来的子段才允许真空(N~XXXXXX 这类本来就没有票的段)。
     """
     rows: list[dict[str, Any]] = []
     gaps: list[str] = []

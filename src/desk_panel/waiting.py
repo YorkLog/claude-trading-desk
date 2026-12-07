@@ -47,7 +47,7 @@ STATUS_ZH: dict[str, str] = {
     "unchecked": "扳机未核",
     "expired_recourt_pending": "到期待裁",
 }
-#: 卖出腿到价执行官没裁 ⇒ 机器照腿代卖的指令行 task_id(2026-11-12用户拍板 · `desk_fill.UNRULED_SELL_TASK_ID` 同值)
+#: 卖出腿到价执行官没裁 ⇒ 机器照腿代卖的指令行 task_id(2026-11-12 用户拍板 · `desk_fill.UNRULED_SELL_TASK_ID` 同值)
 UNRULED_SELL_TASK = "desk_unruled_auto_sell"
 #: 买入侧动作(指令账 `action`)· 其余按卖出侧
 DESK_BUY_ACTIONS = frozenset(

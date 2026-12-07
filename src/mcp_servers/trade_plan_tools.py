@@ -278,7 +278,7 @@ def tail_leg_shape_error(code: str, legs: list[dict[str, Any]]) -> str | None:
     """14:48 尾盘腿(close / tail_entry / tail_exit)的条件语言形状 · 有问题 ⇒ 拒收文案(带改法)· 纯函数.
 
     判据与 14:48 求值同一份(`plan_triggers.tail_checks_shape_problem`):写得进去、扳机却判「条件语言非法」的腿
-    挂着装样子,台账上看着「有」、实际永不卖(11-06 XXXXXX tail_exit 只写了 `exit_structure`)。
+    挂着装样子,台账上看着「有」、实际永不卖(N XXXXXX tail_exit 只写了 `exit_structure`)。
     """
     from src.fetch.plan_triggers import TAIL_WINDOW_LEG_KINDS, tail_checks_shape_problem
 
@@ -430,7 +430,7 @@ _ORIGIN_ARMER = {
 #   (`src/core/quick_check.py`)。原常量与计数函数整删(别再写回一个张数上限 · 审计件 02 §3)。
 
 
-#: kill–rearm 互斥(2026-09-19用户拍板 · 台账 ISSUE-0823C2 修法 ④ 的现役形态)
+#: kill–rearm 互斥(2026-09-19 用户拍板 · 台账 ISSUE-0823C2 修法 ④ 的现役形态)
 #: 价格型 kill 的 metric 族与 `kill_materialize._PRICE_METRICS` 同源('' = 没写 metric 就是收盘价)
 _PRICE_KILL_METRICS = frozenset(
     {"", "price", "close_price", "closing_price", "last_price", "current_price"}
@@ -513,7 +513,7 @@ def _resolve_track(
     """`track` 沿血缘继承(`pending_work #788` · 2026-10-03)· 返 `(track, 回执句)`.
 
     病:庭以 hold 行为 source 重落 position_court 卖出预案时不传 track ⇒ 复用的 executable 腿被 B2
-    **静默**降 advisory(XXXXXX #1603 / #2331 · XXXXXX #2282 / #2333 · 09-29 两夜),回执一个字不提。
+    **静默**降 advisory(XXXXXX #1603 / #2331 · XXXXXX #2282 / #2333 · N 两夜),回执一个字不提。
     治:缺则沿血缘取 —— ① 母裁决 `holding_horizon` → ② 其父裁决 → ③ 同码同侧最近一张带 track 的预案
     (与 `trigger_ledger._lookup_plan_lineage` 同法理:血缘字段编不错,回查补默认优于降级丢执行卡);
     取到哪一级回执写明;一级都没有 ⇒ 回执明说「executable 腿将按 B2 降 advisory」,让写单的人看见。
@@ -601,7 +601,7 @@ def _leg_append_eligibility(
 ) -> tuple[bool, str | None]:
     """同日同向预案已 armed 时,本单能不能**追加腿**而不是整单被拒(`pending_work #784` · 2026-10-03 · 纯函数).
 
-    病:09-28 庭要给 XXXXXX 的 armed 卖出预案补第二条上行腿(中继 225 + 单键 257),`upsert_plan` 对非
+    病:N 庭要给 XXXXXX 的 armed 卖出预案补第二条上行腿(中继 N + 单键 N),`upsert_plan` 对非
     born/provisional 一律 `rejected` ⇒ 庭无法同时挂「中继 + 单键兑现」,只能二选一。
     追加的边界(每条都是为了不把「换单」「改价」偷渡成追加):① 现存单 armed ∧ 卖出 / 减仓侧(买入侧 born 本就可覆盖,
     armed 买单按 R1 §3 仍拒);② 同 origin(同一个武装身份,幂等键才对得上);③ 本单全是盘中价格腿(竞价 / 尾盘腿住
@@ -745,7 +745,7 @@ def record_trade_plan_impl(conn: Any, payload: dict[str, Any]) -> dict[str, Any]
         has_ledger_legs=any(str(x.get("leg") or "") in _LEDGER_LEGS for x in legs_in),
     )
     payload = {**payload, "track": _track}
-    # 🔴 DEC-235(2026-09-24用户拍板 a+c)· **下单夜写死唯一证伪条件,次晚只核它不重裁**。
+    # 🔴 DEC-235(2026-09-24 用户拍板 a+c)· **下单夜写死唯一证伪条件,次晚只核它不重裁**。
     #   🪦 买入侧 `theme_ignition` 庭单必带的那一半随买入预案退场(DEC-338);带了 ⇒ 形状归一 + 活性核
     #   (条件下单夜已成立 / 簇键不存在 / 价明显写错 = 「死证伪」同样拒收)。其余单可选。
     _falsifier_raw = payload.get("falsifier")
@@ -788,7 +788,7 @@ def record_trade_plan_impl(conn: Any, payload: dict[str, Any]) -> dict[str, Any]
         )
         if _loose:
             raise ValueError(_loose)
-    # 🔴 DEC-236(2026-09-24用户拍板 A)· **人机分歧态下,庭的卖出 / 减仓预案拒收**(不再每晚重挂同一条卖腿)。
+    # 🔴 DEC-236(2026-09-24 用户拍板 A)· **人机分歧态下,庭的卖出 / 减仓预案拒收**(不再每晚重挂同一条卖腿)。
     #   放行只认 `divergence_release` ∈ {kill_hit, user_agreed},并在同事务关分歧态。只拦 position_court(庭);
     #   `user_adhoc` / `sentinel_fallback` 不拦(人自己要卖 / 哨兵兜底不是庭在重挂)。读不到分歧态按放行(warning)。
     _div_notes: list[str] = []
@@ -925,7 +925,7 @@ def record_trade_plan_impl(conn: Any, payload: dict[str, Any]) -> dict[str, Any]
             # 🔴 2026-09-02 · PLAN 1.16 / DEC-210(L1 F-04)· 竞价腿参数落到**求值面**上。
             #   竞价腿住 plan.legs(不进 ledger),而 `eval_auction_leg` 只读
             #   `leg.mechanical_checks` —— 庭写在腿顶层的 `price_band` / `template_id`
-            #   它一个都看不见 ⇒ 000807 那张单以 `checks={}` 求值,等于没有任何进场判据。
+            #   它一个都看不见 ⇒ XXXXXX 那张单以 `checks={}` 求值,等于没有任何进场判据。
             _normalize_auction_leg(code, leg)
             final_legs.append(leg)
             continue
@@ -1199,7 +1199,7 @@ def _retire_direct_arm_siblings(
 
     庭对同一条裁决产了**两条载体**:`#1604` 走 `record_decision(armed_triggers)` 直挂
     (`playbook_id IS NULL` · `mechanical_checks={}` · 09:30 fired 就推了执行卡)与 `#1605`
-    走 `record_trade_plan` 的预案腿(`pending_arm` 等哨兵放行 · 这道放行 DEC-338 已随夜里买单退役),**触发价同为 27.20**。
+    走 `record_trade_plan` 的预案腿(`pending_arm` 等哨兵放行 · 这道放行 DEC-338 已随夜里买单退役),**触发价同为 N**。
     于是 09:26 卡二说「未放行」、09:30 执行卡说「可直接执行」—— 同一笔下注,两张卡互相矛盾。
     活 executable 腿 26 条里 10 条(38%)无 plan 血缘,预案层的寿命 / 哨兵 / 同标同向唯一
     三条契约对它们**全部无效**。
@@ -1263,7 +1263,7 @@ def _retire_superseded_legs(
 ) -> list[int]:
     """同日预案被覆盖时,把**上一版遗留的腿**转 `replaced`(2026-08-19 · ISSUE-0817K 真根因).
 
-    ## 病(300308 · 2026-08-18 20:30 真实发生)
+    ## 病(XXXXXX · N-08-18 N:N 真实发生)
 
     `record_trade_plan` 对同日同标同向的预案是**覆盖**语义,且 `trade_plans.legs`
     是**全量覆盖**(不是 append)。那晚裁决庭改了三次主意:
@@ -1427,7 +1427,7 @@ def _protected_position_direction(side: str) -> int:
     |---|---|---|---|---|---|
     | N | XXXXXX | sell | N | **N** | N |
     | N | XXXXXX | sell | N | **N** | — |
-    | 1389/1383 | XXXXXX | sell | N | (更早批次) | — |
+    | N/1383 | XXXXXX | sell | N | (更早批次) | — |
 
     227.94 **高于当时现价 221.22** ⇒ 一个「跌到 227.94 就止损」的卖出保护腿,
     在 221 的价位上客观无意义。08-27 庭是靠 `court_ruling` 绕过去的(以 202.00 为准),
@@ -1466,9 +1466,9 @@ def _stop_with_vol_floor(
     本函数只做一件事:**不管你怎么定的,不得窄于 k×ATR20**(k = `volatility.STOP_FLOOR_ATR_K` 单值 · DEC-214 起三轨分档退役)。
     比下限更宽的原样保留 —— **只放宽不收紧**。
 
-    🔴 为什么非加不可(实测):6 笔已平仓的系统下注**全部止损出局**,
-    其中 5 笔止损设在 1.5σ 以内(最窄 **0.68σ**),而止损之后
-    600183 最高 **+29.8%** / 688019 **+19.0%** / 301307 **+10.4%**
+    🔴 为什么非加不可(实测):N 笔已平仓的系统下注**全部止损出局**,
+    其中 N 笔止损设在 1.5σ 以内(最窄 **0.68σ**),而止损之后
+    XXXXXX 最高 **N** / XXXXXX **N** / XXXXXX **N**
     ⇒ **不是选股差,是止损比噪声还窄,被随机波动打掉。**
     根因不是 LLM 违规 —— 当时 `HARD_RULES`(2026-09-05 已归档 · DEC-218 D11)写的「结构止损」在高波动股上
     天然就落在 1σ 附近,是**规则缺一条波动率下限**。
@@ -1630,7 +1630,7 @@ def _num_or_none(v: Any) -> float | None:
 def _split_pct(payload: dict[str, Any], leg: dict[str, Any]) -> float | None:
     """腿级建议仓位 · **买入侧** = target × split%(信封语义);**卖出侧** = target 原样.
 
-    ⚠️ 批1 1.4 钦定(2026-08-09 ·用户拍板)· 重大变更需当场拍板
+    ⚠️ 批1 1.4 钦定(2026-08-09 · 用户拍板)· 重大变更需当场拍板
     原实现**不分 side**,一律 `tpp * split/100`,两个独立的错:
 
     ① **卖出侧乘分腿是没有语义的乘法**:DEC-163 目标权重制下 `target_position_pct` 是
@@ -1847,7 +1847,7 @@ def _resolve_exit_inputs(conn: Any, dec: dict[str, Any]) -> tuple[dict[str, Any]
     """出场结构三件套(兑现位 · 止损 · 兑现窗)**只取指令**(W5n 第 6 组 · W0-SPEC 行为表三「成交之后」· DECISIONS C4).
 
     「指令」= 这笔成交照着执行的那一行:
-    - 本行就是指令(执行官 /用户的买入指令 · `decision_class` 不是 `execution`)⇒ **只读本行**,不沿父决策往回找
+    - 本行就是指令(执行官 / 用户的买入指令 · `decision_class` 不是 `execution`)⇒ **只读本行**,不沿父决策往回找
       —— 指令的父多半是夜里的裁决行,「不再回溯夜里裁决行的价」(原 PLAN 4.3 返工①「本行 → 父裁决行」那一跳对指令行删);
     - 本行是成交事实行(`decision_class='execution'` · PLAN 1.7 豁免兑现承诺 ⇒ 窗口恒缺)⇒ 本行有的先用,缺的取
       `parent_decision_id`(DEC-215 §1.4「照哪条执行」)**那一跳**,不再往上。

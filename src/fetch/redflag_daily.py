@@ -15,7 +15,7 @@
 
 - 中报季 OCF<0 占 35.8% = 行业常态 ⇒ OCF 三角带金融/项目制/扩张三豁免,advisory 不 hard;
 - 近 20 日主力净额为负占 68% ⇒ 资金腿 z/相对化,绝对符号禁当旗(swing_gate 非排雷,拍板 #7);
-- 自家反证标杆 600276:四旗全命中而庭正确判 eligible RR 4.13 ⇒ OCF 挂持仓 kill 腿非资格硬闸;
+- 自家反证标杆 XXXXXX:四旗全命中而庭正确判 eligible RR N ⇒ OCF 挂持仓 kill 腿非资格硬闸;
 - 方向外绝不可当雷(0823X);t20 基率 n<30 禁出旗;增收不增利绝不可 hard(周期底部=core 左侧买点)。
 
 ## 阈值
@@ -58,7 +58,7 @@ REDFLAG_GOODWILL_HARD_RATIO = 1.0  # audit:商誉 ≥ 净资产 = hard
 REDFLAG_GOODWILL_UPPER_RATIO = 0.5  # audit:50-100% 档默认 hard 带降档通道
 REDFLAG_GOODWILL_ADV_RATIO = 0.3  # audit:30-50% = advisory
 REDFLAG_GOODWILL_DOWNGRADE_DEBT_PCT = 50.0  # audit:降档条件 负债率 <50%
-REDFLAG_OCF_RATIO_FLOOR = 0.30  # audit(600276 反证):OCF/归母 < 0.30 出 advisory 旗
+REDFLAG_OCF_RATIO_FLOOR = N  # audit(XXXXXX 反证):OCF/归母 < N 出 advisory 旗
 REDFLAG_EXPANSION_REV_YOY_PCT = 30.0  # audit:扩张豁免 营收 yoy ≥ +30
 REDFLAG_ONE_OFF_RATIO = 0.5  # seed:一次性损益占净利比 >50% 出旗
 REDFLAG_REDUCTION_WINDOW_D = 90  # seed:减持观察窗
@@ -376,7 +376,7 @@ def _flag_audit_opinion(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]
             list_dates = {r["code"]: r["list_date"] for r in ld_rows}
         # 立案关键词腿(快讯弱源,如实标;matched_codes 为采集侧已匹配票码数组)
         # 台账 #1294(2026-11-24):每只票带回**最近那一条**的日期与标题(原先只取票码)—— 明细里只有 `filing_leg` 与
-        #   审计腿的「标准无保留意见」并排,读方(研判场压测席 11-23 夜 · 000603)读成「把快讯里的审计词当成了非标意见 = 误报」
+        #   审计腿的「标准无保留意见」并排,读方(研判场压测席 N 夜 · XXXXXX)读成「把快讯里的审计词当成了非标意见 = 误报」
         cls = conn.execute(
             "SELECT DISTINCT ON (c.code) c.code,"
             " (t.publish_ts AT TIME ZONE 'Asia/Shanghai')::date AS on_date, t.title"
@@ -387,7 +387,7 @@ def _flag_audit_opinion(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]
             (as_of - timedelta(days=365), "%立案调查%", "%立案告知%"),
         ).fetchall()
         # `#747` ①(2026-09-23):**公司公告腿**(`company_announcement` · iFinD 17:15 公司公告 job 的宇宙)——
-        #   证监会《立案告知书》是公告不是快讯,603636 南威软件 07-10 那份快讯腿结构上看不见。
+        #   证监会《立案告知书》是公告不是快讯,XXXXXX 南威软件 N 那份快讯腿结构上看不见。
         #   ⚠️ 本表 2026-08-24 起才有行且只覆盖公告 job 的宇宙 ⇒ 更早的立案本腿也看不见,如实标 `filing_legs`。
         ann = conn.execute(
             "SELECT DISTINCT ON (code) code, ann_date AS on_date, title FROM company_announcement"
@@ -494,7 +494,7 @@ def _flag_pledge(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]:
         if ratio is None:
             continue
         det = {"pledge_ratio_pct": ratio, "source": "pledge_stat_weekly"}
-        # `#747` ②(2026-09-23 · 603636 南威软件):表里**有行**(总股本质押 22.11%)却因低于 advisory 线不入 hits,
+        # `#747` ②(N-09-23 · XXXXXX 南威软件):表里**有行**(总股本质押 N)却因低于 advisory 线不入 hits,
         #   `_fill` 给它贴了 `absent_in_pledge_stat_means_no_pledge` —— 「查到了、低于线」与「表里没有」两件事
         #   在 detail 上一模一样,读卡的人(与挑战 agent)据此判「数据源漏」。低于线的票如实写读数与线。
         #   ⚠️ 挑战 agent 引的「控股股东质押 79.50%」是**该股东持股口径**(质押股数 ÷ 其持股),本旗读的是
@@ -541,7 +541,7 @@ def _flag_pledge(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]:
             }
     # 第二腿(2026-09-23 · `#747` ②):控股股东 / 实控人**持股口径** —— 源 `pledge_holder_latest`
     # (tushare pledge_detail 每只票每位股东**最新公告行**的 质押总数 ÷ 持股总数 · 17:35 `tushare_pledge_holder` 写 · 宇宙 = 研究面)。
-    # 与总股本口径是两个量:603636 总股本 22.11% 低于线,实控人持股口径 66.27%。advisory 不进 hard(放行带标注 · 庭可举证推翻)。
+    # 与总股本口径是两个量:XXXXXX 总股本 N 低于线,实控人持股口径 N。advisory 不进 hard(放行带标注 · 庭可举证推翻)。
     try:
         ctrl_rows = _controller_pledge_rows()
     except Exception as e:  # noqa: BLE001 · 第二腿读失败只少这一腿(留痕)
@@ -922,7 +922,7 @@ def _flag_deduct_valuation(as_of: date, uni: dict[str, dict]) -> dict[str, FlagR
 
 
 def _flag_ocf_triangle(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]:
-    """B OCF/归母背离 + 存货/合同负债三角(advisory · 600276 反证:挂持仓 kill 腿非资格硬闸)。
+    """B OCF/归母背离 + 存货/合同负债三角(advisory · XXXXXX 反证:挂持仓 kill 腿非资格硬闸)。
     - OCF_TTM/net_TTM < 0.30(净利为正时)→ flag;
     - 金融豁免;项目制行业 3 年滚动(3 年 OCF 合计 / 3 年净利合计);
     - 扩张豁免:营收 yoy ≥ +30 ∧ 存货、合同负债同比同增(0163 新列)。
@@ -1064,7 +1064,7 @@ def _flag_holder_reduction(as_of: date, uni: dict[str, dict]) -> dict[str, FlagR
     """B 减持(advisory)。源钉死 holder_trade(五项前置之五:insider_trades_history
     三关键列全 NULL 弃用)。
 
-    🔴 **2026-08-30 治本 ·用户当场点破的一个结构性盲区**
+    🔴 **2026-08-30 治本 · 用户当场点破的一个结构性盲区**
 
     旧实现只读 `C`(公司)与 `G`(高管)两类,理由写在原注释里:「实控人无机械标记
     (`actual_controller_snapshot` 106 票停更 3 个月)⇒ 用 `holder_type='C'` 做代理」。
@@ -1072,10 +1072,10 @@ def _flag_holder_reduction(as_of: date, uni: dict[str, dict]) -> dict[str, FlagR
 
     而代理本身有个**从没被发现的漏洞**:`holder_type='P'`(个人)**一个字都没读**,
     可全市场 **63 pct 的票实控人就是自然人**,他本人减持走的正是 P 类。
-    实测(近 90 日 · 实控人为自然人的票):C 类 315 笔 / G 类 201 笔 /
-    **P 类 125 笔合计 131 个百分点 —— 全部不可见**。
-    两条实锤:`002923` 润都股份实控人「陈新民,李希」而减持方正是**李希本人 3.2 pct** ·
-    `603595` ST东尼实控人「沈新芳,沈晓宇」减持方**沈新芳本人 3.0 pct**。
+    实测(近 90 日 · 实控人为自然人的票):C 类 N 笔 / G 类 N 笔 /
+    **P 类 N 笔合计 131 个百分点 —— 全部不可见**。
+    两条实锤:`XXXXXX` 润都股份实控人「陈新民,李希」而减持方正是**李希本人 N pct** ·
+    `XXXXXX` ST东尼实控人「沈新芳,沈晓宇」减持方**沈新芳本人 N pct**。
 
     ⇒ 本函数现在读**三类**,并用真实控人名把「实控人本人/一致行动人减持」单独拎出来:
 
@@ -1114,7 +1114,7 @@ def _flag_holder_reduction(as_of: date, uni: dict[str, dict]) -> dict[str, FlagR
                 " ORDER BY code, snapshot_date DESC"
             ).fetchall()
         }
-        # `#747` ③(2026-09-23 · 002757 南兴股份 控股股东 ≤3% 减持计划):`holder_trade` 记的是**已发生**的减持,
+        # `#747` ③(N-09-23 · XXXXXX 南兴股份 控股股东 ≤3% 减持计划):`holder_trade` 记的是**已发生**的减持,
         #   减持**计划**是前瞻公告,本旗此前结构上看不见 ⇒ 加公告标题腿(近 90 日 · advisory · 不进 hard)。
         plans = {
             str(r["code"]): (r["ann_date"], str(r["title"] or "")[:80])
@@ -1300,7 +1300,7 @@ def _flag_chips(as_of: date, uni: dict[str, dict], *, conn: Any = None) -> dict[
     户数快照龄 >120 天 → no_data(AUDIT 钦定禁出旗)。
     state 恒 pass(informational),detail 装数供庭。"""
     with _session(conn) as conn:
-        # 2026-11-06 筹码换源(用户11-06 拍板):tushare `chip_cost_tushare_daily` 单写 · 窗口 = `CHIP_READ_LOOKBACK_DAYS`
+        # 2026-11-06 筹码换源(用户 11-06 拍板):tushare `chip_cost_tushare_daily` 单写 · 窗口 = `CHIP_READ_LOOKBACK_DAYS`
         #   (那张表 2019 起 900 万行 · 无窗口的 DISTINCT ON 是整表排序)· 超窗 ⇒ 该票无筹码行(如实缺)
         chip = conn.execute(
             "SELECT DISTINCT ON (code) code, trade_date, winner_rate, cost_15pct, cost_50pct,"
@@ -1503,7 +1503,7 @@ def research_face_membership(
 
     🔴 `#636`(2026-09-17)· 「方向内」= 研究面 key_stocks ∪ 链图(`direction_ignition` 单一真相),
     与就绪包⑤ / pm §4 方向闸同一判据;此前只看 key_stocks ⇒ 链图节点票在这里判方向外,
-    而就绪包按宽映射判方向内 —— 两页对同一只票答案相反(09-15 603186)。链图读失败 ⇒ 回退
+    而就绪包按宽映射判方向内 —— 两页对同一只票答案相反(N XXXXXX)。链图读失败 ⇒ 回退
     key_stocks 并把 basis 标出来(降级可见,不静默)。
     🔴 `#687`:20:05 旗表写方与 `query_redflags` 读口**共用本函数** —— 读口按 `active_directions` 现值再算一次,
     因为研判场凌晨 02:30~03:00 才改名单,20:05 的快照对当日新纳成员恒为 false。
@@ -1577,8 +1577,8 @@ def overlay_live_direction_context(
     """`#687` · 读口把旗表快照里 `direction_context` 行的「方向内」换成**读时现值**,快照值留作对照 · 返顶层字段.
 
     病:旗表 20:05 生成,研判场次日凌晨 02:30~03:00 才改名单 ⇒ 当晚新纳 key_stocks / 新建链图的成员
-    在快照里恒为 false。09-17 am 槽实证:601208(09-16 夜新纳 ai_compute_chain · 庭当晚下了甜点腿)
-    与 002281(domestic_compute_chain key_stock)`in_direction` 双双为 false,pm §4 若严格按它取交集就把
+    在快照里恒为 false。N am 槽实证:XXXXXX(N 夜新纳 ai_compute_chain · 庭当晚下了甜点腿)
+    与 XXXXXX(domestic_compute_chain key_stock)`in_direction` 双双为 false,pm §4 若严格按它取交集就把
     当日真点火的方向内新成员结构性排除。`live=None`(现值读取失败)⇒ 顶层退回快照值并在 basis 说破。
     """
     snap_row = next((r for r in rows if r.get("flag_id") == "direction_context"), None)
@@ -1616,7 +1616,7 @@ def _flag_direction_context(
 ) -> dict[str, FlagRow]:
     """informational 方向资格 + 情绪相位 + t20 基率。
     **方向外绝不可当雷**(0823X:本周真命中全在方向外)⇒ state 恒 pass,detail 装上下文;
-    🔴 相位 = **显示标签**(DEC-212 §1.5 / DEC-210 E-5 · 2026-09-02用户拍板):
+    🔴 相位 = **显示标签**(DEC-212 §1.5 / DEC-210 E-5 · 2026-09-02 用户拍板):
     本函数只把它装进 `detail.sentiment` 供人读,**不调任何档位、不否决任何东西**
     (原文写的「全局调制器 · climax 禁上浮 / 兑现窗开」是 DEC-163 批 3 的语义,已整套退役);
     t20 基率 n < 30 禁出旗(不写数)。"""
@@ -1677,7 +1677,7 @@ def asset_event_is_own(code: str, name: str | None, title: Any, n_codes: Any) ->
 
     标题含本票 6 位码或简称 ⇒ 算;否则只在这条快讯关联码 ≤ `ASSET_EVENT_MAX_UNNAMED_CODES` 只时算。
     病(研判场 11-05 夜 · 压测 #12):08-27「湖南黄金43.34亿元资产注入复牌涨停!黄金股ETF…」`matched_codes` 带 10 只黄金股,
-    原写法给 10 只全标「有资产注入事件」(000506 / 002155 …)。
+    原写法给 10 只全标「有资产注入事件」(XXXXXX / XXXXXX …)。
     """
     t = str(title or "")
     if str(code) in t:
@@ -1692,7 +1692,7 @@ def asset_event_is_own(code: str, name: str | None, title: Any, n_codes: Any) ->
 
 
 def _flag_major_asset_event(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]:
-    """advisory 重组/关联注入公告(主持 08-27 裁定 (b) · 实验③ 002155 型缺口)。
+    """advisory 重组/关联注入公告(主持 N 裁定 (b) · 实验③ XXXXXX 型缺口)。
     cls_telegraph 近 180 天盯词(G-1 解禁盯词同型)。三态语义:公告类「没查到公告」
     = pass(源活着没事件),不是 no_data;detail 如实标盯词覆盖弱(快讯非全量公告)。
     🔴 2026-11-12:多码快讯只挂到标题点名的那只(或关联码 ≤2 只的快讯)—— `asset_event_is_own`。"""
@@ -1741,7 +1741,7 @@ def _flag_major_asset_event(as_of: date, uni: dict[str, dict]) -> dict[str, Flag
 def _flag_exchange_alert(as_of: date, uni: dict[str, dict]) -> dict[str, FlagRow]:
     """advisory 交易所异常波动 / 严重异常波动 / 重点监控(W3-2 · DEC-246 · 2026-09-26 · 首版只印 · 20 庭日后再议 hard)。
 
-    监管介入是派发段最硬的官方事实(RESEARCH-2026-09-24 §3 A 级 · 603636 在庭当周在榜),此前系统无源。
+    监管介入是派发段最硬的官方事实(RESEARCH-2026-09-24 §3 A 级 · XXXXXX 在庭当周在榜),此前系统无源。
     判据(与证据包 `_SQL_EXCH_ALERT` / 日报校准段同一把尺):近 `EXCHANGE_ALERT_LOOKBACK_TD` 个交易日内有
     异动 / 严重异动公告,或 as_of 落在重点监控在榜窗 [trade_date, period_end] 内 ⇒ flag。
     三态:没命中 = pass(源活着无事件 · 与 `major_asset_event` 同型);表未建 ⇒ 整旗缺行(不当 pass)。

@@ -17,7 +17,7 @@ ping 内容:
 
 "挂了自动重启"(DEC-013)在 stdio 模式下需要 Claude Desktop 配合:
 - stdio MCP 子进程由 Claude Desktop 拉起 · 我们这边重启不了
-- 真正的"重启"是健康检查脚本检测到 crashed → 飞书告警 →用户重启 Claude Desktop
+- 真正的"重启"是健康检查脚本检测到 crashed → 飞书告警 → 用户重启 Claude Desktop
 - 见 `docs/archive/known_limitations.md` 后续 L-A7-* 条目
 """
 

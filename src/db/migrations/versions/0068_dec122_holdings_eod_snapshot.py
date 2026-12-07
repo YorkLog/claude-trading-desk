@@ -4,7 +4,7 @@ Revision ID: 0068
 Revises: 0067
 Create Date: 2026-06-10
 
-⚠️ DEC-122 批5-8 钦定(2026-06-10 ·用户拍板③"净值快照表 = 建")
+⚠️ DEC-122 批5-8 钦定(2026-06-10 · 用户拍板③"净值快照表 = 建")
 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/decisions/DEC-122-*.md + docs/FULL-ISSUE-REPORT-2026-06-10.md D1
 

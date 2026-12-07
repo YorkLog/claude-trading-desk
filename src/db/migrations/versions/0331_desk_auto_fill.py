@@ -1,4 +1,4 @@
-"""0331 · expand:执行官直接成交期(2026-11-11用户拍板 · DEC-332 · 施工单 §5.1 / §5.4 / §5.5)
+"""0331 · expand:执行官直接成交期(2026-11-11 用户拍板 · DEC-332 · 施工单 §5.1 / §5.4 / §5.5)
 
 依据:`docs/audits/PLAN-2026-11-09-chain-construction.md` §5。
 
@@ -8,7 +8,7 @@
 | `desk_directives.filled_at` / `fill_price` / `fill_source` | 5.1 · 成交时刻 / 成交价(那一刻的现价 · 在限价以内)/ 来源 `auto` 机器按行情记 · `user_report` 人工回报(应急更正 · 将来券商回报) | 同上 | 同上 |
 | `desk_directives.fill_detail` | 最近一次核价读数 {reason, price_now, limit, phase, at}(挂着的原因:未到价 / 封死 / 停牌 / T+1 · 卡面与汇总印) | `src/db/desk_fill.py` | 同上 |
 | `desk_directives.fill_status_at` | 成交状态最近一次**变化**的时刻(作战台事件流游标 · DIRECTIVE_FILLED / DIRECTIVE_RESTING 每次变化报一行) | 同上 | `scripts/desk/desk_events.py` |
-| `desk_directives.basis_kind` CHECK 加 `user_insist` | 5.4 ·用户在作战台坚持而执行官有不同意见 ⇒ 照办(`basis_readings` 必带 `user_words` + `desk_view`)· 快核底线照拦 | `record_decision` 作战台路径 | 段 C / 自评「用户坚持」组 |
+| `desk_directives.basis_kind` CHECK 加 `user_insist` | 5.4 · 用户在作战台坚持而执行官有不同意见 ⇒ 照办(`basis_readings` 必带 `user_words` + `desk_view`)· 快核底线照拦 | `record_decision` 作战台路径 | 段 C / 自评「用户坚持」组 |
 | `desk_arrival_pending.leg_kind` CHECK 加 `protect` | 5.2 · 保护性卖出腿(止损 · 证伪 · 写死卖出档 · 14:48 尾盘腿)也先交执行官 ⇒ 待判行要能落 `protect`(0292 只收 entry / realize) | `arrival_router.defer_card` | 作战台事件流 · 超时扫描 · 自评「缺席 / 超时」组 |
 | `decision_winrate_strata.data_era` CHECK 加 `auto_fill` | 5.5 · 纪元第四段:庭日 ≥ 2026-11-11(= 11-11 夜庭 → 11-12 盘中 · 第一个直接成交交易日 · `src/core/exec_era.py`)· `post_0917` 止于庭日 2026-11-10 · 段与段不相加 | `src/fetch/winrate_strata.py` | `query_winrate_strata` |
 

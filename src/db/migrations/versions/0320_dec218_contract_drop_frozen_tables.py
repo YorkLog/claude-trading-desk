@@ -1,4 +1,4 @@
-"""0320 · DEC-218 §4.6 contract:DROP 冻结的退役子系统表 + 两张同期停写的表(AUDIT-2026-10-29 A10 ·用户10-29 拍板(略))· **contract**
+"""0320 · DEC-218 §4.6 contract:DROP 冻结的退役子系统表 + 两张同期停写的表(AUDIT-2026-10-29 A10 · 用户 10-29 拍板(略))· **contract**
 
 ## 删什么(逐张现查 @2026-10-29 · MCP `adhoc_readonly_sql` · 写方停在 09-04 前后 ∧ 代码 / 登记表 / spec / MCP 四处无在用读写)
 
@@ -22,7 +22,7 @@
 | `desk_offlist_proposals` | 0 | 从未写 | 6 位拍板码整条拆除(DEC-287 D-2)· 写方已删(略) |
 
 依据:DEC-218 §4.6 拍板 ①(略)+ `pending_work#375` 2026-09-18 销账「要 DROP 时另开 contract migration,
-不设日期门」+ AUDIT-2026-10-29 B10用户当日拍板(略)。`wiring_registry` 里点名这些表的 12 条边全是 `retired`
+不设日期门」+ AUDIT-2026-10-29 B10 用户当日拍板(略)。`wiring_registry` 里点名这些表的 12 条边全是 `retired`
 (`check_wiring_gate` 不探 retired 行)· `constant_registry.distribution_sql` / `handoff_registry` / 视图 / 触发器 / 函数现查 0 引用。
 ⚪ **不删** `stk_account_weekly`(192 行 · 2019 起停采):`config/tushare_field_mapping.yaml` 登记 `eod_slot: none`(审计 E 组 ·
 2026-06-17 拍板(略)· 手动仍可抓)= 有意停采的槽位,不是死表。

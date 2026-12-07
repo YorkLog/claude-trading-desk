@@ -108,7 +108,7 @@ _HOLDING_REQUIRED = (
     "stop",
     # DEC-288 ①(2026-10-14):`can_t` 退役 —— 做T 由执行官盘中按实时读数定,夜里不写(旧行带着也不报错)
     "gear_vs_actual",
-    #用户2026-10-12 拍板:持仓剧本也写卖出纪律(执行官的持仓卖出指令引 sell_plan[i] · 段 C 分得清庭条款与临场判断)
+    # 用户 2026-10-12 拍板:持仓剧本也写卖出纪律(执行官的持仓卖出指令引 sell_plan[i] · 段 C 分得清庭条款与临场判断)
     "sell_plan",
 )
 
@@ -130,7 +130,7 @@ def _f(v: Any) -> float | None:
 
 
 def _auction_miss_pct_errs(who: str, auc: Any) -> list[str]:
-    """剧本 `auction.miss_below_pct`(可选 ·用户2026-10-12 拍板):竞价涨幅低于此数(%)= 不及预期 ——
+    """剧本 `auction.miss_below_pct`(可选 · 用户 2026-10-12 拍板):竞价涨幅低于此数(%)= 不及预期 ——
     战术事件 ⑥ 优先读它(文字档 `miss` 照写不变 · 解析文字只作兜底)。只核「写了就必须是数字」,不强制写。"""
     if (
         not isinstance(auc, dict)
@@ -392,7 +392,7 @@ def holdings_research_coverage(conn: Any, codes: list[str]) -> dict[str, list[st
     return out
 
 
-#: 剧本条款里写死的卖出股数(「卖 N 股」「减 750 股」· 数后紧跟「股」)
+#: 剧本条款里写死的卖出股数(「卖 N 股」「减 N 股」· 数后紧跟「股」)
 _SHARES_IN_CLAUSE_RE = re.compile(r"(\d[\d,]*)\s*股")
 
 
@@ -1233,7 +1233,7 @@ def battle_plan_snapshot(
 #: 派工单 D 的六块 → 读函数(`query_battle_plan` 与看板同读这一份)
 def desk_d_blocks(conn: Any, plan_date: date) -> dict[str, Any]:
     """打法表(`playbook`)· 登记条件(`conditions`)· 主动出手答法(`initiative`)· 落对象(`catalyst_disposals`)·
-   用户提示(`user_hints`)· (略)(`fact_disputes`)—— 每块一个保存点,读失败那一块印 `{missing, note}` 不拖垮读口."""
+    用户提示(`user_hints`)· (略)(`fact_disputes`)—— 每块一个保存点,读失败那一块印 `{missing, note}` 不拖垮读口."""
     from src.db import catalyst_disposals as _cd
     from src.db import desk_conditions as _dc
     from src.db import desk_initiative as _di
@@ -1324,7 +1324,7 @@ def parse_emergent_named(md: str | None) -> list[str]:
 def emergent_key_bare(key: Any) -> str:
     """线键去噪后的「词」(纯函数):去掉加粗 / 反引号 / 引号 / 空白,再去掉 `reason:` 这类前缀,大小写不分.
 
-    `reason:“东方系”` · `“东方系”` · `` `reason:东方系` `` ⇒ `东方系`;`885418.TI` / `001042_302436` 原样(无字母前缀)。
+    `reason:“东方系”` · `“东方系”` · `` `reason:东方系` `` ⇒ `东方系`;`885418.TI` / `XXXXXX_302436` 原样(无字母前缀)。
     """
     t = _EMERGENT_KEY_NOISE_RE.sub("", str(key or ""))
     return _EMERGENT_KEY_PREFIX_RE.sub("", t, count=1).casefold()

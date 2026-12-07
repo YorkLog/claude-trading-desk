@@ -20,7 +20,7 @@
 ## 输出契约
 
 - `circle_table`:每格 `{dim, value, n, matured_n, t5_win, t20_win, t20_alpha, tier: core|edge|exit|insufficient}`
-- 🔴 **tier 按新尺标(2026-10-25用户拍板 · DEC-304 ⑥)**:胜率与超额一律读 `decisions.t{5,20}_return_x` / `t{5,20}_alpha_x`(决策后第一个可成交开盘入场 · 市值匹配基准 · DEC-272);旧尺(决策日收盘 · 沪深300)只作并排参照、不定 tier。理由:同一批 48 笔 innovative_drug 新尺 68.75% / 旧尺 56.25% —— 不统一尺,「升 / 降圈」读不出是能力变了还是尺子变了。`evolution.md` 已写的 2026-09 节按旧尺,不改写;新节在节头注明「新尺」。下表分层锚是 09-05 的旧尺快照,引用时按新尺现查
+- 🔴 **tier 按新尺标(2026-10-25 用户拍板 · DEC-304 ⑥)**:胜率与超额一律读 `decisions.t{5,20}_return_x` / `t{5,20}_alpha_x`(决策后第一个可成交开盘入场 · 市值匹配基准 · DEC-272);旧尺(决策日收盘 · 沪深300)只作并排参照、不定 tier。理由:同一批 N 笔 innovative_drug 新尺 68.75% / 旧尺 56.25% —— 不统一尺,「升 / 降圈」读不出是能力变了还是尺子变了。`evolution.md` 已写的 2026-09 节按旧尺,不改写;新节在节头注明「新尺」。下表分层锚是 09-05 的旧尺快照,引用时按新尺现查
 - `circle_grade`:strong / moderate / weak / no_circle(只描述分布:core 格数与总样本,不映射动作)
 - `out_of_circle_hits`:本期候选 / 持仓命中 exit 格的清单(标注用)
 - `circle_evolution`:与上期对照(进 / 出 / 维持)→ 追加 `competence_circle/evolution.md`

@@ -4,7 +4,7 @@ Revision ID: 0222
 Revises: 0221
 Create Date: 2026-09-04
 
-## 治什么(DEC-218 D0 / D8 / D4 · 2026-09-04用户拍板)
+## 治什么(DEC-218 D0 / D8 / D4 · 2026-09-04 用户拍板)
 
 - **D0 决策立场 = 主力周期段**:`decisions.cycle_phase` 与 `active_directions.cycle_phase`,四值 CHECK
   (`accumulate` 吸筹 / `early_markup` 拉升早段 / `distribute` 派发 / `unknown` 判不出),**可空** ——

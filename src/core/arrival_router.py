@@ -1,4 +1,4 @@
-"""到价路由 —— 全部到价腿先交 AI 执行官(DEC-283 D5-2 · R9 · 2026-10-11用户拍板 · DEC-332 §5.2 起含保护卖出腿)· 0-LLM.
+"""到价路由 —— 全部到价腿先交 AI 执行官(DEC-283 D5-2 · R9 · 2026-10-11 用户拍板 · DEC-332 §5.2 起含保护卖出腿)· 0-LLM.
 
 ## 为什么是一个函数(交接件 S2 · 报告 06 #12「一件事多条执行路径,只改了出事那条」)
 
@@ -11,18 +11,18 @@ DEC-225)· `close_trigger`(14:48)· 到过未触发卡。**全部过 `route_card
 |---|---|
 | 夜里武装的买入腿(🪦 DEC-338 已退役 · 残留腿)| 到价**不交执行官**:推一张「不是指令」信息卡(`buy_arrival_info` · 不写待判行 · 不记成交);盘中买入只由执行官下 `desk_entry` 指令 |
 | 向上兑现腿(到目标卖一半 · `exit_structure.role='realize'`)| **先交 AI**:写一行 `desk_arrival_pending` + `alert_history` 一行(`deferred_ai` · 红线 9:到价一律进台账)⇒ 作战台事件流唤醒执行官 ⇒ `desk_act(arrival_verdict)` 给「卖 / 看(watch)/ 暂不兑现」(「等」已退役 · A.9 ①),只推**一张**带机械到价事实的指令卡 |
-| 向下保护腿(止损 / R1 浮盈保护 / 隔夜止损 / kill / 写死卖出档 / 14:48 尾盘腿)| 🔴 **DEC-332 §5.2 起同样先交 AI**:执行官 90 秒裁「卖 / 看 N 分钟 / 暂不卖(带读数)」· 🔴 **2026-11-12用户拍板:卖出侧(保护腿 + 兑现腿)没裁 ⇒ 机器照腿代卖**(`desk_fill.auto_sell_unruled` · 股数 = 腿上的股数 · 不超今日可卖 · 对手价 · 同一判据同一记账 · 跌停封死挂着 · 幂等),P0 卡标题说结果;裁过「暂不卖」照旧尊重 · 时间腿到期不再推卡(DEC-314 A-7 · 只进庭必办) |
+| 向下保护腿(止损 / R1 浮盈保护 / 隔夜止损 / kill / 写死卖出档 / 14:48 尾盘腿)| 🔴 **DEC-332 §5.2 起同样先交 AI**:执行官 90 秒裁「卖 / 看 N 分钟 / 暂不卖(带读数)」· 🔴 **2026-11-12 用户拍板:卖出侧(保护腿 + 兑现腿)没裁 ⇒ 机器照腿代卖**(`desk_fill.auto_sell_unruled` · 股数 = 腿上的股数 · 不超今日可卖 · 对手价 · 同一判据同一记账 · 跌停封死挂着 · 幂等),P0 卡标题说结果;裁过「暂不卖」照旧尊重 · 时间腿到期不再推卡(DEC-314 A-7 · 只进庭必办) |
 | `user_adhoc` 单 | 🔴 DEC-332 §5.2 起不再特殊:同样先交执行官(原「人的单直推」路径已删) |
 | 路由开关 `config/desk_guards.yaml routes.ai_first=false` | 全部直推(应急 · 不是回滚) |
 
-## 两段窗兜底(DEC-287 D-5 · 2026-10-13用户拍板 · 取代 DEC-283 §1.3 的 90 秒单段)
+## 两段窗兜底(DEC-287 D-5 · 2026-10-13 用户拍板 · 取代 DEC-283 §1.3 的 90 秒单段)
 
 第一段 `AI_TIMEOUT_S`(90 秒):执行官只须答「卖 / **看 N 分钟(N ≤ WATCH_MAX_MIN=5;引的条款带 HH:MM 未到点时可看到该时点 ≤
 WATCH_MAX_MIN_TIMED_CLAUSE=60 · A.11-5)** / 暂不卖」(DEC-338 起只剩卖出腿)。
 第二段「看」:`desk_act(arrival_verdict, verdict='watch', watch_minutes=N)` ⇒ 待判行 **不结**(status awaiting_ai → watching · A.9 ③)、
 `deadline_at` 与 `watch_until` 延到 N 分钟后、**腿不消耗**(`leg_consumed=false` · 这次到价还会产一张卡);到期仍无裁定 ⇒
 `push_timeouts` 按卖出腿的到期路径处理(没裁 ⇒ 机器照腿代卖 · P0 卡)。每次到价只许看一次。多张同时到价**各自计时**,同一轮到期的
-卖出先、再按 arrival_id(DEC-338 · 原按作战清单名次排已退役)。🔴 **「等」(`wait`)已退役**(用户2026-10-14 拍板 · A.9 ①):写口拒收并指路 `watch`;
+卖出先、再按 arrival_id(DEC-338 · 原按作战清单名次排已退役)。🔴 **「等」(`wait`)已退役**(用户 2026-10-14 拍板 · A.9 ①):写口拒收并指路 `watch`;
 历史行的 `verdict='wait'` 不动(标签保留只为读旧行)。**看窗状态 = `status='watching'`**(A.9 ③):裁 watch ⇒ awaiting_ai → watching;
 到期未裁 ⇒ 直推原卡一次 ⇒ timeout_pushed(与 90 秒兜底同态 · 执行官仍可补判);abandon / 买 / 卖 ⇒ ai_resolved。
 🔴 台账腿在开火那一刻已 `fired`(唯一开火函数 `trigger_ledger.mark_fired`)—— 「看」不把它翻回 armed(翻回去下一分钟
@@ -69,7 +69,7 @@ VERDICT_KEY_PREFIX = "desk_verdict"  # 执行官裁定卡(会话自产 · 静音
 LATE_TITLE_MARK = "(超时后补判)"
 DEFER_TITLE_PREFIX = "⏳ 到价待执行官裁定 · "
 TIMEOUT_TITLE_PREFIX = f"⏱ AI 未在 {AI_TIMEOUT_S} 秒内回应 · "
-#: 🔴 DEC-332 §5.2(2026-11-11用户拍板 ②):执行官窗内没裁 ⇒ **不成交**(机器不替执行官买卖)· 卖出腿推手机 P0 卡叫人
+#: 🔴 DEC-332 §5.2(2026-11-11 用户拍板 ②):执行官窗内没裁 ⇒ **不成交**(机器不替执行官买卖)· 卖出腿推手机 P0 卡叫人
 UNRULED_SELL_TITLE_PREFIX = "⚠️ 卖出腿到价 · 执行官未裁 · 未成交 · "
 UNRULED_SELL_KEY_PREFIX = "desk_unruled_sell"
 #: 买入腿没裁 ⇒ 接在超时 / 看窗到期前缀之后(「⏱ AI 未在 90 秒内回应 · 到价提示 · 执行官未裁 · 未成交(不是指令)· …」)
@@ -88,7 +88,7 @@ VERDICT_LABELS = {
     "hold": "🎯 执行官:暂不卖 / 暂不兑现",
     "watch": "👀 执行官:看几分钟",
 }
-#: 🔴 A.9 ①(用户2026-10-14 拍板):写口不再收的裁定值(标签只留给历史行)
+#: 🔴 A.9 ①(用户 2026-10-14 拍板):写口不再收的裁定值(标签只留给历史行)
 RETIRED_VERDICTS: frozenset[str] = frozenset({"wait"})
 #: `record_decision(arrival_id=…)` 买 / 卖 还能结掉的状态(超时直推后补判也算)
 ARRIVAL_RULABLE_STATUSES: tuple[str, ...] = ("awaiting_ai", "watching", "timeout_pushed")
@@ -333,7 +333,7 @@ def leg_route(
 ) -> tuple[str, str, str]:
     """(路由, side, leg_kind) · 路由 ∈ {'ai_first','direct'}(纯函数 · R9 路由表).
 
-    🔴 DEC-332 §5.2(2026-11-11用户拍板 ②(略)):兑现 / **保护性卖出**(止损 · 证伪 · 写死卖出档 ·
+    🔴 DEC-332 §5.2(2026-11-11 用户拍板 ②(略)):兑现 / **保护性卖出**(止损 · 证伪 · 写死卖出档 ·
     14:48 尾盘腿)全部 `ai_first`;`user_adhoc` 直推路径删(用户不再下单 · 他的单同样先交执行官裁)。
     只有路由开关 `routes.ai_first=false`(应急)才全部直推。`armed_by` / `origin` 不再改路由(参数留给调用方签名)。
 
@@ -581,7 +581,7 @@ def defer_card(
                     + (
                         f"{left_s} 秒内(到 {dl_bj:%H:%M:%S})无裁定(或看窗到期仍没裁 · 卖出腿看窗最晚到 "
                         f"{CLOSE_SELL_DEADLINE_HMS})⇒ **机器照这条腿代卖**(按腿上股数 · 对手价 · "
-                        "2026-11-12用户拍板)· 要不卖须在窗内裁 hold 暂不卖(带读数)"
+                        "2026-11-12 用户拍板)· 要不卖须在窗内裁 hold 暂不卖(带读数)"
                         if side == "sell"
                         else f"{left_s} 秒内(到 {dl_bj:%H:%M:%S})无裁定 ⇒ **不成交**(DEC-332 §5.2 · 买入腿推到价提示)"
                     ),
@@ -938,7 +938,7 @@ def due_timeouts(conn: Any, now: datetime) -> list[dict[str, Any]]:
 def _timeout_header(r: dict[str, Any]) -> tuple[str, str]:
     """到期直推的卡头(标题前缀 · 首行):看窗到期 vs 第一段 90 秒无裁定(纯函数).
 
-    🔴 2026-10-16(XXXXXX 到价 #17):看窗兜底 10:00 才推,标题里的「现价 N」却是 09:31 到价那一刻的价
+    🔴 N-10-16(XXXXXX 到价 #17):看窗兜底 N:N 才推,标题里的「现价 N」却是 N:N 到价那一刻的价
     (此时已跌到约 111)⇒ 首行写明卡上价格的时点,别让人照旧价下单。
     """
     from src.core.exec_era import auto_fill_on
@@ -1044,7 +1044,7 @@ def auto_sell_title(res: dict[str, Any] | None) -> str:
         head = f"{int(float(r.get('shares') or 0)):,} 股挂单中({why})"
     elif st == "inflight" and r.get("quote_stale"):
         # 低项 M7 补:报价不新鲜那一拍记的是 inflight(在途单一律按真在卖算)· 标题如实说「报价过期没卖」,
-        #   不说「已有可成交卖单在途 0 股」(用户读到的字)
+        #   不说「已有可成交卖单在途 N 股」(用户读到的字)
         what = "读不到报价" if str(r.get("quote_stale")) == "读不到价" else "报价过期"
         head = f"{what} · 这一拍没卖 · 下一拍重核"
     elif st == "inflight":
@@ -1072,7 +1072,7 @@ def auto_sell_card(
         f"⚠️ 到价 #{r['arrival_id']} · {kind} · {at} 到价"
         + (f" {float(fp):g}" if fp is not None else "")
         + (
-            " · 执行官窗内没裁 ⇒ 机器照这条腿记卖出(2026-11-12用户拍板 · 按夜里写好的腿 · 不产新判断)"
+            " · 执行官窗内没裁 ⇒ 机器照这条腿记卖出(2026-11-12 用户拍板 · 按夜里写好的腿 · 不产新判断)"
             if sold
             else " · 执行官窗内没裁 ⇒ 机器这一次**没代卖**(原因见下)"
         ),
@@ -1389,7 +1389,7 @@ def push_timeouts(now: datetime | None = None, *, send: Any = None) -> dict[str,
 
     DEC-287 D-5:「看」过的行 `deadline_at` 已延到 `watch_until`,到期同样走这里(只推一次 · 卡头写看窗到期);
     同一轮到期:卖出腿先,其余按 arrival_id(DEC-338 起不再按清单名次)。
-    🔴 2026-10-26(11:13 #27 688506 实证):**先认领(`_SQL_CLAIM_TIMEOUT` · 只认领仍未裁的行)并提交,再推卡** ——
+    🔴 N-10-26(N:N #27 XXXXXX 实证):**先认领(`_SQL_CLAIM_TIMEOUT` · 只认领仍未裁的行)并提交,再推卡** ——
     原写法先推后标、推卡期间还锁着行,执行官 11:13:40 的「买」裁定在推卡窗口里被盖成 timeout_pushed,
     兜底卡还印「到 11:13 仍无裁定」。认领不到(执行官已裁)⇒ 这一行不推。
     """
@@ -1419,7 +1419,7 @@ def push_timeouts(now: datetime | None = None, *, send: Any = None) -> dict[str,
             try:
                 title_prefix, head_line = _timeout_header(r)
                 if str(r.get("side") or "") == "sell":
-                    # 🔴 2026-11-12用户拍板(改 DEC-332 §5.2 ②):卖出腿没裁 ⇒ 机器照腿代卖(同一判据同一记账 · 幂等)·
+                    # 🔴 2026-11-12 用户拍板(改 DEC-332 §5.2 ②):卖出腿没裁 ⇒ 机器照腿代卖(同一判据同一记账 · 幂等)·
                     #    P0 卡标题说清结果;自评「缺席 / 超时」组照旧按 timeout_pushed ∧ side=sell 记(到价行 decision_id 不填)
                     sold = _unruled_auto_sell(conn, r, _row_now(n, mono0))
                     status = str(
@@ -1535,7 +1535,7 @@ def rehand_line(r: dict[str, Any], px: float, line: float, *, window_s: int = 90
     why = str(r.get("verdict_reason") or "").strip()[:120] or "(没写)"
     return (
         f"🔁 再交:到价 #{r['arrival_id']} 你 {at} 已裁暂不卖 · 理由「{why}」· 现价 {px:g} 仍在线下(触发价 {line:g})"
-        f" ⇒ 再交一次(2026-11-12用户拍板 · 每次暂不卖都要重新给读数 · {window_s} 秒没裁 ⇒ 机器照腿代卖)"
+        f" ⇒ 再交一次(2026-11-12 用户拍板 · 每次暂不卖都要重新给读数 · {window_s} 秒没裁 ⇒ 机器照腿代卖)"
     )
 
 

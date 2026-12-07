@@ -1,6 +1,6 @@
 """触发器台账 PG 访问层(DEC-158 Batch B · trigger_ledger 单一真相 + JSONB 镜像双写)
 
-⚠️ DEC-158 钦定(2026-07-04 ·用户拍板)· 重大变更需用户当场拍板 · 不允许凭感觉删除
+⚠️ DEC-158 钦定(2026-07-04 · 用户拍板)· 重大变更需用户当场拍板 · 不允许凭感觉删除
 详见 docs/proposals/DEC-158-PLAN-execution-chain-overhaul-2026-07-04.md §4 Batch B
 
 设计(施工单 B1/B2):
@@ -76,7 +76,7 @@ def court_down_leg_live_pred(code_expr: str, since_expr: str) -> str:
 
     在场 = armed / pending_arm,或已 fired 而之后庭**没有再武装过**同类腿(刚触发、还没被新腿接替的那条)。
     🔴 `#1104 ①`(2026-11-06):原写法对本周期内 armed / fired / pending_arm 取 `max(value)`,fired 不分新旧 ⇒
-    XXXXXX 08-31 早已触发的 405 / 385 一直留在 max 里,而在场的是 11-05 武装的 N(#4187)——
+    XXXXXX N 早已触发的 N / N 一直留在 max 里,而在场的是 N 武装的 N(#4187)——
     `driver_weak_break` 每晚印「破保护位 405」、闸门 19 对它恒判已破位。被接替的判法 = 存在一条
     `armed_at` 晚于这条 `fired_at` 的庭裁 executable 下行腿(不论那条后来是什么状态:庭重裁过就算接替)。
     `code_expr` / `since_expr` 是调用方的 SQL 表达式(票代码 · 本周期起点,可为 NULL)。
@@ -723,10 +723,10 @@ def _count_other_armed_executables(
 ) -> int:
     """全系统 armed executable **买腿**计数(排除当前武装身份 · 原 B2 cap 判定 · 🪦 上限 2026-10-14 随 DEC-287 退役后只剩行工厂矩阵测试在用).
 
-    2026-07-19 P0-1 · cursor 级 dict_row(原 :227 = executable 路径首炸点 · 07-17 600183 现场)。
+    N-07-19 P0-1 · cursor 级 dict_row(原 :227 = executable 路径首炸点 · N XXXXXX 现场)。
     ⚠️ DEC-173 · 身份口径加 arm_side(同上)。
-    🔴 DEC-278 ②(2026-10-09用户拍板):上限只管买入腿 —— 卖腿(持仓止损 / 兑现 / 时间腿)
-    既不受限也不占位。实证:XXXXXX 09:35 成交钩子建的止损 N / 兑现 N 两腿,因当日 10 张庭买单
+    🔴 DEC-278 ②(2026-10-09 用户拍板):上限只管买入腿 —— 卖腿(持仓止损 / 兑现 / 时间腿)
+    既不受限也不占位。实证:XXXXXX N:N 成交钩子建的止损 N / 兑现 N 两腿,因当日 10 张庭买单
     把 12 个位占满被降成 advisory(真跌破时只出信息卡),降级卡还只进了日度汇总。
     """
     with conn.cursor(row_factory=dict_row) as cur:
@@ -749,7 +749,7 @@ _V3_ARMER_WHITELIST = frozenset(
         "tail_planner",  # endgame_plan 尾盘预案
         "overnight_guard",  # tail_entry executed 当晚自动武装次日 overnight_stop
         "position_guard",  # 持仓 trailing(现役 · 链无关)
-        # ⚠️ DEC-278 ④(2026-10-09 ·用户拍板 R1 方向 + 全历史回测定参)· **唯一产 executable 的机器武装方**,
+        # ⚠️ DEC-278 ④(2026-10-09 · 用户拍板 R1 方向 + 全历史回测定参)· **唯一产 executable 的机器武装方**,
         #   与上面「只产 advisory」的几位不同,所以三条理由逐条写:
         #   ① 它不产新判断:规则与三个参数(激活线 / k / 卖一半)由用户拍板、写死在 `profit_guard` 常量里,
         #      机器只代入本周期峰值与 ATR —— 与成交钩子按决策落出场腿(DEC-213 §1.1)同性质:**拍板时就预授权了**;
@@ -793,7 +793,7 @@ _V3_ARMER_WHITELIST = frozenset(
         #    ⇒ **45 条纯研究层论点点火了也不会被推上庭**,而所有检查全绿(铁律 43.1 高危三特征:
         #    跨载体 + 中间有人工动作 + 断了不报错)。
         "ignition_watch_materialize",  # 方向图点火位 → advisory 观察腿(0 LLM · 只读方向图不改方向图)
-        "user_adhoc",  #用户ad-hoc 对话
+        "user_adhoc",  # 用户 ad-hoc 对话
         "sentinel_fallback",  # 哨兵断流日代产(限 below 止损型)
         # ⚠️ PLAN 1.1 / DEC-210(2026-09-03)· v6 组T 宿主机械化(2026-08-27)时
         # `trade_plans._TRANSITIONS['armed']` 加了 `t_plan_job`,**这张白名单没跟着加** ⇒
@@ -947,7 +947,7 @@ def mc_trigger_price_sync_sql(param: str) -> str:
     09-17 18:10 已报「疑似回归」)。⇒ 三条写路共用本函数。
 
     只同步**与触发方向同向**的价格条件(above ↔ `>=`/`>` · below ↔ `<=`/`<`):同一条腿上反向的价格条件是
-    **另一件事**(突破腿的追高上限 `<= 189` · 实证 002281 #2313),改价时跟着一起改 = 把上限抹成触发价。
+    **另一件事**(突破腿的追高上限 `<= N` · 实证 XXXXXX #2313),改价时跟着一起改 = 把上限抹成触发价。
     `all` 缺失 / 不是数组 / 空数组 ⇒ 原样返回(`jsonb_agg` 对空集返 NULL,不判会把整格抹成 NULL)。
 
     用法:`SET value = %(v)s, mechanical_checks = <本表达式>`,`param` = 新触发价的具名参数名;UPDATE 的
@@ -1142,7 +1142,7 @@ def _arm_one(
                 f"{EXECUTABLE_LEG_SIDE_UNKNOWN_MSG}(收到 {code} leg={leg} · armed_by={armed_by})"
             )
     # 🔴 `#625`(2026-09-16)· **价格腿的触发价与触发方向同源**(判据与理由见 `trigger_lint.derive_price_line_value`)
-    #   09-14 603267 #2141/#2142:方向从 `mechanical_checks` 的算子推出、价却只读顶层 `trigger_price`
+    #   N XXXXXX #2141/#2142:方向从 `mechanical_checks` 的算子推出、价却只读顶层 `trigger_price`
     #   ⇒ 「有方向没有价」的 executable 腿,`_trigger_matches` 对 `value is None` 恒 False,50 分钟零响应。
     #   三条写路(record_trade_plan / arm_from_jsonb / shift_anchor)在此汇合 ⇒ 补在这里,另两条入口自动同判。
     #   取到 ⇒ 用它并留痕 `value_derived_from`;取不到 ⇒ 硬拒(价格腿没有价 = 永不 fire,降级救不了它)。
@@ -1392,7 +1392,7 @@ def _arm_one(
             value = EXCLUDED.value,
             -- 🔴 2026-09-28 · 保住 A22-P3-2 的「co-armed:<他方>」标注:他方同价腿并进本行时在 confirm 尾部留的痕,
             --    原先被所有者每晚重挂的 `confirm = EXCLUDED.confirm` 抹掉 ⇒「审计可溯」只活到下一次重挂
-            --    (600096 #1678:09-09 庭的观察腿并进来,之后痕迹全无,只能靠转录反推)。新 confirm 自带标注时不重复拼。
+            --    (XXXXXX #1678:N 庭的观察腿并进来,之后痕迹全无,只能靠转录反推)。新 confirm 自带标注时不重复拼。
             confirm = CASE
                 WHEN trigger_ledger.confirm LIKE '%%co-armed:%%'
                      AND COALESCE(EXCLUDED.confirm, '') NOT LIKE '%%co-armed:%%'
@@ -1576,7 +1576,7 @@ def mark_fired(
 
     🔴 **2026-10-09 · 「腿响 ⇒ 载体单翻 triggered」收进这里(唯一开火函数)**:executable 腿 ∧ 有 `playbook_id`
     ⇒ 同一事务 `transition_plan(armed → triggered)`。此前这件事分散写在各开火入口里,哪个入口漏写哪个就坏:
-    `#534`(09-10 · 盘中扫描补)· `#847`(10-08 · 每分钟扫描取腿漏列)· 10-08 夜 14:48 尾盘台账腿(XXXXXX #1603
+    `#534`(N · 盘中扫描补)· `#847`(N · 每分钟扫描取腿漏列)· N 夜 N:N 尾盘台账腿(XXXXXX #1603
     响了没卖、单仍 armed ⇒ 15:25 日终复位找不到它、腿第二天不再响)· 09:26 竞价扳机台账腿(隔夜止损 / 到期腿 /
     竞价买腿,夜里庭的那种已随 DEC-338 退役)同样只 `mark_fired`。收进这里之后所有入口(含以后新加的)自动带上;advisory 腿是信息卡,不动单;
     `promote_plan=False` 只给历史回灌(`arm_from_jsonb` 收养旧 fired 项 · 那是过去的事,不该改今天的单)。
@@ -1722,7 +1722,7 @@ def _settle_plans_after_leg_terminal(
 ) -> list[str]:
     """🔴 `#622`(2026-09-16)· **腿级终态 → 载体单终态联动**(DEC-171「决议必达终态」的另一半).
 
-    病:09-13 段 C 对 002636 `cb62625e` 两腿 `manage_trigger(court_ruling dispose)` + `disarm`,
+    病:N 段 C 对 XXXXXX `cb62625e` 两腿 `manage_trigger(court_ruling dispose)` + `disarm`,
     plan 仍 `armed` ⇒ 次日 `dead_leg_live_plan` 照报,哨兵只能再 veto 一次把状态补上。
     此前只有「plan → 腿」一个方向的联动(`court_dispose_plan` / `veto` 会关腿),
     「腿 → plan」没有 —— 庭手里两支笔(`review_trade_plan(court_dispose)` 要 plan_id、
@@ -1826,9 +1826,9 @@ def disarm_all_for_code(conn: psycopg.Connection[Any], *, code: str, reason: str
 #
 #    🔴 **2026-08-28 的实况证据(它今天做错了一次)**:18:20 两条 alert 的成因分别是
 #    `XXXXXX 越离场价 N(无人复核)` 与 `XXXXXX 越自标目标价 N` —— **纯记账类越价待复核**,
-#    不是方向条件恶化;而 002407 的 33.75 **前一晚已被研判场裁定「被 08-17 中报净利 +897% 作废」
+#    不是方向条件恶化;而 XXXXXX 的 N **前一晚已被研判场裁定「被 N 中报净利 N 作废」
 #    并列 P0 重定锚**。⇒ 用一个已作废的锚,把**整条链所有 key_stocks** 的买入执行档位降级,
-#    连坐到昨夜刚下注、与该锚毫无关系的 300308(它是那张单**唯一**的腿)。
+#    连坐到昨夜刚下注、与该锚毫无关系的 XXXXXX(它是那张单**唯一**的腿)。
 #
 #    **陈化担忧另有专属机制**:`EXECUTABLE_EXPIRY_TRADING_DAYS=5`(`EXECUTABLE_ARMED_CAP` 已于 2026-10-14 随 DEC-287 退役)
 #    —— 那才是「executable 不许陈化」的正确闸,B4 不是。
@@ -1854,7 +1854,7 @@ def list_orphan_armed_buyside(active_codes: set[str]) -> list[dict[str, Any]]:
     (research_court)成主 armer 而庭的入围面(F0 多源入围 · 写此注时八源,DEC-199 起九源)
     ⊋ 方向 key_stocks ⇒ 三类结构性误报:
     ① **有非终态 plan 挂着的腿**(#1362 实证:plan 还 armed 就被报孤儿 —— 有活宿主定义上
-      不是孤儿);② `dossier_gate` R7 等价腿(宿主=档案,000595/600330 实证);
+      不是孤儿);② `dossier_gate` R7 等价腿(宿主=档案,XXXXXX/XXXXXX 实证);
     ③ code 在 active 候选池(池 = 机器盯盘宇宙 · #206 拍板语义)。
     升级后「孤儿」= 买入侧 armed ∧ 无活 plan ∧ 非档案腿 ∧ 不在(key_stocks ∪ 候选池 ∪ 持仓)。
     不撤防(只提醒进处置清单 · 处置权在 daily_council 段1/pending_rulings,evening 已退役)·
@@ -2026,7 +2026,7 @@ def buy_entry_floor(stop_price: Any, falsifier_price: Any) -> float | None:
 def buy_entry_floor_violation(entry: Any, floor: Any) -> str | None:
     """买入价 ≤ 止损 / 证伪线 ⇒ 返一句原因(纯函数 · `#854` 同族不变量的**唯一判据**)· 合规 / 缺数 ⇒ None.
 
-    🔴 为什么是全仓一条:603188 #2778(2026-10-09)由 06:50 回踩重定价把买价 5.20 改到 4.86,而腿止损与
+    🔴 为什么是全仓一条:XXXXXX #2778(N-10-09)由 N:N 回踩重定价把买价 N 改到 N,而腿止损与
     预案证伪都是 4.88 ⇒ 一成交即在止损线下。能改买价的写口有六条(庭落腿 / 回踩重定价 / manage_trigger 改价 /
     shift_anchor / tighten / 除权平移),原先没有一条共用的不变量,只修一处 = 另外五处照样能写出同一个矛盾。
     写口(LLM / 人)⇒ 拒收并给改法;机械写口(回踩重定价)⇒ 退默认价或保持原价;执行卡最后一眼印醒目行。
@@ -2360,7 +2360,7 @@ def list_armed_orphans(*, exclude_codes: set[str] | None = None) -> list[dict[st
 
     `ignition_watch_legs` 定义这条腿的唯一作用是「问这条长周期论点点火了没有」,
     `IGNITION_WATCH_ACTION` 写明 fire ⇒「研究层论点进机会法庭重评(DEC-214 C-1)」。
-    活体标本 002636 金安国纪 #1719(above 72):2026-09-10 **涨停 +10%**、
+    活体标本 XXXXXX 金安国纪 #1719(above 72):2026-09-10 **涨停 N**、
     突破确认位 09:57 即越过,而台账整日 `armed`、`rule_engine` 全日零行。
 
     ⚠️ **不受影响的那一半要说清**(否则会高估严重性、过度修复):
@@ -2436,7 +2436,7 @@ def backfill_court_leg_expiry(conn: psycopg.Connection[Any], *, today_iso: str) 
 
     ## 病:永生腿(AUDIT-2026-09-02 · lane L3 F-04 尾段)
 
-    `#1544` 603267(`research_court` · advisory · buy · **expiry / confirm 全 NULL** ·
+    `#1544` XXXXXX(`research_court` · advisory · buy · **expiry / confirm 全 NULL** ·
     08-25 武装)到审计日仍 `armed`。三道出口对它**全部无效**:
       · `expire_stale` 的 `expiry IS NOT NULL` 把它跳过;
       · `disarm_orphan_protection_legs` 只撤 `arm_side='sell'`;
@@ -2616,7 +2616,7 @@ def expire_stale(conn: psycopg.Connection[Any], *, today_iso: str) -> list[str]:
     此刻「有效期至 D」的腿在 D 这一天已经用完了,它就该归档。
     原判据 `expiry < today` 让它**活到次日 16:20**,于是**整整一个交易日**里
     台账与卡面都显示它 `armed / executable`,而它已经死了。
-    实测:002458 `#1479` expiry 2026-08-28,08-31 仍 armed,并被当天盘前卡列进「买入侧 3 张」。
+    实测:XXXXXX `#1479` expiry N-08-28,N 仍 armed,并被当天盘前卡列进「买入侧 3 张」。
     (⚠️ 不是误触发风险 —— `trigger_scan_job` 自己会跳过 `expiry < today` 的腿;
      是**台账说谎**,而人照台账做决定。)
 
@@ -2673,7 +2673,7 @@ def disarm_orphan_protection_legs(conn: psycopg.Connection[Any]) -> list[dict[st
     ## 真缺口:没有「清仓 → 撤防」这一头
 
     ⇒ 仓平了,这些腿**永远留在 armed**:既不会到期(无 expiry)、也没有任何钩子撤它们。
-    实证形态 `_watch_codes` docstring 记过:XXXXXX / XXXXXX 两票 08-06 清仓后腿仍活着,
+    实证形态 `_watch_codes` docstring 记过:XXXXXX / XXXXXX 两票 N 清仓后腿仍活着,
     把已清仓的票一直拉在监控集里。**它不报错,只是永远在那儿**,直到某天在一个
     早已不存在的前提上触发。
 
@@ -3081,7 +3081,7 @@ def note_user_loosen(
     from src.core import time_utils as tu
 
     note = (  # 时刻按北京印(本机是本地时钟 · 不带时区的 astimezone() 会印成本机时间)
-        f"[{now.astimezone(tu._CN_TZ).strftime('%Y-%m-%d %H:%M')}用户坚持放松:{what} · 原话:{readings.get('user_words')} · "
+        f"[{now.astimezone(tu._CN_TZ).strftime('%Y-%m-%d %H:%M')} 用户坚持放松:{what} · 原话:{readings.get('user_words')} · "
         f"执行官建议:{readings.get('desk_view')}]"
     )
     conn.execute(

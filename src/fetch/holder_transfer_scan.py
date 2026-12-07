@@ -6,7 +6,7 @@
 ## 治什么
 
 实控人高位主动套现 = 治理维度**最强的单条信号**;而**询价转让**是大额减持最常用的通道之一
-(300776 帝尔激光 2026-07-10 一次走 **11.22 亿**)。两路减持监控 —— `get_insider_trades`
+(XXXXXX 帝尔激光 N-07-10 一次走 **N 亿**)。两路减持监控 —— `get_insider_trades`
 (董监高级)与 `query_holder_trade`(集中竞价/大宗类)—— **双双查不到它**,因为它走
 《股东询价转让计划书 / 定价情况 / 结果暨权益变动提示性公告》另一套披露通道。
 现状是:**金额越大、越可能走这条通道、也就越查不到**。
@@ -21,11 +21,11 @@
 1. 取 watch universe(active 持仓 ∪ 候选池 ∪ 方向 key_stocks)
 2. **100 只一批**调 `report_query` 滚动窗口(默认 45 天)
 3. 标题关键词分型 → transfer_type + stage,upsert 进 `holder_transfer_events`
-4. 命中「实控人/控股股东 + 结果阶段」→ WARNING 一条;🔴 2026-10-18(审计 D-4 ·用户拍板(略)):
+4. 命中「实控人/控股股东 + 结果阶段」→ WARNING 一条;🔴 2026-10-18(审计 D-4 · 用户拍板(略)):
    原写「P0 推卡留给 event_sentinel」而哨兵从不读本表 ⇒ 只落库无出口。现:**持仓**命中 ⇒ 即时卡(每事件一张 · 台账去重);
    证据包「实控人 / 控股股东转让事件」段印近 10 日持仓 ∪ 候选池命中(`evidence_pack_render._holder_transfer_lines`)
 
-### iFinD 口径(2026-09-17 真调 300776 @07-01~07-12 与表内巨潮行逐条对)
+### iFinD 口径(N-09-17 真调 XXXXXX @N~N 与表内巨潮行逐条对)
 
 - **标题带「简称:」前缀**(`帝尔激光:股东询价转让计划书`)· 其余逐字相同 · 与 `company_announcement` 同样存原样
   ⇒ 主键 `(code, ann_date, title)` 与巨潮行不相撞;切换时巨潮行整体删除、用 iFinD 从 06-24 起重扫(CLI `--start` / `--purge-old`)。
@@ -41,7 +41,7 @@
 
 - **不改** `insider_trades_history` 与 `holder_trade` 的任何写入 —— 两张表口径不动,
   本表是**补集**不是替代。任何「合并呈现」只在 MCP 读侧做。
-- **不存百分比**:公告里的持股比例分母会被可转债转股/股权激励改动(300776 公告写
+- **不存百分比**:公告里的持股比例分母会被可转债转股/股权激励改动(XXXXXX 公告写
   「降至 36.65%」,同分母可比实为 39.8419%→37.8502%,真实主动减持仅 1.9917pct)。
   存原文与股数,比例由调用方自己按同分母算。**这条写进了列注释,不只是文档。**
 - 空结果语义:本 job 扫不到 ≠ 没发生(iFinD 挂了/窗口没覆盖)。job 回执分开报
@@ -67,7 +67,7 @@ from src.scheduler.registry import scheduled_job
 
 logger = get_logger("fetch")
 
-SCAN_LOOKBACK_DAYS = 45  # 覆盖「计划书→定价→结果」全过程(300776 实测跨 7 天 · 45 天留足重跑余量)
+SCAN_LOOKBACK_DAYS = 45  # 覆盖「计划书→定价→结果」全过程(XXXXXX 实测跨 7 天 · 45 天留足重跑余量)
 #: 一次请求的股票数(与 `announcement_job.BATCH_CODES` 同值:公告每票多行,批太大单块上千行)
 BATCH_CODES = 100
 SOURCE = "ifind_report_query"

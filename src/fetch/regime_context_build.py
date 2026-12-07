@@ -5,7 +5,7 @@
 - cron 编排(`job_regime_context_build`)+ breadth gather 在 intel_jobs(复用 regime_check 助手)·
   调本模块的 gather_macro_snapshot / compute_national_team_signal / blend_regime_sources。
 
-三源(用户2026-05-30 拍板:三源 · 两融延 P5):
+三源(用户 2026-05-30 拍板:三源 · 两融延 P5):
 1. breadth(战术·PG 真)· intel_jobs 侧复用 _compute_regime
 2. four-box(战略·孤儿归宿)· akshare PMI/CPI/PPI → classify_regime · **best-effort + freshness/sanity 守卫**
 3. 汇金 ETF(国家队·代理)· 沪深300 涨跌 vs 个股 breadth 护盘背离 → accumulate/neutral/distribute

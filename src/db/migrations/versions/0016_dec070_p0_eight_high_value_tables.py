@@ -4,7 +4,7 @@ Revision ID: 0016
 Revises: 0015
 Create Date: 2026-05-18
 
-✅ DEC-070 钦定(2026-05-18 ·用户拍板 P1-P4 全做 · 本 batch P0 8 表)
+✅ DEC-070 钦定(2026-05-18 · 用户拍板 P1-P4 全做 · 本 batch P0 8 表)
    ⚠️ 重大变更需用户当场拍板 · 不允许凭感觉删除字段
    ⚠️ 详见 docs/decisions/DEC-070-ths-source-migration-2026-05-18.md
 
