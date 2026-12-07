@@ -29,6 +29,6 @@ This is source code, not a one-click app, and it has not been verified with a cl
 
 ## Support
 
-Questions: **yorkasure@gmail.com** · [Patreon](https://www.patreon.com/YorkLog/membership) · [afdian](https://afdian.com/a/yorklog) · [yorklog.me](https://yorklog.me)
+Questions: [GitHub Discussions](https://github.com/YorkLog/claude-trading-desk/discussions) · **yorkasure@gmail.com** · [Patreon](https://www.patreon.com/YorkLog/membership) · [afdian](https://afdian.com/a/yorklog) · [yorklog.me](https://yorklog.me)
 
 Not investment advice. Code under [AGPL-3.0](LICENSE); closed-source commercial use needs a [commercial license](COMMERCIAL_LICENSE.md).

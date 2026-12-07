@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16">
   <img src="https://img.shields.io/badge/Claude-Desktop%20%2B%20MCP-D97757" alt="Claude">
-  <img src="https://img.shields.io/badge/License-AGPL--3.0%20%2B%20商业授权-FF784F" alt="License">
+  <img src="https://img.shields.io/badge/License-AGPL--3.0%20%2B%20商业授权-FF4D3D" alt="License">
 </p>
 
 ---
@@ -100,7 +100,7 @@
 
 ## 支持与交流
 
-**技术交流群（免费 · 飞书）**：聊这套系统怎么搭、怎么分工、怎么防 AI 偷懒，装的时候卡住了也可以来问。群里不聊个股和买卖点。
+**York笔记 · AI 技术交流群（飞书）**：聊这套系统怎么搭、怎么分工、怎么防 AI 偷懒，装的时候卡住了也可以来问。群里不聊个股和买卖点。
 
 <a href="https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=840j98e0-5ef3-4830-a3fc-1983fff8c0b8"><img src="docs/assets/qr-feishu-group.png" width="180" alt="飞书扫码加入 York笔记 · AI 技术交流群"></a>
 
@@ -108,9 +108,9 @@
 
 不用飞书的朋友（包括海外）：到 [GitHub 讨论区](https://github.com/YorkLog/claude-trading-desk/discussions) 提问。
 
-装不上、想聊设计取舍、想做定制：发邮件到 **yorkasure@gmail.com**。
+装不上、想聊设计取舍、想做定制：发邮件到 **yorkasure@gmail.com**。企业 AI 转型与其他合作：[yorklog.me/work](https://yorklog.me/work/)。
 
-如果这套东西帮你少走了弯路，欢迎请我喝杯咖啡：
+如果这套东西帮你少走了弯路，可以请 York 喝杯咖啡：
 
 | 爱发电（国内） | Patreon（海外） |
 |:---:|:---:|
