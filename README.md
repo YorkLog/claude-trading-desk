@@ -106,6 +106,8 @@
 
 [用飞书打开，加入「York笔记 · AI 技术交流群」](https://applink.feishu.cn/client/chat/chatter/add_by_link?link_token=840j98e0-5ef3-4830-a3fc-1983fff8c0b8)
 
+不用飞书的朋友（包括海外）：到 [GitHub 讨论区](https://github.com/YorkLog/claude-trading-desk/discussions) 提问。
+
 装不上、想聊设计取舍、想做定制：发邮件到 **yorkasure@gmail.com**。
 
 如果这套东西帮你少走了弯路，欢迎请我喝杯咖啡：
